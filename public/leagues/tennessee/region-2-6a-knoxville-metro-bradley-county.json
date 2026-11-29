@@ -5,13 +5,13 @@
   "districtName": "Region 2-6A (Knoxville Metro & Bradley County)",
   "schools": [
     {
-      "name": "Maryville",
-      "mascot": "Red Rebels",
-      "primaryColor": "#006747",
-      "secondaryColor": "#FFD700",
-      "prestige": 96,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_THREE"
+      "name": "Alcoa",
+      "mascot": "Tornadoes",
+      "primaryColor": "#BA0C2F",
+      "secondaryColor": "#000000",
+      "prestige": 95,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
     },
     {
       "name": "Bearden",
@@ -50,15 +50,6 @@
       "defenseScheme": "THREE_THREE_FIVE"
     },
     {
-      "name": "Oak Ridge",
-      "mascot": "Wildcats",
-      "primaryColor": "#003087",
-      "secondaryColor": "#FFC72C",
-      "prestige": 85,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_THREE"
-    },
-    {
       "name": "Hardin Valley Academy",
       "mascot": "Hawks",
       "primaryColor": "#002D62",
@@ -66,6 +57,24 @@
       "prestige": 78,
       "offenseScheme": "SPREAD",
       "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Maryville",
+      "mascot": "Red Rebels",
+      "primaryColor": "#006747",
+      "secondaryColor": "#FFD700",
+      "prestige": 96,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Oak Ridge",
+      "mascot": "Wildcats",
+      "primaryColor": "#003087",
+      "secondaryColor": "#FFC72C",
+      "prestige": 85,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
     }
   ]
 }

@@ -119,8 +119,10 @@ function defenseScheme(text) {
   return 'FOUR_THREE';
 }
 
-/** "Navy/Vegas Gold" -> two hex colors, or null when the primary isn't a color we know. */
+/** "Navy/Vegas Gold" (or "#002C66/#C8880A", MaxPreps' school colors) -> two hex colors, or null when the primary isn't a color we know. */
 function parseColors(text) {
+  const hex = text.split('/').map((p) => p.trim()).filter((p) => /^#[0-9a-f]{6}$/i.test(p)).map((p) => p.toUpperCase());
+  if (hex.length && hex.length === text.split('/').length) return { primaryColor: hex[0], secondaryColor: hex[1] ?? (hex[0] === '#FFFFFF' ? '#000000' : '#FFFFFF') };
   const parts = text.split('/').map((p) => p.trim().toLowerCase().replace(/\.$/, ''));
   if (!parts[0] || !COLOR_HEX[parts[0]]) return null;
   const secondary = parts.slice(1).map((p) => COLOR_HEX[p]).find(Boolean);

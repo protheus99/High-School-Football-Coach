@@ -5,15 +5,6 @@
   "districtName": "Region 1-6A (Upper East TN / Tri-Cities & Lakeway)",
   "schools": [
     {
-      "name": "Science Hill",
-      "mascot": "Hilltoppers",
-      "primaryColor": "#7C2529",
-      "secondaryColor": "#000000",
-      "prestige": 87,
-      "offenseScheme": "AIR_RAID",
-      "defenseScheme": "FOUR_THREE"
-    },
-    {
       "name": "Dobyns-Bennett",
       "mascot": "Indians",
       "primaryColor": "#00843D",
@@ -32,15 +23,6 @@
       "defenseScheme": "FOUR_THREE"
     },
     {
-      "name": "West Ridge",
-      "mascot": "Wolves",
-      "primaryColor": "#4F2683",
-      "secondaryColor": "#C0C0C0",
-      "prestige": 80,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
       "name": "Morristown-Hamblen East",
       "mascot": "Hurricanes",
       "primaryColor": "#4B0082",
@@ -48,6 +30,24 @@
       "prestige": 76,
       "offenseScheme": "SPREAD",
       "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Science Hill",
+      "mascot": "Hilltoppers",
+      "primaryColor": "#7C2529",
+      "secondaryColor": "#000000",
+      "prestige": 87,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "West Ridge",
+      "mascot": "Wolves",
+      "primaryColor": "#4F2683",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 80,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
     }
   ]
 }

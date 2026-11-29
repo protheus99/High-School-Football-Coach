@@ -493,6 +493,46 @@
     "state": "Tennessee",
     "districts": [
       {
+        "name": "Region 1-6A (Upper East TN / Tri-Cities & Lakeway)",
+        "file": "tennessee/region-1-6a-upper-east-tn-tri-cities-lakeway.json",
+        "schools": 5
+      },
+      {
+        "name": "Region 2-6A (Knoxville Metro & Bradley County)",
+        "file": "tennessee/region-2-6a-knoxville-metro-bradley-county.json",
+        "schools": 8
+      },
+      {
+        "name": "Region 3-6A (Rutherford County / The \"Boro\" Power Corridor)",
+        "file": "tennessee/region-3-6a-rutherford-county-the-boro-power-corridor.json",
+        "schools": 8
+      },
+      {
+        "name": "Region 4-6A (Upper Middle / Sumner, Wilson & Upper Cumberland)",
+        "file": "tennessee/region-4-6a-upper-middle-sumner-wilson-upper-cumberland.json",
+        "schools": 6
+      },
+      {
+        "name": "Region 5-6A (Nashville & Clarksville)",
+        "file": "tennessee/region-5-6a-nashville-clarksville.json",
+        "schools": 7
+      },
+      {
+        "name": "Region 6-6A (Williamson County & South Midstate)",
+        "file": "tennessee/region-6-6a-williamson-county-south-midstate.json",
+        "schools": 8
+      },
+      {
+        "name": "Region 7-6A (East Shelby County)",
+        "file": "tennessee/region-7-6a-east-shelby-county.json",
+        "schools": 5
+      },
+      {
+        "name": "Region 8-6A (Memphis & Germantown)",
+        "file": "tennessee/region-8-6a-memphis-germantown.json",
+        "schools": 4
+      },
+      {
         "name": "Division II-AAA (The Private Super-Powers) (Group 1)",
         "file": "tennessee/division-ii-aaa-the-private-super-powers-group-1.json",
         "schools": 6
@@ -501,46 +541,6 @@
         "name": "Division II-AAA (The Private Super-Powers) (Group 2)",
         "file": "tennessee/division-ii-aaa-the-private-super-powers-group-2.json",
         "schools": 5
-      },
-      {
-        "name": "Region 1-6A (Upper East TN / Tri-Cities & Lakeway)",
-        "file": "tennessee/region-1-6a-upper-east-tn-tri-cities-lakeway.json",
-        "schools": 5
-      },
-      {
-        "name": "Region 2-6A (Knoxville Metro & Bradley County)",
-        "file": "tennessee/region-2-6a-knoxville-metro-bradley-county.json",
-        "schools": 7
-      },
-      {
-        "name": "Region 3-6A (Upper Middle / Sumner, Wilson & Upper Cumberland)",
-        "file": "tennessee/region-3-6a-upper-middle-sumner-wilson-upper-cumberland.json",
-        "schools": 7
-      },
-      {
-        "name": "Region 4-6A (Rutherford County / The \"Boro\" Power Corridor)",
-        "file": "tennessee/region-4-6a-rutherford-county-the-boro-power-corridor.json",
-        "schools": 8
-      },
-      {
-        "name": "Region 5-6A (Davidson County / Metro Nashville Publics)",
-        "file": "tennessee/region-5-6a-davidson-county-metro-nashville-publics.json",
-        "schools": 7
-      },
-      {
-        "name": "Region 6-6A (Williamson County / South Midstate)",
-        "file": "tennessee/region-6-6a-williamson-county-south-midstate.json",
-        "schools": 7
-      },
-      {
-        "name": "Region 7-6A (Clarksville / Montgomery & North Midstate)",
-        "file": "tennessee/region-7-6a-clarksville-montgomery-north-midstate.json",
-        "schools": 6
-      },
-      {
-        "name": "Region 8-6A (Memphis Metro & Shelby County)",
-        "file": "tennessee/region-8-6a-memphis-metro-shelby-county.json",
-        "schools": 9
       }
     ]
   },

@@ -12,15 +12,6 @@
      "area": "Upper East TN / Tri-Cities & Lakeway",
      "schools": [
       {
-       "name": "Science Hill",
-       "mascot": "Hilltoppers",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#000000",
-       "prestige": 87,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
        "name": "Dobyns-Bennett",
        "shortName": "Dobyns-B.",
        "mascot": "Indians",
@@ -41,15 +32,6 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "West Ridge",
-       "mascot": "Wolves",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 80,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
        "name": "Morristown-Hamblen East",
        "shortName": "Morristown E",
        "mascot": "Hurricanes",
@@ -58,6 +40,24 @@
        "prestige": 76,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Science Hill",
+       "mascot": "Hilltoppers",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#000000",
+       "prestige": 87,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "West Ridge",
+       "mascot": "Wolves",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 80,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     },
@@ -67,13 +67,13 @@
      "area": "Knoxville Metro & Bradley County",
      "schools": [
       {
-       "name": "Maryville",
-       "mascot": "Red Rebels",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFD700",
-       "prestige": 96,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
+       "name": "Alcoa",
+       "mascot": "Tornadoes",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#000000",
+       "prestige": 95,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Bearden",
@@ -114,15 +114,6 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Oak Ridge",
-       "mascot": "Wildcats",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFC72C",
-       "prestige": 85,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
        "name": "Hardin Valley Academy",
        "shortName": "Hardin V.",
        "mascot": "Hawks",
@@ -133,93 +124,48 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Alcoa",
-       "mascot": "Tornadoes",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#000000",
-       "prestige": 95,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
+       "name": "Maryville",
+       "mascot": "Red Rebels",
+       "primaryColor": "#006747",
+       "secondaryColor": "#FFD700",
+       "prestige": 96,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Oak Ridge",
+       "mascot": "Wildcats",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFC72C",
+       "prestige": 85,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     },
     {
      "number": 3,
      "name": "Region 3-6A",
-     "area": "Upper Middle / Sumner, Wilson & Upper Cumberland",
-     "schools": [
-      {
-       "name": "Green Hill",
-       "mascot": "Hawks",
-       "primaryColor": "#003087",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 89,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Mt. Juliet",
-       "mascot": "Golden Bears",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 87,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Gallatin",
-       "mascot": "Green Wave",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 85,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Hendersonville",
-       "shortName": "Hendersonvl",
-       "mascot": "Commandos",
-       "primaryColor": "#6F263D",
-       "secondaryColor": "#B3A369",
-       "prestige": 84,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Wilson Central",
-       "shortName": "Wilson Cent.",
-       "mascot": "Wildcats",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 81,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Lebanon",
-       "mascot": "Blue Devils",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFD700",
-       "prestige": 80,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Cookeville",
-       "mascot": "Cavaliers",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#000000",
-       "prestige": 78,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      }
-     ]
-    },
-    {
-     "number": 4,
-     "name": "Region 4-6A",
      "area": "Rutherford County / The \"Boro\" Power Corridor",
      "schools": [
+      {
+       "name": "Blackman",
+       "mascot": "Blaze",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 88,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "LaVergne",
+       "mascot": "Wolverines",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 68,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
+      },
       {
        "name": "Oakland",
        "mascot": "Patriots",
@@ -239,15 +185,6 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Blackman",
-       "mascot": "Blaze",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 88,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
        "name": "Rockvale",
        "mascot": "Rockets",
        "primaryColor": "#006747",
@@ -255,25 +192,6 @@
        "prestige": 83,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Stewarts Creek",
-       "shortName": "Stewarts Cr.",
-       "mascot": "Red Hawks",
-       "primaryColor": "#006747",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 82,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Smyrna High",
-       "mascot": "Bulldogs",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFC72C",
-       "prestige": 80,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Siegel",
@@ -285,30 +203,93 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "LaVergne",
-       "mascot": "Wolverines",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 68,
-       "offenseScheme": "SPREAD",
+       "name": "Smyrna High",
+       "mascot": "Bulldogs",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#FFC72C",
+       "prestige": 80,
+       "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Stewarts Creek",
+       "shortName": "Stewarts Cr.",
+       "mascot": "Red Hawks",
+       "primaryColor": "#006747",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 82,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "name": "Region 4-6A",
+     "area": "Upper Middle / Sumner, Wilson & Upper Cumberland",
+     "schools": [
+      {
+       "name": "Cookeville",
+       "mascot": "Cavaliers",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#000000",
+       "prestige": 78,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Gallatin",
+       "mascot": "Green Wave",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 85,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Green Hill",
+       "mascot": "Hawks",
+       "primaryColor": "#003087",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 89,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Lebanon",
+       "mascot": "Blue Devils",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#FFD700",
+       "prestige": 80,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Mt. Juliet",
+       "mascot": "Golden Bears",
+       "primaryColor": "#006747",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 87,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Wilson Central",
+       "shortName": "Wilson Cent.",
+       "mascot": "Wildcats",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 81,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     },
     {
      "number": 5,
      "name": "Region 5-6A",
-     "area": "Davidson County / Metro Nashville Publics",
+     "area": "Nashville & Clarksville",
      "schools": [
-      {
-       "name": "Cane Ridge",
-       "mascot": "Ravens",
-       "primaryColor": "#000000",
-       "secondaryColor": "#B3A369",
-       "prestige": 86,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
       {
        "name": "Antioch",
        "mascot": "Bears",
@@ -319,11 +300,21 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "McGavock",
-       "mascot": "Raiders",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#FFC72C",
-       "prestige": 78,
+       "name": "Cane Ridge",
+       "mascot": "Ravens",
+       "primaryColor": "#000000",
+       "secondaryColor": "#B3A369",
+       "prestige": 86,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Clarksville High",
+       "shortName": "Clarksville",
+       "mascot": "Wildcats",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#B3A369",
+       "prestige": 88,
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
@@ -337,45 +328,46 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Hillsboro",
-       "mascot": "Burros",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#000000",
-       "prestige": 75,
-       "offenseScheme": "SPREAD",
+       "name": "McGavock",
+       "mascot": "Raiders",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#FFC72C",
+       "prestige": 78,
+       "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Hunters Lane",
-       "mascot": "Warriors",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 65,
+       "name": "Rossview",
+       "mascot": "Hawks",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#FFC72C",
+       "prestige": 85,
        "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
+       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Glencliff",
-       "mascot": "Colts",
-       "primaryColor": "#1C3F94",
+       "name": "West Creek",
+       "mascot": "Coyotes",
+       "primaryColor": "#4B0082",
        "secondaryColor": "#FFD700",
-       "prestige": 46,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
+       "prestige": 77,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     },
     {
      "number": 6,
      "name": "Region 6-6A",
-     "area": "Williamson County / South Midstate",
+     "area": "Williamson County & South Midstate",
      "schools": [
       {
-       "name": "Ravenwood",
-       "mascot": "Raptors",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 95,
+       "name": "Brentwood Academy",
+       "shortName": "Brentwood A.",
+       "mascot": "Eagles",
+       "primaryColor": "#CC0000",
+       "secondaryColor": "#002D62",
+       "prestige": 92,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -390,22 +382,15 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Independence",
-       "mascot": "Eagles",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#FFD700",
-       "prestige": 88,
+       "name": "Coffee County",
+       "shortName": "Coffee Co.",
+       "city": "",
+       "mascot": "",
+       "prestige": 82,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Centennial",
-       "mascot": "Cougars",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#000000",
-       "prestige": 84,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
        "name": "Franklin High",
@@ -418,6 +403,35 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
+       "name": "Independence",
+       "mascot": "Eagles",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#FFD700",
+       "prestige": 88,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Ravenwood",
+       "mascot": "Raptors",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 95,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Shelbyville Central",
+       "shortName": "Shelbyville",
+       "city": "Shelbyville",
+       "mascot": "Golden Eagles",
+       "prestige": 82,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
        "name": "Summit",
        "mascot": "Spartans",
        "primaryColor": "#003087",
@@ -425,122 +439,21 @@
        "prestige": 81,
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Dickson County",
-       "shortName": "Dickson Co.",
-       "mascot": "Cougars",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 75,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Brentwood Academy",
-       "shortName": "Brentwood A.",
-       "mascot": "Eagles",
-       "primaryColor": "#CC0000",
-       "secondaryColor": "#002D62",
-       "prestige": 92,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     },
     {
      "number": 7,
      "name": "Region 7-6A",
-     "area": "Clarksville / Montgomery & North Midstate",
+     "area": "East Shelby County",
      "schools": [
       {
-       "name": "Clarksville High",
-       "shortName": "Clarksville",
-       "mascot": "Wildcats",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#B3A369",
-       "prestige": 88,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Rossview",
-       "mascot": "Hawks",
+       "name": "Arlington",
+       "mascot": "Tigers",
        "primaryColor": "#00205B",
-       "secondaryColor": "#FFC72C",
-       "prestige": 85,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Kirkwood",
-       "mascot": "Cobras",
-       "primaryColor": "#FF6600",
-       "secondaryColor": "#000000",
-       "prestige": 82,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "West Creek",
-       "mascot": "Coyotes",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFD700",
-       "prestige": 77,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Northeast",
-       "mascot": "Eagles",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#FFC72C",
-       "prestige": 74,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Kenwood",
-       "mascot": "Knights",
-       "primaryColor": "#4B0082",
        "secondaryColor": "#FFFFFF",
-       "prestige": 70,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 8,
-     "name": "Region 8-6A",
-     "area": "Memphis Metro & Shelby County",
-     "schools": [
-      {
-       "name": "Houston",
-       "mascot": "Mustangs",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#B3A369",
-       "prestige": 94,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Collierville",
-       "mascot": "Dragons",
-       "primaryColor": "#000000",
-       "secondaryColor": "#B3A369",
-       "prestige": 92,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Germantown High",
-       "shortName": "Germantown",
-       "mascot": "Red Devils",
-       "primaryColor": "#FF6600",
-       "secondaryColor": "#000000",
-       "prestige": 89,
-       "offenseScheme": "SPREAD",
+       "prestige": 78,
+       "offenseScheme": "AIR_RAID",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
@@ -553,22 +466,13 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Whitehaven",
-       "mascot": "Tigers",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 87,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Southwind",
-       "mascot": "Jaguars",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 85,
+       "name": "Collierville",
+       "mascot": "Dragons",
+       "primaryColor": "#000000",
+       "secondaryColor": "#B3A369",
+       "prestige": 92,
        "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
+       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
        "name": "Cordova",
@@ -580,13 +484,39 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Arlington",
-       "mascot": "Tigers",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 78,
-       "offenseScheme": "AIR_RAID",
+       "name": "Houston",
+       "mascot": "Mustangs",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#B3A369",
+       "prestige": 94,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "name": "Region 8-6A",
+     "area": "Memphis & Germantown",
+     "schools": [
+      {
+       "name": "Germantown High",
+       "shortName": "Germantown",
+       "mascot": "Red Devils",
+       "primaryColor": "#FF6600",
+       "secondaryColor": "#000000",
+       "prestige": 89,
+       "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Southwind",
+       "mascot": "Jaguars",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 85,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       },
       {
        "name": "White Station",
@@ -597,6 +527,15 @@
        "prestige": 72,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Whitehaven",
+       "mascot": "Tigers",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 87,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     }

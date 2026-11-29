@@ -90,21 +90,22 @@ describe('Team data', () => {
     expect(LEGACY_TOP_CLASS.Texas).toBe('6A');
   });
 
-  it('a class with no mascot, colors or districts: blanks stay blank, neutral colors, grouped districts', async () => {
+  it('a class with no districts is grouped; facts the data lacks stay blank, with neutral colors', async () => {
     const data = (await loadStateTeams('Colorado'))!;
     const world = buildClassWorld(data, '5A', undefined, { light: true });
     expect(world.league.className).toBe('5A');
     expect(world.teams.length).toBe(42);
-    world.teams.forEach((t) => {
-      expect(t.mascot).toBe('');
-      expect(t.className).toBe('5A');
-    });
-    const unconfirmed = world.teams.filter((t) => t.colorsConfirmed === false);
-    expect(unconfirmed.length).toBeGreaterThan(0);
-    unconfirmed.forEach((t) => expect([t.primaryColor, t.secondaryColor]).toEqual(['#475569', '#FFFFFF']));
+    world.teams.forEach((t) => expect(t.className).toBe('5A'));
     // No district data: the game groups the class, and marks the groups as placeholders
     expect(world.league.regions[0].districts.every((d) => d.synthetic)).toBe(true);
     expect(shortName(world.teams[0])).toBe(world.teams[0].shortName ?? world.teams[0].name);
+    // North Dakota's data still lacks many mascots and colors: they stay blank / neutral, never invented
+    const nd = (await loadStateTeams('North Dakota'))!;
+    const schools = nd.classes.flatMap((c) => c.districts.flatMap((d) => d.schools));
+    expect(schools.filter((s) => !s.mascot).length).toBeGreaterThan(0);
+    const unconfirmed = schools.filter((s) => s.colorsConfirmed === false);
+    expect(unconfirmed.length).toBeGreaterThan(0);
+    unconfirmed.forEach((s) => expect([s.primaryColor, s.secondaryColor]).toEqual(['#475569', '#FFFFFF']));
   });
 
   it('a class league plays a season and a bracket to a champion', async () => {
