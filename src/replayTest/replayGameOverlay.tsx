@@ -64,6 +64,8 @@ function resultBanner(ev: PlayEvent): Banner {
   if ((ev.playConcept as string) === 'KICKOFF') {
     const kicker = grab(t, '^NAME kicks off');
     const ret = t.match(/^.*? kicks off\. (.+?) returns it (?:(\d+) yds|to the (\d+))/);
+    const fumble = t.match(/^.*? kicks off\. (.+?) fumbles it, (.+?) recovers/);
+    if (fumble) return { line: `Kickoff by ${kicker}`, by: `Fumbled by ${fumble[1]}, ${fumble[2]} recovers`, call: 'TURNOVER!', ...RED };
     return ret
       ? { line: `Kickoff by ${kicker}`, by: ret[2] ? `Returned ${ret[2]} yards by ${ret[1]}` : `${ret[1]} brings it out to the ${ret[3]}`, call: '', ...INDIGO }
       : { line: `Kickoff by ${kicker}`, by: 'Into the end zone', call: 'TOUCHBACK', ...INDIGO };

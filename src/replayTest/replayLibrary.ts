@@ -48,6 +48,9 @@ export interface ReplayPlan {
   defense: Team;
 }
 
+/** The kicks: a right-footed kicker's run-up comes from the left of the ball, so these are never drawn flipped. */
+export const KICKS = ['KICKOFF', 'FIELD_GOAL', 'PAT_KICK'];
+
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 // How deep and how far back each real play's players go between the snap and the whistle (yards past the line)
@@ -113,13 +116,16 @@ export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: T
     if (sameKind.length && res !== 'IN' && close) pool = sameKind;
   }
   if (!pool.length) pool = lib.filter((p) => p.res === 'RUN');
-  // Stretch after the hand-off or catch so the ball ends on the simulator's spot (never an incompletion or a pick)
+  // Stretch after the hand-off or catch so the ball ends on the simulator's spot (never an incompletion or a pick). A
+  // kickoff return is stretched from the kick (a shorter or longer kick and return), so even a long return or one
+  // pinned deep ends where the receiving team starts; a touchback isn't stretched
   const stretchOf = (p: LibPlay) => {
     const endBall = p.ball[Math.min(p.end, p.ball.length - 1)][1] / 10;
-    const from = p.res === 'S' ? p.snap : p.start;
-    if (from < 0 || !(p.res === 'RUN' || p.res === 'C' || p.res === 'S' || p.res === 'KICKOFF')) return { from, delta: 0 };
+    const kickoff = p.res === 'KICKOFF';
+    const from = p.res === 'S' || kickoff ? p.snap : p.start;
+    if (from < 0 || (kickoff && p.start < 0) || !(p.res === 'RUN' || p.res === 'C' || p.res === 'S' || kickoff)) return { from, delta: 0 };
     const target = td ? goal + Math.max(1, endBall - p.goal) : yards;
-    const cap = td ? 12 : p.res === 'KICKOFF' ? 15 : 6; // a touchdown always ends in the end zone
+    const cap = td ? 12 : kickoff ? 40 : 6; // a touchdown always ends in the end zone
     return { from, delta: Math.max(-cap, Math.min(cap, target - endBall)) };
   };
   const cost = (p: LibPlay) => {
@@ -155,7 +161,10 @@ export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: T
   put(play.key.tackler, grab('Tackled by NAME', 'behind the line by NAME'));
   put(play.key.intercepter, grab('picked off by NAME'));
   put(play.key.sacker, grab('SACKED! NAME'));
-  return { play, los, delta, stretchFrom, mirror: hash(`${event.playId}m`) % 2 === 1, names, offense, defense };
+  // A play is flipped left to right half the time, for variety; a kick never is: every kicker in the library is
+  // right-footed, and a flip would make him kick with his left
+  const mirror = !KICKS.includes(play.kind) && hash(`${event.playId}m`) % 2 === 1;
+  return { play, los, delta, stretchFrom, mirror, names, offense, defense };
 }
 
 /**

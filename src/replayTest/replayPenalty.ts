@@ -4,7 +4,7 @@
 // jumps across, the play clock runs out, a receiver lines up off the line). During the play the real tracking runs and
 // the foul is laid on top of it: two players tied together (holding), a push or a hit that knocks someone off his path
 // (pass interference, a block in the back, roughing, a late hit), a carrier yanked by the face mask.
-import { LibPlay } from './replayLibrary';
+import { LibPlay, outOfField } from './replayLibrary';
 import { PenaltyId } from '../sim/penalties';
 
 type Pt = [number, number];
@@ -243,12 +243,28 @@ export function stagePenalty(id: PenaltyId, base: LibPlay): Staged {
   }
 }
 
+/** What the game's play-by-play says the flagged snap did (its `penalty.play` line): a catch, an incompletion or a run, and for how many yards. */
+export interface FlaggedPlay {
+  res: 'C' | 'I' | 'RUN';
+  yards: number;
+}
+export function flaggedPlayOf(text: string | undefined): FlaggedPlay | null {
+  if (!text) return null;
+  if (/incomplete/i.test(text)) return { res: 'I', yards: 0 };
+  const yards = Number(text.match(/for (-?\d+) yds/)?.[1] ?? 0);
+  return { res: /\bcomplete to\b/.test(text) ? 'C' : 'RUN', yards };
+}
+
 /**
  * A real play this penalty can be laid on (the game's own flags): any lineup for a foul before the snap; a pass with a
  * target for the pass fouls; a pass with time after the throw for roughing; a run for the run fouls. `seed` picks among
  * them, so the same flag looks different from one game to the next.
+ * With `shown` (a live-ball flag: what the game says the play did, and where it was snapped) the real play has to look
+ * like that play: never a touchdown or a gain past the goal line (the game never scores on a flagged snap, so the field
+ * must not show a score the flag takes back), the same result (a catch, an incompletion, a run), the closest gain, and
+ * every player kept on the field.
  */
-export function pickPenaltyBase(lib: LibPlay[], id: PenaltyId, seed: string): LibPlay | null {
+export function pickPenaltyBase(lib: LibPlay[], id: PenaltyId, seed: string, shown?: FlaggedPlay & { los: number }): LibPlay | null {
   const pass = (p: LibPlay) => (p.res === 'C' || p.res === 'I') && p.key.target !== undefined && p.throw >= 0 && p.arrive > p.throw + 6;
   const run = (p: LibPlay) => p.res === 'RUN' && p.key.carrier !== undefined && p.start > 0;
   const fits: Record<PenaltyId, (p: LibPlay) => boolean> = {
@@ -265,8 +281,21 @@ export function pickPenaltyBase(lib: LibPlay[], id: PenaltyId, seed: string): Li
     ROUGHING_THE_PASSER: (p) => pass(p) && p.key.qb !== undefined && p.p.length > p.throw + 20,
     PERSONAL_FOUL: (p) => run(p) && p.end - p.start > 8
   };
-  const pool = lib.filter(fits[id]);
+  let pool = lib.filter(fits[id]);
   if (!pool.length) return null;
   const h = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  if (shown) {
+    const goal = 100 - shown.los;
+    const noScore = pool.filter((p) => !p.td && p.yards < goal);
+    if (noScore.length) pool = noScore;
+    const same = pool.filter((p) => p.res === shown.res);
+    if (same.length) pool = same;
+    const onField = pool.filter((p) => outOfField(p, shown.los, 0) === 0);
+    if (onField.length) pool = onField;
+    // The closest gains (within 3 yards of the best), a little variety among them
+    const off = (p: LibPlay) => Math.abs((p.res === 'I' ? 0 : p.yards) - shown.yards);
+    const best = Math.min(...pool.map(off));
+    pool = pool.filter((p) => off(p) <= best + 3);
+  }
   return pool[h % pool.length];
 }

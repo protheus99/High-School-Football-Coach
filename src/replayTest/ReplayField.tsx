@@ -4,7 +4,7 @@ import { GameSimulationState, PlayEvent, Team } from '../types/game';
 import { markColors } from './markColors';
 import { isBigPlay, LibPlay, loadReplayLibrary, planReplay, ReplayPlan } from './replayLibrary';
 import { CueKind, findCues, findFlight, paceAt } from './replayCues';
-import { FoulFx, pickPenaltyBase, stagePenalty } from './replayPenalty';
+import { FoulFx, flaggedPlayOf, pickPenaltyBase, stagePenalty } from './replayPenalty';
 import { PenaltyId } from '../sim/penalties';
 import { InjuryFx, stageInjury } from './replayInjury';
 import { PenaltyFlagShape } from '../components/ui/PenaltyFlag';
@@ -765,11 +765,17 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
     const offenseOf = (id?: string) => (id === board.awayTeam.id ? board.awayTeam : board.homeTeam);
     // A flag in the game: the foul acted out on a real play that fits it, the ball walked off to where the game put it
     if (!clip && event.penalty && lib.length) {
-      const base = pickPenaltyBase(lib, event.penalty.id as PenaltyId, String(event.playId));
+      // A live-ball flag plays out the snap the game describes (never a score it then takes back)
+      const los = event.snapYardLine ?? 25;
+      const shown = event.penalty.timing === 'LIVE' ? flaggedPlayOf(event.penalty.play) : null;
+      const base = pickPenaltyBase(lib, event.penalty.id as PenaltyId, String(event.playId), shown ? { ...shown, los } : undefined);
       if (base) {
         const st = stagePenalty(event.penalty.id as PenaltyId, base);
         const offense = offenseOf(event.snapTeamId), defense = offense === board.homeTeam ? board.awayTeam : board.homeTeam;
-        plan = { play: st.play, los: event.snapYardLine ?? 25, delta: 0, stretchFrom: st.play.start, mirror: false, names: { [st.foul.offender]: event.penalty.player }, offense, defense };
+        // A catch or a run ends on the game's gain (stretched up to 6 yards after the catch or hand-off)
+        const endBall = st.play.ball[Math.min(base.end, st.play.ball.length - 1)][1] / 10;
+        const delta = shown && shown.res !== 'I' && st.play.start >= 0 ? Math.max(-6, Math.min(6, shown.yards - endBall)) : 0;
+        plan = { play: st.play, los, delta, stretchFrom: st.play.start, mirror: false, names: { [st.foul.offender]: event.penalty.player }, offense, defense };
         extra = { foul: st.foul, walkOff: { los: event.yardLine, gain: event.yardLine + event.distance, down: event.down, at: Math.max(st.play.end, st.foul.frame + 9) + 30 } };
       }
     }
