@@ -1,36 +1,9 @@
 {
   "state": "Louisiana",
-  "classification": "6A",
+  "classification": "5A",
   "districtId": "louisiana_district-1-5a-shreveport-bossier-metro-northwest-la",
   "districtName": "District 1-5A (Shreveport-Bossier Metro & Northwest LA)",
   "schools": [
-    {
-      "name": "Evangel Christian",
-      "mascot": "Eagles",
-      "primaryColor": "#00205B",
-      "secondaryColor": "#FFC72C",
-      "prestige": 95,
-      "offenseScheme": "AIR_RAID",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "Parkway",
-      "mascot": "Panthers",
-      "primaryColor": "#002D62",
-      "secondaryColor": "#000000",
-      "prestige": 91,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "Captain Shreve",
-      "mascot": "Gators",
-      "primaryColor": "#006747",
-      "secondaryColor": "#FFC72C",
-      "prestige": 88,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_THREE"
-    },
     {
       "name": "Airline",
       "mascot": "Vikings",
@@ -39,6 +12,15 @@
       "prestige": 87,
       "offenseScheme": "AIR_RAID",
       "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Benton",
+      "mascot": "Tigers",
+      "primaryColor": "#4B0082",
+      "secondaryColor": "#FFD700",
+      "prestige": 77,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
     },
     {
       "name": "C.E. Byrd",
@@ -50,22 +32,22 @@
       "defenseScheme": "FOUR_FOUR"
     },
     {
-      "name": "Natchitoches Central",
-      "mascot": "Chiefs",
-      "primaryColor": "#00573F",
-      "secondaryColor": "#FFFFFF",
-      "prestige": 79,
-      "offenseScheme": "POWER_I",
+      "name": "Captain Shreve",
+      "mascot": "Gators",
+      "primaryColor": "#006747",
+      "secondaryColor": "#FFC72C",
+      "prestige": 88,
+      "offenseScheme": "SPREAD",
       "defenseScheme": "FOUR_THREE"
     },
     {
-      "name": "Benton",
-      "mascot": "Tigers",
-      "primaryColor": "#4B0082",
-      "secondaryColor": "#FFD700",
-      "prestige": 77,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_THREE"
+      "name": "Evangel Christian",
+      "mascot": "Eagles",
+      "primaryColor": "#00205B",
+      "secondaryColor": "#FFC72C",
+      "prestige": 95,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
     },
     {
       "name": "Haughton",
@@ -84,6 +66,24 @@
       "prestige": 71,
       "offenseScheme": "SPREAD",
       "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Natchitoches Central",
+      "mascot": "Chiefs",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 79,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Parkway",
+      "mascot": "Panthers",
+      "primaryColor": "#002D62",
+      "secondaryColor": "#000000",
+      "prestige": 91,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
     }
   ]
 }

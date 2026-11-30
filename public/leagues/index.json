@@ -235,7 +235,7 @@
       {
         "name": "District 4-5A (Baton Rouge Capital City)",
         "file": "louisiana/district-4-5a-baton-rouge-capital-city.json",
-        "schools": 6
+        "schools": 5
       },
       {
         "name": "District 5-5A (Ascension & Livingston Parishes)",
@@ -245,27 +245,22 @@
       {
         "name": "District 6-5A (Northshore / St. Tammany & Tangipahoa)",
         "file": "louisiana/district-6-5a-northshore-st-tammany-tangipahoa.json",
-        "schools": 5
+        "schools": 8
       },
       {
-        "name": "District 7-5A (Slidell & St. Bernard Parish)",
-        "file": "louisiana/district-7-5a-slidell-st-bernard-parish.json",
-        "schools": 5
-      },
-      {
-        "name": "District 8-5A (River Parishes & Bayou Region)",
-        "file": "louisiana/district-8-5a-river-parishes-bayou-region.json",
+        "name": "District 7-5A (River Parishes & Bayou Region)",
+        "file": "louisiana/district-7-5a-river-parishes-bayou-region.json",
         "schools": 7
+      },
+      {
+        "name": "District 8-5A (Jefferson Parish Westbank & Eastbank)",
+        "file": "louisiana/district-8-5a-jefferson-parish-westbank-eastbank.json",
+        "schools": 8
       },
       {
         "name": "District 9-5A (The Historic New Orleans Catholic League)",
         "file": "louisiana/district-9-5a-the-historic-new-orleans-catholic-league.json",
         "schools": 8
-      },
-      {
-        "name": "District 10-5A (Jefferson Parish Westbank & Eastbank)",
-        "file": "louisiana/district-10-5a-jefferson-parish-westbank-eastbank.json",
-        "schools": 7
       }
     ]
   },
@@ -298,44 +293,44 @@
     "state": "New Jersey",
     "districts": [
       {
-        "name": "NJSIAA Non-Public Group A (The North Jersey Catholic Super Powers) (Group 1)",
-        "file": "new-jersey/njsiaa-non-public-group-a-the-north-jersey-catholic-super-powers-group-1.json",
-        "schools": 7
-      },
-      {
-        "name": "NJSIAA Non-Public Group A (The North Jersey Catholic Super Powers) (Group 2)",
-        "file": "new-jersey/njsiaa-non-public-group-a-the-north-jersey-catholic-super-powers-group-2.json",
-        "schools": 7
-      },
-      {
-        "name": "Public Group 5 — North Super Section (Sections 1 & 2) (Group 1)",
-        "file": "new-jersey/public-group-5-north-super-section-sections-1-2-group-1.json",
-        "schools": 7
-      },
-      {
-        "name": "Public Group 5 — North Super Section (Sections 1 & 2) (Group 2)",
-        "file": "new-jersey/public-group-5-north-super-section-sections-1-2-group-2.json",
-        "schools": 7
-      },
-      {
-        "name": "Public Group 5 — North Super Section (Sections 1 & 2) (Group 3)",
-        "file": "new-jersey/public-group-5-north-super-section-sections-1-2-group-3.json",
-        "schools": 7
-      },
-      {
-        "name": "Public Group 5 — South Super Section (Central & South) (Group 1)",
-        "file": "new-jersey/public-group-5-south-super-section-central-south-group-1.json",
+        "name": "Non-Public A (Non-Public A)",
+        "file": "new-jersey/non-public-a-non-public-a.json",
         "schools": 8
       },
       {
-        "name": "Public Group 5 — South Super Section (Central & South) (Group 2)",
-        "file": "new-jersey/public-group-5-south-super-section-central-south-group-2.json",
-        "schools": 8
+        "name": "Group 5 North League A (Group 5 North)",
+        "file": "new-jersey/group-5-north-league-a-group-5-north.json",
+        "schools": 7
       },
       {
-        "name": "Public Group 5 — South Super Section (Central & South) (Group 3)",
-        "file": "new-jersey/public-group-5-south-super-section-central-south-group-3.json",
-        "schools": 8
+        "name": "Group 5 North League B (Group 5 North)",
+        "file": "new-jersey/group-5-north-league-b-group-5-north.json",
+        "schools": 7
+      },
+      {
+        "name": "Group 5 North League C (Group 5 North)",
+        "file": "new-jersey/group-5-north-league-c-group-5-north.json",
+        "schools": 7
+      },
+      {
+        "name": "Group 5 North League D (Group 5 North)",
+        "file": "new-jersey/group-5-north-league-d-group-5-north.json",
+        "schools": 7
+      },
+      {
+        "name": "Group 5 North League E (Group 5 North)",
+        "file": "new-jersey/group-5-north-league-e-group-5-north.json",
+        "schools": 7
+      },
+      {
+        "name": "Group 5 Central (Group 5 South)",
+        "file": "new-jersey/group-5-central-group-5-south.json",
+        "schools": 13
+      },
+      {
+        "name": "Group 5 South (Group 5 South)",
+        "file": "new-jersey/group-5-south-group-5-south.json",
+        "schools": 14
       }
     ]
   },
@@ -373,64 +368,64 @@
     "state": "Ohio",
     "districts": [
       {
-        "name": "Region 1 (Northeast Ohio, Greater Cleveland & Northwest Coast) (Group 1)",
-        "file": "ohio/region-1-northeast-ohio-greater-cleveland-northwest-coast-group-1.json",
+        "name": "Region 1 League A (Northeast Ohio & Greater Cleveland)",
+        "file": "ohio/region-1-league-a-northeast-ohio-greater-cleveland.json",
+        "schools": 7
+      },
+      {
+        "name": "Region 1 League B (Northeast Ohio & Greater Cleveland)",
+        "file": "ohio/region-1-league-b-northeast-ohio-greater-cleveland.json",
+        "schools": 7
+      },
+      {
+        "name": "Region 1 League C (Northeast Ohio & Greater Cleveland)",
+        "file": "ohio/region-1-league-c-northeast-ohio-greater-cleveland.json",
         "schools": 6
       },
       {
-        "name": "Region 1 (Northeast Ohio, Greater Cleveland & Northwest Coast) (Group 2)",
-        "file": "ohio/region-1-northeast-ohio-greater-cleveland-northwest-coast-group-2.json",
+        "name": "Region 2 League A (Columbus, Dayton & Northwest Ohio)",
+        "file": "ohio/region-2-league-a-columbus-dayton-northwest-ohio.json",
+        "schools": 7
+      },
+      {
+        "name": "Region 2 League B (Columbus, Dayton & Northwest Ohio)",
+        "file": "ohio/region-2-league-b-columbus-dayton-northwest-ohio.json",
+        "schools": 7
+      },
+      {
+        "name": "Region 2 League C (Columbus, Dayton & Northwest Ohio)",
+        "file": "ohio/region-2-league-c-columbus-dayton-northwest-ohio.json",
         "schools": 6
       },
       {
-        "name": "Region 1 (Northeast Ohio, Greater Cleveland & Northwest Coast) (Group 3)",
-        "file": "ohio/region-1-northeast-ohio-greater-cleveland-northwest-coast-group-3.json",
-        "schools": 5
+        "name": "Region 3 League A (Central Ohio & Columbus Metro)",
+        "file": "ohio/region-3-league-a-central-ohio-columbus-metro.json",
+        "schools": 7
       },
       {
-        "name": "Region 2 (Northwest Ohio, Dayton Metro & Columbus West) (Group 1)",
-        "file": "ohio/region-2-northwest-ohio-dayton-metro-columbus-west-group-1.json",
+        "name": "Region 3 League B (Central Ohio & Columbus Metro)",
+        "file": "ohio/region-3-league-b-central-ohio-columbus-metro.json",
+        "schools": 7
+      },
+      {
+        "name": "Region 3 League C (Central Ohio & Columbus Metro)",
+        "file": "ohio/region-3-league-c-central-ohio-columbus-metro.json",
         "schools": 6
       },
       {
-        "name": "Region 2 (Northwest Ohio, Dayton Metro & Columbus West) (Group 2)",
-        "file": "ohio/region-2-northwest-ohio-dayton-metro-columbus-west-group-2.json",
-        "schools": 6
+        "name": "Region 4 League A (Southwest Ohio & Cincinnati Metro)",
+        "file": "ohio/region-4-league-a-southwest-ohio-cincinnati-metro.json",
+        "schools": 7
       },
       {
-        "name": "Region 2 (Northwest Ohio, Dayton Metro & Columbus West) (Group 3)",
-        "file": "ohio/region-2-northwest-ohio-dayton-metro-columbus-west-group-3.json",
-        "schools": 5
+        "name": "Region 4 League B (Southwest Ohio & Cincinnati Metro)",
+        "file": "ohio/region-4-league-b-southwest-ohio-cincinnati-metro.json",
+        "schools": 7
       },
       {
-        "name": "Region 3 (Central Ohio, Columbus Metro & Delaware County) (Group 1)",
-        "file": "ohio/region-3-central-ohio-columbus-metro-delaware-county-group-1.json",
-        "schools": 6
-      },
-      {
-        "name": "Region 3 (Central Ohio, Columbus Metro & Delaware County) (Group 2)",
-        "file": "ohio/region-3-central-ohio-columbus-metro-delaware-county-group-2.json",
-        "schools": 6
-      },
-      {
-        "name": "Region 3 (Central Ohio, Columbus Metro & Delaware County) (Group 3)",
-        "file": "ohio/region-3-central-ohio-columbus-metro-delaware-county-group-3.json",
-        "schools": 6
-      },
-      {
-        "name": "Region 4 (Southwest Ohio & Cincinnati Metro) (Group 1)",
-        "file": "ohio/region-4-southwest-ohio-cincinnati-metro-group-1.json",
-        "schools": 6
-      },
-      {
-        "name": "Region 4 (Southwest Ohio & Cincinnati Metro) (Group 2)",
-        "file": "ohio/region-4-southwest-ohio-cincinnati-metro-group-2.json",
-        "schools": 6
-      },
-      {
-        "name": "Region 4 (Southwest Ohio & Cincinnati Metro) (Group 3)",
-        "file": "ohio/region-4-southwest-ohio-cincinnati-metro-group-3.json",
-        "schools": 5
+        "name": "Region 4 League C (Southwest Ohio & Cincinnati Metro)",
+        "file": "ohio/region-4-league-c-southwest-ohio-cincinnati-metro.json",
+        "schools": 7
       }
     ]
   },
@@ -438,54 +433,64 @@
     "state": "Pennsylvania",
     "districts": [
       {
-        "name": "District 12 — Philadelphia (PCL Red Division & Public League)",
-        "file": "pennsylvania/district-12-philadelphia-pcl-red-division-public-league.json",
+        "name": "District 12 (Philadelphia (Catholic League & Public League))",
+        "file": "pennsylvania/district-12-philadelphia-catholic-league-public-league.json",
         "schools": 10
       },
       {
-        "name": "District 7 / WPIAL — Class 6A (Western PA / Pittsburgh Metro)",
-        "file": "pennsylvania/district-7-wpial-class-6a-western-pa-pittsburgh-metro.json",
+        "name": "District 7 & 8 (WPIAL & Pittsburgh City League)",
+        "file": "pennsylvania/district-7-8-wpial-pittsburgh-city-league.json",
+        "schools": 9
+      },
+      {
+        "name": "District 1 League A (Suburban Philadelphia (Bucks, Montgomery, Chester & Delaware Counties))",
+        "file": "pennsylvania/district-1-league-a-suburban-philadelphia-bucks-montgomery-chester-delaware-counties.json",
         "schools": 7
       },
       {
-        "name": "District 1 — Suburban Philadelphia (Bucks, Montgomery & Chester Counties) (Group 1)",
-        "file": "pennsylvania/district-1-suburban-philadelphia-bucks-montgomery-chester-counties-group-1.json",
-        "schools": 8
-      },
-      {
-        "name": "District 1 — Suburban Philadelphia (Bucks, Montgomery & Chester Counties) (Group 2)",
-        "file": "pennsylvania/district-1-suburban-philadelphia-bucks-montgomery-chester-counties-group-2.json",
-        "schools": 8
-      },
-      {
-        "name": "District 1 — Suburban Philadelphia (Bucks, Montgomery & Chester Counties) (Group 3)",
-        "file": "pennsylvania/district-1-suburban-philadelphia-bucks-montgomery-chester-counties-group-3.json",
-        "schools": 8
-      },
-      {
-        "name": "District 3 — South Central PA (Harrisburg, Lancaster & York) (Group 1)",
-        "file": "pennsylvania/district-3-south-central-pa-harrisburg-lancaster-york-group-1.json",
-        "schools": 8
-      },
-      {
-        "name": "District 3 — South Central PA (Harrisburg, Lancaster & York) (Group 2)",
-        "file": "pennsylvania/district-3-south-central-pa-harrisburg-lancaster-york-group-2.json",
+        "name": "District 1 League B (Suburban Philadelphia (Bucks, Montgomery, Chester & Delaware Counties))",
+        "file": "pennsylvania/district-1-league-b-suburban-philadelphia-bucks-montgomery-chester-delaware-counties.json",
         "schools": 7
       },
       {
-        "name": "District 11 — Lehigh Valley (EPC South / Mountain Valley) (Group 1)",
-        "file": "pennsylvania/district-11-lehigh-valley-epc-south-mountain-valley-group-1.json",
+        "name": "District 1 League C (Suburban Philadelphia (Bucks, Montgomery, Chester & Delaware Counties))",
+        "file": "pennsylvania/district-1-league-c-suburban-philadelphia-bucks-montgomery-chester-delaware-counties.json",
+        "schools": 8
+      },
+      {
+        "name": "District 1 League D (Suburban Philadelphia (Bucks, Montgomery, Chester & Delaware Counties))",
+        "file": "pennsylvania/district-1-league-d-suburban-philadelphia-bucks-montgomery-chester-delaware-counties.json",
+        "schools": 8
+      },
+      {
+        "name": "District 3 League A (South Central PA (Harrisburg, Lancaster & York))",
+        "file": "pennsylvania/district-3-league-a-south-central-pa-harrisburg-lancaster-york.json",
+        "schools": 8
+      },
+      {
+        "name": "District 3 League B (South Central PA (Harrisburg, Lancaster & York))",
+        "file": "pennsylvania/district-3-league-b-south-central-pa-harrisburg-lancaster-york.json",
+        "schools": 8
+      },
+      {
+        "name": "District 3 League C (South Central PA (Harrisburg, Lancaster & York))",
+        "file": "pennsylvania/district-3-league-c-south-central-pa-harrisburg-lancaster-york.json",
+        "schools": 8
+      },
+      {
+        "name": "District 11 League A (Lehigh Valley)",
+        "file": "pennsylvania/district-11-league-a-lehigh-valley.json",
         "schools": 6
       },
       {
-        "name": "District 11 — Lehigh Valley (EPC South / Mountain Valley) (Group 2)",
-        "file": "pennsylvania/district-11-lehigh-valley-epc-south-mountain-valley-group-2.json",
-        "schools": 5
+        "name": "District 11 League B (Lehigh Valley)",
+        "file": "pennsylvania/district-11-league-b-lehigh-valley.json",
+        "schools": 6
       },
       {
-        "name": "District 10 & 2 — Northwest & Northeast PA",
-        "file": "pennsylvania/district-10-2-northwest-northeast-pa.json",
-        "schools": 5
+        "name": "Districts 2, 4, 6 & 10 (Northeast, Central & Northwest PA)",
+        "file": "pennsylvania/districts-2-4-6-10-northeast-central-northwest-pa.json",
+        "schools": 12
       }
     ]
   },

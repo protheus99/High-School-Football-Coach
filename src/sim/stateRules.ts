@@ -180,7 +180,7 @@ export const TENNESSEE_RULES: StateRules = {
 };
 
 /**
- * Ohio OHSAA Division I (from 2025): 69 programs in four regions. The top twelve in each region by computer
+ * Ohio OHSAA Division I (2026): 81 programs in four regions. The top twelve in each region by computer
  * ratings (Harbin points) qualify and the top four have a first-round bye; region champions meet in the state
  * semifinals, and every final is played at Tom Benson Hall of Fame Stadium in Canton.
  */
@@ -234,7 +234,7 @@ export const OHIO_RULES: StateRules = {
 };
 
 /**
- * Pennsylvania PIAA Class 6A: 72 programs in PIAA districts (District 1, 3 and 11 split into leagues). Modeled on
+ * Pennsylvania PIAA Class 6A (2026-27): 97 programs in PIAA districts (District 1, 3 and 11 split into leagues). Modeled on
  * the Florida format, the closest fit to PIAA's district-champions-first path: four playoff regions of eight,
  * league champions take the top seeds and the ranking fills the rest; region champions meet in the state
  * semifinals.
@@ -252,10 +252,10 @@ export const PENNSYLVANIA_RULES: StateRules = {
     divisionNames: ['Class 6A'],
     regional: {
       regions: [
-        { name: 'District 1', districts: [3, 4, 5] },
-        { name: 'Philadelphia & Lehigh Valley', districts: [1, 8, 9] },
-        { name: 'South Central', districts: [6, 7] },
-        { name: 'Western', districts: [2, 10] }
+        { name: 'District 1', districts: [3, 4, 5, 6] },
+        { name: 'Philadelphia & Lehigh Valley', districts: [1, 10, 11] },
+        { name: 'South Central', districts: [7, 8, 9] },
+        { name: 'Western', districts: [2, 12] }
       ],
       selection: 'RANKING',
       qualifiersPerRegion: 8,
@@ -283,7 +283,7 @@ export const PENNSYLVANIA_RULES: StateRules = {
 };
 
 /**
- * New Jersey NJSIAA: 59 programs in Non-Public A and Public Group 5 (North and South). Modeled on the Maryland
+ * New Jersey NJSIAA (2026-27): 70 programs in Non-Public A and Public Group 5 (North and South). Modeled on the Maryland
  * format, the closest fit to NJSIAA's power-point sectional seeding: the top eight in each of four playoff
  * regions by ranking, two sectional rounds, then the two survivors from each region meet other regions in
  * the state quarterfinals. (In reality Non-Public A and Group 5 crown separate champions.)
@@ -301,10 +301,10 @@ export const NEW_JERSEY_RULES: StateRules = {
     divisionNames: ['Group 5 & Non-Public A'],
     regional: {
       regions: [
-        { name: 'Non-Public A', districts: [1, 2] },
-        { name: 'North', districts: [3, 4, 5] },
-        { name: 'Central', districts: [6] },
-        { name: 'South', districts: [7] }
+        { name: 'Non-Public A', districts: [1] },
+        { name: 'North', districts: [2, 3, 4, 5, 6] },
+        { name: 'Central', districts: [7] },
+        { name: 'South', districts: [8] }
       ],
       selection: 'RANKING',
       qualifiersPerRegion: 8,
@@ -333,7 +333,7 @@ export const NEW_JERSEY_RULES: StateRules = {
 };
 
 /**
- * Louisiana LHSAA Class 5A: 68 programs in ten districts. Modeled on the Georgia format, the closest fit to
+ * Louisiana LHSAA Class 5A (2026-27): 66 programs in nine districts. Modeled on the Georgia format, the closest fit to
  * LHSAA's power-rating seeding: one 32-team bracket seeded by the statewide power ranking, with district
  * champions guaranteed a top-16 seed. Finals at the Superdome. (In reality select and non-select schools
  * play separate brackets.)

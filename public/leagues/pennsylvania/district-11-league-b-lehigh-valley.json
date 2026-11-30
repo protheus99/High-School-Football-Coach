@@ -1,0 +1,62 @@
+{
+  "state": "Pennsylvania",
+  "classification": "6A",
+  "districtId": "pennsylvania_district-11-league-b-lehigh-valley",
+  "districtName": "District 11 League B (Lehigh Valley)",
+  "schools": [
+    {
+      "name": "Allentown Dieruff",
+      "mascot": "Huskies",
+      "primaryColor": "#FF6600",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 66,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Easton Area",
+      "mascot": "Red Rovers",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#FFC72C",
+      "prestige": 82,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Nazareth Area",
+      "mascot": "Blue Eagles",
+      "primaryColor": "#6F263D",
+      "secondaryColor": "#B3A369",
+      "prestige": 89,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Northampton",
+      "mascot": "Konkrete Kids",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 81,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Stroudsburg",
+      "mascot": "Mountaineers",
+      "primaryColor": "#006747",
+      "secondaryColor": "#000000",
+      "prestige": 75,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Whitehall High School",
+      "mascot": "Zephyrs",
+      "prestige": 89,
+      "primaryColor": "#6B1F2A",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "DROP_EIGHT"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "state": "Ohio",
+  "classification": "Division I",
+  "districtId": "ohio_region-1-league-c-northeast-ohio-greater-cleveland",
+  "districtName": "Region 1 League C (Northeast Ohio & Greater Cleveland)",
+  "schools": [
+    {
+      "name": "Austintown-Fitch",
+      "mascot": "Falcons",
+      "prestige": 91,
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "DROP_EIGHT"
+    },
+    {
+      "name": "Canton GlenOak",
+      "mascot": "Golden Eagles",
+      "primaryColor": "#1C3F94",
+      "secondaryColor": "#000000",
+      "prestige": 74,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Massillon Jackson",
+      "mascot": "Polar Bears",
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#FFD700",
+      "prestige": 82,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Mentor",
+      "mascot": "Cardinals",
+      "primaryColor": "#002D62",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 94,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Solon",
+      "mascot": "Comets",
+      "primaryColor": "#000000",
+      "secondaryColor": "#B3A369",
+      "prestige": 75,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Strongsville",
+      "mascot": "Mustangs",
+      "primaryColor": "#8B0000",
+      "secondaryColor": "#FFC72C",
+      "prestige": 81,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    }
+  ]
+}

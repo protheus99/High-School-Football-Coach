@@ -1,18 +1,9 @@
 {
   "state": "Louisiana",
-  "classification": "6A",
+  "classification": "5A",
   "districtId": "louisiana_district-2-5a-north-central-la-monroe-metro",
   "districtName": "District 2-5A (North Central LA & Monroe Metro)",
   "schools": [
-    {
-      "name": "Ruston",
-      "mascot": "Bearcats",
-      "primaryColor": "#8B0000",
-      "secondaryColor": "#FFFFFF",
-      "prestige": 98,
-      "offenseScheme": "POWER_I",
-      "defenseScheme": "FOUR_THREE"
-    },
     {
       "name": "Alexandria Senior High (ASH)",
       "mascot": "Trojans",
@@ -21,24 +12,6 @@
       "prestige": 93,
       "offenseScheme": "AIR_RAID",
       "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "Neville",
-      "mascot": "Tigers",
-      "primaryColor": "#4F2683",
-      "secondaryColor": "#B3A369",
-      "prestige": 92,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_THREE"
-    },
-    {
-      "name": "West Monroe",
-      "mascot": "Rebels",
-      "primaryColor": "#003087",
-      "secondaryColor": "#FFD700",
-      "prestige": 90,
-      "offenseScheme": "TRIPLE_OPTION",
-      "defenseScheme": "FOUR_FOUR"
     },
     {
       "name": "Ouachita Parish",
@@ -50,6 +23,15 @@
       "defenseScheme": "FOUR_THREE"
     },
     {
+      "name": "Peabody",
+      "mascot": "Warhorses",
+      "prestige": 75,
+      "primaryColor": "#00824B",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
       "name": "Pineville",
       "mascot": "Rebels",
       "primaryColor": "#003087",
@@ -57,6 +39,24 @@
       "prestige": 65,
       "offenseScheme": "SPREAD",
       "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Ruston",
+      "mascot": "Bearcats",
+      "primaryColor": "#8B0000",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 98,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "West Monroe",
+      "mascot": "Rebels",
+      "primaryColor": "#003087",
+      "secondaryColor": "#FFD700",
+      "prestige": 90,
+      "offenseScheme": "TRIPLE_OPTION",
+      "defenseScheme": "FOUR_FOUR"
     }
   ]
 }

@@ -1,9 +1,36 @@
 {
   "state": "Louisiana",
-  "classification": "6A",
+  "classification": "5A",
   "districtId": "louisiana_district-6-5a-northshore-st-tammany-tangipahoa",
   "districtName": "District 6-5A (Northshore / St. Tammany & Tangipahoa)",
   "schools": [
+    {
+      "name": "Covington",
+      "mascot": "Lions",
+      "primaryColor": "#000000",
+      "secondaryColor": "#FFC72C",
+      "prestige": 84,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Fontainebleau",
+      "mascot": "Bulldogs",
+      "primaryColor": "#7C2529",
+      "secondaryColor": "#FFD700",
+      "prestige": 77,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Hammond",
+      "mascot": "Tornadoes",
+      "primaryColor": "#006747",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 75,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
     {
       "name": "Mandeville",
       "mascot": "Skippers",
@@ -14,22 +41,13 @@
       "defenseScheme": "THREE_THREE_FIVE"
     },
     {
-      "name": "St. Paul's",
-      "mascot": "Wolves",
-      "primaryColor": "#00843D",
-      "secondaryColor": "#FFD700",
-      "prestige": 88,
-      "offenseScheme": "POWER_I",
-      "defenseScheme": "FOUR_THREE"
-    },
-    {
-      "name": "Covington",
-      "mascot": "Lions",
-      "primaryColor": "#000000",
+      "name": "Northshore",
+      "mascot": "Panthers",
+      "primaryColor": "#7C2529",
       "secondaryColor": "#FFC72C",
-      "prestige": 84,
-      "offenseScheme": "POWER_I",
-      "defenseScheme": "FOUR_THREE"
+      "prestige": 81,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
     },
     {
       "name": "Ponchatoula",
@@ -41,13 +59,22 @@
       "defenseScheme": "THREE_THREE_FIVE"
     },
     {
-      "name": "Hammond",
-      "mascot": "Tornadoes",
-      "primaryColor": "#006747",
-      "secondaryColor": "#C0C0C0",
-      "prestige": 75,
+      "name": "Slidell",
+      "mascot": "Tigers",
+      "primaryColor": "#002D62",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 83,
       "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_FOUR"
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "St. Paul's",
+      "mascot": "Wolves",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#FFD700",
+      "prestige": 88,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
     }
   ]
 }

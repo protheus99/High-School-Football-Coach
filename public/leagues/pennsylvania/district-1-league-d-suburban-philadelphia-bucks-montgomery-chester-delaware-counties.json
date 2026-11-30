@@ -1,0 +1,80 @@
+{
+  "state": "Pennsylvania",
+  "classification": "6A",
+  "districtId": "pennsylvania_district-1-league-d-suburban-philadelphia-bucks-montgomery-chester-delaware-counties",
+  "districtName": "District 1 League D (Suburban Philadelphia (Bucks, Montgomery, Chester & Delaware Counties))",
+  "schools": [
+    {
+      "name": "Abington",
+      "mascot": "Galloping Ghosts",
+      "primaryColor": "#4B0082",
+      "secondaryColor": "#B3A369",
+      "prestige": 69,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Coatesville",
+      "mascot": "Red Raiders",
+      "primaryColor": "#6F263D",
+      "secondaryColor": "#000000",
+      "prestige": 82,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Downingtown West",
+      "mascot": "Whippets",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#B3A369",
+      "prestige": 87,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Haverford High",
+      "mascot": "Fords",
+      "primaryColor": "#6F263D",
+      "secondaryColor": "#FFC72C",
+      "prestige": 78,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Ridley",
+      "mascot": "Green Raiders",
+      "primaryColor": "#6F263D",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 77,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Spring-Ford",
+      "mascot": "Rams",
+      "primaryColor": "#FF6600",
+      "secondaryColor": "#FFC72C",
+      "prestige": 88,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Upper Darby High School",
+      "mascot": "Royals",
+      "prestige": 70,
+      "primaryColor": "#6B21A8",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "William Tennent High School",
+      "mascot": "Panthers",
+      "prestige": 83,
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#000000",
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "FOUR_THREE"
+    }
+  ]
+}

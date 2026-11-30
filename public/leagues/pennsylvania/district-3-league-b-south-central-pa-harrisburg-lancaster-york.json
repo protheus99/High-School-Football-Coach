@@ -1,0 +1,80 @@
+{
+  "state": "Pennsylvania",
+  "classification": "6A",
+  "districtId": "pennsylvania_district-3-league-b-south-central-pa-harrisburg-lancaster-york",
+  "districtName": "District 3 League B (South Central PA (Harrisburg, Lancaster & York))",
+  "schools": [
+    {
+      "name": "Cedar Cliff High School",
+      "mascot": "Colts",
+      "prestige": 83,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Chambersburg",
+      "mascot": "Trojans",
+      "primaryColor": "#4B0082",
+      "secondaryColor": "#000000",
+      "prestige": 80,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Cumberland Valley",
+      "mascot": "Eagles",
+      "primaryColor": "#002D62",
+      "secondaryColor": "#B3A369",
+      "prestige": 86,
+      "offenseScheme": "TRIPLE_OPTION",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Dallastown Area High School",
+      "mascot": "Wildcats",
+      "prestige": 69,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Harrisburg High",
+      "mascot": "Cougars",
+      "primaryColor": "#8B0000",
+      "secondaryColor": "#000000",
+      "prestige": 94,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Penn Manor",
+      "mascot": "Comets",
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 73,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Red Lion Area High School",
+      "mascot": "Lions",
+      "prestige": 78,
+      "primaryColor": "#000000",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "William Penn High School",
+      "mascot": "Bearcats",
+      "prestige": 79,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#EA580C",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    }
+  ]
+}

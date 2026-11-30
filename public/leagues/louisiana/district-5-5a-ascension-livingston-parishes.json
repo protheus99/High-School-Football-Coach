@@ -1,9 +1,18 @@
 {
   "state": "Louisiana",
-  "classification": "6A",
+  "classification": "5A",
   "districtId": "louisiana_district-5-5a-ascension-livingston-parishes",
   "districtName": "District 5-5A (Ascension & Livingston Parishes)",
   "schools": [
+    {
+      "name": "Denham Springs",
+      "mascot": "Yellow Jackets",
+      "primaryColor": "#BA0C2F",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 80,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
     {
       "name": "Dutchtown",
       "mascot": "Griffins",
@@ -11,6 +20,33 @@
       "secondaryColor": "#C0C0C0",
       "prestige": 91,
       "offenseScheme": "TRIPLE_OPTION",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "East Ascension",
+      "mascot": "Spartans",
+      "primaryColor": "#006747",
+      "secondaryColor": "#B3A369",
+      "prestige": 82,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Live Oak",
+      "mascot": "Eagles",
+      "primaryColor": "#8B0000",
+      "secondaryColor": "#B3A369",
+      "prestige": 75,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Prairieville",
+      "mascot": "Caneheads",
+      "primaryColor": "#1C3F94",
+      "secondaryColor": "#000000",
+      "prestige": 60,
+      "offenseScheme": "SPREAD",
       "defenseScheme": "FOUR_THREE"
     },
     {
@@ -30,42 +66,6 @@
       "prestige": 83,
       "offenseScheme": "AIR_RAID",
       "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "East Ascension",
-      "mascot": "Spartans",
-      "primaryColor": "#006747",
-      "secondaryColor": "#B3A369",
-      "prestige": 82,
-      "offenseScheme": "POWER_I",
-      "defenseScheme": "FOUR_THREE"
-    },
-    {
-      "name": "Denham Springs",
-      "mascot": "Yellow Jackets",
-      "primaryColor": "#BA0C2F",
-      "secondaryColor": "#C0C0C0",
-      "prestige": 80,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "Live Oak",
-      "mascot": "Eagles",
-      "primaryColor": "#8B0000",
-      "secondaryColor": "#B3A369",
-      "prestige": 75,
-      "offenseScheme": "POWER_I",
-      "defenseScheme": "FOUR_FOUR"
-    },
-    {
-      "name": "Prairieville",
-      "mascot": "Caneheads",
-      "primaryColor": "#1C3F94",
-      "secondaryColor": "#000000",
-      "prestige": 60,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_THREE"
     }
   ]
 }

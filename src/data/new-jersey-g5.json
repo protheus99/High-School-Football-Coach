@@ -8,7 +8,7 @@
    "districts": [
     {
      "number": 1,
-     "name": "Non-Public A League A",
+     "name": "Non-Public A",
      "area": "Non-Public A",
      "schools": [
       {
@@ -31,78 +31,12 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "St. Peter's Prep",
-       "shortName": "St. Peter's",
-       "mascot": "Marauders",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#000000",
-       "prestige": 93,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Red Bank Catholic",
-       "shortName": "RBC",
-       "mascot": "Caseys",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFD700",
-       "prestige": 87,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Donovan Catholic",
-       "shortName": "Donovan C.",
-       "mascot": "Griffins",
-       "primaryColor": "#006747",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 84,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Pope John XXIII",
-       "shortName": "Pope John",
-       "mascot": "Lions",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 79,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Paul VI",
-       "mascot": "Eagles",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 76,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 2,
-     "name": "Non-Public A League B",
-     "area": "Non-Public A",
-     "schools": [
-      {
        "name": "Don Bosco Prep",
        "shortName": "Don Bosco",
        "mascot": "Ironmen",
        "primaryColor": "#8B0000",
        "secondaryColor": "#FFC72C",
        "prestige": 97,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "St. Joseph Regional",
-       "shortName": "St. Joe Reg.",
-       "mascot": "Green Knights",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#FFC72C",
-       "prestige": 96,
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
@@ -137,110 +71,50 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Paramus Catholic",
-       "shortName": "Paramus C.",
-       "mascot": "Paladins",
-       "primaryColor": "#00573F",
+       "name": "St. Joseph Regional",
+       "shortName": "St. Joe Reg.",
+       "mascot": "Green Knights",
+       "primaryColor": "#00843D",
        "secondaryColor": "#FFC72C",
-       "prestige": 80,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
+       "prestige": 96,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Notre Dame",
-       "mascot": "Irish",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#B3A369",
-       "prestige": 75,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
+       "name": "St. Peter's Prep",
+       "shortName": "St. Peter's",
+       "mascot": "Marauders",
+       "primaryColor": "#8B0000",
+       "secondaryColor": "#000000",
+       "prestige": 93,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     },
     {
-     "number": 3,
+     "number": 2,
      "name": "Group 5 North League A",
      "area": "Group 5 North",
      "schools": [
       {
-       "name": "Passaic County Tech",
-       "shortName": "Passaic Tech",
-       "mascot": "Bulldogs",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFD700",
-       "prestige": 92,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Elizabeth",
-       "mascot": "Minutemen",
-       "primaryColor": "#006747",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 85,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Montclair",
-       "mascot": "Mounties",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 84,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Clifton",
-       "mascot": "Mustangs",
-       "primaryColor": "#FF6600",
-       "secondaryColor": "#C0C0C0",
+       "name": "Bergen County Technical High School",
+       "shortName": "BC Technical",
+       "city": "Hackensack",
+       "mascot": "Knights",
        "prestige": 78,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Morristown",
-       "mascot": "Colonials",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFD700",
-       "prestige": 77,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Paterson Eastside",
-       "shortName": "Eastside",
-       "mascot": "Ghosts",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 68,
+       "primaryColor": "#000000",
+       "secondaryColor": "#FFB612",
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Bayonne",
-       "mascot": "Bees",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 67,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 4,
-     "name": "Group 5 North League B",
-     "area": "Group 5 North",
-     "schools": [
-      {
-       "name": "Phillipsburg",
-       "mascot": "Stateliners",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#000000",
-       "prestige": 91,
-       "offenseScheme": "POWER_I",
+       "name": "Bloomfield",
+       "mascot": "Bengals",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#FFD700",
+       "prestige": 70,
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_FOUR"
       },
       {
@@ -254,101 +128,12 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Bridgewater-Raritan",
-       "shortName": "Bridgewater",
-       "mascot": "Panthers",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#000000",
-       "prestige": 83,
+       "name": "Elizabeth",
+       "mascot": "Minutemen",
+       "primaryColor": "#006747",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 85,
        "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Westfield",
-       "mascot": "Blue Devils",
-       "primaryColor": "#FF6600",
-       "secondaryColor": "#FFC72C",
-       "prestige": 80,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Plainfield",
-       "mascot": "Cardinals",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#FFC72C",
-       "prestige": 76,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Bloomfield",
-       "mascot": "Bengals",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFD700",
-       "prestige": 70,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Passaic High",
-       "mascot": "Indians",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 55,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 5,
-     "name": "Group 5 North League C",
-     "area": "Group 5 North",
-     "schools": [
-      {
-       "name": "West Orange",
-       "mascot": "Mountaineers",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 89,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Ridgewood",
-       "mascot": "Maroons",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 88,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Piscataway",
-       "mascot": "Chiefs",
-       "primaryColor": "#6F263D",
-       "secondaryColor": "#000000",
-       "prestige": 82,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Union High",
-       "mascot": "Farmers",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#FFD700",
-       "prestige": 81,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Linden",
-       "mascot": "Tigers",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFC72C",
-       "prestige": 74,
-       "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
       {
@@ -361,6 +146,264 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
+       "name": "North Bergen High School",
+       "shortName": "North Bergen",
+       "city": "North Bergen",
+       "mascot": "Bruins",
+       "prestige": 79,
+       "primaryColor": "#CC0000",
+       "secondaryColor": "#FFB612",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Passaic County Tech",
+       "shortName": "Passaic Tech",
+       "mascot": "Bulldogs",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#FFD700",
+       "prestige": 92,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "name": "Group 5 North League B",
+     "area": "Group 5 North",
+     "schools": [
+      {
+       "name": "Clifton",
+       "mascot": "Mustangs",
+       "primaryColor": "#FF6600",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 78,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Columbia High School",
+       "shortName": "Columbia",
+       "city": "Maplewood",
+       "mascot": "Cougars",
+       "prestige": 86,
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#000000",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Franklin High School",
+       "shortName": "Franklin",
+       "city": "Somerset",
+       "mascot": "Warriors",
+       "prestige": 79,
+       "primaryColor": "#0B1F4B",
+       "secondaryColor": "#FFB612",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Kearny High School",
+       "shortName": "Kearny",
+       "city": "Kearny",
+       "mascot": "Kardinals",
+       "prestige": 85,
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#000000",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Paterson Eastside",
+       "shortName": "Eastside",
+       "mascot": "Ghosts",
+       "primaryColor": "#8B0000",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 68,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Phillipsburg",
+       "mascot": "Stateliners",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#000000",
+       "prestige": 91,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Ramapo High School",
+       "shortName": "Ramapo",
+       "city": "Franklin Lakes",
+       "mascot": "Raiders",
+       "prestige": 74,
+       "primaryColor": "#14532D",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "name": "Group 5 North League C",
+     "area": "Group 5 North",
+     "schools": [
+      {
+       "name": "Bayonne",
+       "mascot": "Bees",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 67,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "John F. Kennedy High School",
+       "shortName": "JFK",
+       "city": "Paterson",
+       "mascot": "Knights",
+       "prestige": 78,
+       "primaryColor": "#000000",
+       "secondaryColor": "#C8102E",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Memorial High School",
+       "shortName": "Memorial",
+       "city": "West New York",
+       "mascot": "Tigers",
+       "prestige": 74,
+       "primaryColor": "#000000",
+       "secondaryColor": "#EA580C",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Montclair",
+       "mascot": "Mounties",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 84,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Union City High School",
+       "shortName": "Union City",
+       "city": "Union City",
+       "mascot": "Soaring Eagles",
+       "prestige": 89,
+       "primaryColor": "#0B1F4B",
+       "secondaryColor": "#FFB612",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Westfield",
+       "mascot": "Blue Devils",
+       "primaryColor": "#FF6600",
+       "secondaryColor": "#FFC72C",
+       "prestige": 80,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "William L. Dickinson High School",
+       "shortName": "WL Dickinson",
+       "city": "Jersey City",
+       "mascot": "Rams",
+       "prestige": 87,
+       "primaryColor": "#8F0018",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "THREE_THREE_FIVE"
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "name": "Group 5 North League D",
+     "area": "Group 5 North",
+     "schools": [
+      {
+       "name": "Bridgewater-Raritan",
+       "shortName": "Bridgewater",
+       "mascot": "Panthers",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#000000",
+       "prestige": 83,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "John P. Stevens High School",
+       "shortName": "JP Stevens",
+       "city": "Edison",
+       "mascot": "Hawks",
+       "prestige": 87,
+       "primaryColor": "#00693E",
+       "secondaryColor": "#CFB53B",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Linden",
+       "mascot": "Tigers",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#FFC72C",
+       "prestige": 74,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Morristown",
+       "mascot": "Colonials",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFD700",
+       "prestige": 77,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Passaic High",
+       "mascot": "Indians",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 55,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Union High",
+       "mascot": "Farmers",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFD700",
+       "prestige": 81,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "West Orange",
+       "mascot": "Mountaineers",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 89,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "name": "Group 5 North League E",
+     "area": "Group 5 North",
+     "schools": [
+      {
        "name": "Barringer",
        "mascot": "Blue Bears",
        "primaryColor": "#8B0000",
@@ -368,183 +411,74 @@
        "prestige": 48,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 6,
-     "name": "Group 5 Central",
-     "area": "Group 5 Central",
-     "schools": [
+      },
       {
-       "name": "Toms River North",
-       "shortName": "TR North",
-       "mascot": "Mariners",
+       "name": "Cliffside Park co-op w/Ridgefield Memorial",
+       "shortName": "Cliffside",
+       "city": "Cliffside Park",
+       "mascot": "Red Raiders",
+       "prestige": 83,
+       "primaryColor": "#222222",
+       "secondaryColor": "#CC0022",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Irvington High School",
+       "shortName": "Irvington",
+       "city": "Irvington",
+       "mascot": "Blue Knights",
+       "prestige": 88,
+       "primaryColor": "#1D4ED8",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "DROP_EIGHT"
+      },
+      {
+       "name": "Perth Amboy High School",
+       "shortName": "Perth Amboy",
+       "city": "Perth Amboy",
+       "mascot": "Panthers",
+       "prestige": 76,
        "primaryColor": "#C8102E",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Piscataway",
+       "mascot": "Chiefs",
+       "primaryColor": "#6F263D",
        "secondaryColor": "#000000",
-       "prestige": 94,
+       "prestige": 82,
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Kingsway",
-       "mascot": "Dragons",
-       "primaryColor": "#00843D",
+       "name": "Plainfield",
+       "mascot": "Cardinals",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#FFC72C",
+       "prestige": 76,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Ridgewood",
+       "mascot": "Maroons",
+       "primaryColor": "#4B0082",
        "secondaryColor": "#FFFFFF",
        "prestige": 88,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Hillsborough",
-       "mascot": "Raiders",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#FFC72C",
-       "prestige": 87,
-       "offenseScheme": "SPREAD",
+       "offenseScheme": "TRIPLE_OPTION",
        "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Southern Regional",
-       "shortName": "Southern",
-       "mascot": "Rams",
-       "primaryColor": "#6F263D",
-       "secondaryColor": "#FFD700",
-       "prestige": 84,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Hunterdon Central",
-       "shortName": "Hunterdon C.",
-       "mascot": "Red Devils",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 83,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Sayreville",
-       "mascot": "Bombers",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#B3A369",
-       "prestige": 80,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Egg Harbor Township",
-       "shortName": "Egg Harbor",
-       "mascot": "Eagles",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFC72C",
-       "prestige": 79,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Williamstown",
-       "mascot": "Braves",
-       "primaryColor": "#000000",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 76,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Freehold Township",
-       "shortName": "Freehold Twp",
-       "mascot": "Patriots",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#B3A369",
-       "prestige": 75,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "South Brunswick",
-       "shortName": "S. Brunswick",
-       "mascot": "Vikings",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#000000",
-       "prestige": 72,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Vineland",
-       "mascot": "Fighting Clan",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#FFC72C",
-       "prestige": 71,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Trenton Central",
-       "shortName": "Trenton",
-       "mascot": "Tornadoes",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#FFD700",
-       "prestige": 62,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
       }
      ]
     },
     {
      "number": 7,
-     "name": "Group 5 South",
+     "name": "Group 5 Central",
      "area": "Group 5 South",
      "schools": [
-      {
-       "name": "Washington Township",
-       "shortName": "Wash. Twp",
-       "mascot": "Minutemen",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 92,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Cherokee",
-       "mascot": "Chiefs",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#B3A369",
-       "prestige": 89,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Rancocas Valley",
-       "shortName": "Rancocas V.",
-       "mascot": "Red Devils",
-       "primaryColor": "#003087",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 86,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Manalapan",
-       "mascot": "Braves",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 85,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Lenape",
-       "mascot": "Indians",
-       "primaryColor": "#000000",
-       "secondaryColor": "#FFC72C",
-       "prestige": 82,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
       {
        "name": "Atlantic County Tech",
        "shortName": "Atl. Tech",
@@ -552,43 +486,6 @@
        "primaryColor": "#1C3F94",
        "secondaryColor": "#FFD700",
        "prestige": 81,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Edison",
-       "mascot": "Eagles",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#B3A369",
-       "prestige": 78,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Eastern",
-       "mascot": "Vikings",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#000000",
-       "prestige": 77,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Old Bridge",
-       "mascot": "Knights",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFD700",
-       "prestige": 74,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Cherry Hill East",
-       "shortName": "CH East",
-       "mascot": "Cougars",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#FFD700",
-       "prestige": 73,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -603,6 +500,167 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
+       "name": "Eastern",
+       "mascot": "Vikings",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#000000",
+       "prestige": 77,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Edison",
+       "mascot": "Eagles",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#B3A369",
+       "prestige": 78,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Hillsborough",
+       "mascot": "Raiders",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFC72C",
+       "prestige": 87,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Kingsway",
+       "mascot": "Dragons",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 88,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Manalapan",
+       "mascot": "Braves",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 85,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Monroe Township High School",
+       "shortName": "Monroe Twp",
+       "city": "Monroe",
+       "mascot": "Falcons",
+       "prestige": 74,
+       "primaryColor": "#6B21A8",
+       "secondaryColor": "#FFB612",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "New Brunswick High School",
+       "shortName": "N. Brunswick",
+       "city": "New Brunswick",
+       "mascot": "Zebras",
+       "prestige": 81,
+       "primaryColor": "#0F2A6B",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Old Bridge",
+       "mascot": "Knights",
+       "primaryColor": "#006747",
+       "secondaryColor": "#FFD700",
+       "prestige": 74,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Southern Regional",
+       "shortName": "Southern",
+       "mascot": "Rams",
+       "primaryColor": "#6F263D",
+       "secondaryColor": "#FFD700",
+       "prestige": 84,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Toms River North",
+       "shortName": "TR North",
+       "mascot": "Mariners",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#000000",
+       "prestige": 94,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Vineland",
+       "mascot": "Fighting Clan",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#FFC72C",
+       "prestige": 71,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "name": "Group 5 South",
+     "area": "Group 5 South",
+     "schools": [
+      {
+       "name": "Cherokee",
+       "mascot": "Chiefs",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#B3A369",
+       "prestige": 89,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Cherry Hill East",
+       "shortName": "CH East",
+       "mascot": "Cougars",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#FFD700",
+       "prestige": 73,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Egg Harbor Township",
+       "shortName": "Egg Harbor",
+       "mascot": "Eagles",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#FFC72C",
+       "prestige": 79,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Freehold Township",
+       "shortName": "Freehold Twp",
+       "mascot": "Patriots",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#B3A369",
+       "prestige": 75,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Hunterdon Central",
+       "shortName": "Hunterdon C.",
+       "mascot": "Red Devils",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 83,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
        "name": "Jackson Memorial",
        "shortName": "Jackson Mem.",
        "mascot": "Jaguars",
@@ -611,6 +669,84 @@
        "prestige": 69,
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Lenape",
+       "mascot": "Indians",
+       "primaryColor": "#000000",
+       "secondaryColor": "#FFC72C",
+       "prestige": 82,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Rancocas Valley",
+       "shortName": "Rancocas V.",
+       "mascot": "Red Devils",
+       "primaryColor": "#003087",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 86,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Sayreville",
+       "mascot": "Bombers",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#B3A369",
+       "prestige": 80,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "South Brunswick",
+       "shortName": "S. Brunswick",
+       "mascot": "Vikings",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#000000",
+       "prestige": 72,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Trenton Central",
+       "shortName": "Trenton",
+       "mascot": "Tornadoes",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#FFD700",
+       "prestige": 62,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Washington Township",
+       "shortName": "Wash. Twp",
+       "mascot": "Minutemen",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 92,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "West Windsor-Plainsboro High School Co-Op",
+       "shortName": "West",
+       "city": "",
+       "mascot": "",
+       "prestige": 87,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Williamstown",
+       "mascot": "Braves",
+       "primaryColor": "#000000",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 76,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     }

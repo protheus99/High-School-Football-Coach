@@ -1,0 +1,80 @@
+{
+  "state": "Pennsylvania",
+  "classification": "6A",
+  "districtId": "pennsylvania_district-3-league-a-south-central-pa-harrisburg-lancaster-york",
+  "districtName": "District 3 League A (South Central PA (Harrisburg, Lancaster & York))",
+  "schools": [
+    {
+      "name": "Bishop McDevitt High School",
+      "mascot": "Crusaders",
+      "prestige": 97,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "DROP_EIGHT"
+    },
+    {
+      "name": "Carlisle",
+      "mascot": "Thundering Herd",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#FFD700",
+      "prestige": 75,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Central Dauphin East",
+      "mascot": "Panthers",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#B3A369",
+      "prestige": 79,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Mechanicsburg Area Senior High School",
+      "mascot": "Wildcats",
+      "prestige": 86,
+      "primaryColor": "#6B1F2A",
+      "secondaryColor": "#C0C0C0",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "DROP_EIGHT"
+    },
+    {
+      "name": "Muhlenberg High School",
+      "mascot": "Muhls",
+      "prestige": 79,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Reading High",
+      "mascot": "Red Knights",
+      "primaryColor": "#006747",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 62,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Waynesboro Area High School",
+      "mascot": "Indians",
+      "prestige": 74,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Wilson (West Lawn)",
+      "mascot": "Bulldogs",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#000000",
+      "prestige": 85,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    }
+  ]
+}

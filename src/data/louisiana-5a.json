@@ -12,23 +12,31 @@
      "area": "Shreveport-Bossier Metro & Northwest LA",
      "schools": [
       {
-       "name": "Evangel Christian",
-       "shortName": "Evangel",
-       "mascot": "Eagles",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#FFC72C",
-       "prestige": 95,
+       "name": "Airline",
+       "mascot": "Vikings",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#B3A369",
+       "prestige": 87,
        "offenseScheme": "AIR_RAID",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Parkway",
-       "mascot": "Panthers",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#000000",
-       "prestige": 91,
+       "name": "Benton",
+       "mascot": "Tigers",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#FFD700",
+       "prestige": 77,
        "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "C.E. Byrd",
+       "mascot": "Yellow Jackets",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#FFD700",
+       "prestige": 85,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Captain Shreve",
@@ -41,41 +49,14 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Airline",
-       "mascot": "Vikings",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#B3A369",
-       "prestige": 87,
+       "name": "Evangel Christian",
+       "shortName": "Evangel",
+       "mascot": "Eagles",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#FFC72C",
+       "prestige": 95,
        "offenseScheme": "AIR_RAID",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "C.E. Byrd",
-       "mascot": "Yellow Jackets",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#FFD700",
-       "prestige": 85,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Natchitoches Central",
-       "shortName": "Natchitoches",
-       "mascot": "Chiefs",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 79,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Benton",
-       "mascot": "Tigers",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFD700",
-       "prestige": 77,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
       },
       {
        "name": "Haughton",
@@ -94,6 +75,25 @@
        "prestige": 71,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Natchitoches Central",
+       "shortName": "Natchitoches",
+       "mascot": "Chiefs",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 79,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Parkway",
+       "mascot": "Panthers",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#000000",
+       "prestige": 91,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     },
@@ -103,15 +103,6 @@
      "area": "North Central LA & Monroe Metro",
      "schools": [
       {
-       "name": "Ruston",
-       "mascot": "Bearcats",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 98,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
        "name": "Alexandria Senior High (ASH)",
        "shortName": "ASH",
        "mascot": "Trojans",
@@ -120,24 +111,6 @@
        "prestige": 93,
        "offenseScheme": "AIR_RAID",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Neville",
-       "mascot": "Tigers",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#B3A369",
-       "prestige": 92,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "West Monroe",
-       "mascot": "Rebels",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFD700",
-       "prestige": 90,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Ouachita Parish",
@@ -150,6 +123,16 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
+       "name": "Peabody",
+       "city": "Alexandria",
+       "mascot": "Warhorses",
+       "prestige": 75,
+       "primaryColor": "#00824B",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
        "name": "Pineville",
        "mascot": "Rebels",
        "primaryColor": "#003087",
@@ -157,6 +140,24 @@
        "prestige": 65,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Ruston",
+       "mascot": "Bearcats",
+       "primaryColor": "#8B0000",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 98,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "West Monroe",
+       "mascot": "Rebels",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFD700",
+       "prestige": 90,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
       }
      ]
     },
@@ -175,33 +176,6 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Southside",
-       "mascot": "Sharks",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#B3A369",
-       "prestige": 91,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Carencro",
-       "mascot": "Golden Bears",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFC72C",
-       "prestige": 86,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Sam Houston",
-       "mascot": "Broncos",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 84,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
        "name": "Barbe",
        "mascot": "Buccaneers",
        "primaryColor": "#00843D",
@@ -211,12 +185,13 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Sulphur",
-       "mascot": "Golden Tornadoes",
-       "primaryColor": "#003087",
+       "name": "Lafayette High",
+       "shortName": "Lafayette",
+       "mascot": "Mighty Lions",
+       "primaryColor": "#1C3F94",
        "secondaryColor": "#C0C0C0",
-       "prestige": 77,
-       "offenseScheme": "POWER_I",
+       "prestige": 72,
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
       {
@@ -229,13 +204,41 @@
        "defenseScheme": "FOUR_FOUR"
       },
       {
-       "name": "Lafayette High",
-       "shortName": "Lafayette",
-       "mascot": "Mighty Lions",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 72,
+       "name": "Sam Houston",
+       "mascot": "Broncos",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 84,
        "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Southside",
+       "mascot": "Sharks",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#B3A369",
+       "prestige": 91,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "St. Thomas More",
+       "shortName": "ST More",
+       "city": "Lafayette",
+       "mascot": "Cougars",
+       "prestige": 97,
+       "primaryColor": "#0B1F4B",
+       "secondaryColor": "#C5B358",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "DROP_EIGHT"
+      },
+      {
+       "name": "Sulphur",
+       "mascot": "Golden Tornadoes",
+       "primaryColor": "#003087",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 77,
+       "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       }
      ]
@@ -256,15 +259,6 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Zachary",
-       "mascot": "Broncos",
-       "primaryColor": "#000000",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 95,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
        "name": "Central-Baton Rouge",
        "shortName": "Central-BR",
        "mascot": "Wildcats",
@@ -273,6 +267,16 @@
        "prestige": 90,
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Liberty Magnet",
+       "shortName": "Liberty",
+       "mascot": "Patriots",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFC72C",
+       "prestige": 68,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Woodlawn-Baton Rouge",
@@ -285,24 +289,13 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Scotlandville",
-       "shortName": "Scotlandvl.",
-       "mascot": "Hornets",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#000000",
-       "prestige": 76,
+       "name": "Zachary",
+       "mascot": "Broncos",
+       "primaryColor": "#000000",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 95,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Liberty Magnet",
-       "shortName": "Liberty",
-       "mascot": "Patriots",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFC72C",
-       "prestige": 68,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
       }
      ]
     },
@@ -312,12 +305,50 @@
      "area": "Ascension & Livingston Parishes",
      "schools": [
       {
+       "name": "Denham Springs",
+       "shortName": "Denham Spr.",
+       "mascot": "Yellow Jackets",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 80,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
        "name": "Dutchtown",
        "mascot": "Griffins",
        "primaryColor": "#006747",
        "secondaryColor": "#C0C0C0",
        "prestige": 91,
        "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "East Ascension",
+       "shortName": "E. Ascension",
+       "mascot": "Spartans",
+       "primaryColor": "#006747",
+       "secondaryColor": "#B3A369",
+       "prestige": 82,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Live Oak",
+       "mascot": "Eagles",
+       "primaryColor": "#8B0000",
+       "secondaryColor": "#B3A369",
+       "prestige": 75,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Prairieville",
+       "mascot": "Caneheads",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#000000",
+       "prestige": 60,
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
       {
@@ -337,44 +368,6 @@
        "prestige": 83,
        "offenseScheme": "AIR_RAID",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "East Ascension",
-       "shortName": "E. Ascension",
-       "mascot": "Spartans",
-       "primaryColor": "#006747",
-       "secondaryColor": "#B3A369",
-       "prestige": 82,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Denham Springs",
-       "shortName": "Denham Spr.",
-       "mascot": "Yellow Jackets",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 80,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Live Oak",
-       "mascot": "Eagles",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#B3A369",
-       "prestige": 75,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Prairieville",
-       "mascot": "Caneheads",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#000000",
-       "prestige": 60,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
       }
      ]
     },
@@ -383,24 +376,6 @@
      "name": "District 6-5A",
      "area": "Northshore / St. Tammany & Tangipahoa",
      "schools": [
-      {
-       "name": "Mandeville",
-       "mascot": "Skippers",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 89,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "St. Paul's",
-       "mascot": "Wolves",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#FFD700",
-       "prestige": 88,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
       {
        "name": "Covington",
        "mascot": "Lions",
@@ -411,12 +386,13 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Ponchatoula",
-       "mascot": "Green Wave",
+       "name": "Fontainebleau",
+       "shortName": "Fontainebl.",
+       "mascot": "Bulldogs",
        "primaryColor": "#7C2529",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 82,
-       "offenseScheme": "SPREAD",
+       "secondaryColor": "#FFD700",
+       "prestige": 77,
+       "offenseScheme": "AIR_RAID",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
@@ -427,29 +403,13 @@
        "prestige": 75,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 7,
-     "name": "District 7-5A",
-     "area": "Slidell & St. Bernard Parish",
-     "schools": [
-      {
-       "name": "Chalmette",
-       "mascot": "Owls",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 84,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Slidell",
-       "mascot": "Tigers",
-       "primaryColor": "#002D62",
+       "name": "Mandeville",
+       "mascot": "Skippers",
+       "primaryColor": "#006747",
        "secondaryColor": "#FFFFFF",
-       "prestige": 83,
+       "prestige": 89,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -463,31 +423,49 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Fontainebleau",
-       "shortName": "Fontainebl.",
-       "mascot": "Bulldogs",
+       "name": "Ponchatoula",
+       "mascot": "Green Wave",
        "primaryColor": "#7C2529",
-       "secondaryColor": "#FFD700",
-       "prestige": 77,
-       "offenseScheme": "AIR_RAID",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 82,
+       "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Salmen",
-       "mascot": "Spartans",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#FFC72C",
-       "prestige": 74,
+       "name": "Slidell",
+       "mascot": "Tigers",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 83,
        "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "St. Paul's",
+       "mascot": "Wolves",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#FFD700",
+       "prestige": 88,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     },
     {
-     "number": 8,
-     "name": "District 8-5A",
+     "number": 7,
+     "name": "District 7-5A",
      "area": "River Parishes & Bayou Region",
      "schools": [
+      {
+       "name": "Central Lafourche",
+       "shortName": "Central Laf.",
+       "mascot": "Trojans",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#000000",
+       "prestige": 74,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
       {
        "name": "Destrehan",
        "mascot": "Wildcats",
@@ -496,15 +474,6 @@
        "prestige": 96,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Hahnville",
-       "mascot": "Tigers",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#FFD700",
-       "prestige": 90,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
       },
       {
        "name": "East St. John",
@@ -517,13 +486,23 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Thibodaux",
+       "name": "H.L. Bourgeois",
+       "shortName": "Bourgeois",
+       "mascot": "Braves",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#FFC72C",
+       "prestige": 66,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Hahnville",
        "mascot": "Tigers",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 83,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
+       "primaryColor": "#00205B",
+       "secondaryColor": "#FFD700",
+       "prestige": 90,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
       },
       {
        "name": "Terrebonne",
@@ -535,79 +514,75 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Central Lafourche",
-       "shortName": "Central Laf.",
-       "mascot": "Trojans",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#000000",
-       "prestige": 74,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "H.L. Bourgeois",
-       "shortName": "Bourgeois",
-       "mascot": "Braves",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#FFC72C",
-       "prestige": 66,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
+       "name": "Thibodaux",
+       "mascot": "Tigers",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 83,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     },
     {
-     "number": 9,
-     "name": "District 9-5A",
-     "area": "The Historic New Orleans Catholic League",
+     "number": 8,
+     "name": "District 8-5A",
+     "area": "Jefferson Parish Westbank & Eastbank",
      "schools": [
       {
-       "name": "Edna Karr",
-       "mascot": "Cougars",
+       "name": "Benjamin Franklin",
+       "shortName": "Ben Franklin",
+       "mascot": "Falcons",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#B3A369",
+       "prestige": 50,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Bonnabel",
+       "mascot": "Bruins",
        "primaryColor": "#003087",
-       "secondaryColor": "#FFC72C",
-       "prestige": 99,
+       "secondaryColor": "#000000",
+       "prestige": 74,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "East Jefferson",
+       "shortName": "E. Jefferson",
+       "mascot": "Warriors",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#B3A369",
+       "prestige": 77,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "John Ehret",
+       "mascot": "Patriots",
+       "primaryColor": "#000000",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 86,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "St. Augustine",
-       "shortName": "St. Aug.",
-       "mascot": "Purple Knights",
-       "primaryColor": "#6F263D",
-       "secondaryColor": "#000000",
-       "prestige": 96,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Archbishop Rummel",
-       "shortName": "Rummel",
-       "mascot": "Raiders",
+       "name": "L.W. Higgins",
+       "mascot": "Hurricanes",
        "primaryColor": "#FF6600",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 68,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Riverdale",
+       "mascot": "Scottish Rebels",
+       "primaryColor": "#4B0082",
        "secondaryColor": "#FFFFFF",
-       "prestige": 93,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "John Curtis Christian",
-       "shortName": "John Curtis",
-       "mascot": "Patriots",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#FFD700",
-       "prestige": 92,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Brother Martin",
-       "shortName": "Bro. Martin",
-       "mascot": "Crusaders",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#B3A369",
-       "prestige": 90,
-       "offenseScheme": "POWER_I",
+       "prestige": 72,
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
       {
@@ -621,11 +596,57 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Jesuit",
-       "mascot": "Blue Jays",
-       "primaryColor": "#BA0C2F",
+       "name": "West Jefferson",
+       "shortName": "W. Jefferson",
+       "mascot": "Buccaneers",
+       "primaryColor": "#4B0082",
        "secondaryColor": "#B3A369",
-       "prestige": 87,
+       "prestige": 79,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "name": "District 9-5A",
+     "area": "The Historic New Orleans Catholic League",
+     "schools": [
+      {
+       "name": "Archbishop Rummel",
+       "shortName": "Rummel",
+       "mascot": "Raiders",
+       "primaryColor": "#FF6600",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 93,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Brother Martin",
+       "shortName": "Bro. Martin",
+       "mascot": "Crusaders",
+       "primaryColor": "#8B0000",
+       "secondaryColor": "#B3A369",
+       "prestige": 90,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Chalmette",
+       "mascot": "Owls",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 84,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Edna Karr",
+       "mascot": "Cougars",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFC72C",
+       "prestige": 99,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -637,79 +658,35 @@
        "prestige": 85,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
-      }
-     ]
-    },
-    {
-     "number": 10,
-     "name": "District 10-5A",
-     "area": "Jefferson Parish Westbank & Eastbank",
-     "schools": [
-      {
-       "name": "John Ehret",
-       "mascot": "Patriots",
-       "primaryColor": "#000000",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 86,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "West Jefferson",
-       "shortName": "W. Jefferson",
-       "mascot": "Buccaneers",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#B3A369",
-       "prestige": 79,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "East Jefferson",
-       "shortName": "E. Jefferson",
-       "mascot": "Warriors",
+       "name": "Jesuit",
+       "mascot": "Blue Jays",
        "primaryColor": "#BA0C2F",
        "secondaryColor": "#B3A369",
-       "prestige": 77,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Bonnabel",
-       "mascot": "Bruins",
-       "primaryColor": "#003087",
-       "secondaryColor": "#000000",
-       "prestige": 74,
+       "prestige": 87,
        "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
+       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Riverdale",
-       "mascot": "Scottish Rebels",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 72,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "L.W. Higgins",
-       "mascot": "Hurricanes",
-       "primaryColor": "#FF6600",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 68,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Benjamin Franklin",
-       "shortName": "Ben Franklin",
-       "mascot": "Falcons",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#B3A369",
-       "prestige": 50,
+       "name": "John Curtis Christian",
+       "shortName": "John Curtis",
+       "mascot": "Patriots",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#FFD700",
+       "prestige": 92,
        "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "St. Augustine",
+       "shortName": "St. Aug.",
+       "mascot": "Purple Knights",
+       "primaryColor": "#6F263D",
+       "secondaryColor": "#000000",
+       "prestige": 96,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     }

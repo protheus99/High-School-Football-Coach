@@ -1,0 +1,71 @@
+{
+  "state": "New Jersey",
+  "classification": "Group 5",
+  "districtId": "new-jersey_group-5-north-league-a-group-5-north",
+  "districtName": "Group 5 North League A (Group 5 North)",
+  "schools": [
+    {
+      "name": "Bergen County Technical High School",
+      "mascot": "Knights",
+      "prestige": 78,
+      "primaryColor": "#000000",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Bloomfield",
+      "mascot": "Bengals",
+      "primaryColor": "#BA0C2F",
+      "secondaryColor": "#FFD700",
+      "prestige": 70,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "East Orange Campus",
+      "mascot": "Jaguars",
+      "primaryColor": "#00205B",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 86,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Elizabeth",
+      "mascot": "Minutemen",
+      "primaryColor": "#006747",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 85,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Livingston",
+      "mascot": "Lancers",
+      "primaryColor": "#BA0C2F",
+      "secondaryColor": "#B3A369",
+      "prestige": 73,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "North Bergen High School",
+      "mascot": "Bruins",
+      "prestige": 79,
+      "primaryColor": "#CC0000",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Passaic County Tech",
+      "mascot": "Bulldogs",
+      "primaryColor": "#7C2529",
+      "secondaryColor": "#FFD700",
+      "prestige": 92,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    }
+  ]
+}

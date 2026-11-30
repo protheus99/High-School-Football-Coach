@@ -1,6 +1,6 @@
 {
   "state": "Louisiana",
-  "classification": "6A",
+  "classification": "5A",
   "districtId": "louisiana_district-3-5a-lafayette-metro-southwest-coast-lake-charles",
   "districtName": "District 3-5A (Lafayette Metro & Southwest Coast / Lake Charles)",
   "schools": [
@@ -14,33 +14,6 @@
       "defenseScheme": "FOUR_THREE"
     },
     {
-      "name": "Southside",
-      "mascot": "Sharks",
-      "primaryColor": "#BA0C2F",
-      "secondaryColor": "#B3A369",
-      "prestige": 91,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "Carencro",
-      "mascot": "Golden Bears",
-      "primaryColor": "#003087",
-      "secondaryColor": "#FFC72C",
-      "prestige": 86,
-      "offenseScheme": "POWER_I",
-      "defenseScheme": "FOUR_FOUR"
-    },
-    {
-      "name": "Sam Houston",
-      "mascot": "Broncos",
-      "primaryColor": "#00843D",
-      "secondaryColor": "#FFFFFF",
-      "prestige": 84,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
       "name": "Barbe",
       "mascot": "Buccaneers",
       "primaryColor": "#00843D",
@@ -50,12 +23,12 @@
       "defenseScheme": "THREE_THREE_FIVE"
     },
     {
-      "name": "Sulphur",
-      "mascot": "Golden Tornadoes",
-      "primaryColor": "#003087",
+      "name": "Lafayette High",
+      "mascot": "Mighty Lions",
+      "primaryColor": "#1C3F94",
       "secondaryColor": "#C0C0C0",
-      "prestige": 77,
-      "offenseScheme": "POWER_I",
+      "prestige": 72,
+      "offenseScheme": "SPREAD",
       "defenseScheme": "FOUR_THREE"
     },
     {
@@ -68,12 +41,39 @@
       "defenseScheme": "FOUR_FOUR"
     },
     {
-      "name": "Lafayette High",
-      "mascot": "Mighty Lions",
-      "primaryColor": "#1C3F94",
-      "secondaryColor": "#C0C0C0",
-      "prestige": 72,
+      "name": "Sam Houston",
+      "mascot": "Broncos",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 84,
       "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Southside",
+      "mascot": "Sharks",
+      "primaryColor": "#BA0C2F",
+      "secondaryColor": "#B3A369",
+      "prestige": 91,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "St. Thomas More",
+      "mascot": "Cougars",
+      "prestige": 97,
+      "primaryColor": "#0B1F4B",
+      "secondaryColor": "#C5B358",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "DROP_EIGHT"
+    },
+    {
+      "name": "Sulphur",
+      "mascot": "Golden Tornadoes",
+      "primaryColor": "#003087",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 77,
+      "offenseScheme": "POWER_I",
       "defenseScheme": "FOUR_THREE"
     }
   ]

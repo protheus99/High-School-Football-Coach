@@ -49,7 +49,7 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/texas/cypress-lakes/` | Can you help Cypress Lakes High School win state? | school | yes | yes |
 | `/texas/cypress-lakes/start/` | Welcome to Cypress Lakes High School, Coach | start | no | no |
 
-## School pages by state (5 of 904 built)
+## School pages by state (5 of 947 built)
 
 Every school in the game already has its address: `/<state>/<school>/`, in lowercase with hyphens
 ("St. Peter's Prep" → `st-peter-s-prep`). A page goes live, and into its state's sitemap, once
@@ -61,11 +61,11 @@ Every school in the game already has its address: `/<state>/<school>/`, in lower
 | California | 1 | 86 | `/sitemaps/california.xml` |
 | Florida | 1 | 93 | `/sitemaps/florida.xml` |
 | Georgia | 1 | 52 | `/sitemaps/georgia.xml` |
-| Louisiana | 0 | 68 | none yet |
+| Louisiana | 0 | 66 | none yet |
 | Maryland | 0 | 32 | none yet |
-| New Jersey | 0 | 59 | none yet |
+| New Jersey | 0 | 70 | none yet |
 | North Carolina | 0 | 36 | none yet |
-| Ohio | 0 | 70 | none yet |
-| Pennsylvania | 0 | 74 | none yet |
+| Ohio | 0 | 81 | none yet |
+| Pennsylvania | 0 | 97 | none yet |
 | Tennessee | 0 | 51 | none yet |
 | Texas | 1 | 249 | `/sitemaps/texas.xml` |

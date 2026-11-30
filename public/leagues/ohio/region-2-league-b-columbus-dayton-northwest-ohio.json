@@ -1,0 +1,71 @@
+{
+  "state": "Ohio",
+  "classification": "Division I",
+  "districtId": "ohio_region-2-league-b-columbus-dayton-northwest-ohio",
+  "districtName": "Region 2 League B (Columbus, Dayton & Northwest Ohio)",
+  "schools": [
+    {
+      "name": "Beavercreek",
+      "mascot": "Beavers",
+      "primaryColor": "#4B0082",
+      "secondaryColor": "#FFC72C",
+      "prestige": 75,
+      "offenseScheme": "TRIPLE_OPTION",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Central Crossing",
+      "mascot": "Comets",
+      "prestige": 68,
+      "primaryColor": "#475569",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Dublin Coffman",
+      "mascot": "Shamrocks",
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 78,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Huber Heights Wayne",
+      "mascot": "Warriors",
+      "primaryColor": "#003087",
+      "secondaryColor": "#FFD700",
+      "prestige": 91,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Northmont",
+      "mascot": "Thunderbolts",
+      "prestige": 82,
+      "primaryColor": "#475569",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Perrysburg",
+      "mascot": "Yellow Jackets",
+      "primaryColor": "#006747",
+      "secondaryColor": "#FFC72C",
+      "prestige": 86,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "St John's Jesuit",
+      "mascot": "Titans",
+      "prestige": 81,
+      "primaryColor": "#475569",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    }
+  ]
+}

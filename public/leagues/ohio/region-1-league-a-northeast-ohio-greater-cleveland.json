@@ -1,0 +1,71 @@
+{
+  "state": "Ohio",
+  "classification": "Division I",
+  "districtId": "ohio_region-1-league-a-northeast-ohio-greater-cleveland",
+  "districtName": "Region 1 League A (Northeast Ohio & Greater Cleveland)",
+  "schools": [
+    {
+      "name": "Brunswick",
+      "mascot": "Blue Devils",
+      "primaryColor": "#4F2683",
+      "secondaryColor": "#000000",
+      "prestige": 78,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Cleveland St. Ignatius",
+      "mascot": "Wildcats",
+      "primaryColor": "#8B0000",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 89,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Elyria",
+      "mascot": "Pioneers",
+      "prestige": 66,
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Euclid",
+      "mascot": "Panthers",
+      "prestige": 78,
+      "primaryColor": "#0B1F4B",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Hudson",
+      "mascot": "Explorers",
+      "prestige": 90,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Lakewood St. Edward",
+      "mascot": "Eagles",
+      "primaryColor": "#7C2529",
+      "secondaryColor": "#000000",
+      "prestige": 98,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Lorain High",
+      "mascot": "Titans",
+      "primaryColor": "#FF6600",
+      "secondaryColor": "#000000",
+      "prestige": 71,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    }
+  ]
+}

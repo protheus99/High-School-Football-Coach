@@ -9,37 +9,8 @@
     {
      "number": 1,
      "name": "Region 1 League A",
-     "area": "Northeast Ohio, Greater Cleveland & Northwest Coast",
+     "area": "Northeast Ohio & Greater Cleveland",
      "schools": [
-      {
-       "name": "Lakewood St. Edward",
-       "shortName": "St. Edward",
-       "mascot": "Eagles",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#000000",
-       "prestige": 98,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Toledo Whitmer",
-       "shortName": "Whitmer",
-       "mascot": "Panthers",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 87,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Perrysburg",
-       "mascot": "Yellow Jackets",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFC72C",
-       "prestige": 86,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
       {
        "name": "Brunswick",
        "mascot": "Blue Devils",
@@ -47,42 +18,6 @@
        "secondaryColor": "#000000",
        "prestige": 78,
        "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Medina",
-       "mascot": "Battling Bees",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFD700",
-       "prestige": 77,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Parma Normandy",
-       "shortName": "Normandy",
-       "mascot": "Invaders",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFC72C",
-       "prestige": 48,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 2,
-     "name": "Region 1 League B",
-     "area": "Northeast Ohio, Greater Cleveland & Northwest Coast",
-     "schools": [
-      {
-       "name": "Archbishop Hoban",
-       "shortName": "Hoban",
-       "mascot": "Knights",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFC72C",
-       "prestige": 95,
-       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
       {
@@ -96,97 +31,43 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Cleveland Heights",
-       "shortName": "Cleve. Hts",
-       "mascot": "Tigers",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#B3A369",
-       "prestige": 84,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Berea-Midpark",
-       "shortName": "Berea-MP",
-       "mascot": "Titans",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFD700",
-       "prestige": 80,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Solon",
-       "mascot": "Comets",
-       "primaryColor": "#000000",
-       "secondaryColor": "#B3A369",
-       "prestige": 75,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Cleveland John Marshall",
-       "shortName": "J. Marshall",
-       "mascot": "Lawyers",
+       "name": "Elyria",
+       "city": "Elyria",
+       "mascot": "Pioneers",
+       "prestige": 66,
        "primaryColor": "#C8102E",
-       "secondaryColor": "#B3A369",
-       "prestige": 54,
-       "offenseScheme": "TRIPLE_OPTION",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_FOUR"
-      }
-     ]
-    },
-    {
-     "number": 3,
-     "name": "Region 1 League C",
-     "area": "Northeast Ohio, Greater Cleveland & Northwest Coast",
-     "schools": [
-      {
-       "name": "Mentor",
-       "mascot": "Cardinals",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 94,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Canton McKinley",
-       "shortName": "McKinley",
-       "mascot": "Bulldogs",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFC72C",
-       "prestige": 91,
+       "name": "Euclid",
+       "city": "Euclid",
+       "mascot": "Panthers",
+       "prestige": 78,
+       "primaryColor": "#0B1F4B",
+       "secondaryColor": "#FFB612",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Hudson",
+       "city": "Hudson",
+       "mascot": "Explorers",
+       "prestige": 90,
+       "primaryColor": "#1D4ED8",
+       "secondaryColor": "#FFFFFF",
        "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Massillon Jackson",
-       "shortName": "Jackson",
-       "mascot": "Polar Bears",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#FFD700",
-       "prestige": 82,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Strongsville",
-       "mascot": "Mustangs",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#FFC72C",
-       "prestige": 81,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Canton GlenOak",
-       "shortName": "GlenOak",
-       "mascot": "Golden Eagles",
-       "primaryColor": "#1C3F94",
+       "name": "Lakewood St. Edward",
+       "shortName": "St. Edward",
+       "mascot": "Eagles",
+       "primaryColor": "#7C2529",
        "secondaryColor": "#000000",
-       "prestige": 74,
-       "offenseScheme": "SPREAD",
+       "prestige": 98,
+       "offenseScheme": "POWER_I",
        "defenseScheme": "FOUR_THREE"
       },
       {
@@ -201,25 +82,168 @@
      ]
     },
     {
-     "number": 4,
-     "name": "Region 2 League A",
-     "area": "Northwest Ohio, Dayton Metro & Columbus West",
+     "number": 2,
+     "name": "Region 1 League B",
+     "area": "Northeast Ohio & Greater Cleveland",
      "schools": [
       {
-       "name": "Springfield",
-       "mascot": "Wildcats",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 94,
+       "name": "Archbishop Hoban",
+       "shortName": "Hoban",
+       "mascot": "Knights",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFC72C",
+       "prestige": 95,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Berea-Midpark",
+       "shortName": "Berea-MP",
+       "mascot": "Titans",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFD700",
+       "prestige": 80,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Canton McKinley",
+       "shortName": "McKinley",
+       "mascot": "Bulldogs",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#FFC72C",
+       "prestige": 91,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Cleveland Heights",
+       "shortName": "Cleve. Hts",
+       "mascot": "Tigers",
+       "primaryColor": "#00843D",
+       "secondaryColor": "#B3A369",
+       "prestige": 84,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Middletown",
-       "mascot": "Middies",
+       "name": "Cleveland John Marshall",
+       "shortName": "J. Marshall",
+       "mascot": "Lawyers",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#B3A369",
+       "prestige": 54,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Medina",
+       "mascot": "Battling Bees",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFD700",
+       "prestige": 77,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Stow-Munroe Falls",
+       "shortName": "Stow-Munroe",
+       "city": "Stow",
+       "mascot": "Bulldogs",
+       "prestige": 73,
+       "primaryColor": "#6B1F2A",
+       "secondaryColor": "#FFB612",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "name": "Region 1 League C",
+     "area": "Northeast Ohio & Greater Cleveland",
+     "schools": [
+      {
+       "name": "Austintown-Fitch",
+       "shortName": "Austintown-F",
+       "city": "Austintown",
+       "mascot": "Falcons",
+       "prestige": 91,
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "DROP_EIGHT"
+      },
+      {
+       "name": "Canton GlenOak",
+       "shortName": "GlenOak",
+       "mascot": "Golden Eagles",
        "primaryColor": "#1C3F94",
+       "secondaryColor": "#000000",
+       "prestige": 74,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Massillon Jackson",
+       "shortName": "Jackson",
+       "mascot": "Polar Bears",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFD700",
+       "prestige": 82,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Mentor",
+       "mascot": "Cardinals",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 94,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Solon",
+       "mascot": "Comets",
+       "primaryColor": "#000000",
+       "secondaryColor": "#B3A369",
+       "prestige": 75,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Strongsville",
+       "mascot": "Mustangs",
+       "primaryColor": "#8B0000",
        "secondaryColor": "#FFC72C",
-       "prestige": 85,
+       "prestige": 81,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "name": "Region 2 League A",
+     "area": "Columbus, Dayton & Northwest Ohio",
+     "schools": [
+      {
+       "name": "Galloway Westland",
+       "shortName": "Westland",
+       "mascot": "Cougars",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#B3A369",
+       "prestige": 74,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Grove City",
+       "mascot": "Greyhounds",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#FFC72C",
+       "prestige": 83,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -234,59 +258,14 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Kettering Fairmont",
-       "shortName": "Fairmont",
-       "mascot": "Firebirds",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 79,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Dublin Coffman",
-       "shortName": "Coffman",
-       "mascot": "Shamrocks",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 78,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      }
-     ]
-    },
-    {
-     "number": 5,
-     "name": "Region 2 League B",
-     "area": "Northwest Ohio, Dayton Metro & Columbus West",
-     "schools": [
-      {
-       "name": "Huber Heights Wayne",
-       "shortName": "Wayne",
-       "mascot": "Warriors",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFD700",
-       "prestige": 91,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Troy",
-       "mascot": "Trojans",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#B3A369",
-       "prestige": 86,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Springboro",
+       "name": "Hilliard Darby",
+       "shortName": "Darby",
        "mascot": "Panthers",
-       "primaryColor": "#000000",
-       "secondaryColor": "#FFD700",
-       "prestige": 83,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
+       "primaryColor": "#00843D",
+       "secondaryColor": "#B3A369",
+       "prestige": 73,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_THREE"
       },
       {
        "name": "Hilliard Davidson",
@@ -299,22 +278,99 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Marysville",
-       "mascot": "Monarchs",
+       "name": "Kettering Fairmont",
+       "shortName": "Fairmont",
+       "mascot": "Firebirds",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 79,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Springfield",
+       "mascot": "Wildcats",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 94,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "name": "Region 2 League B",
+     "area": "Columbus, Dayton & Northwest Ohio",
+     "schools": [
+      {
+       "name": "Beavercreek",
+       "mascot": "Beavers",
        "primaryColor": "#4B0082",
-       "secondaryColor": "#FFD700",
-       "prestige": 77,
+       "secondaryColor": "#FFC72C",
+       "prestige": 75,
        "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
+       "name": "Central Crossing",
+       "shortName": "Cent. Cross.",
+       "city": "Grove City",
+       "mascot": "Comets",
+       "prestige": 68,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Hilliard Darby",
-       "shortName": "Darby",
-       "mascot": "Panthers",
-       "primaryColor": "#00843D",
-       "secondaryColor": "#B3A369",
-       "prestige": 73,
-       "offenseScheme": "TRIPLE_OPTION",
+       "name": "Dublin Coffman",
+       "shortName": "Coffman",
+       "mascot": "Shamrocks",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 78,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Huber Heights Wayne",
+       "shortName": "Wayne",
+       "mascot": "Warriors",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFD700",
+       "prestige": 91,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Northmont",
+       "city": "Clayton",
+       "mascot": "Thunderbolts",
+       "prestige": 82,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Perrysburg",
+       "mascot": "Yellow Jackets",
+       "primaryColor": "#006747",
+       "secondaryColor": "#FFC72C",
+       "prestige": 86,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "St John's Jesuit",
+       "shortName": "St Johns Tol",
+       "city": "Toledo",
+       "mascot": "Titans",
+       "prestige": 81,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       }
      ]
@@ -322,17 +378,8 @@
     {
      "number": 6,
      "name": "Region 2 League C",
-     "area": "Northwest Ohio, Dayton Metro & Columbus West",
+     "area": "Columbus, Dayton & Northwest Ohio",
      "schools": [
-      {
-       "name": "Findlay",
-       "mascot": "Trojans",
-       "primaryColor": "#003087",
-       "secondaryColor": "#FFC72C",
-       "prestige": 89,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
       {
        "name": "Centerville",
        "mascot": "Elks",
@@ -341,15 +388,6 @@
        "prestige": 88,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Lebanon",
-       "mascot": "Warriors",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFD700",
-       "prestige": 82,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Dublin Jerome",
@@ -362,21 +400,42 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Beavercreek",
-       "mascot": "Beavers",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFC72C",
-       "prestige": 75,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
+       "name": "Dublin Scioto",
+       "shortName": "Dub Scioto",
+       "city": "Dublin",
+       "mascot": "Irish",
+       "prestige": 77,
+       "primaryColor": "#15803D",
+       "secondaryColor": "#C0C0C0",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Galloway Westland",
-       "shortName": "Westland",
-       "mascot": "Cougars",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#B3A369",
-       "prestige": 74,
+       "name": "Marysville",
+       "mascot": "Monarchs",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#FFD700",
+       "prestige": 77,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Miamisburg",
+       "city": "Miamisburg",
+       "mascot": "Vikings",
+       "prestige": 81,
+       "primaryColor": "#1D4ED8",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Toledo Whitmer",
+       "shortName": "Whitmer",
+       "mascot": "Panthers",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 87,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       }
@@ -385,17 +444,16 @@
     {
      "number": 7,
      "name": "Region 3 League A",
-     "area": "Central Ohio, Columbus Metro & Delaware County",
+     "area": "Central Ohio & Columbus Metro",
      "schools": [
       {
-       "name": "Lewis Center Olentangy Orange",
-       "shortName": "Olen. Orange",
-       "mascot": "Pioneers",
-       "primaryColor": "#C8102E",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 95,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
+       "name": "Lancaster",
+       "mascot": "Golden Gales",
+       "primaryColor": "#4B0082",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 72,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
       },
       {
        "name": "Lewis Center Olentangy",
@@ -408,6 +466,16 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
+       "name": "Lewis Center Olentangy Orange",
+       "shortName": "Olen. Orange",
+       "mascot": "Pioneers",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 95,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
        "name": "Pickerington North",
        "shortName": "Pick. North",
        "mascot": "Panthers",
@@ -418,12 +486,49 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
+       "name": "Reynoldsburg",
+       "mascot": "Raiders",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#B3A369",
+       "prestige": 70,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "St Charles",
+       "city": "Columbus",
+       "mascot": "Cardinals",
+       "prestige": 79,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
        "name": "Westerville North",
        "shortName": "Wvl. North",
        "mascot": "Warriors",
        "primaryColor": "#6F263D",
        "secondaryColor": "#FFD700",
        "prestige": 79,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "name": "Region 3 League B",
+     "area": "Central Ohio & Columbus Metro",
+     "schools": [
+      {
+       "name": "Licking Heights",
+       "shortName": "Licking Hts.",
+       "city": "Pataskala",
+       "mascot": "",
+       "prestige": 87,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
       },
@@ -435,6 +540,46 @@
        "prestige": 76,
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Pickerington Central",
+       "shortName": "Pick Central",
+       "mascot": "Tigers",
+       "primaryColor": "#C8102E",
+       "secondaryColor": "#B3A369",
+       "prestige": 94,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Thomas Worthington",
+       "shortName": "Thomas W.",
+       "mascot": "Cardinals",
+       "primaryColor": "#003087",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 73,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Upper Arlington",
+       "shortName": "Upper Arl.",
+       "mascot": "Golden Bears",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#FFD700",
+       "prestige": 90,
+       "offenseScheme": "POWER_I",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Westerville Central",
+       "shortName": "Wvl. Central",
+       "mascot": "Warhawks",
+       "primaryColor": "#00205B",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 81,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
       },
       {
        "name": "Westerville South",
@@ -449,29 +594,19 @@
      ]
     },
     {
-     "number": 8,
-     "name": "Region 3 League B",
-     "area": "Central Ohio, Columbus Metro & Delaware County",
+     "number": 9,
+     "name": "Region 3 League C",
+     "area": "Central Ohio & Columbus Metro",
      "schools": [
       {
-       "name": "Pickerington Central",
-       "shortName": "Pick Central",
-       "mascot": "Tigers",
-       "primaryColor": "#C8102E",
+       "name": "Delaware Hayes",
+       "shortName": "Hayes",
+       "mascot": "Pacers",
+       "primaryColor": "#000000",
        "secondaryColor": "#B3A369",
-       "prestige": 94,
+       "prestige": 75,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Upper Arlington",
-       "shortName": "Upper Arl.",
-       "mascot": "Golden Bears",
-       "primaryColor": "#1C3F94",
-       "secondaryColor": "#FFD700",
-       "prestige": 90,
-       "offenseScheme": "POWER_I",
-       "defenseScheme": "FOUR_THREE"
       },
       {
        "name": "Delaware Olentangy Berlin",
@@ -484,67 +619,12 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Westerville Central",
-       "shortName": "Wvl. Central",
-       "mascot": "Warhawks",
-       "primaryColor": "#00205B",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 81,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Delaware Hayes",
-       "shortName": "Hayes",
-       "mascot": "Pacers",
-       "primaryColor": "#000000",
-       "secondaryColor": "#B3A369",
-       "prestige": 75,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Reynoldsburg",
-       "mascot": "Raiders",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#B3A369",
-       "prestige": 70,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      }
-     ]
-    },
-    {
-     "number": 9,
-     "name": "Region 3 League C",
-     "area": "Central Ohio, Columbus Metro & Delaware County",
-     "schools": [
-      {
        "name": "Gahanna Lincoln",
        "shortName": "Gahanna",
        "mascot": "Lions",
        "primaryColor": "#00205B",
        "secondaryColor": "#FFC72C",
        "prestige": 92,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Powell Olentangy Liberty",
-       "shortName": "Olen Liberty",
-       "mascot": "Patriots",
-       "primaryColor": "#002D62",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 91,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Grove City",
-       "mascot": "Greyhounds",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#FFC72C",
-       "prestige": 83,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -559,23 +639,25 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Thomas Worthington",
-       "shortName": "Thomas W.",
-       "mascot": "Cardinals",
-       "primaryColor": "#003087",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 73,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
+       "name": "Powell Olentangy Liberty",
+       "shortName": "Olen Liberty",
+       "mascot": "Patriots",
+       "primaryColor": "#002D62",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 91,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Lancaster",
-       "mascot": "Golden Gales",
-       "primaryColor": "#4B0082",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 72,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
+       "name": "Worthington Kilbourne",
+       "shortName": "Kilbourne",
+       "city": "Columbus",
+       "mascot": "Wolves",
+       "prestige": 75,
+       "primaryColor": "#0B1F4B",
+       "secondaryColor": "#7BAFD4",
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     },
@@ -595,6 +677,36 @@
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
+       "name": "Cincinnati Oak Hills",
+       "shortName": "Oak Hills",
+       "mascot": "Highlanders",
+       "primaryColor": "#006747",
+       "secondaryColor": "#FFD700",
+       "prestige": 80,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "Cincinnati West Clermont",
+       "shortName": "W. Clermont",
+       "mascot": "Wolves",
+       "primaryColor": "#003087",
+       "secondaryColor": "#FFD700",
+       "prestige": 75,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Cincinnati Western Hills",
+       "shortName": "West. Hills",
+       "mascot": "Mustangs",
+       "primaryColor": "#006747",
+       "secondaryColor": "#FFD700",
+       "prestige": 68,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
        "name": "Cincinnati Winton Woods",
        "shortName": "Winton Woods",
        "mascot": "Warriors",
@@ -605,6 +717,15 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
+       "name": "Lebanon",
+       "mascot": "Warriors",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#FFD700",
+       "prestige": 82,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
+      {
        "name": "Liberty Township Lakota East",
        "shortName": "Lakota East",
        "mascot": "Thunderhawks",
@@ -613,25 +734,6 @@
        "prestige": 87,
        "offenseScheme": "TRIPLE_OPTION",
        "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Milford",
-       "mascot": "Eagles",
-       "primaryColor": "#4F2683",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 78,
-       "offenseScheme": "AIR_RAID",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Cincinnati Colerain",
-       "shortName": "Colerain",
-       "mascot": "Cardinals",
-       "primaryColor": "#00573F",
-       "secondaryColor": "#FFFFFF",
-       "prestige": 77,
-       "offenseScheme": "TRIPLE_OPTION",
-       "defenseScheme": "FOUR_FOUR"
       }
      ]
     },
@@ -651,21 +753,12 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "West Chester Lakota West",
-       "shortName": "Lakota West",
-       "mascot": "Firebirds",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFD700",
-       "prestige": 91,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "THREE_THREE_FIVE"
-      },
-      {
-       "name": "Mason",
-       "mascot": "Comets",
-       "primaryColor": "#8B0000",
-       "secondaryColor": "#FFD700",
-       "prestige": 86,
+       "name": "Cincinnati Walnut Hills",
+       "shortName": "Walnut Hills",
+       "mascot": "Eagles",
+       "primaryColor": "#7C2529",
+       "secondaryColor": "#C0C0C0",
+       "prestige": 64,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
@@ -679,24 +772,42 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Cincinnati West Clermont",
-       "shortName": "W. Clermont",
-       "mascot": "Wolves",
-       "primaryColor": "#003087",
+       "name": "Mason",
+       "mascot": "Comets",
+       "primaryColor": "#8B0000",
        "secondaryColor": "#FFD700",
-       "prestige": 75,
+       "prestige": 86,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
       },
       {
-       "name": "Morrow Little Miami",
-       "shortName": "Little Miami",
+       "name": "Springboro",
        "mascot": "Panthers",
-       "primaryColor": "#BA0C2F",
-       "secondaryColor": "#FFC72C",
-       "prestige": 62,
+       "primaryColor": "#000000",
+       "secondaryColor": "#FFD700",
+       "prestige": 83,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Sycamore",
+       "city": "Cincinnati",
+       "mascot": "Aviators",
+       "prestige": 76,
+       "primaryColor": "#475569",
+       "secondaryColor": "#FFFFFF",
        "offenseScheme": "SPREAD",
        "defenseScheme": "FOUR_THREE"
+      },
+      {
+       "name": "West Chester Lakota West",
+       "shortName": "Lakota West",
+       "mascot": "Firebirds",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#FFD700",
+       "prestige": 91,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "THREE_THREE_FIVE"
       }
      ]
     },
@@ -705,6 +816,16 @@
      "name": "Region 4 League C",
      "area": "Southwest Ohio & Cincinnati Metro",
      "schools": [
+      {
+       "name": "Cincinnati Colerain",
+       "shortName": "Colerain",
+       "mascot": "Cardinals",
+       "primaryColor": "#00573F",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 77,
+       "offenseScheme": "TRIPLE_OPTION",
+       "defenseScheme": "FOUR_FOUR"
+      },
       {
        "name": "Cincinnati Elder",
        "shortName": "Elder",
@@ -735,34 +856,32 @@
        "defenseScheme": "FOUR_THREE"
       },
       {
-       "name": "Cincinnati Oak Hills",
-       "shortName": "Oak Hills",
-       "mascot": "Highlanders",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFD700",
-       "prestige": 80,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_THREE"
-      },
-      {
-       "name": "Cincinnati Western Hills",
-       "shortName": "West. Hills",
-       "mascot": "Mustangs",
-       "primaryColor": "#006747",
-       "secondaryColor": "#FFD700",
-       "prestige": 68,
-       "offenseScheme": "SPREAD",
-       "defenseScheme": "FOUR_FOUR"
-      },
-      {
-       "name": "Cincinnati Walnut Hills",
-       "shortName": "Walnut Hills",
-       "mascot": "Eagles",
-       "primaryColor": "#7C2529",
-       "secondaryColor": "#C0C0C0",
-       "prestige": 64,
+       "name": "Middletown",
+       "mascot": "Middies",
+       "primaryColor": "#1C3F94",
+       "secondaryColor": "#FFC72C",
+       "prestige": 85,
        "offenseScheme": "SPREAD",
        "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Milford",
+       "mascot": "Eagles",
+       "primaryColor": "#4F2683",
+       "secondaryColor": "#FFFFFF",
+       "prestige": 78,
+       "offenseScheme": "AIR_RAID",
+       "defenseScheme": "THREE_THREE_FIVE"
+      },
+      {
+       "name": "Morrow Little Miami",
+       "shortName": "Little Miami",
+       "mascot": "Panthers",
+       "primaryColor": "#BA0C2F",
+       "secondaryColor": "#FFC72C",
+       "prestige": 62,
+       "offenseScheme": "SPREAD",
+       "defenseScheme": "FOUR_THREE"
       }
      ]
     }

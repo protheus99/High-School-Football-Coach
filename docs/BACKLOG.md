@@ -2,6 +2,40 @@
 
 Work that's decided but parked. Newest first.
 
+## School data pipeline that runs without Claude (proposed 2026-11-29)
+
+The 2026 alignment refreshes (v1.25.1 to v1.25.5) were done by hand in chat: finding each association's list,
+writing a parser for it, judging renames. Goal: a scheduled job that refreshes school data and opens a pull
+request, with people answering only the questions the data can't.
+
+- **Prerequisite: put `expansion/` under git** (here under `data/`, or its own repo). Today it exists only on one
+  disk.
+- **Source registry** (`sources/registry.yaml`): per state body the URL (or a `{season}` pattern), the parser and
+  its settings, expected class counts with a tolerance, and the realignment cycle. URLs live in data, not code.
+- **Fetch:** about 1 request/second, fixed user agent, cache plus checksums (an unchanged source skips its state);
+  a 404 opens a "source moved" item.
+- **Parser plugins**, one per source shape, from this session's one-off parsers: `pdf_positions` (PIAA, FHSAA,
+  UIL, VHSL, OHSAA, WIAA), `html_table` / `wpdatatables` (NCHSAA), `json_feed` (MPSSAA standings),
+  `html_blocks` (TSSAA), `maxpreps_classes`, `maxpreps_facts`. All emit the same normalized CSV.
+- **Validation gates:** count drift past the tolerance, duplicate names, empty classes, impossible district sizes
+  or too many changes hold a state back instead of merging it.
+- **Matching** (`state_refresh.py`) with aliases moved from code to `aliases/<state>.csv`: exact and alias matches
+  apply; loose matches apply but are listed for review; no match goes to a review queue. Nothing is invented.
+- **Facts:** `maxpreps_facts` fills blanks only; a `corrections.csv` anyone can edit wins over everything.
+- **Build:** merge_master, derive_fields, class levels and strength, build-all-teams, build-state-rules,
+  realign-legacy, the full test suite.
+- **Delivery:** GitHub Actions on a schedule (weekly August to November, monthly otherwise, plus a manual run)
+  opens a pull request whose body reports, per state, moves, new and dropped schools, loose matches, the review
+  queue and facts filled. Never a direct push; releases stay manual.
+- **Review page:** each open item gets "same school as ...", "new school" or "dropped"; answers commit to the alias
+  or corrections files, so the next run needs no decisions.
+- **Optional:** a Cloudflare Worker behind `VITE_SCHOOL_LOOKUP_URL` (`services/schoolLookup.ts`) serving facts from
+  R2 and taking correction reports.
+- **Open questions:** MaxPreps' terms of use may not allow scraping (keep it rate-limited and replaceable, prefer
+  official sources); co-ops and season opt-outs need written rules ("opted out before the season = left out").
+- **Phases:** (1) expansion in git, aliases and per-state settings as data files; (2) registry, fetcher and gates,
+  one local command; (3) the Actions workflow, PR report and review page; (4) the optional Worker.
+
 ## Notes sent 2026-10-14 (from 2026-10-13's sessions): all done
 
 Captured as sent, then built in v1.17.1 through v1.18.3. Every item below is done; each says where it shipped.

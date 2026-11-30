@@ -1,0 +1,125 @@
+{
+  "state": "New Jersey",
+  "classification": "Group 5",
+  "districtId": "new-jersey_group-5-central-group-5-south",
+  "districtName": "Group 5 Central (Group 5 South)",
+  "schools": [
+    {
+      "name": "Atlantic County Tech",
+      "mascot": "Red Hawks",
+      "primaryColor": "#1C3F94",
+      "secondaryColor": "#FFD700",
+      "prestige": 81,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "East Brunswick",
+      "mascot": "Bears",
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#FFC72C",
+      "prestige": 70,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Eastern",
+      "mascot": "Vikings",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#000000",
+      "prestige": 77,
+      "offenseScheme": "AIR_RAID",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Edison",
+      "mascot": "Eagles",
+      "primaryColor": "#4F2683",
+      "secondaryColor": "#B3A369",
+      "prestige": 78,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Hillsborough",
+      "mascot": "Raiders",
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#FFC72C",
+      "prestige": 87,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Kingsway",
+      "mascot": "Dragons",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 88,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Manalapan",
+      "mascot": "Braves",
+      "primaryColor": "#00573F",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 85,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Monroe Township High School",
+      "mascot": "Falcons",
+      "prestige": 74,
+      "primaryColor": "#6B21A8",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "New Brunswick High School",
+      "mascot": "Zebras",
+      "prestige": 81,
+      "primaryColor": "#0F2A6B",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Old Bridge",
+      "mascot": "Knights",
+      "primaryColor": "#006747",
+      "secondaryColor": "#FFD700",
+      "prestige": 74,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Southern Regional",
+      "mascot": "Rams",
+      "primaryColor": "#6F263D",
+      "secondaryColor": "#FFD700",
+      "prestige": 84,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Toms River North",
+      "mascot": "Mariners",
+      "primaryColor": "#C8102E",
+      "secondaryColor": "#000000",
+      "prestige": 94,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Vineland",
+      "mascot": "Fighting Clan",
+      "primaryColor": "#4F2683",
+      "secondaryColor": "#FFC72C",
+      "prestige": 71,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    }
+  ]
+}

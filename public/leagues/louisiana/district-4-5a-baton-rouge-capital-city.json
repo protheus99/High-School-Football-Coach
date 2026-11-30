@@ -1,6 +1,6 @@
 {
   "state": "Louisiana",
-  "classification": "6A",
+  "classification": "5A",
   "districtId": "louisiana_district-4-5a-baton-rouge-capital-city",
   "districtName": "District 4-5A (Baton Rouge Capital City)",
   "schools": [
@@ -14,15 +14,6 @@
       "defenseScheme": "THREE_THREE_FIVE"
     },
     {
-      "name": "Zachary",
-      "mascot": "Broncos",
-      "primaryColor": "#000000",
-      "secondaryColor": "#C0C0C0",
-      "prestige": 95,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
       "name": "Central-Baton Rouge",
       "mascot": "Wildcats",
       "primaryColor": "#006747",
@@ -30,6 +21,15 @@
       "prestige": 90,
       "offenseScheme": "POWER_I",
       "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Liberty Magnet",
+      "mascot": "Patriots",
+      "primaryColor": "#003087",
+      "secondaryColor": "#FFC72C",
+      "prestige": 68,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
     },
     {
       "name": "Woodlawn-Baton Rouge",
@@ -41,22 +41,13 @@
       "defenseScheme": "FOUR_THREE"
     },
     {
-      "name": "Scotlandville",
-      "mascot": "Hornets",
-      "primaryColor": "#8B0000",
-      "secondaryColor": "#000000",
-      "prestige": 76,
+      "name": "Zachary",
+      "mascot": "Broncos",
+      "primaryColor": "#000000",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 95,
       "offenseScheme": "SPREAD",
       "defenseScheme": "THREE_THREE_FIVE"
-    },
-    {
-      "name": "Liberty Magnet",
-      "mascot": "Patriots",
-      "primaryColor": "#003087",
-      "secondaryColor": "#FFC72C",
-      "prestige": 68,
-      "offenseScheme": "SPREAD",
-      "defenseScheme": "FOUR_FOUR"
     }
   ]
 }

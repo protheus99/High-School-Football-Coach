@@ -1,0 +1,116 @@
+{
+  "state": "Pennsylvania",
+  "classification": "6A",
+  "districtId": "pennsylvania_districts-2-4-6-10-northeast-central-northwest-pa",
+  "districtName": "Districts 2, 4, 6 & 10 (Northeast, Central & Northwest PA)",
+  "schools": [
+    {
+      "name": "Altoona Area",
+      "mascot": "Mountain Lions",
+      "primaryColor": "#4F2683",
+      "secondaryColor": "#FFFFFF",
+      "prestige": 76,
+      "offenseScheme": "TRIPLE_OPTION",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Berwick",
+      "mascot": "Bulldogs",
+      "primaryColor": "#003087",
+      "secondaryColor": "#FFC72C",
+      "prestige": 72,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Erie High",
+      "mascot": "Royals",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#000000",
+      "prestige": 72,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Erie McDowell",
+      "mascot": "Trojans",
+      "primaryColor": "#4F2683",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 87,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Hazleton Area",
+      "mascot": "Cougars",
+      "primaryColor": "#003087",
+      "secondaryColor": "#FFD700",
+      "prestige": 76,
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "Scranton High",
+      "mascot": "Knights",
+      "primaryColor": "#00843D",
+      "secondaryColor": "#FFD700",
+      "prestige": 71,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Southern Columbia",
+      "mascot": "Tigers",
+      "primaryColor": "#FF6600",
+      "secondaryColor": "#000000",
+      "prestige": 95,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    },
+    {
+      "name": "State College Area",
+      "mascot": "Little Lions",
+      "primaryColor": "#002D62",
+      "secondaryColor": "#FFC72C",
+      "prestige": 88,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "West Scranton High School",
+      "mascot": "Invaders",
+      "prestige": 86,
+      "primaryColor": "#1D4ED8",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "POWER_I",
+      "defenseScheme": "FOUR_THREE"
+    },
+    {
+      "name": "Wilkes-Barre Area",
+      "mascot": "Wolfpack",
+      "primaryColor": "#00205B",
+      "secondaryColor": "#C0C0C0",
+      "prestige": 74,
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Williamsport Area High School",
+      "mascot": "Millionaires",
+      "prestige": 80,
+      "primaryColor": "#C21E3A",
+      "secondaryColor": "#FFFFFF",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "THREE_THREE_FIVE"
+    },
+    {
+      "name": "Wyoming Valley West High School",
+      "mascot": "Spartans",
+      "prestige": 76,
+      "primaryColor": "#6D1A36",
+      "secondaryColor": "#FFB612",
+      "offenseScheme": "SPREAD",
+      "defenseScheme": "FOUR_FOUR"
+    }
+  ]
+}
