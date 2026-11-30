@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ClassEntry, loadProgramIndex, ProgramIndex } from '../sim/programIndex';
-import { dealPrograms, groupInfo, GroupInfo, jobNote, Program, programName, QUICK_GROUPS, QuickGroup, SEARCH_MIN_LETTERS, searchPrograms, startingPrestige } from '../sim/quickPick';
+import { dealPrograms, groupInfo, GroupInfo, Program, programName, QUICK_GROUPS, QuickGroup, SEARCH_MIN_LETTERS, searchPrograms, startingPrestige } from '../sim/quickPick';
 import { CAREER_LENGTHS, CareerTerm, UNLIMITED } from '../sim/careerScore';
 import { lookupAvailable, lookupSchoolFacts, SchoolFacts } from '../services/schoolLookup';
 import { badgeColors, heroBackground, schoolInitials, teamEdge } from '../utils/teamColors';
 import { stateAbbreviation } from '../utils/format';
 import { NewGameStart, PickPath } from '../sim/newGameStart';
+import { describeSchool } from '../sim/schoolDescription';
 
 // ---------------------------------------------------------------------------
-// New Game: pick a program, then the coach. Two ways in: ⚡ Quick Pick (a state if you like, then one of four jobs, and
-// three schools are dealt at random) and 🗺️ Manually Pick Any Program (state › class › school). A search over every
-// school in the country sits on top, and the ⭐ legends (the hand-written programs) run along the bottom. Each screen
+// New Game: pick a program, then the coach. The first screen has four zones: 🔍 Search all schools, ⚡ Quick Pick (a
+// state if you like, then one of four jobs, and three schools are dealt at random), 🗺️ Manual Pick (state › class ›
+// school) and ⭐ the legends (the hand-written programs), highest prestige first. Nothing scrolls sideways. Each screen
 // does one job so phones barely scroll. Styles: src/styles/newGame.css.
 // ---------------------------------------------------------------------------
 
@@ -78,6 +79,7 @@ export const NewGameScreen: React.FC<{
   const [lookup, setLookup] = useState<Lookup>(null);
   const [startWhenReady, setStartWhenReady] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [allLegends, setAllLegends] = useState(false);
 
   useEffect(() => {
     if (!toast) return;
@@ -197,7 +199,8 @@ export const NewGameScreen: React.FC<{
   const topbar = (title: React.ReactNode, sub: React.ReactNode, step: 1 | 2 = 1) => (
     <div className="ng-topbar">
       <button className="ng-back" onClick={back} aria-label="Back">
-        ‹
+        <i aria-hidden="true">‹</i>
+        Back
       </button>
       <div className="ng-tb-text">
         <div className="ng-tb-title">{title}</div>
@@ -261,73 +264,59 @@ export const NewGameScreen: React.FC<{
 
   // ---------- Screens ----------
   const home = () => {
-    const legends = index?.programs.filter((p) => p.legend) ?? [];
+    const legends = (index?.programs.filter((p) => p.legend) ?? []).sort((a, b) => b.prestige - a.prestige || programName(a).localeCompare(programName(b)));
     return (
       <>
         {topbar('New Game', 'Pick your program')}
         <div className="ng-body" key="home">
-          {searchBox(query, (v) => (setQuery(v), setShown(PAGE), v.trim() && go('search')), `Search all ${index ? fmt(index.programs.length) : ''} schools, towns, mascots`)}
-          <div className="ng-ways">
-            <button className="ng-way ng-quick" onClick={() => (setScope({ state: null, cls: null }), go('quick'))}>
-              <span className="ng-wi" aria-hidden="true">
-                ⚡
-              </span>
-              <span>
-                <b>Quick Pick</b>
-                <span className="ng-wk">Random selection by state</span>
-                <small>Choose a state (or skip it) and the kind of job. We deal you 3 schools at random.</small>
-              </span>
-              <span className="ng-chev" aria-hidden="true">
-                ›
-              </span>
-            </button>
-            <button className="ng-way ng-manual" onClick={() => (setStateFilter(''), setSheet({ kind: 'state', purpose: 'browse' }))}>
-              <span className="ng-wi" aria-hidden="true">
-                🗺️
-              </span>
-              <span>
-                <b>Manually Pick Any Program</b>
-                <span className="ng-wk">50 states + DC</span>
-                <small>
-                  State, then class, then school: the full listing{index ? ` of ${fmt(index.programs.length)} schools in ${index.states.reduce((n, s) => n + s.classes.length, 0)} classes` : ''}.
-                </small>
-              </span>
-              <span className="ng-chev" aria-hidden="true">
-                ›
-              </span>
-            </button>
+          <Zone kind="search" icon="🔍" title="Search all schools" sub={index ? `${fmt(index.programs.length)} schools` : undefined}>
+            {searchBox(query, (v) => (setQuery(v), setShown(PAGE), v.trim() && go('search')), 'School, town or mascot')}
+          </Zone>
+          <div className="ng-pair">
+            <Zone kind="quick" icon="⚡" title="Quick Pick" sub="Random selection by state">
+              <p>Choose a state (or skip it) and the kind of job. We deal you 3 schools at random.</p>
+              <button className="ng-zbtn" onClick={() => (setScope({ state: null, cls: null }), go('quick'))}>
+                Select at Random <b aria-hidden="true">›</b>
+              </button>
+            </Zone>
+            <Zone kind="manual" icon="🗺️" title="Manual Pick" sub="50 states + DC">
+              <p>
+                State, then class, then school: the full listing{index ? ` of ${fmt(index.programs.length)} schools in ${index.states.reduce((n, s) => n + s.classes.length, 0)} classes` : ''}.
+              </p>
+              <button className="ng-zbtn" onClick={() => (setStateFilter(''), setSheet({ kind: 'state', purpose: 'browse' }))}>
+                Choose a state <b aria-hidden="true">›</b>
+              </button>
+            </Zone>
           </div>
           {legends.length > 0 && (
-            <>
-              <div className="ng-sec">
-                <h3>⭐ Legendary programs</h3>
-                <span>
-                  {legends.length} in {new Set(legends.map((p) => p.state)).size} states
-                </span>
-              </div>
-              <div className="ng-strip">
+            <Zone kind="legends" icon="⭐" title="Legendary programs" count={legends.length}>
+              <div className={`ng-lgrid${allLegends ? ' ng-all' : ''}`}>
                 {legends.map((p) => {
                   const g = groupInfo(p.group);
                   return (
                     <button key={p.key} className="ng-leg" style={{ '--team': teamEdge(p.colors) } as React.CSSProperties} onClick={() => openConfirm(p, 'legend')}>
                       <span className="ng-lt">
                         <Badge p={p} size="sm" />
-                        <span style={{ minWidth: 0 }}>
+                        <span className="ng-ln">
                           <b>{programName(p)}</b>
                           <span className="ng-ls">
-                            {stateAbbreviation(p.state)} · {p.className} ·{' '}
-                            <span style={{ color: g.fg, fontWeight: 800 }}>
-                              {g.icon} {g.short}
-                            </span>
+                            {stateAbbreviation(p.state)} · {p.className}
+                          </span>
+                          <span className="ng-ls ng-lg-job" style={{ color: g.fg }}>
+                            {g.icon} {g.short}
                           </span>
                         </span>
+                        <Pill p={p.prestige} />
                       </span>
-                      <p>{p.legend?.legacy}</p>
+                      <span className="ng-lp">{p.legend?.legacy}</span>
                     </button>
                   );
                 })}
               </div>
-            </>
+              <button className="ng-more" aria-expanded={allLegends} onClick={() => setAllLegends((v) => !v)}>
+                {allLegends ? 'Show fewer' : `Show all ${legends.length} legends`}
+              </button>
+            </Zone>
           )}
           {!index && <Loading error={loadError} onRetry={() => setAttempt((a) => a + 1)} />}
         </div>
@@ -417,7 +406,9 @@ export const NewGameScreen: React.FC<{
           {hand.length > 0 ? (
             <>
               <div className="ng-cards">
-                {hand.map((p) => {
+                {[...hand]
+                  .sort((a, b) => startingPrestige(b) - startingPrestige(a))
+                  .map((p) => {
                   const st = startingPrestige(p);
                   return (
                     <button key={p.key} className="ng-card" style={{ '--team': teamEdge(p.colors) } as React.CSSProperties} onClick={() => openConfirm(p, 'quick')}>
@@ -552,13 +543,16 @@ export const NewGameScreen: React.FC<{
             ))}
           </div>
           {c && c.districts.length > 1 && (
-            <div className="ng-chiprow" role="group" aria-label="District" style={{ marginTop: '4px' }}>
-              {['all', ...c.districts].map((d) => (
-                <button key={d} className="ng-chip" aria-pressed={list.district === d} onClick={() => setList((l) => ({ ...l, district: d, shown: PAGE }))}>
-                  {d === 'all' ? 'All districts' : d}
-                </button>
-              ))}
-            </div>
+            <label className="ng-district">
+              District
+              <select value={list.district} onChange={(e) => setList((l) => ({ ...l, district: e.target.value, shown: PAGE }))}>
+                {['all', ...c.districts].map((d) => (
+                  <option key={d} value={d}>
+                    {d === 'all' ? 'All districts' : d}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
           <div className="ng-meta">
             <span>
@@ -820,7 +814,7 @@ export const NewGameScreen: React.FC<{
 
   const confirmSheet = (p: Program, path: PickPath) => {
     const g = groupInfo(p.group);
-    const tierWord = p.prestige >= 98 ? 'the best in the state' : p.prestige >= 88 ? "one of the state's best" : p.prestige >= 75 ? 'a solid program' : 'a program that needs work';
+    const about = describeSchool(p, index?.programs ?? [p]);
     return (
       <div className="ng-sheet" role="dialog" aria-label={programName(p)} onClick={(e) => e.stopPropagation()}>
         <div className="ng-chero" style={{ background: heroBackground(p.colors) }}>
@@ -844,23 +838,17 @@ export const NewGameScreen: React.FC<{
             <li>
               <span className="ng-fi">📍</span>
               <span>
-                {p.state} · {p.className}
+                <b>
+                  {p.state} · {p.className} · Level {p.level}
+                </b>
                 <small>{p.district || 'No district on file'}</small>
               </span>
             </li>
             <li>
               <span className="ng-fi">⭐</span>
-              <span style={{ flex: 1 }}>
-                Prestige <b>{p.prestige}</b> <small style={{ display: 'inline' }}>· {tierWord}</small>
-                <span className="ng-meter">
-                  <i style={{ width: `${p.prestige}%`, background: g.color }} />
-                </span>
-              </span>
-            </li>
-            <li>
-              <span className="ng-fi">🏫</span>
               <span>
-                School size: level {p.level} of 5<small>{p.level === 1 ? "the state's top class" : p.level === 2 ? 'big schools' : p.level === 5 ? 'the smallest schools' : 'mid-size schools'}</small>
+                Prestige <b>{p.prestige}</b>
+                {startingPrestige(p) !== p.prestige && <small>You start at {startingPrestige(p)}</small>}
               </span>
             </li>
             {needsLookup(p) && lookupAvailable && (
@@ -869,18 +857,13 @@ export const NewGameScreen: React.FC<{
                 <span style={{ fontSize: '12.5px', color: '#334155', lineHeight: 1.4 }}>We will look up the team&apos;s {missingWhat(p)} if you pick them.</span>
               </li>
             )}
-            {p.legend && (
-              <li>
-                <span className="ng-fi">📜</span>
-                <span style={{ fontSize: '12.5px', color: '#334155', lineHeight: 1.4 }}>{p.legend.legacy}</span>
-              </li>
-            )}
           </ul>
-          <div className="ng-modes-h">Your job</div>
-          <div className="ng-mode-note" style={{ '--c': g.color } as React.CSSProperties}>
-            {g.icon} <b>{g.name}</b> · starts at {startingPrestige(p)}
-            <br />
-            {jobNote(p)}
+          <div className="ng-about" style={{ '--c': g.color } as React.CSSProperties}>
+            <span className="ng-job-tag" style={{ background: g.bg, color: g.fg }}>
+              {g.icon} {g.name}
+            </span>
+            <p>{about.story}</p>
+            <p>{about.challenge}</p>
           </div>
         </div>
         <div className="ng-sh-foot">
@@ -933,6 +916,28 @@ export const NewGameScreen: React.FC<{
     </div>
   );
 };
+
+/** One of the first screen's four zones: a bordered panel with its own color and header. */
+const Zone: React.FC<{ kind: 'search' | 'quick' | 'manual' | 'legends'; icon: string; title: string; sub?: string; count?: number; children: React.ReactNode }> = ({ kind, icon, title, sub, count, children }) => (
+  <section className={`ng-zone ng-z-${kind}`} aria-label={title}>
+    <div className="ng-zone-h">
+      <span className="ng-zi" aria-hidden="true">
+        {icon}
+      </span>
+      <div>
+        <h3>{title}</h3>
+        {sub && <span className="ng-zs">{sub}</span>}
+      </div>
+      {count !== undefined && (
+        <span className="ng-zcount">
+          {count}
+          <small>teams</small>
+        </span>
+      )}
+    </div>
+    <div className="ng-zone-b">{children}</div>
+  </section>
+);
 
 const Badge: React.FC<{ p: Program; size?: 'sm' | 'lg' }> = ({ p, size }) => {
   const look = badgeColors(p.colors);

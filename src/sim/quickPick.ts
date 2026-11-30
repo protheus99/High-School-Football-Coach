@@ -79,7 +79,7 @@ export const QUICK_GROUPS: GroupInfo[] = [
     id: 'CONTEND',
     icon: '📈',
     name: 'Contenders',
-    short: 'Contend',
+    short: 'Contenders',
     one: 'contender',
     many: 'contenders',
     range: '75–97',
@@ -126,18 +126,6 @@ export const scenarioForGroup = (group: QuickGroup): ScenarioId => (group === 'P
 
 /** The prestige a career at this school starts with. */
 export const startingPrestige = (p: Program): number => scenarioById(scenarioForGroup(p.group)).startingPrestige(p.prestige);
-
-/** What the job means for the start and the Hall of Fame, on the confirm card. */
-export function jobNote(p: Program): string {
-  if (p.group === 'POWER') return "Title expectations from day one. In the Hall of Fame you're ranked with other Powerhouse careers.";
-  if (p.group === 'RECLAIM')
-    return (
-      (p.prestige >= 75
-        ? "A real fallen giant: the name still carries weight, the roster doesn't, so prestige drops to 72. "
-        : 'A big school with the numbers to win. You keep its current prestige. ') + "In the Hall of Fame you're ranked with other Reclaiming the Crown careers."
-    );
-  return "You keep the program's current prestige. In the Hall of Fame you're compared with coaches who took over programs like it.";
-}
 
 /** How a school is known: a legend by its program name. */
 export const programName = (p: Program): string => p.legend?.displayName ?? p.name;
