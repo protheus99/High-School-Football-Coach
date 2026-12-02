@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
-import { generateFeederPool, inUserPipeline, isEvaluated, runFeederEvent, LINE_POSITIONS } from '../feederEngine';
-import { priorityNeeds, seniorsStillHere, teamNeeds } from '../teamNeeds';
+import { COMMIT_THRESHOLD, generateFeederPool, inUserPipeline, isEvaluated, runFeederEvent, LINE_POSITIONS } from '../feederEngine';
+import { needLabel, priorityNeeds, seniorsStillHere, teamNeeds } from '../teamNeeds';
 import { DEPTH_TEMPLATE } from '../depthChart';
 
 describe('Team needs', () => {
@@ -44,5 +44,46 @@ describe('Team needs', () => {
     const newlyScouted = combine.pool.filter((p) => isEvaluated(p) && !isEvaluated(pool.find((q) => q.id === p.id)!));
     expect(newlyScouted.length).toBe(Math.min(5, pool.filter((p) => !isEvaluated(p) && inUserPipeline(p)).length));
     combine.pool.filter((p) => p.interestScore >= 50).forEach((p) => expect(p.revealedPotential).toBe(p.truePotential));
+  });
+
+  it('counts prospects committed to you as filling the need (player report: "need 3 CB" stayed after 3 committed)', () => {
+    const [team] = generateDistrictTeams();
+    // Leave CB three spots short, with the seniors already gone (before signing day)
+    const target = DEPTH_TEMPLATE.CB.roster;
+    const cbs = team.roster.filter((p) => p.position === 'CB');
+    team.roster = team.roster.filter((p) => p.position !== 'CB' || cbs.indexOf(p) < target - 3);
+    // Five CB prospects in the pool, cold, with no rival suitors
+    const pool = generateFeederPool(team)
+      .slice(0, 5)
+      .map((p) => ({ ...p, projectedPosition: 'CB' as const, homeTeamId: undefined, interestScore: 45, suitors: [] }));
+    const before = teamNeeds(team, pool, false).find((n) => n.position === 'CB')!;
+    expect(before.need).toBe(3);
+    expect(before.committed).toBe(0);
+    expect(before.pipeline).toBe(5);
+    expect(needLabel(before)).toBe('need 3');
+
+    // One commits: need 2, one fewer still being recruited
+    const oneIn = pool.map((p, i) => (i === 0 ? { ...p, interestScore: COMMIT_THRESHOLD } : p));
+    const afterOne = teamNeeds(team, oneIn, false).find((n) => n.position === 'CB')!;
+    expect(afterOne.need).toBe(2);
+    expect(afterOne.committed).toBe(1);
+    expect(afterOne.pipeline).toBe(4);
+    expect(needLabel(afterOne)).toBe('need 2 · 1 committed');
+
+    // Three commit: the position is set and drops off the priority list
+    const threeIn = pool.map((p, i) => (i < 3 ? { ...p, interestScore: 90 } : p));
+    const afterThree = teamNeeds(team, threeIn, false).find((n) => n.position === 'CB')!;
+    expect(afterThree.need).toBe(0);
+    expect(afterThree.committed).toBe(3);
+    expect(needLabel(afterThree)).toBe('set · 3 committed');
+    expect(priorityNeeds(teamNeeds(team, threeIn, false)).some((n) => n.position === 'CB' && n.starterHoles === 0)).toBe(false);
+
+    // A rival ahead of you holds the commitment: it doesn't count for you
+    const rivalHeld = oneIn.map((p, i) => (i === 0 ? { ...p, suitors: [{ teamId: 'rival', teamName: 'Rival', effort: 95, inducement: false }] } : p));
+    expect(teamNeeds(team, rivalHeld, false).find((n) => n.position === 'CB')!.need).toBe(3);
+
+    // A State/National prospect committed to you counts too
+    const far = { ...pool[0], id: 'far-cb', scope: 'NATIONAL' as const, interestScore: 85 };
+    expect(teamNeeds(team, pool, false, [far]).find((n) => n.position === 'CB')!.need).toBe(2);
   });
 });

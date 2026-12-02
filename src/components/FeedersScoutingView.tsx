@@ -6,7 +6,7 @@ import { ProgramResultSheet, ProspectPrograms } from './ProspectPrograms';
 import { weeksUntilRegistrationsClose } from '../sim/scheduleEngine';
 import { feederEventCost, weeklyCpIncome } from '../sim/coachPoints';
 import { FeederProspect, Player, Position, ProspectSource, Team } from '../types/game';
-import { PositionNeed, priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
+import { PositionNeed, needLabel, priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
 import { PageHeader } from './ui/PageHeader';
 
 import {
@@ -141,7 +141,7 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
   const eventsOpen = feederEventsOpen({ currentWeek, league });
   const pipelineCount = scoutingPool.filter((p) => !p.homeTeamId).length;
   const pipelineFull = pipelineCount >= MAX_POOL_SIZE;
-  const needs = teamNeeds(userTeam, scoutingPool, seniorsStillHere(currentYear, feederClassYear, currentWeek));
+  const needs = teamNeeds(userTeam, scoutingPool, seniorsStillHere(currentYear, feederClassYear, currentWeek), widePool);
   const topNeeds = priorityNeeds(needs).slice(0, 4);
   // The pool is shared by every program in the region: views by district, region, the top 10s and commitments
   const userDistrict = ctx?.districtOf.get(userTeamId);
@@ -398,7 +398,7 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
                   const c = currentCommitment(p, userTeamId);
                   return c ? { name: schoolName(c.teamId, p), interest: c.interest, isYou: c.teamId === userTeamId, tied: c.tied } : null;
                 })()}
-                positionFilled={(needs.find((n) => n.position === p.projectedPosition)?.need ?? 1) === 0}
+                positionFilled={currentCommitment(p, userTeamId)?.teamId !== userTeamId && (needs.find((n) => n.position === p.projectedPosition)?.need ?? 1) === 0}
                 onList={listed.has(p.id)}
                 userTeam={userTeam}
                 homeName={p.homeTeamId && p.homeTeamId !== userTeamId ? schoolName(p.homeTeamId, p) : undefined}
@@ -470,7 +470,7 @@ const NeedsStrip: React.FC<{ needs: PositionNeed[]; group?: { id: string; label:
           style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', background: 'none', border: 'none', padding: '2px 0', font: 'inherit', color: '#0F172A', cursor: 'pointer', textAlign: 'left', minHeight: '28px', alignItems: 'center' }}
         >
           <span>
-            <b>{n.position}</b> · {n.need > 0 ? `need ${n.need}` : 'set'}
+            <b>{n.position}</b> · {needLabel(n)}
             {n.starterHoles > 0 && <span style={{ color: '#B91C1C', fontWeight: 700 }}> ({n.starterHoles} starter{n.starterHoles === 1 ? '' : 's'})</span>}
           </span>
           <span style={{ fontWeight: 800, color: n.pipeline >= n.need ? '#15803D' : '#B45309', whiteSpace: 'nowrap' }}>
@@ -769,12 +769,12 @@ const TeamNeedsPanel: React.FC<{ needs: PositionNeed[]; onPrograms: () => void; 
       <div style={{ minWidth: 0 }}>
         <div style={{ fontWeight: 'bold', fontSize: '14px' }}>
           {n.position}
-          {n.need > 0 ? ` · need ${n.need}` : ' · set'}
+          {` · ${needLabel(n)}`}
           {n.starterHoles > 0 && <span style={{ color: '#B91C1C' }}> ({n.starterHoles} starting job{n.starterHoles === 1 ? '' : 's'} open)</span>}
         </div>
         <div style={{ fontSize: '12px', color: '#64748B' }}>
           {n.leaving > 0 ? `${n.leaving} senior${n.leaving === 1 ? '' : 's'} leaving${n.leavingStarters ? ` (${n.leavingStarters} starting)` : ''} · ` : ''}
-          {n.returning} of {n.target} spots filled
+          {n.returning + n.committed} of {n.target} spots filled
         </div>
       </div>
       <div style={{ textAlign: 'right', fontSize: '12px', color: n.pipeline >= n.need ? '#15803D' : '#B45309', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
@@ -788,7 +788,7 @@ const TeamNeedsPanel: React.FC<{ needs: PositionNeed[]; onPrograms: () => void; 
   return (
     <div>
       <p style={{ margin: '0 0 10px 0', fontSize: '13px', color: '#64748B' }}>
-        Holes in next season&apos;s roster by position, after the seniors leave. Target these positions with visits and programs: each position group
+        Holes in next season&apos;s roster by position, after the seniors leave and your commitments join. Target these positions with visits and programs: each position group
         has its own program (The Trenches for linemen, Quarterback Academy and more).{' '}
         <button onClick={onPrograms} style={{ ...playerLink, color: '#1D4ED8' }}>
           Programs →
