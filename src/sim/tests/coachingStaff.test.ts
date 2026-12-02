@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { COACH_ROLES, COACH_WEEKLY_CP, coachGrade, coachLevel, effectSlots, eliteStaff, HiredCoach, staffBonuses, staffGameDayEdge, staffGrade } from '../coachingStaff';
 import { contactGain } from '../feederEngine';
-import { buildStateWorld } from '../league';
+import { buildTopClassWorld } from '../classLeague';
 import { simulateMacroMatch } from '../macroSim';
 import { simulateSnap } from '../matchEngine';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
@@ -27,7 +27,7 @@ describe('Coaching staff', () => {
   });
 
   it('the best staff helps but never guarantees a win against an equal team', () => {
-    const [a, b] = buildStateWorld('Alabama', undefined, true).teams;
+    const [a, b] = buildTopClassWorld('Alabama', undefined, { light: true }).teams;
     a.lightRating = 70;
     b.lightRating = 70;
     // Truly equal teams: the same players and morale, so both draw the same flags (penalty habits differ by roster)

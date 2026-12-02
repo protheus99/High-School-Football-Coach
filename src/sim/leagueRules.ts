@@ -5,10 +5,9 @@ import { bracketRoundNames, PlayoffRound } from './playoffEngine';
 import { districtPlayoffSpots, playoffQualifyText, rulesForState, StateRules } from './stateRules';
 
 // ---------------------------------------------------------------------------
-// What the screens read about the coach's league. An original top class uses its hand-tuned StateRules; a class built
-// from the team data takes its class's own names (governing body, class, what it calls a district, the title game) on
-// top of its state's game rules (academics, overtime, mercy rule: the other 18 states borrow Texas' until they have
-// their own).
+// What the screens read about the coach's league: its class's own names (governing body, class, what it calls a
+// district, the title game) on top of its state's game rules (academics, overtime, mercy rule: the states without
+// their own borrow Texas').
 // ---------------------------------------------------------------------------
 
 type LeagueLike = { state?: string; className?: string; playoffRounds?: number } | null | undefined;

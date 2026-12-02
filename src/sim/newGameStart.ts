@@ -18,7 +18,7 @@ export interface NewGameStart {
   path: PickPath;
 }
 
-/** newScenarioGame's scenario, school and class target: an original top-class school starts by name, any other by id. */
+/** newScenarioGame's scenario, school and class target (the school's class and id). */
 export function careerArgs(p: Program): { scenario: ScenarioId; school: string; target?: ClassTarget } {
   return { scenario: scenarioForGroup(p.group), school: p.name, ...(p.id && { target: { className: p.className, schoolId: p.id } }) };
 }

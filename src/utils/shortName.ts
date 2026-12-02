@@ -1,16 +1,16 @@
 // A school's short name (12 characters at most) for the places where space is tight: the match scoreboards, the end
 // zone, the play-by-play, the stats sheets and the compact score lists. The full name stays everywhere else.
-// Short names live in the state data (shortName on a school whose name is longer than 12 characters); a school without
-// one is short enough already. Looked up by state and name, so saves made before short names existed get them too.
-import { STATE_DATA } from '../data/stateWorlds';
+// Teams built from the team data carry their short name. Saves made before short names existed get them from the
+// national states' top classes (src/data/topClasses.json), looked up by state and name.
+import { TOP_CLASSES } from '../data/topClasses';
 
 const byStateAndName = new Map<string, string>();
 const byName = new Map<string, string | null>(); // null: two states disagree, so the state must decide
-for (const [state, data] of Object.entries(STATE_DATA)) {
-  for (const region of data.regions)
-    for (const district of region.districts)
+for (const [state, data] of Object.entries(TOP_CLASSES)) {
+  for (const c of data.classes)
+    for (const district of c.districts)
       for (const s of district.schools) {
-        if (!s.shortName) continue;
+        if (!s.shortName || s.name.length <= 12) continue; // only real abbreviations ("Westlake" stays "Westlake")
         byStateAndName.set(`${state}|${s.name}`, s.shortName);
         const seen = byName.get(s.name);
         byName.set(s.name, seen === undefined || seen === s.shortName ? s.shortName : null);

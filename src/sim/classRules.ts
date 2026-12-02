@@ -1,10 +1,9 @@
 import { STATE_CLASS_RULES } from '../data/stateClassRules';
 
 // ---------------------------------------------------------------------------
-// Per-class schedule and playoff rules for every classification in the expansion states. The data is generated
-// from expansion/rules/<state>.json by scripts/build-state-rules.mjs (see src/data/stateClassRules.ts); the
-// generalized season and playoff engine in classSeason.ts reads it. The playable top classes keep their
-// hand-tuned StateRules (stateRules.ts) until the full team lists are wired in.
+// Per-class schedule and playoff rules for every class of every state. The data is generated from
+// expansion/rules/<state>.json by scripts/build-state-rules.mjs (see src/data/stateClassRules.ts); the generalized
+// season and playoff engine in classSeason.ts reads it.
 // ---------------------------------------------------------------------------
 
 /** How a class builds its regular season. */

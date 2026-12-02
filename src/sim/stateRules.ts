@@ -2,9 +2,10 @@ import type { StateGoverningBody } from '../types/game';
 import type { PlayoffRound } from './playoffEngine';
 
 // ---------------------------------------------------------------------------
-// Per-state game rules. Everything state-specific the engines need lives here, so another state can be
-// switched on by adding its rules (and complete district data) instead of changing engine code.
-// Only states listed in STATE_RULES are playable; Texas is the default.
+// Per-state game rules: grades, overtime, the mercy rule, the governing body and its title game. Every class of every
+// state plays its own season and playoffs from src/data/stateClassRules.ts (classLeague.ts); the playoff formats here
+// are what the screens fall back on before a class's own names apply (leagueRules.ts). A state without rules here uses
+// Texas'.
 // ---------------------------------------------------------------------------
 
 export interface StateRules {
@@ -624,7 +625,7 @@ export const ALABAMA_RULES: StateRules = {
 export const STATE_TALENT: Record<string, number> = {
   Texas: 3,
   Florida: 3,
-  California: 1.5, // a national power, but its class is only the elite Open Division tier (already strong)
+  California: 1.5, // a national power; set when its top class was the elite Open Division tier (now the Southern Section)
   Georgia: 3,
   Alabama: 1.5,
   Ohio: 1.5,
@@ -658,7 +659,7 @@ export const STATE_RECRUIT_SHARE: Record<string, number> = {
 };
 export const recruitShare = (state?: string) => (state ? STATE_RECRUIT_SHARE[state] ?? 0.03 : 0.03);
 
-/** Playable states and their rules. Add a state here once its rules and complete district data exist. */
+/** The states with their own game rules (the rest use Texas'). */
 export const STATE_RULES: Record<string, StateRules> = {
   Texas: TEXAS_RULES,
   Georgia: GEORGIA_RULES,
@@ -674,9 +675,8 @@ export const STATE_RULES: Record<string, StateRules> = {
   California: CALIFORNIA_RULES
 };
 
-export const PLAYABLE_STATES = Object.keys(STATE_RULES);
 
-/** The rules for a state (Texas for anything not yet playable). */
+/** The rules for a state (Texas' for a state without its own). */
 export function rulesForState(state?: string): StateRules {
   return (state && STATE_RULES[state]) || TEXAS_RULES;
 }

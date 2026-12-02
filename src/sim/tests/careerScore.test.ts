@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SCENARIOS } from '../../data/scenarios';
-import { PLAYABLE_STATES } from '../stateRules';
-import { stateSchool } from '../league';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { NATIONAL_STATES, topClassSchool } from '../../data/topClasses';
+import type { StateTeamData } from '../../data/teamData';
 import { Career, careerPoints, isCareerComplete, prestigeMultiplier, scoreSeason, seasonPoints, UNLIMITED } from '../careerScore';
 import type { PlayoffBracketState } from '../playoffEngine';
 import type { Team } from '../../types/game';
@@ -10,20 +12,29 @@ import { localLeaderboard, loadLocalCareers, recordCareer } from '../../services
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
 import { useGameStore } from '../../store/gameStore';
 
+/** Every school name in a state's team data. */
+const schoolsOf = (state: string) =>
+  new Set(
+    (JSON.parse(readFileSync(join(__dirname, '..', '..', 'data', 'teams', `${state.toLowerCase().replace(/ /g, '_')}.json`), 'utf8')) as StateTeamData).classes.flatMap((c) =>
+      c.districts.flatMap((d) => d.schools.map((s) => s.name))
+    )
+  );
+
 describe('Scenario programs', () => {
-  it.each(SCENARIOS.map((s) => [s.title, s] as const))('%s offers two programs in every playable state, all in its world', (_, scenario) => {
-    PLAYABLE_STATES.forEach((state) => {
+  it.each(SCENARIOS.map((s) => [s.title, s] as const))('%s offers two programs in every national state, in its top class (California: any section)', (_, scenario) => {
+    NATIONAL_STATES.forEach((state) => {
       const programs = scenario.programs.filter((p) => p.state === state);
       expect(programs).toHaveLength(2);
       programs.forEach((p) => {
-        expect(stateSchool(state, p.school), `${p.school} (${state})`).toBeDefined();
+        if (state === 'California') expect(schoolsOf(state).has(p.school), `${p.school} (${state})`).toBe(true);
+        else expect(topClassSchool(state, p.school), `${p.school} (${state})`).toBeDefined();
         expect(p.legacy.length).toBeGreaterThan(40);
       });
     });
   });
 
   it('every state has four different programs to choose from', () => {
-    PLAYABLE_STATES.forEach((state) => {
+    NATIONAL_STATES.forEach((state) => {
       expect(new Set(SCENARIOS.flatMap((s) => s.programs).filter((p) => p.state === state).map((p) => p.school)).size).toBe(4);
     });
   });

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { difficultyForPrestige, stateSchool } from '../league';
+import { difficultyForPrestige } from '../league';
+import { topClassSchool } from '../../data/topClasses';
 
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
 import { coachTitle, useGameStore } from '../../store/gameStore';
@@ -7,7 +8,7 @@ import { coachTitle, useGameStore } from '../../store/gameStore';
 describe('Pick any program: the career', () => {
   it('starts the school at its own prestige, with the coach name on the team', () => {
     const school = 'South Garland';
-    const data = stateSchool('Texas', school)!;
+    const data = topClassSchool('Texas', school)!;
     useGameStore.getState().newScenarioGame('OPEN', 'Texas', school, 'Mike Smith', 5);
     const { career, leagueTeams, userTeamId, difficulty } = useGameStore.getState();
     const team = leagueTeams.find((t) => t.id === userTeamId)!;

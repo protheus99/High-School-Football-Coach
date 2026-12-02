@@ -1,4 +1,4 @@
-import { firstContractPrestige, validate } from './validate';
+import { firstContractPrestiges, validate } from './validate';
 
 // ---------------------------------------------------------------------------
 // The global leaderboard API (Cloudflare Worker + D1).
@@ -176,7 +176,7 @@ async function submit(request: Request, env: Env, cors: Record<string, string>):
     // A new career arrives after its first season (or two), not finished
     if (c.seasons > NEW_CAREER_MAX_SEASONS) return json({ error: 'Careers are posted from their first season' }, 409, cors);
     // A first contract starts at its program's prestige; any other start needs a finished career behind it
-    if (c.startingPrestige !== firstContractPrestige(c.scenario, c.state, c.startingSchool)) {
+    if (!firstContractPrestiges(c.scenario, c.state, c.startingSchool).includes(c.startingPrestige)) {
       const finished = await env.DB.prepare('SELECT 1 AS ok FROM careers WHERE user_id = ? AND seasons >= length LIMIT 1').bind(userId).first();
       if (!finished) return json({ error: 'Starting prestige does not match this program' }, 409, cors);
     }

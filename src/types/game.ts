@@ -208,7 +208,7 @@ export interface Team {
   mascot: string;
   classification: string; // the class it was built in; old saves store '6A' for every team, so screens read teamClassLabel()
   state?: string; // e.g. 'Texas'; ranking engines default to Texas when unset
-  className?: string; // the school's class in its state's data ('5A-D1', 'D3'); teams of the original top classes don't carry one
+  className?: string; // the school's class in its state's data ('5A-D1', 'D3'); saves from before classes: set when loaded
   shortName?: string; // from the team data (12 characters at most); the original states' short names live in the state data
   city?: string;
   colorsConfirmed?: boolean; // false: the school's colors are not on file and the neutral slate/white pair stands in

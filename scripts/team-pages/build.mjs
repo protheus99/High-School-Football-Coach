@@ -11,7 +11,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SITE = 'https://footballcoachgame.com';
 
 // The state's data file in src/data (the same list the game plays)
-const DATA = { Alabama: 'alabama-6a', California: 'california-open', Florida: 'florida-6a', Georgia: 'georgia-7a', Texas: 'texas-6a' };
 
 const CLOSE = (venue) => `Find the best prospects and convince them to join your school. Call the plays on Friday night. Win the playoffs and lift the state trophy at ${venue}.`;
 const CLOSE_DYNASTY = 'Find the best prospects and convince them to join your school. Call the plays on Friday night. Win state, win it again, and chase a national title.';
@@ -61,8 +60,8 @@ const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function schoolData(state, name) {
-  const data = JSON.parse(readFileSync(join(root, 'src', 'data', `${DATA[state]}.json`), 'utf8'));
-  for (const region of data.regions) for (const district of region.districts) for (const s of district.schools) if (s.name === name) return s;
+  const data = JSON.parse(readFileSync(join(root, 'src', 'data', 'teams', `${state.toLowerCase().replace(/ /g, '_')}.json`), 'utf8'));
+  for (const cls of data.classes) for (const district of cls.districts) for (const s of district.schools) if (s.name === name) return s;
   throw new Error(`${name} is not in the ${state} data`);
 }
 

@@ -5,13 +5,11 @@ vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async (_record: Gam
 import { useGameStore } from '../../store/gameStore';
 import SCHOOL_INDEX from '../../data/schoolIndex.json';
 import { SCENARIOS } from '../../data/scenarios';
-import { STATE_DATA } from '../../data/stateWorlds';
 import { loadStateTeams, TEAM_STATES } from '../../data/teamData';
 import { TEAM_MANIFEST } from '../../data/teamManifest';
 import { buildProgramIndex, SchoolIndexState } from '../programIndex';
 import { dealPrograms, groupOf, HAND_SIZE, Program, QUICK_GROUPS, scenarioForGroup, searchPrograms, startingPrestige } from '../quickPick';
 import { applySchoolFacts, careerArgs } from '../newGameStart';
-import { isLegacyClass, LEGACY_TOP_CLASS, onOriginalTopClass } from '../classLeague';
 import type { Team } from '../../types/game';
 
 // New Game's Quick Pick jobs and the country's school list they are dealt from.
@@ -46,16 +44,10 @@ describe('The Quick Pick jobs', () => {
 describe("The country's school list", () => {
   it('holds every school a career can start at, once, each in exactly one job', () => {
     expect(new Set(programs.map((p) => p.key)).size).toBe(programs.length);
-    // The team data, less each original state's hand-tuned top class (and its schools listed lower down) ...
-    let fromData = 0;
-    for (const m of TEAM_MANIFEST) {
-      const st = (SCHOOL_INDEX as unknown as SchoolIndexState[]).find((s) => s.state === m.state)!;
-      const onTop = onOriginalTopClass(m.state);
-      for (const c of st.c) if (!isLegacyClass(m.state, c.n)) fromData += c.s.filter(([name, , mascot]) => !onTop?.({ name, mascot })).length;
-    }
-    // ... plus those hand-tuned top classes
-    const legacy = Object.keys(LEGACY_TOP_CLASS).reduce((n, st) => n + STATE_DATA[st].regions.reduce((a, r) => a + r.districts.reduce((b, d) => b + d.schools.length, 0), 0), 0);
-    expect(programs.length).toBe(fromData + legacy);
+    // Every school in the team data, once
+    const inData = TEAM_MANIFEST.reduce((n, m) => n + (SCHOOL_INDEX as unknown as SchoolIndexState[]).find((s) => s.state === m.state)!.c.reduce((a, c) => a + c.s.length, 0), 0);
+    expect(programs.length).toBe(inData);
+    expect(new Set(programs.map((p) => p.id)).size).toBe(programs.length);
     programs.forEach((p) => expect(p.group, p.key).toBe(groupOf(p)));
     // The class counts add up
     expect(states.reduce((n, s) => n + s.total, 0)).toBe(programs.length);
@@ -78,11 +70,8 @@ describe("The country's school list", () => {
     for (const state of ['Kansas', 'Ohio', 'California', 'Wyoming']) {
       const data = (await loadStateTeams(state))!;
       const byId = new Map(programs.filter((p) => p.id && p.state === state).map((p) => [p.id, p]));
-      const onTop = onOriginalTopClass(state);
       for (const c of data.classes) {
-        if (isLegacyClass(state, c.className)) continue;
         for (const s of c.districts.flatMap((d) => d.schools)) {
-          if (onTop?.(s)) continue;
           const p = byId.get(s.id);
           expect(p, s.id).toBeDefined();
           expect([p!.name, p!.prestige, p!.className, p!.mascot, p!.colors === undefined]).toEqual([s.name, s.prestige, c.className, s.mascot, s.colorsConfirmed === false]);
@@ -96,15 +85,15 @@ describe("The country's school list", () => {
     const legends = programs.filter((p) => p.legend);
     expect(legends).toHaveLength(SCENARIOS.reduce((n, s) => n + s.programs.length, 0));
     legends.filter((p) => p.legend!.scenario === 'RECLAIM').forEach((p) => expect(p.group).toBe('RECLAIM'));
-    // Legends are original top-class schools: they start by name
-    legends.forEach((p) => expect(careerArgs(p).target).toBeUndefined());
+    // Legends start like any school: by class and id
+    legends.forEach((p) => expect(careerArgs(p).target).toEqual({ className: p.className, schoolId: p.id }));
   });
 
-  it("puts each state's hand-tuned top class first, at level 1", () => {
+  it("lists each state's top class once, at level 1", () => {
     const texas = states.find((s) => s.state === 'Texas')!;
-    expect(texas.classes[0]).toMatchObject({ name: '6A', legacy: true, level: 1 });
-    expect(texas.classes.slice(1).some((c) => c.name === '6A')).toBe(false);
-    expect(states.find((s) => s.state === 'Kansas')!.classes.every((c) => !c.legacy)).toBe(true);
+    expect(texas.classes[0]).toMatchObject({ name: '6A', level: 1 });
+    expect(texas.classes.filter((c) => c.name === '6A')).toHaveLength(1);
+    expect(states.find((s) => s.state === 'California')!.classes.some((c) => c.name === 'Open Division')).toBe(false);
   });
 });
 
@@ -164,16 +153,16 @@ describe('Starting from New Game', () => {
     expect(s.career).toMatchObject({ scenario: 'RECLAIM', className: p.className });
   }, 120_000);
 
-  it('an original top-class school starts by name in the hand-tuned class', () => {
-    const p = programs.find((x) => x.state === 'Texas' && x.group === 'POWER')!;
+  it('a top-class school starts in its class, by id', () => {
+    const p = programs.find((x) => x.state === 'Texas' && x.className === '6A' && x.group === 'POWER')!;
     const { scenario, school, target } = careerArgs(p);
-    expect(target).toBeUndefined();
+    expect(target).toEqual({ className: '6A', schoolId: p.id });
     useGameStore.getState().newScenarioGame(scenario, p.state, school, 'Coach Test', 3, target);
     const s = useGameStore.getState();
     const team = s.leagueTeams.find((t) => t.id === s.userTeamId)!;
     expect(team.name).toBe(p.name);
     expect(team.prestige).toBe(startingPrestige(p));
-    expect(s.league?.className).toBeUndefined();
+    expect(s.league?.className).toBe('6A');
     expect(s.career?.scenario).toBe('POWERHOUSE');
   }, 120_000);
 

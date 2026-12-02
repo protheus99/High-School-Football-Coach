@@ -88,9 +88,19 @@ function pickGroup(profile: NameProfile): NameGroup {
   return 'WHITE';
 }
 
-/** Name profile for a district from its area description (border regions lean Hispanic). */
-export function nameProfileForArea(area = ''): NameProfile {
-  return /El Paso|Laredo|Rio Grande|Eagle Pass|Del Rio|Brownsville|McAllen|Harlingen/i.test(area) ? 'BORDER' : 'DEFAULT';
+// Texas border towns (El Paso, Laredo, Eagle Pass, Del Rio and the Rio Grande Valley): their rosters lean Hispanic
+const BORDER_CITIES = new Set(
+  [
+    'El Paso', 'Socorro', 'Horizon City', 'Canutillo', 'Anthony', 'Clint', 'Fabens', 'Tornillo', 'San Elizario', 'Laredo', 'Zapata', 'Eagle Pass',
+    'Del Rio', 'Brownsville', 'McAllen', 'Harlingen', 'Edinburg', 'Pharr', 'San Juan', 'Alamo', 'Mission', 'Weslaco', 'Mercedes', 'Donna',
+    'San Benito', 'Los Fresnos', 'La Joya', 'Rio Grande City', 'Roma', 'Hidalgo', 'Edcouch', 'Elsa', 'Raymondville', 'Port Isabel', 'La Feria',
+    'Rio Hondo', 'Lyford', 'Progreso', 'Santa Rosa', 'Sullivan City', 'Palmview', 'Penitas'
+  ].map((c) => c.toLowerCase())
+);
+
+/** Name profile for a school's town (Texas border towns lean Hispanic). */
+export function nameProfileForCity(city = '', state?: string): NameProfile {
+  return state === 'Texas' && BORDER_CITIES.has(city.trim().toLowerCase()) ? 'BORDER' : 'DEFAULT';
 }
 
 /** A realistic player name; `taken` avoids duplicate full names within a roster or pool. */

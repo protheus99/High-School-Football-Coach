@@ -53,19 +53,19 @@ describe('Run-ahead', () => {
     const keyOf = (state: string, id: string) => gameKey(outOfState.has(id) ? INTERSTATE : state, id);
     const otherGames = seasonSchedule.filter((g) => g.week === week && g.homeTeamId !== userTeamId && g.awayTeamId !== userTeamId);
     expect(otherGames.length).toBeGreaterThan(0);
-    otherGames.forEach((g) => expect(ahead.games[keyOf('Georgia', g.gameId)]).toBeDefined());
+    otherGames.forEach((g) => expect(ahead.games[keyOf('Georgia|7A', g.gameId)]).toBeDefined());
     const fl = nationalLeagues.find((l) => l.state === 'Florida')!;
     const flGames = [...fl.schedule, ...interstateGames.filter((g) => fl.teams.some((t) => t.id === g.homeTeamId || t.id === g.awayTeamId))].filter((g) => g.week === week && g.homeTeamId !== userTeamId && g.awayTeamId !== userTeamId);
-    flGames.forEach((g) => expect(ahead.games[keyOf('Florida', g.gameId)]).toBeDefined());
+    flGames.forEach((g) => expect(ahead.games[keyOf('Florida|6A', g.gameId)]).toBeDefined());
     expect(Object.keys(ahead.games).some((k) => k.includes(userTeamId))).toBe(false);
 
     store.getState().advanceWeek();
     otherGames.forEach((g) => {
-      const pre = ahead.games[keyOf('Georgia', g.gameId)];
+      const pre = ahead.games[keyOf('Georgia|7A', g.gameId)];
       expect([g.homeScore, g.awayScore]).toEqual([pre.homeScore, pre.awayScore]);
     });
     flGames.forEach((g) => {
-      const pre = ahead.games[keyOf('Florida', g.gameId)];
+      const pre = ahead.games[keyOf('Florida|6A', g.gameId)];
       expect([g.homeScore, g.awayScore]).toEqual([pre.homeScore, pre.awayScore]);
     });
     const qbGames = flGames.filter((g) => g.homeTeamId === fl.teams[0].id || g.awayTeamId === fl.teams[0].id).length;
@@ -80,14 +80,14 @@ describe('Run-ahead', () => {
     const { playoffBracket, userTeamId } = store.getState();
     const mine = findUserNode(playoffBracket!, userTeamId)?.node;
     const sample = playoffBracket!.divisions[0].rounds[0].find((n) => !n.isBye && n !== mine)!;
-    const pre = ahead.games[gameKey('Texas', playoffKey(0, sample.matchupId))];
+    const pre = ahead.games[gameKey('Texas|6A', playoffKey(0, sample.matchupId))];
     expect(pre.label).toBe('Bi-District');
     store.getState().advanceWeek();
     const node = store.getState().playoffBracket!.divisions[0].rounds[0].find((n) => n.matchupId === sample.matchupId)!;
     expect([node.team1Score, node.team2Score]).toEqual([pre.homeScore, pre.awayScore]);
     // Georgia's first round is next week (its open week is now): nothing to run ahead there yet
-    expect(Object.keys(ahead.games).some((k) => k.startsWith('Georgia|po_'))).toBe(false);
-    expect(Object.keys(ahead.games).filter((k) => k.startsWith('Texas|po_')).length).toBeGreaterThan(60); // both divisions
+    expect(Object.keys(ahead.games).some((k) => k.startsWith('Georgia|7A|po_'))).toBe(false);
+    expect(Object.keys(ahead.games).filter((k) => k.startsWith('Texas|6A|po_')).length).toBeGreaterThan(60); // both divisions
   }, 120000);
 
   it('two classes of one state in the playoffs the same week each keep their own results', async () => {

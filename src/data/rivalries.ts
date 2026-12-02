@@ -263,7 +263,6 @@ export const RIVALRIES: Record<string, Record<string, Rivalry>> = {
     'Eleanor Roosevelt': { rival: 'Bowie', name: 'Route 197 Rivalry' },
     Gaithersburg: { rival: 'Quince Orchard', name: 'Gaithersburg City Rivalry' },
     'Glen Burnie': { rival: 'North County', name: 'Glen Burnie Rivalry' },
-    'High Point': { rival: 'Northwestern', name: 'North PG County Rivalry' },
     'James Hubert Blake': { rival: 'Paint Branch', name: 'Northeast Consortium Rivalry' },
     Laurel: { rival: 'Bowie', name: 'North PG Rivalry' },
     'North County': { rival: 'Glen Burnie', name: 'Glen Burnie Rivalry' },

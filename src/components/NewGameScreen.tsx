@@ -186,7 +186,7 @@ export const NewGameScreen: React.FC<{
   useEffect(() => {
     if (!index || !link || linked.current) return;
     linked.current = true;
-    const p = index.programs.find((x) => x.state === link.state && x.name === link.school && !x.id) ?? index.programs.find((x) => x.state === link.state && x.name === link.school);
+    const p = index.programs.find((x) => x.state === link.state && x.name === link.school);
     if (!p) return;
     setPicked({ program: p, path: 'link' });
     setStack(['home', 'coach']);

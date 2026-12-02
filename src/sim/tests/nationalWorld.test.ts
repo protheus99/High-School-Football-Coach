@@ -6,7 +6,7 @@ vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async (record: Game
 import { useGameStore } from '../../store/gameStore';
 import { buildLightLeague } from '../nationalWorld';
 import { LIGHT_STARTERS } from '../../generators/rosterGenerator';
-import { PLAYABLE_STATES } from '../stateRules';
+import { NATIONAL_STATES } from '../../data/topClasses';
 
 describe('National world', () => {
   it('builds light teams: a team rating and only the stat leaders', () => {
@@ -24,7 +24,7 @@ describe('National world', () => {
     const store = useGameStore;
     store.getState().newGame('MEDIUM', 'Georgia');
     const { nationalLeagues } = store.getState();
-    expect(nationalLeagues.map((l) => l.state).sort()).toEqual(PLAYABLE_STATES.filter((s) => s !== 'Georgia').sort());
+    expect(nationalLeagues.map((l) => l.state).sort()).toEqual(NATIONAL_STATES.filter((s) => s !== 'Georgia').sort());
 
     while (!store.getState().isBanquetActive) store.getState().advanceWeek();
     const s = store.getState();
@@ -36,9 +36,9 @@ describe('National world', () => {
       expect(Math.min(...games)).toBeGreaterThanOrEqual(7);
       expect(games.reduce((sum, n) => sum + n, 0) / games.length).toBeGreaterThan(9.5);
     });
-    expect(Object.keys(s.polls!.stateRankings).sort()).toEqual([...PLAYABLE_STATES].sort());
+    expect(Object.keys(s.polls!.stateRankings).sort()).toEqual([...NATIONAL_STATES].sort());
     Object.values(s.polls!.stateRankings).forEach((poll) => expect(poll).toHaveLength(25));
-    expect(Object.keys(s.playerRankings!.stateStatLeaders).sort()).toEqual([...PLAYABLE_STATES].sort());
+    expect(Object.keys(s.playerRankings!.stateStatLeaders).sort()).toEqual([...NATIONAL_STATES].sort());
     expect(new Set(s.polls!.nationalTop25.map((e) => e.state)).size).toBeGreaterThan(1);
     // The final computer rankings (at the banquet) count the playoffs: the leaders' records include playoff
     // games, and state champions are among them
@@ -77,7 +77,7 @@ describe('National world', () => {
     const record = JSON.parse(JSON.stringify({ ...saved[saved.length - 1], nationalLeagues: undefined }));
     store.getState().loadGame(record);
     const light = store.getState().nationalLeagues;
-    expect(light.length).toBe(PLAYABLE_STATES.length - 1);
+    expect(light.length).toBe(NATIONAL_STATES.length - 1);
     light.forEach((l) => expect(l.schedule.filter((g) => g.week < record.currentWeek).every((g) => g.homeScore !== undefined)).toBe(true));
   }, 120000);
 });

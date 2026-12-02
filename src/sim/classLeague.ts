@@ -1,44 +1,25 @@
 import { DefensiveScheme, OffensiveScheme, ScheduledGame, Team } from '../types/game';
-import type { StateTeamData, TeamDistrict, TeamSchool } from '../data/teamData';
-import { STATE_DATA } from '../data/stateWorlds';
+import { teamsFor, type StateTeamData, type TeamDistrict, type TeamSchool } from '../data/teamData';
+import { topClassName } from '../data/topClasses';
 import { generateDistrictTeams } from '../generators/rosterGenerator';
+import { nameProfileForCity } from '../generators/names';
 import { classRulesFor, ClassRules } from './classRules';
 import { buildClassPlayoffs, ClassDistrict, generateClassSchedule } from './classSeason';
-import type { GameWorld, LeagueStructure, StateSchoolEntry } from './league';
+import type { GameWorld, LeagueDistrict, LeagueRegion, LeagueStructure, StateSchoolEntry } from './league';
 import type { PlayoffBracketState } from './playoffEngine';
 import { rulesForState } from './stateRules';
 
 // ---------------------------------------------------------------------------
-// Leagues built from the team data (src/data/teams): any state's class played on the generalized engine in
-// classSeason.ts. The original 12 states' hand-tuned top classes keep their own path (league.ts, stateRules.ts) and
-// are told apart by `league.className` being unset.
+// Leagues built from the team data (src/data/teams): every state's every class, played on the generalized engine in
+// classSeason.ts with its rules from src/data/stateClassRules.ts.
 // ---------------------------------------------------------------------------
 
-/** The class the hand-tuned StateRules path plays in each of the original 12 states (California: its Open Division). */
-export const LEGACY_TOP_CLASS: Record<string, string> = {
-  Texas: '6A',
-  Georgia: '7A',
-  Florida: '6A',
-  Maryland: '4A',
-  'North Carolina': '8A',
-  Alabama: '6A',
-  Tennessee: '6A',
-  Ohio: 'D1',
-  Pennsylvania: '6A',
-  'New Jersey': 'Group 5',
-  Louisiana: '5A',
-  California: 'Open Division' // the hand-built Open Division; the data's CIF sections are classes of their own
-};
-
 /**
- * The class a team plays in, for the screens: its class in the team data, or its state's hand-tuned top class (Georgia
- * 7A, Ohio D1). The stored `classification` isn't trusted: saves before the expansion hold '6A' for every team.
+ * The class a team plays in, for the screens: its class in the team data (a save from before classes: its state's top
+ * class). The stored `classification` isn't trusted: saves before the expansion hold '6A' for every team.
  */
 export const teamClassLabel = (team: Pick<Team, 'className' | 'state'>): string =>
-  team.className ?? LEGACY_TOP_CLASS[team.state ?? 'Texas'] ?? rulesForState(team.state).classification;
-
-/** True when the (state, class) is one the hand-tuned top-class path already plays. */
-export const isLegacyClass = (state: string, className: string) => LEGACY_TOP_CLASS[state] === className;
+  team.className ?? topClassName(team.state ?? 'Texas') ?? rulesForState(team.state).classification;
 
 /** Schools per group when a class has no district data (the size of a typical district). */
 const GROUP_SIZE = 8;
@@ -81,14 +62,20 @@ export function classDistrictsOf(league: LeagueStructure, teams: Team[]): ClassD
 export const estimatedClassRounds = (rules: ClassRules): number =>
   Math.max(1, Math.min(6, rules.playoffs.rounds.length || Math.ceil(Math.log2(rules.playoffs.fieldSize ?? 16))));
 
-/** A class's rules for the league (undefined for the original top classes). */
+/** A class's rules for the league (undefined for a save's league before adoptClassLeague). */
 export const leagueClassRules = (league?: LeagueStructure): ClassRules | undefined => (league?.className && league.state ? classRulesFor(league.state, league.className) : undefined);
 
 export interface ClassWorldOptions {
   light?: boolean; // light teams (another class played in the background)
   userPrestige?: (dataPrestige: number) => number; // a scenario sets the coach's program's starting prestige
-  skip?: (school: TeamSchool) => boolean; // schools left out (default: those on an original state's hand-tuned top-class list)
+  skip?: (school: TeamSchool) => boolean; // schools left out (the background world: those already in the coach's league)
 }
+
+/** Border towns lean Hispanic in the generated names (nameProfileForCity): a district where most schools are in one. */
+const districtNameProfile = (schools: TeamSchool[], state: string) => {
+  const border = schools.filter((s) => nameProfileForCity(s.city, state) === 'BORDER').length;
+  return border * 2 > schools.length ? 'BORDER' : 'DEFAULT';
+};
 
 /** The state-agnostic part of a team built from a school's data. */
 function applySchool(team: Team, s: TeamSchool, className: string) {
@@ -109,9 +96,7 @@ export function buildClassWorld(data: StateTeamData, className: string, userScho
   if (!cls) throw new Error(`${data.state} has no class ${className}`);
   const rules = classRulesFor(data.state, className);
   const teams: Team[] = [];
-  // An original state's hand-tuned top-class schools play only there (the coach's own school always stays)
-  const onTop = options.skip ?? (isLegacyClass(data.state, className) ? undefined : onOriginalTopClass(data.state));
-  const skip = onTop && ((s: TeamSchool) => s.id !== userSchool && s.name !== userSchool && onTop(s));
+  const skip = options.skip && ((s: TeamSchool) => s.id !== userSchool && s.name !== userSchool && options.skip!(s));
   const source = skip ? cls.districts.map((d) => ({ ...d, schools: d.schools.filter((s) => !skip(s)) })).filter((d) => d.schools.length > 0) : cls.districts;
   const districts = groupUnnamedDistricts(source, rules).map((d, i) => {
     const districtId = `${data.state}_${className}_d${i + 1}`.toLowerCase().replace(/[^a-z0-9_]+/g, '_');
@@ -126,7 +111,7 @@ export function buildClassWorld(data: StateTeamData, className: string, userScho
         offenseScheme: s.offenseScheme as OffensiveScheme,
         defenseScheme: s.defenseScheme as DefensiveScheme
       })),
-      { talentFromPrestige: true, state: data.state, light: options.light }
+      { talentFromPrestige: true, state: data.state, light: options.light, nameProfile: districtNameProfile(d.schools, data.state) }
     );
     built.forEach((t, k) => applySchool(t, d.schools[k], className));
     teams.push(...built);
@@ -135,9 +120,51 @@ export function buildClassWorld(data: StateTeamData, className: string, userScho
   const user =
     teams.find((t) => t.id === userSchool) ?? teams.find((t) => t.name === userSchool) ?? [...teams].sort((a, b) => b.prestige - a.prestige)[0];
   const body = rules?.governingBody ?? '';
-  const league: LeagueStructure = { name: `${body} ${/^\d+A$/.test(className) ? 'Class ' : ''}${className}`.trim(), state: data.state, className, splitDivisions: false, regions: [{ name: className, districts }] };
+  const league: LeagueStructure = {
+    name: `${body} ${/^\d+A$/.test(className) ? 'Class ' : ''}${className}`.trim(),
+    state: data.state,
+    className,
+    splitDivisions: false,
+    regions: uilRegions(data.state, districts) ?? [{ name: className, districts }]
+  };
   league.playoffRounds = classPlayoffRounds(league, teams);
   return { league, teams, userTeamId: user.id };
+}
+
+/**
+ * Texas' UIL classes in their four regions (districts in number order, a quarter each: 6A's districts 1-8 are Region 1).
+ * A region is where a Texas program recruits against its neighbors; the rest of the state's prospects are the State
+ * list (widePool.ts). Other states' classes are one region.
+ */
+function uilRegions(state: string, districts: LeagueDistrict[]): LeagueRegion[] | undefined {
+  const num = (d: LeagueDistrict) => Number(/^(\d+)-/.exec(d.name)?.[1]);
+  if (state !== 'Texas' || districts.length < 8 || districts.some((d) => !num(d))) return undefined;
+  const per = Math.ceil(Math.max(...districts.map(num)) / 4);
+  const sorted = [...districts].sort((a, b) => num(a) - num(b));
+  return [1, 2, 3, 4].map((r) => ({ name: `Region ${r}`, districts: sorted.filter((d) => Math.ceil(num(d) / per) === r) })).filter((r) => r.districts.length > 0);
+}
+
+/** A state's top class as a game world (Texas 6A, Ohio D1): from its team data, or the bundled top class. */
+export function buildTopClassWorld(state: string, userSchool?: string, options: ClassWorldOptions = {}): GameWorld {
+  const data = teamsFor(state);
+  const className = topClassName(state);
+  if (!data || !className) throw new Error(`${state} teams are not loaded`);
+  return buildClassWorld(data, className, userSchool, options);
+}
+
+/**
+ * A save from before every class came from the team data: its league is its state's top class, played since on the
+ * state's own hand-written rules. It plays on as that class (same teams, districts and ids), on the class engine.
+ */
+export function adoptClassLeague(league: LeagueStructure, teams: Team[]): void {
+  if (league.className) return;
+  const className = topClassName(league.state) ?? topClassName('Texas')!;
+  league.className = className;
+  teams.forEach((t) => {
+    t.className ??= className;
+    t.classification = t.className;
+  });
+  league.playoffRounds = classPlayoffRounds(league, teams);
 }
 
 /**
@@ -146,7 +173,7 @@ export function buildClassWorld(data: StateTeamData, className: string, userScho
  */
 export const classPlayoffRounds = (league: LeagueStructure, teams: Team[]): number => (leagueClassRules(league) ? classPlayoffs(league, teams, []).roundNames.length : 0);
 
-/** A class league's regular season (a legacy league uses the original scheduler instead). */
+/** A class league's regular season. */
 export function classSchedule(league: LeagueStructure, teams: Team[], year: number, reservedWeeks: number[] = []): ScheduledGame[] {
   const rules = leagueClassRules(league);
   if (!rules) throw new Error(`no class rules for ${league.state} ${league.className}`);
@@ -177,30 +204,9 @@ export function classSchoolPrestige(data: StateTeamData, target: ClassTarget): n
   return undefined;
 }
 
-const schoolNameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-/**
- * The original 12 states' hand-tuned top-class lists win: a school on one plays only in that top class, even where the
- * latest alignment (the team data) moved it to a lower class, so no school is in the world twice. California's data is
- * by section, so its Open Division schools leave their sections the same way. Matched by name, and by mascot when both
- * lists have one (Ohio's other Springfields stay). Undefined for a state without a hand-tuned list.
- */
-export function onOriginalTopClass(state: string): ((school: { name: string; mascot?: string }) => boolean) | undefined {
-  const data = STATE_DATA[state];
-  if (!data) return undefined;
-  const top = new Map(data.regions.flatMap((r) => r.districts.flatMap((d) => d.schools)).map((s) => [schoolNameKey(s.name), s.mascot.toLowerCase()]));
-  return (school) => {
-    const mascot = top.get(schoolNameKey(school.name));
-    return mascot !== undefined && (!school.mascot || !mascot || school.mascot.toLowerCase() === mascot);
-  };
-}
-
-/** A class's schools that play in it: all of them, less (in an original state) those on its hand-tuned top-class list. */
-const playingSchools = (data: StateTeamData, className: string): TeamSchool[] => {
-  const onTop = isLegacyClass(data.state, className) ? undefined : onOriginalTopClass(data.state);
-  const all = data.classes.find((c) => c.className === className)?.districts.flatMap((d) => d.schools) ?? [];
-  return onTop ? all.filter((s) => !onTop(s)) : all;
-};
+/** A class's schools. */
+const playingSchools = (data: StateTeamData, className: string): TeamSchool[] =>
+  data.classes.find((c) => c.className === className)?.districts.flatMap((d) => d.schools) ?? [];
 
 /** New Game's random school for a difficulty (its prestige band), or the closest programs when the class has none in it. */
 export function pickClassSchool(data: StateTeamData, className: string, difficulty: 'EASY' | 'MEDIUM' | 'HARD'): TeamSchool {
@@ -214,9 +220,8 @@ export function pickClassSchool(data: StateTeamData, className: string, difficul
 
 /** A class's schools as the New Game search lists them. */
 export function classSchools(data: StateTeamData, className: string): StateSchoolEntry[] {
-  const playing = new Set(playingSchools(data, className));
   return (data.classes.find((c) => c.className === className)?.districts ?? []).flatMap((d) =>
-    d.schools.filter((s) => playing.has(s)).map((s) => ({
+    d.schools.map((s) => ({
       id: s.id,
       name: s.name,
       mascot: s.mascot ?? '',

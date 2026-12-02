@@ -1,18 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
-import { DIFFICULTY_PRESTIGE, pickSchoolForDifficulty, Difficulty } from '../league';
-import texas6A from '../../data/texas-6a.json';
+import { DIFFICULTY_PRESTIGE, Difficulty } from '../league';
+import { pickClassSchool } from '../classLeague';
+import { TOP_CLASSES } from '../../data/topClasses';
 import type { GameSaveRecord } from '../../services/db';
 
 const saved: GameSaveRecord[] = [];
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async (record: GameSaveRecord) => void saved.push(record)) }));
 import { useGameStore } from '../../store/gameStore';
 
-const prestigeOf = new Map(texas6A.regions.flatMap((r) => r.districts.flatMap((d) => d.schools)).map((s) => [s.name, s.prestige]));
+const prestigeOf = new Map(TOP_CLASSES.Texas.classes[0].districts.flatMap((d) => d.schools).map((s) => [s.name, s.prestige]));
 
 describe('New game difficulty', () => {
   it.each<Difficulty>(['EASY', 'MEDIUM', 'HARD'])('%s picks schools only in its prestige range, at random', (difficulty) => {
     const { min, max } = DIFFICULTY_PRESTIGE[difficulty];
-    const picks = new Set(Array.from({ length: 40 }, () => pickSchoolForDifficulty(difficulty)));
+    const picks = new Set(Array.from({ length: 40 }, () => pickClassSchool(TOP_CLASSES.Texas, '6A', difficulty).name));
     picks.forEach((name) => {
       expect(prestigeOf.get(name)!).toBeGreaterThanOrEqual(min);
       expect(prestigeOf.get(name)!).toBeLessThanOrEqual(max);

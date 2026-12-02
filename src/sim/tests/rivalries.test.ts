@@ -1,9 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { RIVALRIES, isRivalryGame, rivalOf, rivalryName } from '../../data/rivalries';
-import { STATE_DATA } from '../../data/stateWorlds';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { NATIONAL_STATES } from '../../data/topClasses';
+import type { StateTeamData } from '../../data/teamData';
 
+/** Every school name in a state's team data. */
 const schoolsOf = (state: string) =>
-  new Set((STATE_DATA[state]?.regions ?? []).flatMap((r) => r.districts.flatMap((d) => d.schools.map((s) => s.name))));
+  new Set(
+    (JSON.parse(readFileSync(join(__dirname, '..', '..', 'data', 'teams', `${state.toLowerCase().replace(/ /g, '_')}.json`), 'utf8')) as StateTeamData).classes.flatMap((c) =>
+      c.districts.flatMap((d) => d.schools.map((s) => s.name))
+    )
+  );
 
 describe('Rivalries data', () => {
   it('names a real school in a playable state for every school and every rival', () => {
@@ -19,8 +27,8 @@ describe('Rivalries data', () => {
     }
   });
 
-  it('only lists states the game plays', () => {
-    for (const state of Object.keys(RIVALRIES)) expect(STATE_DATA[state], state).toBeDefined();
+  it('only lists the national states (the rivalry sheet covers them)', () => {
+    for (const state of Object.keys(RIVALRIES)) expect(NATIONAL_STATES, state).toContain(state);
   });
 });
 

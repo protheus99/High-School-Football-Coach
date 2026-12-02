@@ -11,10 +11,10 @@ import { scenarioById, ScenarioId } from '../data/scenarios';
 
 export type QuickGroup = 'POWER' | 'RECLAIM' | 'CONTEND' | 'REBUILD';
 
-/** A school New Game can start a career at: from the team data, or an original state's hand-tuned top class. */
+/** A school New Game can start a career at (any school in the team data). */
 export interface Program {
   key: string; // unique in the country
-  id?: string; // the team data's school id; undefined for an original top-class school (started by name)
+  id?: string; // the team data's school id
   name: string;
   city?: string;
   mascot?: string;

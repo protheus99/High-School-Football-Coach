@@ -88,7 +88,7 @@ export function roundRobinRounds(teamIds: string[]): [string, string][][] {
  * are seated so the circle method's first round holds every locked pair, and that round moves to the end. A big
  * district's partial round robin keeps it as its last of `weeks` rounds.
  */
-function lockedRoundRobin(ids: string[], locked: [string, string][], weeks: number): { ids: string[]; rounds: [string, string][][] } | null {
+export function lockedRoundRobin(ids: string[], locked: [string, string][], weeks: number): { ids: string[]; rounds: [string, string][][] } | null {
   const mine = locked.filter(([a, b]) => ids.includes(a) && ids.includes(b));
   if (mine.length === 0) return null;
   // The first round pairs seat i with seat m-1-i (m counts the bye seat an odd district adds at the end, which

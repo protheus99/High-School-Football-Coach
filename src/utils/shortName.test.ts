@@ -1,17 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { shortName } from './shortName';
-import { STATE_DATA } from '../data/stateWorlds';
+import { TOP_CLASSES } from '../data/topClasses';
 
 describe('school short names', () => {
   it('gives every long name a short one of 12 characters at most, unique in its state', () => {
-    for (const [state, data] of Object.entries(STATE_DATA)) {
+    for (const [state, data] of Object.entries(TOP_CLASSES)) {
       const shown = new Map<string, string>();
-      for (const region of data.regions)
-        for (const district of region.districts)
+      for (const c of data.classes)
+        for (const district of c.districts)
           for (const s of district.schools) {
             const name = shortName({ name: s.name, state });
-            if (s.name.length > 12) expect(name.length, `${state}: ${s.name}`).toBeLessThanOrEqual(12);
-            else expect(name).toBe(s.name);
+            expect(name.length, `${state}: ${s.name}`).toBeLessThanOrEqual(12);
             expect(shown.get(name.toLowerCase()), `${state}: ${name}`).toBeUndefined();
             shown.set(name.toLowerCase(), s.name);
           }

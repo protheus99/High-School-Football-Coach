@@ -1,18 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { loadStateTeams } from '../../data/teamData';
-import { buildClassWorld, LEGACY_TOP_CLASS, teamClassLabel } from '../classLeague';
-import { buildStateWorld } from '../league';
+import { buildClassWorld, buildTopClassWorld, teamClassLabel } from '../classLeague';
+import { NATIONAL_STATES, topClassName } from '../../data/topClasses';
 import { generateNationalAndStatePolls } from '../nationalRankingEngine';
 import { generatePlayerRankingsAndLeaderboards } from '../playerRankingEngine';
 
 describe('Class labels on the rankings', () => {
-  it("names the original states' top classes by their real class", () => {
+  it("names a team without a class (a save from before classes) by its state's top class", () => {
     expect(teamClassLabel({ state: 'Georgia' })).toBe('7A');
     expect(teamClassLabel({ state: 'Ohio' })).toBe('D1');
     expect(teamClassLabel({ state: 'New Jersey' })).toBe('Group 5');
-    expect(teamClassLabel({ state: 'California' })).toBe('Open Division');
+    expect(teamClassLabel({ state: 'California' })).toBe('CIF-SS');
     expect(teamClassLabel({})).toBe('6A'); // Texas, the state a team with none is in
-    Object.keys(LEGACY_TOP_CLASS).forEach((state) => expect(buildStateWorld(state, undefined, true).teams[0].classification).toBe(LEGACY_TOP_CLASS[state]));
+    NATIONAL_STATES.forEach((state) => expect(buildTopClassWorld(state, undefined, { light: true }).teams[0].classification).toBe(topClassName(state)));
   });
 
   it('shows a class built from the team data as its own class', async () => {
@@ -28,7 +28,8 @@ describe('Class labels on the rankings', () => {
   });
 
   it("reads an old save's teams by their league, not the '6A' they stored", () => {
-    const georgia = buildStateWorld('Georgia', undefined, true).teams;
+    const georgia = buildTopClassWorld('Georgia', undefined, { light: true }).teams;
+    georgia.forEach((t) => delete t.className);
     georgia.forEach((t) => (t.classification = '6A')); // every team in a save from before the expansion
     const polls = generateNationalAndStatePolls(georgia, null, 1, [], 'Georgia');
     polls.stateRankings.Georgia.forEach((e) => expect(e.classification).toBe('7A'));

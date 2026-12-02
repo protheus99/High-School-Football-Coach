@@ -1,7 +1,8 @@
 import { ScheduledGame, Team } from '../types/game';
 import type { ClassRules } from './classRules';
 import { calculateDistrictStandings } from './districtEngine';
-import { applyGameResult, FIRST_NON_DISTRICT_WEEK, firstPlayoffWeek, LAST_REGULAR_SEASON_WEEK, MAX_PLAYOFF_ROUNDS, roundRobinRounds } from './scheduleEngine';
+import { applyGameResult, FIRST_NON_DISTRICT_WEEK, firstPlayoffWeek, LAST_REGULAR_SEASON_WEEK, lockedRoundRobin, MAX_PLAYOFF_ROUNDS, roundRobinRounds } from './scheduleEngine';
+import { rivalryLocks } from './rivalryEngine';
 import { simulateMacroMatch } from './macroSim';
 import { BracketNode, bracketRoundNames, PlayoffBracketState, PlayoffDivision, PlayoffRound, powerRatings, seedOrder } from './playoffEngine';
 
@@ -90,12 +91,25 @@ export function generateClassSchedule(
     played.set(away, (played.get(away) ?? 0) + 1);
   };
 
-  // District round robins, in the last weeks of the season
-  districts.forEach((d) => {
+  // Rival games are locked in (rivalryEngine): district rivals meet in the last district week, rivals in other districts
+  // in the last week before district play. A class without district games plays every rival game that week.
+  const locks = rivalryLocks([districts.map((d) => d.teams)]);
+  const districtLocks = cap > 0 ? locks.district : [];
+  const otherLocks = cap > 0 ? locks.nonDistrict : [...locks.district, ...locks.nonDistrict];
+
+  // District round robins, in the last weeks of the season (a district with locked rivals plays them in its last round)
+  const roundsOf = districts.map((d) => {
     const ids = shuffled(d.teams.map((t) => t.id), random);
-    const rounds = roundRobinRounds(ids).slice(0, cap);
-    rounds.forEach((pairs, r) => pairs.forEach(([home, away]) => add(playWeeks[games - rounds.length + r], home, away, true)));
+    return lockedRoundRobin(ids, districtLocks, cap)?.rounds ?? roundRobinRounds(ids).slice(0, cap);
   });
+  roundsOf.forEach((rounds) => rounds.forEach((pairs, r) => pairs.forEach(([home, away]) => add(playWeeks[games - rounds.length + r], home, away, true))));
+  const rivalWeek = playWeeks[games - Math.max(0, ...roundsOf.map((r) => r.length)) - 1];
+  if (rivalWeek !== undefined)
+    otherLocks.forEach(([a, b]) => {
+      if (booked.get(rivalWeek)!.has(a) || booked.get(rivalWeek)!.has(b) || met.get(a)?.has(b)) return;
+      if (random() < 0.5) add(rivalWeek, a, b, false);
+      else add(rivalWeek, b, a, false);
+    });
 
   // Nearby non-district opponents: teams in list (geographic) order, scanning ahead from each idle team. A few
   // tries with different starting points; the one that books the most games is kept. Tightest weeks go first.

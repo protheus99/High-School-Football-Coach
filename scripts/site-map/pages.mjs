@@ -39,19 +39,26 @@ const FIXED = [
 /** "St. Peter's Prep" → "st-peter-s-prep" (the same slugs as src/sim/teamLink.ts and the team pages). */
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-/** Every state's schools in the game's data (src/data/<state>-<class>.json), by state. */
+/**
+ * The schools with an address, by state: the national states' top classes (src/data/topClasses.json), plus any school in
+ * the team data (src/data/teams/) whose page is built.
+ */
 export function schoolsByState() {
-  const dir = join(root, 'src', 'data');
-  const states = [];
-  for (const f of readdirSync(dir).sort()) {
-    if (!f.endsWith('.json') || f === 'teamPages.json') continue;
-    const data = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-    if (!data.state || !data.regions) continue;
-    const schools = [];
-    for (const region of data.regions) for (const district of region.districts) for (const s of district.schools) schools.push(s.name);
-    states.push({ state: data.state, schools: schools.sort((a, b) => a.localeCompare(b)) });
+  const byState = new Map();
+  const add = (state, name) => (byState.get(state) ?? byState.set(state, new Set()).get(state)).add(name);
+  const top = JSON.parse(readFileSync(join(root, 'src', 'data', 'topClasses.json'), 'utf8'));
+  for (const [state, data] of Object.entries(top)) for (const c of data.classes) for (const d of c.districts) for (const s of d.schools) add(state, s.name);
+  const teamsDir = join(root, 'src', 'data', 'teams');
+  for (const f of readdirSync(teamsDir).filter((x) => x.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(join(teamsDir, f), 'utf8'));
+    const stateDir = join(root, 'public', slugify(data.state));
+    if (!existsSync(stateDir)) continue;
+    const built = new Set(readdirSync(stateDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name));
+    for (const c of data.classes) for (const d of c.districts) for (const s of d.schools) if (built.has(slugify(s.name))) add(data.state, s.name);
   }
-  return states.sort((a, b) => a.state.localeCompare(b.state));
+  return [...byState]
+    .map(([state, names]) => ({ state, schools: [...names].sort((a, b) => a.localeCompare(b)) }))
+    .sort((a, b) => a.state.localeCompare(b.state));
 }
 
 function titleOf(file) {

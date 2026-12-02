@@ -1,5 +1,5 @@
 import { SCENARIOS, scenarioById, ScenarioId } from '../../src/data/scenarios';
-import { dataPrestige } from '../../src/data/stateWorlds';
+import SCHOOL_INDEX from '../../src/data/schoolIndex.json';
 
 // ---------------------------------------------------------------------------
 // What the server accepts. Scores are computed on the player's device, so every submission is checked: the
@@ -41,18 +41,30 @@ export interface Submission {
   reckonings: number; // shady dilemma calls that came to light: any makes it an invalid playthrough (older games: 0)
 }
 
+// Every school in the game (src/data/schoolIndex.json: every class of every state), by state and name, with its prestige
+// in the team data. A name can repeat within a state (two Centrals in different towns): each of its prestiges counts.
+type IndexRow = [string, string, string, string, string, number, ...unknown[]];
+const PRESTIGE = new Map<string, number[]>();
+for (const st of SCHOOL_INDEX as unknown as { state: string; c: { s: IndexRow[] }[] }[])
+  for (const c of st.c)
+    for (const row of c.s) {
+      const key = `${st.state}|${row[0]}`;
+      PRESTIGE.set(key, [...(PRESTIGE.get(key) ?? []), row[5]]);
+    }
+const dataPrestiges = (state: string, school: string): number[] => PRESTIGE.get(`${state}|${school}`) ?? [];
+
 const PROGRAMS = new Map<string, string>(SCENARIOS.flatMap((s) => s.programs.map((p) => [`${s.id}|${p.state}|${p.school}`, p.displayName] as const)));
 
 const isCount = (n: unknown, max: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max;
 
 /**
- * The starting prestige a coach's first contract at this program has: the scenario's rule applied to the school's
- * prestige in the state's data (Reclaim caps it at 72, Powerhouse lifts it to 96, Your Pick keeps it). Extensions
- * and new jobs start at the program's prestige at the time, which only a coach with a finished career can have.
+ * The starting prestiges a coach's first contract at this program can have: the scenario's rule applied to the school's
+ * prestige in the state's data (Reclaim caps it at 72, Powerhouse lifts it to 96, Your Pick keeps it); more than one
+ * when the state has two schools of that name. Extensions and new jobs start at the program's prestige at the time,
+ * which only a coach with a finished career can have.
  */
-export function firstContractPrestige(scenario: string, state: string, school: string): number | undefined {
-  const data = dataPrestige(state, school);
-  return data === undefined ? undefined : scenarioById(scenario as ScenarioId).startingPrestige(data);
+export function firstContractPrestiges(scenario: string, state: string, school: string): number[] {
+  return dataPrestiges(state, school).map((p) => scenarioById(scenario as ScenarioId).startingPrestige(p));
 }
 
 /** Letters, digits, spaces and simple punctuation; 1-24 characters. */
@@ -73,7 +85,7 @@ export function validate(body: unknown): { ok: true; value: Submission } | { ok:
   if (typeof b.scenario !== 'string' || typeof b.state !== 'string' || typeof b.startingSchool !== 'string') return { ok: false, error: 'Bad program' };
   if (!SCENARIO_IDS.includes(b.scenario)) return { ok: false, error: 'Bad scenario' };
   // A scenario program goes by its scenario name; any other school in the state ("Your Pick", or a new job) by its own
-  const program = PROGRAMS.get(`${b.scenario}|${b.state}|${b.startingSchool}`) ?? (dataPrestige(b.state, b.startingSchool) !== undefined ? b.startingSchool : undefined);
+  const program = PROGRAMS.get(`${b.scenario}|${b.state}|${b.startingSchool}`) ?? (dataPrestiges(b.state, b.startingSchool).length > 0 ? b.startingSchool : undefined);
   if (!program) return { ok: false, error: 'Not a school in the state' };
   if (typeof b.length !== 'number' || !LENGTHS.includes(b.length)) return { ok: false, error: 'Bad length' };
   const length = b.length;

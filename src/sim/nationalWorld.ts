@@ -1,18 +1,18 @@
 import { ScheduledGame, Team } from '../types/game';
-import { buildStateWorld, LeagueStructure, leagueRegionTeams } from './league';
-import { applyGameResult, FIRST_NON_DISTRICT_WEEK, generateSeasonSchedule, LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
+import type { LeagueStructure } from './league';
+import { applyGameResult, FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
 import { simulateMacroMatch, teamStarterRating } from './macroSim';
-import { advancePlayoffRound, bracketRoundForWeek, buildPlayoffBracket, PlayoffBracketState, relinkBracketTeams } from './playoffEngine';
-import { PLAYABLE_STATES, rulesForState } from './stateRules';
-import { cachedStateTeams } from '../data/teamData';
-import { buildClassWorld, classPlayoffs, classSchedule, isLegacyClass } from './classLeague';
+import { advancePlayoffRound, bracketRoundForWeek, PlayoffBracketState, relinkBracketTeams } from './playoffEngine';
+import { cachedStateTeams, teamsFor } from '../data/teamData';
+import { NATIONAL_STATES, topClassName } from '../data/topClasses';
+import { adoptClassLeague, buildClassWorld, classPlayoffs, classSchedule } from './classLeague';
 import { classRulesFor } from './classRules';
 import { programTalent } from '../generators/rosterGenerator';
 import { prestigeReversion } from './programMeters';
 import { applyRunAheadRound, gameKey, leagueKey, WeekResults } from './runAhead';
 
 // ---------------------------------------------------------------------------
-// The national world: every playable state other than the user's plays the same calendar as a light league,
+// The national world: the national states' top classes (and the coach's state's other classes) play the same calendar as light leagues,
 // so national and state polls and stat leaders cover the whole country. A light team keeps only its stat
 // leaders (LIGHT_STARTERS in the roster generator) and a fixed team rating in place of its full roster, about a
 // tenth of a full team's size. Games, standings, power ratings and playoffs run on the same engines.
@@ -20,7 +20,7 @@ import { applyRunAheadRound, gameKey, leagueKey, WeekResults } from './runAhead'
 
 export interface LightLeague {
   state: string;
-  className?: string; // a class built from the team data (classSeason.ts); unset: the state's hand-tuned top class
+  className?: string; // its class in the team data (unset only in saves from before: the state's top class)
   league: LeagueStructure;
   teams: Team[];
   schedule: ScheduledGame[];
@@ -51,25 +51,35 @@ export function seasonPrestigeNudge(team: Team, schedule: ScheduledGame[], teams
   return whole + (Math.random() < Math.abs(surprise - whole) ? Math.sign(surprise) : 0) + (champion ? 1 : 0);
 }
 
+/** A light league's class (saves from before every class came from the team data: its state's top class). */
+const lightClass = (light: Pick<LightLeague, 'state' | 'className'>) => light.className ?? topClassName(light.state);
+
+/** A state's teams for one of its classes: the bundled top class needs no download, any other class needs the state's file. */
+const classData = (state: string, className: string) => {
+  const data = className === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
+  if (!data) throw new Error(`${state} teams are not loaded`);
+  return data;
+};
+
 /**
- * A state's whole top class as a light league with this year's schedule. Programs keep last year's prestige
- * (with a nudge for how the season went) when `previous` is given.
+ * One class of a state as a light league with this year's schedule (`className` unset: its top class). Programs keep
+ * last year's prestige (with a nudge for how the season went) when `previous` is given. `skip`: schools not to build
+ * (those already in the coach's league).
  */
-export function buildLightLeague(state: string, year: number, previous?: LightLeague, className?: string): LightLeague {
-  const { league, teams } = className ? buildClassWorld(cachedStateTeams(state)!, className, undefined, { light: true }) : buildStateWorld(state, undefined, true);
-  // Team ids come from school names, which repeat across states (West Forsyth: Georgia and North Carolina); the team data's
-  // ids already carry their state and class
-  const suffix = `__${state.toLowerCase().replace(/[^a-z]+/g, '_')}`;
-  if (!className) {
-    teams.forEach((t) => (t.id += suffix));
-    league.regions.forEach((r) => r.districts.forEach((d) => (d.teamIds = d.teamIds.map((id) => id + suffix))));
-  }
-  const before = new Map((previous?.teams ?? []).map((t) => [t.id, t]));
+export function buildLightLeague(state: string, year: number, previous?: LightLeague, className?: string, skip?: (id: string) => boolean): LightLeague {
+  const cls = className ?? topClassName(state)!;
+  const { league, teams } = buildClassWorld(classData(state, cls), cls, undefined, { light: true, ...(skip && { skip: (s) => skip(s.id) }) });
+  const before = new Map<string, Team>();
+  (previous?.teams ?? []).forEach((t) => {
+    before.set(t.id, t);
+    // Saves from before every class came from the team data: a top-class team's id carried its state ("__georgia")
+    before.set(t.id.replace(/__[a-z_]+$/, ''), t);
+  });
   const champions = new Set(previous?.bracket?.divisions.map((d) => d.championTeamId).filter(Boolean));
   teams.forEach((t) => {
     const last = before.get(t.id);
     if (!last) return;
-    const nudge = seasonPrestigeNudge(last, previous!.schedule, before, champions.has(t.id));
+    const nudge = seasonPrestigeNudge(last, previous!.schedule, before, champions.has(last.id));
     // t.prestige is the school's historical prestige (fresh from the data): seasons pull it away, history pulls it back
     const prestige = Math.max(40, Math.min(99, last.prestige + nudge + prestigeReversion(last.prestige, t.prestige)));
     // Talent follows prestige the way roster generation does
@@ -77,29 +87,43 @@ export function buildLightLeague(state: string, year: number, previous?: LightLe
     t.prestige = prestige;
   });
   // Week 8 stays open for the national out-of-state week
-  const schedule = className ? classSchedule(league, teams, year, [FIRST_NON_DISTRICT_WEEK]) : generateSeasonSchedule(leagueRegionTeams(league, teams), year, { reservedWeeks: [FIRST_NON_DISTRICT_WEEK] });
-  return { state, ...(className && { className }), league, teams, schedule, bracket: null };
+  const schedule = classSchedule(league, teams, year, [FIRST_NON_DISTRICT_WEEK]);
+  return { state, className: cls, league, teams, schedule, bracket: null };
 }
 
-/** The coach's league: its state and, for a class built from the team data, its class (unset: the hand-tuned top class). */
+/** The coach's league: its state and class (unset: the state's top class). */
 export type UserLeagueRef = string | { state: string; className?: string };
 
 /**
- * The background world, as light leagues: every original state's hand-tuned top class (but the coach's), plus every other
+ * The background world, as light leagues: the national states' top classes (but the coach's own class), plus every other
  * class of the coach's state from the team data. Those classes need the state's team file loaded (loadStateTeams); the
- * other 29 states' classes are not simulated (see the README note in the report: loading and saving ~11,000 more teams
- * every season is the cost, measured in scripts/measure-national.test.ts).
+ * other states' lower classes are not simulated (loading and saving ~11,000 more teams every season is the cost,
+ * measured in scripts/measure-national.test.ts). `leagueTeamIds`: the coach's league's schools, never built twice (a save's
+ * league can hold a school the latest alignment put in another class).
  */
-export function buildNationalWorld(userLeague: UserLeagueRef, year: number, previous: LightLeague[] = []): LightLeague[] {
-  const { state: userState, className: userClass } = typeof userLeague === 'string' ? { state: userLeague, className: undefined } : userLeague;
-  const find = (s: string, c?: string) => previous.find((l) => l.state === s && l.className === c);
-  const legacy = PLAYABLE_STATES.filter((s) => !(s === userState && !userClass)).map((s) => buildLightLeague(s, year, find(s)));
-  const data = cachedStateTeams(userState);
-  const classes = (data?.classes ?? [])
+export function buildNationalWorld(userLeague: UserLeagueRef, year: number, previous: LightLeague[] = [], leagueTeamIds: Iterable<string> = []): LightLeague[] {
+  const ref = typeof userLeague === 'string' ? { state: userLeague, className: undefined } : userLeague;
+  const userState = ref.state;
+  const userClass = ref.className ?? topClassName(userState);
+  const mine = new Set(leagueTeamIds);
+  const skip = mine.size ? (id: string) => mine.has(id) : undefined;
+  const find = (s: string, c: string) => previous.find((l) => l.state === s && lightClass(l) === c);
+  const tops = NATIONAL_STATES.filter((s) => !(s === userState && topClassName(s) === userClass)).map((s) =>
+    buildLightLeague(s, year, find(s, topClassName(s)!), topClassName(s), s === userState ? skip : undefined)
+  );
+  const classes = (cachedStateTeams(userState)?.classes ?? [])
     .map((c) => c.className)
-    .filter((c) => c !== userClass && !(isLegacyClass(userState, c) && PLAYABLE_STATES.includes(userState)) && classRulesFor(userState, c));
-  // The team data's classes leave out an original state's hand-tuned top-class schools (onOriginalTopClass), so no school plays twice
-  return [...legacy, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c))];
+    .filter((c) => c !== userClass && !(NATIONAL_STATES.includes(userState) && c === topClassName(userState)) && classRulesFor(userState, c));
+  return [...tops, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c, skip))];
+}
+
+/** A save's light leagues from before every class came from the team data: each is its state's top class. */
+export function adoptLightLeagues(leagues: LightLeague[]): void {
+  leagues.forEach((l) => {
+    if (l.className) return;
+    adoptClassLeague(l.league, l.teams);
+    l.className = l.league.className;
+  });
 }
 
 /** Plays one week of a light league: its regular-season games, then (from week 17) its playoffs. Games already
@@ -120,15 +144,7 @@ export function simulateLightWeek(light: LightLeague, week: number, ahead: WeekR
         applyGameResult(home, away, box.homeScore, box.awayScore, g.isDistrictGame);
       });
     // The regular season is over: seed the playoffs (the first round is played in the bracket's first week)
-    if (week === LAST_REGULAR_SEASON_WEEK) {
-      const regionTeams = leagueRegionTeams(light.league, light.teams);
-      light.bracket = light.className
-        ? classPlayoffs(light.league, light.teams, light.schedule)
-        : buildPlayoffBracket(
-            light.league.regions.map((region, i) => ({ name: region.name, districts: regionTeams[i] })),
-            { splitDivisions: light.league.splitDivisions, rules: rulesForState(light.state), schedule: light.schedule }
-          );
-    }
+    if (week === LAST_REGULAR_SEASON_WEEK) light.bracket = classPlayoffs(light.league, light.teams, light.schedule);
     return;
   }
   if (light.bracket?.isPlayoffsActive && bracketRoundForWeek(light.bracket, week) >= 0) {
@@ -170,7 +186,9 @@ export function measureLightCalibration(userLeague: UserLeagueRef, leagueTeams: 
   const { state: userState, className } = typeof userLeague === 'string' ? { state: userLeague, className: undefined } : userLeague;
   const teamRatings = Object.fromEntries(leagueTeams.map((t) => [t.id, teamStarterRating(t)]));
   return {
-    rolled: (className ? buildClassWorld(cachedStateTeams(userState)!, className, undefined, { light: true }) : buildStateWorld(userState, undefined, true)).teams.map((t) => t.lightRating ?? 0).sort((a, b) => a - b),
+    rolled: buildClassWorld(classData(userState, className ?? topClassName(userState)!), className ?? topClassName(userState)!, undefined, { light: true })
+      .teams.map((t) => t.lightRating ?? 0)
+      .sort((a, b) => a - b),
     real: Object.values(teamRatings).sort((a, b) => a - b),
     teamRatings
   };

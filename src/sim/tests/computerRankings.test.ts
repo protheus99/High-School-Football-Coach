@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { adjustedMargin, computeRatings, GameResult, preseasonWeight } from '../computerRankings';
-import { buildStateWorld } from '../league';
+import { buildTopClassWorld } from '../classLeague';
 
 describe('Computer rankings', () => {
   it('margins have diminishing returns past a clear win', () => {
@@ -18,7 +18,7 @@ describe('Computer rankings', () => {
   });
 
   it('strength of schedule: beating strong teams rates higher than the same margins against weak ones', () => {
-    const teams = buildStateWorld('Alabama', undefined, true).teams.slice(0, 6);
+    const teams = buildTopClassWorld('Alabama', undefined, { light: true }).teams.slice(0, 6);
     teams.forEach((t, i) => (teams[i] = { ...t, lightRating: 70, gameDayEdge: 0, fridayEdge: 0 })); // equal rosters: only results differ
     const [a, b, strong, weak, mid1, mid2] = teams.map((t) => t.id);
     const results: GameResult[] = [
@@ -38,7 +38,7 @@ describe('Computer rankings', () => {
   });
 
   it('a win never lowers a rating and a loss never raises it (a blowout over a weak team costs nothing)', () => {
-    const teams = buildStateWorld('Alabama', undefined, true).teams.slice(0, 6);
+    const teams = buildTopClassWorld('Alabama', undefined, { light: true }).teams.slice(0, 6);
     const [x, y, strong, weak, mid1, mid2] = teams.map((t) => t.id);
     const base: GameResult[] = [
       { homeId: strong, awayId: mid1, homeScore: 35, awayScore: 14 },

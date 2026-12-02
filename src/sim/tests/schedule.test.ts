@@ -24,7 +24,7 @@ describe('Texas 6A league', () => {
     expect(teams.length).toBeGreaterThanOrEqual(249); // UIL 2026-28 6A
     expect(new Set(teams.map((t) => t.id)).size).toBe(teams.length);
     expect(teams.find((t) => t.id === userTeamId)?.name).toBe('Austin Westlake');
-    expect(findDistrict(league, userTeamId)?.name).toBe('District 25-6A');
+    expect(findDistrict(league, userTeamId)?.name).toBe('25-6A');
   });
 
   it('gives powerhouse programs stronger rosters than low-prestige programs', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nameProfileForArea, randomPlayerName } from '../../generators/names';
+import { nameProfileForCity, randomPlayerName } from '../../generators/names';
 import { buildTexasLeague } from '../league';
 
 const HISPANIC_SURNAMES = /^(Garcia|Rodriguez|Martinez|Hernandez|Lopez|Gonzalez|Perez|Sanchez|Ramirez|Torres|Flores|Rivera|Gomez|Diaz|Reyes|Morales|Cruz|Ortiz|Gutierrez|Chavez|Ramos|Ruiz|Alvarez|Mendoza|Castillo|Jimenez|Moreno|Romero|Herrera|Medina|Aguilar|Vasquez|Castro|Vargas|Salinas|Guerrero|Cantu|Trevino|Villarreal|Garza|Saenz|Benavides|Zamora|Cavazos|Pena|Rios|Soto|Delgado|Escobar|Ybarra)/;
@@ -14,9 +14,10 @@ describe('Player names', () => {
   });
 
   it('lean Hispanic in border regions', () => {
-    expect(nameProfileForArea('Rio Grande Valley Upper')).toBe('BORDER');
-    expect(nameProfileForArea('Laredo, Eagle Pass & Del Rio')).toBe('BORDER');
-    expect(nameProfileForArea('Katy ISD')).toBe('DEFAULT');
+    expect(nameProfileForCity('McAllen', 'Texas')).toBe('BORDER');
+    expect(nameProfileForCity('Laredo', 'Texas')).toBe('BORDER');
+    expect(nameProfileForCity('Katy', 'Texas')).toBe('DEFAULT');
+    expect(nameProfileForCity('Mission Viejo', 'California')).toBe('DEFAULT');
     const share = (profile: 'BORDER' | 'DEFAULT') =>
       Array.from({ length: 2000 }, () => randomPlayerName(profile).lastName).filter((n) => HISPANIC_SURNAMES.test(n)).length / 2000;
     expect(share('BORDER')).toBeGreaterThan(0.7);

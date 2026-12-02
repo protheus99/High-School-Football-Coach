@@ -7,9 +7,8 @@ vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async (_record: Gam
 import { useGameStore } from '../../store/gameStore';
 import { cachedStateTeams, loadStateTeams, TEAM_STATES } from '../../data/teamData';
 import { TEAM_MANIFEST } from '../../data/teamManifest';
-import { buildStateWorld, stateSchools } from '../league';
-import { PLAYABLE_STATES } from '../stateRules';
-import { buildClassWorld, classPlayoffs, classSchedule, classSchools, LEGACY_TOP_CLASS, onOriginalTopClass, pickClassSchool } from '../classLeague';
+import { NATIONAL_STATES, topClassName } from '../../data/topClasses';
+import { buildClassWorld, buildTopClassWorld, classPlayoffs, classSchedule, classSchools } from '../classLeague';
 import { buildNationalWorld, simulateLightWeek } from '../nationalWorld';
 
 import { STATE_FINAL_WEEK } from '../scheduleEngine';
@@ -52,8 +51,9 @@ describe('Team data', () => {
     for (const state of TEAM_STATES) {
       const data = (await loadStateTeams(state))!;
       const p = data.classes.flatMap((c) => c.districts.flatMap((d) => d.schools.map((s) => s.prestige)));
-      expect(Math.max(...p), state).toBe(99); // each state's best program
-      expect(p.filter((x) => x === 99), state).toHaveLength(1);
+      // Each state's best program is 99; the national states' hand-tuned top classes rate their own (a few 99s, or none)
+      if (NATIONAL_STATES.includes(state)) expect(p.filter((x) => x === 99).length, state).toBeLessThanOrEqual(3);
+      else expect(p.filter((x) => x === 99), state).toHaveLength(1);
       all.push(...p);
     }
     const share = (test: (x: number) => boolean) => all.filter(test).length / all.length;
@@ -65,29 +65,38 @@ describe('Team data', () => {
     expect(sorted[Math.floor(sorted.length / 2)]).toBeLessThanOrEqual(77);
   }, 60_000);
 
-  it('school ids are permanent: from the id file, never the class, and never an original top-class id', async () => {
+  it('school ids are permanent: from the id file, never the class, and unique in the country', async () => {
     const lock: Record<string, string> = JSON.parse(readFileSync(resolve(__dirname, '../../../scripts/data/school-ids.json'), 'utf8'));
+    const tuned: Record<string, unknown> = JSON.parse(readFileSync(resolve(__dirname, '../../../scripts/data/hand-tuned.json'), 'utf8'));
     const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-    const legacy = new Set(PLAYABLE_STATES.flatMap((st) => stateSchools(st).map((s) => `team_${slug(s.name)}`)));
+    const keyOf = new Map(Object.entries(lock).map(([k, id]) => [id, k]));
+    const seen = new Set<string>();
     for (const state of TEAM_STATES) {
       const data = (await loadStateTeams(state))!;
       for (const cls of data.classes)
         for (const d of cls.districts)
           for (const s of d.schools) {
-            // The build gives each school the id the file holds for it, so a class change keeps the id
-            expect(lock[`${state}|${slug(s.name)}|${slug(s.city ?? '')}`], `${state} ${s.name}`).toBe(s.id);
-            expect(s.id.startsWith(`team_${slug(state)}_`)).toBe(true);
-            expect(legacy.has(s.id), s.id).toBe(false);
+            // The build gives each school the id the file holds for it, so a class change (or a name the game
+            // spells its own way) keeps the id
+            expect(keyOf.get(s.id)?.startsWith(`${state}|`), `${state} ${s.name}`).toBe(true);
+            // team_<state>_<name>, or the id the first top-class schools always had (team_<name>)
+            expect(s.id.startsWith(`team_${slug(state)}_`) || s.id in tuned, s.id).toBe(true);
+            expect(seen.has(s.id), s.id).toBe(false);
+            seen.add(s.id);
           }
     }
     expect(new Set(Object.values(lock)).size).toBe(Object.keys(lock).length); // no id handed out twice, ever
   }, 60_000);
 
-  it("the original 12 states' hand-tuned top classes keep their teams and ids", () => {
-    const texas = buildStateWorld('Texas', 'Austin Westlake');
+  it('the first top-class schools keep their ids, names and hand-tuned ratings', () => {
+    const texas = buildTopClassWorld('Texas', 'Austin Westlake');
     expect(texas.userTeamId).toBe('team_austin_westlake');
-    expect(texas.league.className).toBeUndefined();
-    expect(LEGACY_TOP_CLASS.Texas).toBe('6A');
+    expect(texas.league.className).toBe('6A');
+    // Scenario programs the association places in a smaller class play up top (Alcoa: 4A; Archbishop Hoban: D2)
+    expect(buildTopClassWorld('Tennessee', undefined, { light: true }).teams.some((t) => t.name === 'Alcoa')).toBe(true);
+    expect(buildTopClassWorld('Ohio', undefined, { light: true }).teams.some((t) => t.name === 'Archbishop Hoban')).toBe(true);
+    // ...under the names the game has always used (Pennsylvania's data says "Berwick Area High School")
+    expect(buildTopClassWorld('Pennsylvania', undefined, { light: true }).teams.some((t) => t.name === 'Berwick')).toBe(true);
   });
 
   it('a class with no districts is grouped; facts the data lacks stay blank, with neutral colors', async () => {
@@ -131,10 +140,10 @@ describe('A coach in another class', () => {
     expect(s.league?.className).toBe('4A');
     expect(s.leagueTeams.find((t) => t.id === s.userTeamId)?.name).toBe(target.name);
     expect(s.career?.className).toBe('4A');
-    // Every other Kansas class plays in the background, beside the original states' top classes
+    // Every other Kansas class plays in the background, beside the national states' top classes
     const classes = s.nationalLeagues.filter((l) => l.state === 'Kansas').map((l) => l.className).sort();
     expect(classes).toEqual(['1A', '2A', '3A', '5A', '6A']);
-    expect(s.nationalLeagues.filter((l) => !l.className)).toHaveLength(12);
+    expect(s.nationalLeagues.filter((l) => l.state !== 'Kansas').map((l) => l.state).sort()).toEqual([...NATIONAL_STATES].sort());
 
     let guard = 0;
     while (!store.getState().isBanquetActive && guard++ < 40) store.getState().advanceWeek();
@@ -149,47 +158,35 @@ describe('A coach in another class', () => {
     expect(cachedStateTeams('Kansas')).toBeDefined();
   }, 120_000);
 
-  it('a coach in an original top class never meets his own top-class schools again in a lower class', async () => {
+  it('a coach in a top class: every school of the state plays once in the world', async () => {
     for (const state of ['Texas', 'Florida', 'California']) {
       const data = (await loadStateTeams(state))!;
-      const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const top = new Map(stateSchools(state).map((s) => [key(s.name), s.mascot.toLowerCase()]));
-      const leagues = buildNationalWorld({ state }, 2026).filter((l) => l.className);
-      const twice = leagues.flatMap((l) => l.teams).filter((t) => top.has(key(t.name)) && (!t.mascot || top.get(key(t.name)) === t.mascot.toLowerCase()));
-      expect(twice.map((t) => t.name), state).toEqual([]);
-      // ...and only those schools are left out
-      const inData = data.classes.filter((c) => c.className !== LEGACY_TOP_CLASS[state]).reduce((n, c) => n + c.districts.reduce((m, d) => m + d.schools.length, 0), 0);
-      const played = leagues.reduce((n, l) => n + l.teams.length, 0);
-      const onTop = onOriginalTopClass(state)!;
-      const listedUpTop = data.classes.filter((c) => c.className !== LEGACY_TOP_CLASS[state]).reduce((n, c) => n + c.districts.reduce((m, d) => m + d.schools.filter(onTop).length, 0), 0);
-      expect(inData - played, state).toBe(listedUpTop);
+      const world = buildTopClassWorld(state, undefined, { light: true });
+      const leagues = buildNationalWorld({ state, className: topClassName(state) }, 2026, [], world.teams.map((t) => t.id));
+      const ids = [...world.teams, ...leagues.filter((l) => l.state === state).flatMap((l) => l.teams)].map((t) => t.id);
+      expect(ids.length - new Set(ids).size, state).toBe(0);
+      const inData = data.classes.filter((c) => c.districts.length).reduce((n, c) => n + c.districts.reduce((m, d) => m + d.schools.length, 0), 0);
+      expect(new Set(ids).size, state).toBe(inData);
     }
   });
 
-  it('a coach in a lower class of an original state: every school plays once, the hand-tuned top-class ones only up top', async () => {
-    // Florida's hand-tuned 6A also lists national powers that play in smaller classes (Miami Central, Cardinal Gibbons: 3A)
+  it("a coach in a lower class of a national state: Florida's national powers play only up top", async () => {
+    // Florida's 6A holds national powers the FHSAA puts in smaller classes (Miami Central: 3A)
     const data = (await loadStateTeams('Florida'))!;
-    const onTop = onOriginalTopClass('Florida')!;
-    const moved = data.classes.find((c) => c.className === '3A')!.districts.flatMap((d) => d.schools).filter(onTop);
-    expect(moved.length).toBeGreaterThan(0);
-    expect(classSchools(data, '3A').some((s) => onTop(s))).toBe(false); // New Game doesn't offer them in 3A
-    for (let i = 0; i < 5; i++) expect(onTop(pickClassSchool(data, '3A', 'MEDIUM'))).toBe(false);
+    expect(classSchools(data, '6A').some((s) => s.name === 'Miami Central')).toBe(true);
+    expect(classSchools(data, '3A').some((s) => s.name === 'Miami Central')).toBe(false);
     const school = classSchools(data, '3A')[0];
     const store = useGameStore;
     store.getState().newScenarioGame('OPEN', 'Florida', school.name, 'Coach Test', 3, { className: '3A', schoolId: school.id! });
     const s = store.getState();
-    const key = (t: { name: string; mascot: string }) => `${t.name.toLowerCase().replace(/[^a-z0-9]/g, '')}|${t.mascot.toLowerCase()}`;
-    const florida = [...s.leagueTeams, ...s.nationalLeagues.filter((l) => l.state === 'Florida').flatMap((l) => l.teams)];
-    const seen = new Map<string, number>();
-    florida.forEach((t) => seen.set(key(t), (seen.get(key(t)) ?? 0) + 1));
-    expect([...seen].filter(([, n]) => n > 1).map(([k]) => k)).toEqual([]);
-    expect(s.leagueTeams.some((t) => t.id !== s.userTeamId && onTop(t))).toBe(false);
+    const florida = [...s.leagueTeams, ...s.nationalLeagues.filter((l) => l.state === 'Florida').flatMap((l) => l.teams)].map((t) => t.id);
+    expect(florida.length - new Set(florida).size).toBe(0);
   }, 120_000);
 
-  it('the national world of a coach in an original top class also plays that state\'s other classes', async () => {
+  it("the national world of a coach in a national state's top class also plays that state's other classes", async () => {
     await loadStateTeams('Ohio');
-    const leagues = buildNationalWorld({ state: 'Ohio' }, 2026);
+    const leagues = buildNationalWorld({ state: 'Ohio', className: 'D1' }, 2026);
     expect(leagues.filter((l) => l.state === 'Ohio').map((l) => l.className).sort()).toEqual(['D2', 'D3', 'D4', 'D5', 'D6', 'D7']);
-    expect(leagues.some((l) => l.state === 'Ohio' && !l.className)).toBe(false);
+    expect(leagues.filter((l) => l.state !== 'Ohio').map((l) => l.state).sort()).toEqual(NATIONAL_STATES.filter((st) => st !== 'Ohio').sort());
   });
 });

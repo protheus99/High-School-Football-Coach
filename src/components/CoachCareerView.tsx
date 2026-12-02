@@ -3,7 +3,7 @@ import { coachTitle, useGameStore } from '../store/gameStore';
 import { Career, careerNationalTitles, careerPoints, careerTitles } from '../sim/careerScore';
 import { ordinal } from '../utils/format';
 import { useHallOfFame } from '../utils/useHallOfFame';
-import { stateSchool } from '../sim/league';
+import { topClassSchool } from '../data/topClasses';
 import { TitleCounts } from './HallOfFameBoard';
 import { StatePennant, UsFlag } from './ui/TitleMarks';
 
@@ -86,7 +86,7 @@ const ContractCard: React.FC<{ contract: Career; current: boolean }> = ({ contra
   const board = useHallOfFame(c.length || 3, c); // an unlimited career is on no board
   const place = board.findIndex((e) => e.careerId === c.id) + 1;
   const { wins, losses } = record(c);
-  const color = stateSchool(c.state, c.startingSchool)?.primaryColor ?? '#2563EB';
+  const color = topClassSchool(c.state, c.startingSchool)?.primaryColor ?? '#2563EB';
   const last = c.seasons[c.seasons.length - 1]?.year;
   const years = `${c.startedYear}${last && last > c.startedYear ? `–${last}` : ''}`;
   return (

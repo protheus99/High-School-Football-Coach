@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { STATE_DATA } from '../../data/stateWorlds';
-import { FIRST_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK, generateSeasonSchedule } from '../scheduleEngine';
+import { NATIONAL_STATES, TOP_CLASSES, topClassName } from '../../data/topClasses';
+import { LAST_REGULAR_SEASON_WEEK } from '../scheduleEngine';
+import { generateClassSchedule } from '../classSeason';
+import { classRulesFor } from '../classRules';
 import { INTERSTATE_WEEK } from '../interstate';
 import { RIVALRY_WIN_BOOSTERS, RIVALRY_WIN_PRESTIGE, applyRivalryWin, isTrophyName, rivalryFor, rivalryHeadline, rivalryLocks } from '../rivalryEngine';
 import type { Team } from '../../types/game';
@@ -11,24 +13,33 @@ import type { PrecomputedGame } from '../runAhead';
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
 import { useGameStore } from '../../store/gameStore';
 
-// Just what the schedule reads: a state's real regions -> districts -> schools
-const stateRegions = (state: string): Team[][][] =>
-  STATE_DATA[state].regions.map((region, r) =>
-    region.districts.map((district, d) =>
-      district.schools.map((s, i) => ({ id: `${r}_${d}_${i}`, name: s.name, state, prestige: s.prestige, programMeters: { boosterApproval: 70 } }) as unknown as Team)
-    )
-  );
+// Just what the schedule reads: a state's top class as districts of schools
+const topDistricts = (state: string) =>
+  TOP_CLASSES[state].classes[0].districts.map((district, d) => ({
+    name: district.name,
+    teams: district.schools.map((s, i) => ({ id: `${d}_${i}`, name: s.name, state, prestige: s.prestige, programMeters: { boosterApproval: 70 } }) as unknown as Team)
+  }));
+const stateRegions = (state: string): Team[][][] => [topDistricts(state).map((d) => d.teams)];
 
 describe('Rival games on the schedule', () => {
-  for (const state of Object.keys(STATE_DATA)) {
+  for (const state of NATIONAL_STATES) {
     it(`${state}: locks every rival pair it can, in the right week, without double-booking anyone`, () => {
-      const regions = stateRegions(state);
+      const districts = topDistricts(state);
+      const regions = [districts.map((d) => d.teams)];
       const locks = rivalryLocks(regions);
-      const schedule = generateSeasonSchedule(regions, 2026, { reservedWeeks: [INTERSTATE_WEEK] });
-      const meets = (a: string, b: string, week: number) =>
-        schedule.some((g) => g.week === week && ((g.homeTeamId === a && g.awayTeamId === b) || (g.homeTeamId === b && g.awayTeamId === a)));
-      locks.district.forEach(([a, b]) => expect(meets(a, b, LAST_REGULAR_SEASON_WEEK), `${a} vs ${b}`).toBe(true));
-      locks.nonDistrict.forEach(([a, b]) => expect(meets(a, b, FIRST_DISTRICT_WEEK - 1), `${a} vs ${b}`).toBe(true));
+      const schedule = generateClassSchedule(districts, classRulesFor(state, topClassName(state)!)!, 2026, { reservedWeeks: [INTERSTATE_WEEK] });
+      const game = (a: string, b: string) => schedule.filter((g) => (g.homeTeamId === a && g.awayTeamId === b) || (g.homeTeamId === b && g.awayTeamId === a));
+      const lastGame = (id: string, district: boolean) => Math.max(...schedule.filter((g) => g.isDistrictGame === district && (g.homeTeamId === id || g.awayTeamId === id)).map((g) => g.week));
+      // District rivals close out their district schedule; the others meet in the last week before district play
+      locks.district.forEach(([a, b]) => {
+        expect(game(a, b), `${a} vs ${b}`).toHaveLength(1);
+        expect(game(a, b)[0].week).toBe(lastGame(a, true));
+      });
+      locks.nonDistrict.forEach(([a, b]) => {
+        expect(game(a, b), `${a} vs ${b}`).toHaveLength(1);
+        expect(game(a, b)[0].isDistrictGame).toBe(false);
+      });
+      expect(locks.district.length + locks.nonDistrict.length, state).toBeGreaterThan(0);
       // One game a week, one meeting a season
       for (let week = 1; week <= LAST_REGULAR_SEASON_WEEK; week++) {
         const ids = schedule.filter((g) => g.week === week).flatMap((g) => [g.homeTeamId, g.awayTeamId]);

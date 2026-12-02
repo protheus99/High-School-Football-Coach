@@ -1,14 +1,15 @@
 import { TEAM_MANIFEST, ManifestState } from './teamManifest';
+import { TOP_CLASSES, topClassName } from './topClasses';
 
 // ---------------------------------------------------------------------------
 // Every state's classes, districts and schools (src/data/teams/<slug>.json, built from expansion/final by
 // scripts/build-all-teams.mjs). Each state is its own chunk: it loads the first time a game needs it, so the main bundle
-// carries only the small manifest. The original 12 states' hand-tuned top classes still come from stateWorlds.ts.
+// carries only the small manifest and the national states' top classes (topClasses.ts).
 // ---------------------------------------------------------------------------
 
 /** A school as the build script writes it. Missing mascot, city and short name are simply not on file. */
 export interface TeamSchool {
-  id: string; // stable: team_<state>_<class>_<name> (see build-all-teams.mjs)
+  id: string; // permanent (scripts/data/school-ids.json): team_<state>_<name>, or team_<name> for the first top-class schools
   name: string;
   shortName?: string;
   city?: string;
@@ -57,18 +58,23 @@ export async function loadStateTeams(state: string): Promise<StateTeamData | und
 }
 
 /**
- * Before loading a save: its state's teams. A career in a class from the team data needs them (the throw becomes the
- * load screen's error); a career in an original top class plays without them (its state's other classes just stay out of
- * the background world), so a failed download (offline, or a chunk gone after an update) never stops an old save.
+ * Before loading a save: its state's teams. A career in a national state's top class plays without them (the class is
+ * bundled; its state's other classes just stay out of the background world), so a failed download (offline, or a chunk
+ * gone after an update) never stops it. Any other career needs them (the throw becomes the load screen's error).
+ * A save from before every class came from the team data has no class: it is the state's top class.
  */
 export async function loadTeamsForSave(league?: { state?: string; className?: string } | null): Promise<void> {
   if (!league?.state) return;
   try {
     await loadStateTeams(league.state);
   } catch (e) {
-    if (league.className) throw e;
+    const className = league.className ?? topClassName(league.state);
+    if (!(TOP_CLASSES[league.state] && className === topClassName(league.state))) throw e;
   }
 }
 
 /** A state's teams if they are already loaded (after loadStateTeams). */
 export const cachedStateTeams = (state: string): StateTeamData | undefined => cache.get(state);
+
+/** A state's teams: all of them once loaded, else (a national state) its bundled top class alone. */
+export const teamsFor = (state: string): StateTeamData | undefined => cache.get(state) ?? TOP_CLASSES[state];

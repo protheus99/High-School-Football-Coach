@@ -22,8 +22,8 @@ request, with people answering only the questions the data can't.
 - **Matching** (`state_refresh.py`) with aliases moved from code to `aliases/<state>.csv`: exact and alias matches
   apply; loose matches apply but are listed for review; no match goes to a review queue. Nothing is invented.
 - **Facts:** `maxpreps_facts` fills blanks only; a `corrections.csv` anyone can edit wins over everything.
-- **Build:** merge_master, derive_fields, class levels and strength, build-all-teams, build-state-rules,
-  realign-legacy, the full test suite.
+- **Build:** merge_master, derive_fields, class levels and strength, build-all-teams, build-state-rules and the
+  full test suite.
 - **Delivery:** GitHub Actions on a schedule (weekly August to November, monthly otherwise, plus a manual run)
   opens a pull request whose body reports, per state, moves, new and dropped schools, loose matches, the review
   queue and facts filled. Never a direct push; releases stay manual.

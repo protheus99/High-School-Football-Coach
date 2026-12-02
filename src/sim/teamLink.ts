@@ -1,6 +1,6 @@
 import { SCENARIOS, ScenarioId } from '../data/scenarios';
-import { stateSchools } from './league';
-import { PLAYABLE_STATES } from './stateRules';
+import { NATIONAL_STATES, TOP_CLASSES } from '../data/topClasses';
+import TEAM_PAGES from '../data/teamPages.json';
 
 // ---------------------------------------------------------------------------
 // Links into New Game from the team pages (footballcoachgame.com/texas/duncanville/): /?state=texas&school=duncanville
@@ -18,7 +18,7 @@ export const slugify = (text: string) =>
 
 export interface TeamLink {
   state: string;
-  school: string; // the school's name in the state's world data
+  school: string; // the school's name in the game
   scenario: ScenarioId;
   source?: string; // where the visitor came from, e.g. team_page
   variant?: string; // the team page test version they saw
@@ -30,11 +30,17 @@ export function parseTeamLink(search: string): TeamLink | null {
   const stateSlug = params.get('state');
   const schoolSlug = params.get('school');
   if (!stateSlug || !schoolSlug) return null;
-  const state = PLAYABLE_STATES.find((s) => slugify(s) === slugify(stateSlug));
+  const state = NATIONAL_STATES.find((s) => slugify(s) === slugify(stateSlug));
   if (!state) return null;
-  const school = stateSchools(state).find((s) => slugify(s.name) === slugify(schoolSlug));
+  // The state's top class (bundled), the scenario programs and the team pages' schools (which may play in a smaller class)
+  const names = [
+    ...TOP_CLASSES[state].classes.flatMap((c) => c.districts.flatMap((d) => d.schools.map((x) => x.name))),
+    ...SCENARIOS.flatMap((sc) => sc.programs.filter((p) => p.state === state).map((p) => p.school)),
+    ...TEAM_PAGES.filter((p) => p.state === state).map((p) => p.short)
+  ];
+  const school = names.find((n) => slugify(n) === slugify(schoolSlug));
   if (!school) return null;
-  const featured = SCENARIOS.find((sc) => sc.programs.some((p) => p.state === state && p.school === school.name));
+  const featured = SCENARIOS.find((sc) => sc.programs.some((p) => p.state === state && p.school === school));
   const clean = (v: string | null) => (v && /^[a-z0-9_-]{1,40}$/i.test(v) ? v : undefined);
-  return { state, school: school.name, scenario: featured?.id ?? 'OPEN', source: clean(params.get('src')), variant: clean(params.get('v')) };
+  return { state, school, scenario: featured?.id ?? 'OPEN', source: clean(params.get('src')), variant: clean(params.get('v')) };
 }

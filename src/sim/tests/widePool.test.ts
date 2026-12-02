@@ -4,7 +4,7 @@ import { useGameStore } from '../../store/gameStore';
 import { buildRecruitingContext } from '../feederCompetition';
 import { contactGain } from '../feederEngine';
 import { RELOCATION_CHANCE, resolveWidePool, wideJoinProbability } from '../widePool';
-import { PLAYABLE_STATES } from '../stateRules';
+import { NATIONAL_STATES } from '../../data/topClasses';
 
 describe('State and National prospect lists', () => {
   it('Texas gets State prospects from its other regions; one-region states only National ones', () => {
@@ -12,12 +12,12 @@ describe('State and National prospect lists', () => {
     store.getState().newGame('MEDIUM', 'Texas');
     const tx = store.getState().widePool;
     expect(tx.filter((p) => p.scope === 'STATE').length).toBeGreaterThan(20);
-    expect(new Set(tx.filter((p) => p.scope === 'NATIONAL').map((p) => p.homeState))).toEqual(new Set(PLAYABLE_STATES.filter((s) => s !== 'Texas')));
+    expect(new Set(tx.filter((p) => p.scope === 'NATIONAL').map((p) => p.homeState))).toEqual(new Set(NATIONAL_STATES.filter((s) => s !== 'Texas')));
 
     store.getState().newGame('MEDIUM', 'Georgia');
     const ga = store.getState().widePool;
     expect(ga.some((p) => p.scope === 'STATE')).toBe(false);
-    expect(ga.filter((p) => p.scope === 'NATIONAL')).toHaveLength(15 * (PLAYABLE_STATES.length - 1));
+    expect(ga.filter((p) => p.scope === 'NATIONAL')).toHaveLength(15 * (NATIONAL_STATES.length - 1));
     // Strong prospects, each worked by his zoned school
     ga.forEach((p) => {
       expect(['A+', 'A', 'B']).toContain(p.truePotential);

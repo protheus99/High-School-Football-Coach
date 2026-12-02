@@ -15,15 +15,15 @@ import {
   GradeFix,
   MisconductThread
 } from '../types/game';
-import { buildClassWorld, classPlayoffRounds, classPlayoffs, classSchedule, classSchoolPrestige, ClassTarget, isLegacyClass, LEGACY_TOP_CLASS, pickClassSchool } from '../sim/classLeague';
-import { cachedStateTeams } from '../data/teamData';
-import { buildCustomLeague, buildTexasLeague, Difficulty, findDistrict, GameWorld, leagueRegionTeams, LeagueStructure, pickSchoolForDifficulty, seasonLength, buildStateWorld, stateSchool, difficultyForPrestige } from '../sim/league';
+import { adoptClassLeague, buildClassWorld, classPlayoffRounds, classPlayoffs, classSchedule, classSchoolPrestige, ClassTarget, pickClassSchool } from '../sim/classLeague';
+import { cachedStateTeams, teamsFor } from '../data/teamData';
+import { topClassName, topClassSchool } from '../data/topClasses';
+import { buildCustomLeague, buildTexasLeague, Difficulty, findDistrict, GameWorld, LeagueStructure, seasonLength, difficultyForPrestige } from '../sim/league';
 import {
   applyGameResult,
   FEEDER_SIGNING_WEEK,
   FIRST_NON_DISTRICT_WEEK,
   forfeitMostRecentDistrictWin,
-  generateSeasonSchedule,
   getSeasonPhase,
   getTeamGameForWeek,
   LAST_REGULAR_SEASON_WEEK
@@ -97,7 +97,7 @@ import {
   isAcademicallyAtRisk,
   processWeeklyInjuryHealing
 } from '../sim/playerEngine';
-import { buildPlayoffBracket, advancePlayoffRound, BracketNode, bracketRoundForWeek, bracketRoundLabel, compactBracket, findUserNode, recordPlayoffResult, relinkBracketTeams, PlayoffBracketState } from '../sim/playoffEngine';
+import { advancePlayoffRound, BracketNode, bracketRoundForWeek, bracketRoundLabel, compactBracket, findUserNode, recordPlayoffResult, relinkBracketTeams, PlayoffBracketState } from '../sim/playoffEngine';
 import { gameResultNews, generateWeeklyNewsStream, NewsArticle, rankingNews, rivalryWeekNews } from '../sim/newsEngine';
 import { RivalryResult, applyRivalryWin, isTrophyName, rivalrySeries } from '../sim/rivalryEngine';
 import { rivalryName } from '../data/rivalries';
@@ -142,6 +142,7 @@ import {
   measureLightCalibration,
   nationalTeams,
   relinkNationalWorld,
+  adoptLightLeagues,
   simulateLightWeek
 } from '../sim/nationalWorld';
 import { generatePlayerRankingsAndLeaderboards } from '../sim/playerRankingEngine';
@@ -469,18 +470,17 @@ function whenIdle(work: () => void): void {
 
 /** The user's district as team objects (shared with leagueTeams). */
 /** Where a new game starts, for its analytics event: the school (its game id, a public program, never anything about a
- * person) and its class (an original state's top class has no className: its class name from LEGACY_TOP_CLASS). */
+ * person) and its class. */
 const startedAt = (s: { league: LeagueStructure | null; userTeamId: string }) => ({
   school: s.userTeamId,
-  class: s.league?.className ?? LEGACY_TOP_CLASS[s.league?.state ?? 'Texas']
+  class: s.league?.className
 });
 
-/** The league as the national world and the calibration name it: its state and class (no class: the hand-tuned top class). */
+/** The league as the national world and the calibration name it: its state and class. */
 const leagueRef = (league?: LeagueStructure | null) => ({ state: league?.state ?? 'Texas', className: league?.className });
 
-/** A league's regular season: the class engine for a league built from the team data, else the original scheduler. */
-const leagueSchedule = (league: LeagueStructure, teams: Team[], year: number) =>
-  league.className ? classSchedule(league, teams, year, [INTERSTATE_WEEK]) : generateSeasonSchedule(leagueRegionTeams(league, teams), year, { reservedWeeks: [INTERSTATE_WEEK] });
+/** A league's regular season. */
+const leagueSchedule = (league: LeagueStructure, teams: Team[], year: number) => classSchedule(league, teams, year, [INTERSTATE_WEEK]);
 
 export function userDistrictTeams(league: LeagueStructure, teams: Team[], userTeamId: string): Team[] {
   const district = findDistrict(league, userTeamId);
@@ -861,7 +861,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     });
     const ctx = buildRecruitingContext(league, teams, userTeamId);
     updateStarRatings(teams, false);
-    const nationalLeagues = buildNationalWorld(leagueRef(league), get().currentYear);
+    const nationalLeagues = buildNationalWorld(leagueRef(league), get().currentYear, [], teams.map((t) => t.id));
     // The generated league is complete (freshmen in): put the country on its scale before pairing out-of-state games
     const lightCalibration = measureLightCalibration(leagueRef(league), teams);
     applyLightCalibration(nationalLeagues, lightCalibration);
@@ -923,19 +923,23 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   },
 
   newGame: (difficulty, state = 'Texas', className) => {
-    const data = className && !isLegacyClass(state, className) ? cachedStateTeams(state) : undefined;
-    const target = data ? pickClassSchool(data, className!, difficulty) : undefined;
-    const school = target ? target.name : pickSchoolForDifficulty(difficulty, state);
+    const cls = className ?? topClassName(state);
+    const data = cls === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
+    if (!data || !cls) throw new Error(`${state} teams are not loaded`);
+    const target = pickClassSchool(data, cls, difficulty);
     set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, lockNotice: null });
-    get().startNewSeason(data && target ? buildClassWorld(data, className!, target.id) : buildStateWorld(state, school));
+    get().startNewSeason(buildClassWorld(data, cls, target.id));
     track('new_game', { mode: 'quick', state, difficulty, ...startedAt(get()) });
-    return school;
+    return target.name;
   },
 
   newScenarioGame: (scenarioId, state, school, coachName, length, target) => {
     const scenario = scenarioById(scenarioId);
-    const classData = target && !isLegacyClass(state, target.className) ? cachedStateTeams(state) : undefined;
-    if (target && !classData && !isLegacyClass(state, target.className)) throw new Error(`${state} teams are not loaded`);
+    // No target: the school in the state's top class, by name (team links and tests)
+    const className = target?.className ?? topClassName(state);
+    const classData = className === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
+    if (!classData || !className) throw new Error(`${state} teams are not loaded`);
+    const schoolId = target?.schoolId ?? classData.classes.find((c) => c.className === className)?.districts.flatMap((d) => d.schools).find((x) => x.name === school)?.id;
     const program = scenario.programs.find((p) => p.state === state && p.school === school);
     const career: Career = {
       id: `career_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -943,7 +947,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       scenario: scenarioId,
       state,
       startingSchool: school,
-      ...(classData && target && { className: target.className, startingSchoolId: target.schoolId }),
+      className,
+      ...(schoolId && { startingSchoolId: schoolId }),
       startingProgram: program?.displayName ?? school,
       startedYear: 2026,
       length,
@@ -951,8 +956,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachId: `coach_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       seasons: []
     };
-    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((classData && target ? classSchoolPrestige(classData, target) : stateSchool(state, school)?.prestige) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, lockNotice: null });
-    get().startNewSeason(classData && target ? buildClassWorld(classData, target.className, target.schoolId, { userPrestige: scenario.startingPrestige }) : buildStateWorld(state, school, false, scenario.startingPrestige));
+    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, lockNotice: null });
+    get().startNewSeason(buildClassWorld(classData, className, schoolId ?? school, { userPrestige: scenario.startingPrestige }));
     // The coach's own name, on his team (profile, awards, news); the contract's starting prestige sets its Hall of Fame bonus
     const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
     if (team) team.staff.headCoachName = coachTitle(career.coachName);
@@ -964,23 +969,26 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   loadGame: (save) => {
     const year = save.currentYear ?? 2026;
     const world = save.league && save.leagueTeams ? { league: save.league, teams: save.leagueTeams } : buildCustomLeague(save.districtTeams, 'Saved District');
+    // Saves from before every class came from the team data: the league plays on as its state's top class
+    adoptClassLeague(world.league, world.teams);
     // 1.24.0 saved class leagues without their playoff rounds
-    if (world.league.className && world.league.playoffRounds === undefined) world.league.playoffRounds = classPlayoffRounds(world.league, world.teams);
+    if (world.league.playoffRounds === undefined) world.league.playoffRounds = classPlayoffRounds(world.league, world.teams);
     const userTeam = world.teams.find((t) => t.id === save.userTeamId) ?? world.teams[0];
     // A career's coach goes by his own name (saves from before it carry a generated one)
     if (save.career) userTeam.staff.headCoachName = coachTitle(save.career.coachName);
     // The other states: from the save, or (older saves) built and played up to this week
     const loadedWeek = save.league ? save.currentWeek : Math.min(save.currentWeek, LAST_REGULAR_SEASON_WEEK);
     let nationalLeagues = save.nationalLeagues ? relinkNationalWorld(save.nationalLeagues) : null;
+    if (nationalLeagues) adoptLightLeagues(nationalLeagues);
     if (!nationalLeagues) {
-      nationalLeagues = buildNationalWorld(leagueRef(world.league), year);
+      nationalLeagues = buildNationalWorld(leagueRef(world.league), year, [], world.teams.map((t) => t.id));
       applyLightCalibration(nationalLeagues, save.lightCalibration ?? measureLightCalibration(leagueRef(world.league), world.teams));
       catchUpNationalWorld(nationalLeagues, loadedWeek - 1);
     }
     const everyone = nationalTeams(world.teams, nationalLeagues);
     // Saves from before prestige history: each school's history comes from the data
     world.teams.forEach((t) => {
-      if (t.historicalPrestige === undefined) t.historicalPrestige = stateSchool(world.league.state ?? 'Texas', t.name)?.prestige ?? t.prestige;
+      if (t.historicalPrestige === undefined) t.historicalPrestige = topClassSchool(world.league.state ?? 'Texas', t.name)?.prestige ?? t.prestige;
     });
     // Saves from before the third receiver: strings follow today's depth chart shape (the off-season fills the room)
     world.teams.forEach((t) => normalizeDepthChart(t.roster));
@@ -993,7 +1001,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       leagueTeams: world.teams,
       districtTeams: userDistrictTeams(world.league, world.teams, userTeam.id),
       // The league's out-of-state games are the same objects as the national list's
-      seasonSchedule: save.league && save.seasonSchedule ? relinkInterstate(save.seasonSchedule, save.interstateGames ?? []) : generateSeasonSchedule(leagueRegionTeams(world.league, world.teams), year),
+      seasonSchedule: save.league && save.seasonSchedule ? relinkInterstate(save.seasonSchedule, save.interstateGames ?? []) : leagueSchedule(world.league, world.teams, year),
       interstateGames: save.interstateGames ?? [],
       coachingStaff: (save.coachingStaff ?? []).map((c) => withContract(c, year)),
       career: save.career ?? null,
@@ -1573,18 +1581,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   startPostseason: () => {
     const { league, leagueTeams, sanctionLevel, userTeamId } = get();
     if (!league) return;
-    const regionTeams = leagueRegionTeams(league, leagueTeams);
     // A postseason ban removes the user's team from seeding; the next team in the standings qualifies
     const excludeTeamIds = [
       ...(sanctionLevel >= 3 ? [userTeamId] : []),
       ...leagueTeams.filter((t) => t.feederProfile?.bannedSeason === get().currentYear).map((t) => t.id)
     ];
-    const bracket = league.className
-      ? classPlayoffs(league, leagueTeams, get().seasonSchedule, excludeTeamIds)
-      : buildPlayoffBracket(
-          league.regions.map((region, i) => ({ name: region.name, districts: regionTeams[i] })),
-          { splitDivisions: league.splitDivisions, rules: rulesForState(league.state), schedule: get().seasonSchedule, excludeTeamIds }
-        );
+    const bracket = classPlayoffs(league, leagueTeams, get().seasonSchedule, excludeTeamIds);
     set({ currentWeek: LAST_REGULAR_SEASON_WEEK + 1, playoffBracket: bracket });
     track('playoffs_start', { made: !!findUserNode(bracket, userTeamId), season: get().currentYear - 2025 });
   },
@@ -1780,7 +1782,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     });
 
     // The other states start their new season too (programs keep their prestige, nudged by last season)
-    const nationalLeagues = buildNationalWorld(leagueRef(league), currentYear + 1, get().nationalLeagues);
+    const nationalLeagues = buildNationalWorld(leagueRef(league), currentYear + 1, get().nationalLeagues, leagueTeams.map((t) => t.id));
     // Mapped with this season's opener measurement (rosters are between classes now), before the pairing below
     applyLightCalibration(nationalLeagues, get().lightCalibration ?? measureLightCalibration(leagueRef(league), leagueTeams));
     updateStarRatings(nationalLeagues.flatMap((l) => l.teams), false);

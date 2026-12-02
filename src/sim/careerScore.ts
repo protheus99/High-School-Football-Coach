@@ -45,7 +45,7 @@ export interface Career {
   scenario: ScenarioId;
   state: string;
   startingSchool: string; // the world name
-  className?: string; // a class built from the team data ('5A-D1'); unset: the state's hand-tuned top class
+  className?: string; // the career's class in the team data ('5A-D1'); unset in careers from before: the state's top class
   startingSchoolId?: string; // that school's id in the team data
   startingProgram: string; // the name the program is known by
   startedYear: number;

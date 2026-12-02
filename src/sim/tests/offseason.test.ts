@@ -5,7 +5,7 @@ import { DEPTH_TEMPLATE } from '../depthChart';
 import { teamStarterRating } from '../macroSim';
 import { Position, Team } from '../../types/game';
 import { buildTexasLeague } from '../league';
-import texas6A from '../../data/texas-6a.json';
+import { TOP_CLASSES } from '../../data/topClasses';
 import { applySeasonOfTraining } from '../training';
 
 const positions = Object.keys(DEPTH_TEMPLATE) as Position[];
@@ -58,10 +58,10 @@ describe('Off-season rollover', () => {
 
   it('keeps program strength stable across a decade of graduations', () => {
     // Forty real schools with prestige-based talent, as the game builds them
-    const schools = texas6A.regions[0].districts.flatMap((d) => d.schools).slice(0, 40);
+    const schools = TOP_CLASSES.Texas.classes[0].districts.flatMap((d) => d.schools).slice(0, 40);
     const teams = generateDistrictTeams(
       'tx_6a_d1',
-      schools.map((s) => ({ name: s.name, mascot: s.mascot, primary: s.primaryColor, secondary: s.secondaryColor, prestige: s.prestige })),
+      schools.map((s) => ({ name: s.name, mascot: s.mascot ?? '', primary: s.primaryColor, secondary: s.secondaryColor, prestige: s.prestige })),
       { talentFromPrestige: true, state: 'Texas' }
     );
     const average = () => teams.reduce((s, t) => s + teamStarterRating(t), 0) / teams.length;
