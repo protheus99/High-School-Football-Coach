@@ -34,7 +34,7 @@ import { finishSpotsPerDistrict } from '../sim/stateRules';
 import { nationalTeams } from '../sim/nationalWorld';
 import { bracketRoundForWeek, bracketRoundLabel, findUserNode, powerRatings } from '../sim/playoffEngine';
 import { Player, Team } from '../types/game';
-import { priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
+import { needLabel, priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
 import { GRADE_FIXES, gradeWatchActive, isReportCardWeek, startersAtRisk, weeksToReportCard } from '../sim/grades';
 import { gradesNeedReview, isGradesReviewWeek } from '../sim/advanceGate';
 import { playerMention, playerTrouble, shortFromName, starsLabel } from '../utils/playerFormat';
@@ -210,6 +210,7 @@ export const WeeklyAgenda: React.FC<{
     polls,
     league,
     scoutingPool,
+    widePool,
     feederClassYear,
     lastFeederResults,
     seasonSchedule,
@@ -466,13 +467,13 @@ export const WeeklyAgenda: React.FC<{
 
   // Post season on: the holes the next class has to fill
   const teamNeedsCard = (): AgendaItem | null => {
-    const top = priorityNeeds(teamNeeds(team, scoutingPool, seniorsStillHere(currentYear, feederClassYear, currentWeek))).slice(0, 5);
+    const top = priorityNeeds(teamNeeds(team, scoutingPool, seniorsStillHere(currentYear, feederClassYear, currentWeek), widePool)).slice(0, 5);
     if (top.length === 0) return null;
     return {
       id: 'team-needs',
       icon: '📋',
       title: `Team needs: ${top.map((n) => n.position).join(', ')}`,
-      detail: top.map((n) => `${n.position} need ${n.need}${n.starterHoles ? ` (${n.starterHoles} starting job${n.starterHoles === 1 ? '' : 's'} open)` : ''}, ${n.pipeline} ${n.pipeline === 1 ? 'prospect' : 'prospects'}`).join(' · '),
+      detail: top.map((n) => `${n.position} ${needLabel(n)}${n.starterHoles ? ` (${n.starterHoles} starting job${n.starterHoles === 1 ? '' : 's'} open)` : ''}, ${n.pipeline} ${n.pipeline === 1 ? 'prospect' : 'prospects'}`).join(' · '),
       tone: 'todo',
       link: { label: 'Team needs', onClick: () => onNavigate('FEEDER_NEEDS') }
     };
