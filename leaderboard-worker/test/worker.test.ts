@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import worker, { Env } from '../src/index';
-import { POINTS, prestigeMultiplier, validate } from '../src/validate';
+import { firstContractPrestiges, POINTS, prestigeMultiplier, validate } from '../src/validate';
 
 // D1 over Node's built-in SQLite with the real migrations: the Hall of Fame database and the sign-in database
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType };
@@ -98,6 +98,19 @@ describe('Leaderboard submissions', () => {
   it('takes any school in the state (Your Pick, or a new job) under its own name', () => {
     const result = validate(career({ scenario: 'OPEN', startingSchool: 'Austin Westlake', startingProgram: 'Whatever' }));
     expect(result.ok && result.value.startingProgram).toBe('Austin Westlake');
+  });
+
+  it('takes a school in any class of any state, and one that has left the data', () => {
+    const small = validate(career({ scenario: 'OPEN', state: 'Kansas', startingSchool: 'Arma Northeast', startingProgram: 'Arma Northeast' }));
+    expect(small.ok && small.value.startingProgram).toBe('Arma Northeast');
+    expect(validate(career({ scenario: 'OPEN', state: 'Maryland', startingSchool: 'High Point' })).ok).toBe(true);
+    expect(firstContractPrestiges('OPEN', 'Maryland', 'High Point')).toEqual([53]);
+  });
+
+  it('a name two schools in a state share allows either first-contract prestige', () => {
+    const both = firstContractPrestiges('OPEN', 'Ohio', 'Springfield');
+    expect(both.length).toBeGreaterThan(1);
+    expect(new Set(both).size).toBeGreaterThan(1);
   });
 
   it('scores national titles and the starting-prestige bonus', () => {

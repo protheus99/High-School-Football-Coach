@@ -51,6 +51,11 @@ for (const st of SCHOOL_INDEX as unknown as { state: string; c: { s: IndexRow[] 
       const key = `${st.state}|${row[0]}`;
       PRESTIGE.set(key, [...(PRESTIGE.get(key) ?? []), row[5]]);
     }
+// Schools that have left the game's data, with the prestige they had: careers that started there keep posting
+const RETIRED: Record<string, number> = {
+  'Maryland|High Point': 53 // in Maryland 4A until 1.26; not in the 2026 data
+};
+Object.entries(RETIRED).forEach(([key, prestige]) => PRESTIGE.has(key) || PRESTIGE.set(key, [prestige]));
 const dataPrestiges = (state: string, school: string): number[] => PRESTIGE.get(`${state}|${school}`) ?? [];
 
 const PROGRAMS = new Map<string, string>(SCENARIOS.flatMap((s) => s.programs.map((p) => [`${s.id}|${p.state}|${p.school}`, p.displayName] as const)));
