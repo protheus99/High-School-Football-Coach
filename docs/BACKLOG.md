@@ -36,6 +36,94 @@ request, with people answering only the questions the data can't.
 - **Phases:** (1) expansion in git, aliases and per-state settings as data files; (2) registry, fetcher and gates,
   one local command; (3) the Actions workflow, PR report and review page; (4) the optional Worker.
 
+## School pages from the game's simulation (plan 2026-11-20, not merged)
+
+The full plan is `docs/SCHOOL-CONTENT-PLAN.md` on branch `claude/school-content-plan-a37f31` (pushed, not merged), with
+its mockups in `docs/mockups/` there and at https://claude.ai/artifact/A3ENPa5eC3jAfbiLA3HbVK. The user's decisions
+so far are in the memory note `school-content-plan-decisions`. Nothing is built; the mockups still need approval.
+
+- **Goal:** a page for every 11-man school, with content only this game can make, so thousands of pages don't read
+  as near-copies to search engines.
+- **Two pages per school:** a landing page (the dare and one button, not indexed) and an outlook page (indexed).
+  Both are shared pages filled from the address (`/team_page/?state=ga&school=valdosta`,
+  `/forecast/?state=ga&school=valdosta&year=2027`), ideally rendered by a Worker, to stay under Cloudflare's file
+  limit. The old `/georgia/valdosta/` pages would redirect.
+- **The outlook:** "We simulated Valdosta's 2027 season" over many runs: the spread of records, whether Football
+  Coach has them in the playoffs, close games "Could go either way". No team is ever shown as unbeatable.
+- **Season in a minute:** every game with its score, the playoffs hidden until the end, a "Replay season" button.
+- **Also planned:** preseason top 10 per classification, state and classification hubs, weekly picks for real games,
+  the district race, the rivalry outlook, real program facts, the game's own coaches at each school, share images.
+- **Voice:** Football Coach has the opinions ("Football Coach likes Lowndes, barely."); never "the sim".
+- **Made by:** an outlook runner script outside the game (`scripts/outlook/`, planned) and a results agent that
+  brings in real scores, standings and rankings each week.
+- **Team strength:** a current strength rating kept apart from prestige. Star ratings are a hidden input to it
+  only (see CLAUDE.md, "Real player data"); never shown, counts only.
+- **Risk:** the state associations own their playoffs: careful wording, no logos, for the December state-final videos.
+- **Next:** approve the mockups, merge the plan, then build the runner and the pages, one state at a time, watching
+  indexing in Search Console (the sitemap is split by state).
+
+## Coach trophies (ideas parked 2026-11-17; to expand later)
+
+Awards for the coach, not the school, earned by finishing goals. Every class of every state plays since 1.27.0,
+so the classification trophies (and Domination) can be designed now.
+Every idea below is a draft; the user will pick, cut and add before a mockup.
+
+Championships (one classification at a time):
+- **State Champion (6A)**: win state in a classification; one trophy per classification, so a shelf shows each.
+- **Back-to-Back**: win state two seasons in a row at one school. **Three-Peat**: three in a row.
+- **Dynasty**: five state titles at one school.
+- **Perfect Season**: an undefeated state champion.
+- **Wire to Wire**: #1 in the state poll every week, and win state.
+- **National Champions**: finish #1 in the National Top 25.
+
+Career combos (moving from school to school):
+- **Georgia Domination** (one per state): win state in every classification of the state in one career.
+- **Climb the Ladder**: win state in the lowest classification, then work up and win the top one.
+- **Turnaround Artist**: take a losing team to a state title within 3 seasons.
+- **Fixer**: win state at three different schools.
+- **Kingmaker**: leave a school as champion, then beat it in the playoffs with your new team.
+- **Hometown Hero**: a 10-year career at one school with 3 or more titles.
+- **Reclaim the Crown** / **The Bar Is Raised**: win state in the Reclaim / Powerhouse scenario.
+
+Dilemmas and conduct:
+- **Super Booster**: the worst option on every dilemma for one season (getting fired doesn't count).
+- **Boy Scout**: the cleanest option on every dilemma for a whole career.
+- **Teflon Coach**: 10 worst options without a single Billy Martin strike.
+- **On Thin Ice**: reach two strikes, then win state the same season.
+- **You're Fired… Again**: fired at two schools in one career (a badge of shame).
+- **Vacated**: a title taken away for improper booster offers.
+
+On the field:
+- **Shutout Season**: three shutouts in one season.
+- **Comeback Kid**: win after trailing by 21 or more.
+- **Hail Mary**: win on the last play.
+- **Rivalry Week Owner**: beat your rival 5 years in a row.
+- **Upset Special**: beat a national top 25 team while unranked.
+- **Halftime Hero**: trailing at the half, pick a speech, win by 14 or more.
+- **Clean Game**: win the state final with no penalties.
+
+Program building:
+- **Talent Pipeline**: 10 players to college in one career.
+- **Blue Chip**: a prospect you found becomes All-State.
+- **Honor Roll**: nobody ineligible on a report card for a full season.
+- **Iron Roster**: a season with no season-ending injuries.
+- **Full Staff**: every staff spot filled at the top level.
+
+Endurance (unlimited careers only):
+- **Lifer**: 25 seasons. **Legend**: 50 seasons. **Wall of Titles**: 20 state titles in one career.
+
+Notes from the code:
+- A "career" is one contract today (a new job or an extension starts a new Hall of Fame entry). Combo trophies need
+  a coach record that spans contracts; `careerHistory` is part of one, but it lives on the device.
+- Job offers came from schools in the same state's world (as of 1.23); check that 1.27's offers reach the other
+  classifications, which Domination needs.
+- The Trophy Case (Team › Hall of Fame) holds the program's titles and rivalry trophies. Coach trophies likely need
+  their own home (Team › Career or a coach card).
+
+Open decisions: the name (Trophies, which overlaps the Trophy Case; Awards; Achievements), tiers (bronze/silver/
+gold or equal), hidden awards (Super Booster, Vacated secret until earned?), rewards (cosmetic only or CP).
+Mockup first: the shelf and the pop-up when one is earned.
+
 ## Notes sent 2026-10-14 (from 2026-10-13's sessions): all done
 
 Captured as sent, then built in v1.17.1 through v1.18.3. Every item below is done; each says where it shipped.
