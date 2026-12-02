@@ -4,11 +4,11 @@ import { evaluateAcademicReport, isAcademicallyAtRisk } from '../playerEngine';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
 import { GEORGIA_RULES, StateRules, TEXAS_RULES, rulesForState } from '../stateRules';
 
-// A made-up state: top two per district, one statewide bracket, a 1.5 grade line, no mercy rule
+// A made-up state: its own title game, a 1.5 grade line, no mercy rule
 const TEST_RULES: StateRules = {
   ...TEXAS_RULES,
   state: 'Testland',
-  playoffs: { ...TEXAS_RULES.playoffs, qualifiersPerDistrict: 2, divisionSplit: 'NONE', divisionNames: ['State'], championshipTitle: 'Testland Bowl', championshipVenue: 'Test Field' },
+  playoffs: { ...TEXAS_RULES.playoffs, championshipTitle: 'Testland Bowl', championshipVenue: 'Test Field' },
   academics: { ruleName: 'Test rule', minimumGpa: 1.5, atRiskGpa: 1.8 },
   mercyRuleMargin: null
 };
@@ -18,7 +18,7 @@ describe('State rules', () => {
     expect(rulesForState('Georgia')).toBe(GEORGIA_RULES);
     expect(rulesForState('Nevada')).toBe(TEXAS_RULES);
     expect(rulesForState(undefined)).toBe(TEXAS_RULES);
-    expect(ROUND_LABELS).toBe(TEXAS_RULES.playoffs.roundLabels);
+    expect(ROUND_LABELS).toEqual(TEXAS_RULES.playoffs.roundLabels); // a bracket without its own names reads like Texas'
   });
 
   it('drives grades: the eligibility line and the at-risk flag come from the rules', () => {

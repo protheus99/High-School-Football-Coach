@@ -2,7 +2,7 @@ import { estimatedClassRounds, leagueClassRules } from './classLeague';
 import type { ClassRules } from './classRules';
 import { fitRoundNames } from './classSeason';
 import { bracketRoundNames, PlayoffRound } from './playoffEngine';
-import { districtPlayoffSpots, playoffQualifyText, rulesForState, StateRules } from './stateRules';
+import { rulesForState, StateRules } from './stateRules';
 
 // ---------------------------------------------------------------------------
 // What the screens read about the coach's league: its class's own names (governing body, class, what it calls a
@@ -42,7 +42,7 @@ export function rulesForLeague(league: LeagueLike): StateRules {
 /** Standings places that are a guaranteed playoff spot in a district (the top N, the champion, or none for a ranking). */
 export function leaguePlayoffSpots(league: LeagueLike): number {
   const rules = leagueClassRules(league as never);
-  if (!rules) return districtPlayoffSpots(rulesForState(league?.state));
+  if (!rules) return 0;
   const p = rules.playoffs;
   if (p.format === 'DISTRICT_FINISH') return p.qualifiersPerDistrict ?? 2;
   return p.championsSeededFirst || p.format === 'SECTIONAL' ? 1 : 0;
@@ -52,9 +52,15 @@ function classQualifyText(rules: ClassRules): string {
   const { playoffs: p, districtLabel } = rules;
   const label = districtLabel.toLowerCase();
   const field = p.fieldSize ? ` The field is ${p.fieldSize} teams.` : '';
+  const split =
+    p.split === 'ENROLLMENT' && p.bracketNames.length > 1
+      ? ` The qualifiers are split by enrollment into the ${p.bracketNames.join(' and ')} brackets.`
+      : p.split === 'SELECT'
+        ? ' Select and non-select schools play separate brackets.'
+        : '';
   switch (p.format) {
     case 'DISTRICT_FINISH':
-      return `The top ${p.qualifiersPerDistrict ?? 2} in each ${label} make the playoffs.${field}`;
+      return `The top ${p.qualifiersPerDistrict ?? 2} in each ${label} make the playoffs.${split}${field}`;
     case 'SECTIONAL':
       return `Each ${label} plays down to a champion, and the champions meet in the state rounds.`;
     case 'REGIONAL_SEEDED':
@@ -71,5 +77,32 @@ function classQualifyText(rules: ClassRules): string {
 /** One sentence on how a team makes the playoffs (standings, Hub). */
 export function leagueQualifyText(league: LeagueLike): string {
   const rules = leagueClassRules(league as never);
-  return rules ? classQualifyText(rules) : playoffQualifyText(rulesForState(league?.state));
+  return rules ? classQualifyText(rules) : 'The best teams make the playoffs.';
+}
+
+/** What the Hub's playoff race reads: the district places that qualify, or a ranking race for the field. */
+export interface PlayoffRace {
+  finishSpots: number; // the top N of each district qualify (0: the field isn't picked by district finish)
+  ranking: boolean; // a power ranking or point system picks (or seeds) the field
+  field: number | null; // the bracket's size, when the rules give one
+  opener: string; // the district opener's reminder of what's at stake
+}
+
+export function leaguePlayoffRace(league: LeagueLike): PlayoffRace {
+  const rules = leagueClassRules(league as never);
+  if (!rules) return { finishSpots: 0, ranking: false, field: null, opener: 'every win counts' };
+  const p = rules.playoffs;
+  const label = rules.districtLabel.toLowerCase();
+  if (p.format === 'DISTRICT_FINISH' || p.selection === 'DISTRICT_FINISH') {
+    const n = p.qualifiersPerDistrict ?? 2;
+    return { finishSpots: n, ranking: false, field: p.fieldSize, opener: `the top ${n} make the playoffs` };
+  }
+  if (p.selection === 'WIN_THRESHOLD') return { finishSpots: 0, ranking: false, field: p.fieldSize, opener: `${p.winThreshold ?? 3} wins put a team in the playoffs` };
+  if (p.format === 'SECTIONAL') return { finishSpots: 0, ranking: false, field: p.fieldSize, opener: `each ${label} plays down to a champion` };
+  return {
+    finishSpots: 0,
+    ranking: true,
+    field: p.fieldSize,
+    opener: p.championsSeededFirst ? `${label} champions get a top playoff seed` : 'every win counts in the power ranking'
+  };
 }

@@ -1,15 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
-import {
-  applyGameResult,
-  generateSeasonSchedule,
-  getTeamGameForWeek,
-  roundRobinRounds,
-  FIRST_DISTRICT_WEEK,
-  FIRST_NON_DISTRICT_WEEK,
-  LAST_REGULAR_SEASON_WEEK
-} from '../scheduleEngine';
-import { buildTexasLeague, findDistrict, findRegion, leagueRegionTeams } from '../league';
+import { applyGameResult, getTeamGameForWeek, roundRobinRounds, FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK } from '../scheduleEngine';
+import { buildTexasLeague, findDistrict } from '../league';
+import { classSchedule } from '../classLeague';
+import { INTERSTATE_WEEK } from '../interstate';
 
 // Keep the store's weekly auto-save away from IndexedDB in tests
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
@@ -36,43 +30,36 @@ describe('Texas 6A league', () => {
   });
 });
 
-describe('League season schedule', () => {
+describe('League season schedule (Texas 6A on the class engine)', () => {
   const { league, teams } = buildTexasLeague();
-  const schedule = generateSeasonSchedule(leagueRegionTeams(league, teams), 2026);
+  const schedule = classSchedule(league, teams, 2026, [INTERSTATE_WEEK]);
   const gamesFor = (teamId: string) => schedule.filter((g) => g.homeTeamId === teamId || g.awayTeamId === teamId);
 
-  it('never books a team twice in the same week and only uses weeks 5-14', () => {
+  it('never books a team twice in the same week, uses only the regular-season weeks and leaves the out-of-state week open', () => {
     for (let week = 1; week <= 20; week++) {
       const ids = schedule.filter((g) => g.week === week).flatMap((g) => [g.homeTeamId, g.awayTeamId]);
       expect(new Set(ids).size).toBe(ids.length);
     }
     expect(schedule.every((g) => g.week >= FIRST_NON_DISTRICT_WEEK && g.week <= LAST_REGULAR_SEASON_WEEK)).toBe(true);
+    expect(schedule.some((g) => g.week === INTERSTATE_WEEK)).toBe(false);
   });
 
-  it('plays district opponents in district weeks and non-district opponents from the same region (bar a few fill-ins)', () => {
+  it('plays district opponents in district games and everyone else outside them, never twice, with a full district slate', () => {
     for (const team of teams) {
       const district = findDistrict(league, team.id)!;
-      const region = findRegion(league, team.id)!;
-      // An odd-sized region leaves a team idle some weeks: it may meet an idle team from another region instead
-      const crossRegion = gamesFor(team.id).filter((g) => !region.districts.some((d) => d.teamIds.includes(g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId)));
-      expect(crossRegion.length).toBeLessThanOrEqual(3);
       for (const game of gamesFor(team.id)) {
         const opponent = game.homeTeamId === team.id ? game.awayTeamId : game.homeTeamId;
-        if (game.isDistrictGame) {
-          expect(district.teamIds).toContain(opponent);
-          expect(game.week).toBeGreaterThanOrEqual(FIRST_DISTRICT_WEEK);
-        } else {
-          expect(district.teamIds).not.toContain(opponent);
-          // Non-district weeks, or a fill-in game in a week the team's district round robin leaves open
-          if (game.week >= FIRST_DISTRICT_WEEK) expect(gamesFor(team.id).filter((g) => g.week === game.week)).toHaveLength(1);
-        }
+        if (game.isDistrictGame) expect(district.teamIds).toContain(opponent);
+        else expect(district.teamIds).not.toContain(opponent);
       }
-      // No repeat opponents, and a full district slate up to the seven district weeks
       const opponents = gamesFor(team.id).map((g) => (g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId));
       expect(new Set(opponents).size).toBe(opponents.length);
       const districtGames = gamesFor(team.id).filter((g) => g.isDistrictGame).length;
       expect(districtGames).toBeGreaterThanOrEqual(Math.min(district.teamIds.length - 1, 7) - 1);
+      expect(gamesFor(team.id).length).toBeGreaterThanOrEqual(7);
     }
+    // Nearly everyone plays all nine in-state weeks (the out-of-state game is the tenth)
+    expect(teams.filter((t) => gamesFor(t.id).length === 9).length / teams.length).toBeGreaterThan(0.9);
   });
 
   it('handles an odd number of teams with byes', () => {

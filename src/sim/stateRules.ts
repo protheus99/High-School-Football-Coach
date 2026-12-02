@@ -13,18 +13,9 @@ export interface StateRules {
   governingBody: StateGoverningBody;
   classification: string; // the top class the game models, e.g. "6A"
   districtLabel: string; // what the state calls its districts ("District", "Region", "Section")
+  // The state's title game and round names: what a bracket without its own names falls back on (saves from before
+  // classes); a class's bracket carries its own names, title and venue (stateClassRules.ts, leagueRules.ts)
   playoffs: {
-    // DISTRICT_FINISH: the top N of every district qualify and districts are paired (Texas UIL).
-    // STATEWIDE_RANKING: a power ranking seeds one bracket 1..N; district champions are guaranteed a top-half seed (Georgia GHSA).
-    // REGIONAL_SEEDED: playoff regions (groups of districts) each seed their own bracket, then the region survivors
-    // meet statewide (Florida, Maryland, North Carolina, Alabama); see `regional`.
-    format: 'DISTRICT_FINISH' | 'STATEWIDE_RANKING' | 'REGIONAL_SEEDED';
-    qualifiersPerDistrict: number; // DISTRICT_FINISH
-    bracketSize: number; // STATEWIDE_RANKING: teams in the bracket (a power of two); otherwise the field size
-    // TOP_ENROLLMENT_HALF: once a district's qualifiers are set, the larger half by enrollment plays in the first division
-    divisionSplit: 'NONE' | 'TOP_ENROLLMENT_HALF';
-    divisionNames: string[]; // bracket names: one per division, or a single statewide bracket
-    regional?: RegionalPlayoffs; // REGIONAL_SEEDED
     roundLabels: Record<PlayoffRound, string>;
     roundDescriptions: Record<PlayoffRound, string>; // one line per round for the schedule
     championshipTitle: string;
@@ -42,30 +33,12 @@ export interface StateRules {
   };
 }
 
-/** A REGIONAL_SEEDED playoff: how teams are picked and seeded inside each playoff region. */
-export interface RegionalPlayoffs {
-  regions: { name: string; districts: number[] }[]; // playoff regions, by district number (1-based, as in the world data)
-  // RANKING: by the power rating (standing in for MaxPreps, RPI or a point system); DISTRICT_FINISH: by district standings
-  selection: 'RANKING' | 'DISTRICT_FINISH';
-  qualifiersPerRegion: number;
-  statewideQualifiers?: number; // pick the top N statewide first, then split them evenly across the regions in district order (NCHSAA)
-  championsSeededFirst: boolean; // district champions qualify and take the top seeds in their region
-  regionBracketSize: number; // slots per region bracket (a power of two); empty slots give the top seeds a bye
-  regionalRounds: number; // rounds played inside a region before teams from different regions meet
-  regionWord?: string; // what the state calls a playoff region ('section' in California and New Jersey)
-}
-
 export const TEXAS_RULES: StateRules = {
   state: 'Texas',
   governingBody: 'UIL',
   classification: '6A',
   districtLabel: 'District',
   playoffs: {
-    format: 'DISTRICT_FINISH',
-    qualifiersPerDistrict: 4,
-    bracketSize: 64,
-    divisionSplit: 'TOP_ENROLLMENT_HALF', // UIL 6A Division 1 / Division 2
-    divisionNames: ['Division 1', 'Division 2'],
     roundLabels: {
       BI_DISTRICT: 'Bi-District',
       AREA: 'Area',
@@ -101,12 +74,6 @@ export const GEORGIA_RULES: StateRules = {
   classification: '7A',
   districtLabel: 'Region',
   playoffs: {
-    format: 'STATEWIDE_RANKING',
-    qualifiersPerDistrict: 1, // region champions are guaranteed a spot
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 7A'],
-    // A 32-team bracket uses the first four region-round slots and the final
     roundLabels: {
       BI_DISTRICT: 'First Round',
       AREA: 'Second Round',
@@ -143,24 +110,6 @@ export const TENNESSEE_RULES: StateRules = {
   classification: '6A',
   districtLabel: 'Region',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 4,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 6A'],
-    regional: {
-      regions: [
-        { name: 'Regions 1-2', districts: [1, 2] },
-        { name: 'Regions 3-4', districts: [3, 4] },
-        { name: 'Regions 5-6', districts: [5, 6] },
-        { name: 'Regions 7-8', districts: [7, 8] }
-      ],
-      selection: 'DISTRICT_FINISH',
-      qualifiersPerRegion: 8,
-      championsSeededFirst: true,
-      regionBracketSize: 8,
-      regionalRounds: 3
-    },
     ...fiveRounds(
       ['First Round', 'Second Round', 'Quarterfinals', 'Semifinals', 'BlueCross Bowl'],
       [
@@ -191,24 +140,6 @@ export const OHIO_RULES: StateRules = {
   classification: 'Division I',
   districtLabel: 'League',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 0,
-    bracketSize: 48,
-    divisionSplit: 'NONE',
-    divisionNames: ['Division I'],
-    regional: {
-      regions: [
-        { name: 'Region 1', districts: [1, 2, 3] },
-        { name: 'Region 2', districts: [4, 5, 6] },
-        { name: 'Region 3', districts: [7, 8, 9] },
-        { name: 'Region 4', districts: [10, 11, 12] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 12,
-      championsSeededFirst: false,
-      regionBracketSize: 16,
-      regionalRounds: 4
-    },
     roundLabels: {
       BI_DISTRICT: 'First Round',
       AREA: 'Regional Quarterfinal',
@@ -246,24 +177,6 @@ export const PENNSYLVANIA_RULES: StateRules = {
   classification: '6A',
   districtLabel: 'League',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 1,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 6A'],
-    regional: {
-      regions: [
-        { name: 'District 1', districts: [3, 4, 5, 6] },
-        { name: 'Philadelphia & Lehigh Valley', districts: [1, 10, 11] },
-        { name: 'South Central', districts: [7, 8, 9] },
-        { name: 'Western', districts: [2, 12] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 8,
-      championsSeededFirst: true,
-      regionBracketSize: 8,
-      regionalRounds: 3
-    },
     ...fiveRounds(
       ['First Round', 'Quarterfinal', 'Region Final', 'State Semifinal', 'State Championship'],
       [
@@ -295,25 +208,6 @@ export const NEW_JERSEY_RULES: StateRules = {
   classification: 'Group 5',
   districtLabel: 'League',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 0,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Group 5 & Non-Public A'],
-    regional: {
-      regions: [
-        { name: 'Non-Public A', districts: [1] },
-        { name: 'North', districts: [2, 3, 4, 5, 6] },
-        { name: 'Central', districts: [7] },
-        { name: 'South', districts: [8] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 8,
-      championsSeededFirst: false,
-      regionBracketSize: 8,
-      regionalRounds: 2,
-      regionWord: 'section'
-    },
     ...fiveRounds(
       ['Sectional Quarterfinal', 'Sectional Semifinal', 'State Quarterfinal', 'State Semifinal', 'State Championship'],
       [
@@ -345,11 +239,6 @@ export const LOUISIANA_RULES: StateRules = {
   classification: '5A',
   districtLabel: 'District',
   playoffs: {
-    format: 'STATEWIDE_RANKING',
-    qualifiersPerDistrict: 1,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 5A'],
     ...fiveRounds(
       ['Bi-District', 'Regional', 'Quarterfinals', 'Semifinals', 'State Championship'],
       [
@@ -381,26 +270,6 @@ export const CALIFORNIA_RULES: StateRules = {
   classification: 'Open Division',
   districtLabel: 'League',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 0,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Open Division'],
-    regional: {
-      // South first (Southern Section, San Diego), then North (Bay Area, Central Valley): the final is North vs South
-      regions: [
-        { name: 'Southern Section', districts: [1, 2, 3, 4, 5] },
-        { name: 'San Diego Section', districts: [6, 7] },
-        { name: 'Bay Area', districts: [8, 9] },
-        { name: 'Central Valley', districts: [10, 11] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 8,
-      championsSeededFirst: false,
-      regionBracketSize: 8,
-      regionalRounds: 3,
-      regionWord: 'section'
-    },
     ...fiveRounds(
       ['Section Quarterfinal', 'Section Semifinal', 'Section Final', 'Regional Bowl', 'Open Division State Championship'],
       [
@@ -440,24 +309,6 @@ export const FLORIDA_RULES: StateRules = {
   classification: '6A',
   districtLabel: 'District',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 1,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 6A'],
-    regional: {
-      regions: [
-        { name: 'Region 1', districts: [1, 2, 3, 4] },
-        { name: 'Region 2', districts: [5, 6, 7, 8] },
-        { name: 'Region 3', districts: [9, 10, 11, 12] },
-        { name: 'Region 4', districts: [13, 14, 15, 16] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 8,
-      championsSeededFirst: true,
-      regionBracketSize: 8,
-      regionalRounds: 3
-    },
     ...fiveRounds(
       ['Regional Quarterfinal', 'Regional Semifinal', 'Regional Final', 'State Semifinal', 'State Championship'],
       [
@@ -486,24 +337,6 @@ export const MARYLAND_RULES: StateRules = {
   classification: '4A',
   districtLabel: 'Region',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 8,
-    bracketSize: 32,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 4A'],
-    regional: {
-      regions: [
-        { name: 'West', districts: [1] },
-        { name: 'North', districts: [2] },
-        { name: 'South', districts: [3] },
-        { name: 'East', districts: [4] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 8,
-      championsSeededFirst: false,
-      regionBracketSize: 8,
-      regionalRounds: 2
-    },
     ...fiveRounds(
       ['Region Quarterfinal', 'Region Semifinal', 'State Quarterfinal', 'State Semifinal', 'State Championship'],
       [
@@ -533,24 +366,6 @@ export const NORTH_CAROLINA_RULES: StateRules = {
   classification: '8A',
   districtLabel: 'Conference',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 0,
-    bracketSize: 24,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 8A'],
-    regional: {
-      // East to west: Wake & Johnston, Wake & Durham, the coast and Triad schools, then Charlotte
-      regions: [
-        { name: 'East', districts: [1, 2, 5] },
-        { name: 'West', districts: [3, 4] }
-      ],
-      selection: 'RANKING',
-      qualifiersPerRegion: 12,
-      statewideQualifiers: 24,
-      championsSeededFirst: false,
-      regionBracketSize: 16,
-      regionalRounds: 4
-    },
     ...fiveRounds(
       ['First Round', 'Second Round', 'Third Round', 'Regional Final', 'State Championship'],
       [
@@ -580,24 +395,6 @@ export const ALABAMA_RULES: StateRules = {
   classification: '6A',
   districtLabel: 'Region',
   playoffs: {
-    format: 'REGIONAL_SEEDED',
-    qualifiersPerDistrict: 6,
-    bracketSize: 24,
-    divisionSplit: 'NONE',
-    divisionNames: ['Class 6A'],
-    regional: {
-      regions: [
-        { name: 'Region 1', districts: [1] },
-        { name: 'Region 2', districts: [2] },
-        { name: 'Region 3', districts: [3] },
-        { name: 'Region 4', districts: [4] }
-      ],
-      selection: 'DISTRICT_FINISH',
-      qualifiersPerRegion: 6,
-      championsSeededFirst: true,
-      regionBracketSize: 8,
-      regionalRounds: 2
-    },
     ...fiveRounds(
       ['First Round', 'Second Round', 'Quarterfinals', 'Semifinals', 'Super 7 Championship'],
       [
@@ -675,49 +472,7 @@ export const STATE_RULES: Record<string, StateRules> = {
   California: CALIFORNIA_RULES
 };
 
-
 /** The rules for a state (Texas' for a state without its own). */
 export function rulesForState(state?: string): StateRules {
   return (state && STATE_RULES[state]) || TEXAS_RULES;
-}
-
-/** Playoff spots per district when a playoff region seeds by district finish (Tennessee: 8 per two-region group = top 4 each). */
-export const finishSpotsPerDistrict = (r: RegionalPlayoffs) => Math.round(r.qualifiersPerRegion / Math.max(1, r.regions[0]?.districts.length ?? 1));
-
-/**
- * How many places in a district's standings are a guaranteed playoff spot: the top N (Texas, Alabama), the
- * champion (Georgia, Florida), or none where a ranking alone picks the field (Maryland, North Carolina).
- */
-export function districtPlayoffSpots(rules: StateRules): number {
-  const { playoffs } = rules;
-  if (playoffs.format === 'DISTRICT_FINISH') return playoffs.qualifiersPerDistrict;
-  if (playoffs.format === 'STATEWIDE_RANKING') return 1;
-  const r = playoffs.regional;
-  if (!r) return 0;
-  if (r.selection === 'DISTRICT_FINISH') return finishSpotsPerDistrict(r);
-  return r.championsSeededFirst ? 1 : 0;
-}
-
-/** One sentence on how a team makes the playoffs (standings, Hub). */
-export function playoffQualifyText(rules: StateRules): string {
-  const { playoffs, districtLabel } = rules;
-  const label = districtLabel.toLowerCase();
-  if (playoffs.format === 'STATEWIDE_RANKING')
-    return `${districtLabel} champions are guaranteed a playoff spot and a top-${playoffs.bracketSize / 2} seed; the statewide power ranking fills the rest of the ${playoffs.bracketSize}-team field.`;
-  const r = playoffs.regional;
-  if (playoffs.format === 'REGIONAL_SEEDED' && r) {
-    const byes = r.regionBracketSize - r.qualifiersPerRegion;
-    const regionWord = r.regionWord ?? 'playoff region';
-    const byeWhere = r.statewideQualifiers ? 'on each side' : r.regions.every((g) => g.districts.length === 1) ? `in each ${label}` : `in each ${regionWord}`;
-    const byeText = byes > 0 ? ` The top ${byes} ${byeWhere} get a first-round bye.` : '';
-    if (r.statewideQualifiers)
-      return `The top ${r.statewideQualifiers} in the power ranking make the playoffs, split ${r.regions.map((g) => g.name).join(' and ')}.${byeText}`;
-    if (r.selection === 'DISTRICT_FINISH') return `The top ${finishSpotsPerDistrict(r)} in each ${label} make the playoffs.${byeText}`;
-    if (r.championsSeededFirst)
-      return `${districtLabel} champions qualify and take the top seeds in their playoff region; the power ranking fills the rest of each region's ${r.regionBracketSize}-team field.`;
-    // Ohio: each playoff region holds several leagues
-    const group = r.regions.every((g) => g.districts.length === 1) ? label : regionWord;
-    return `The top ${r.qualifiersPerRegion} in each ${group} by the power ranking make the playoffs.${byeText}`;
-  }
-  return `The top ${playoffs.qualifiersPerDistrict} in each ${label} make the playoffs.`;
 }

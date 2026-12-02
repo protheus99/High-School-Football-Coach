@@ -4,7 +4,7 @@ import { CLASS_RULE_STATES, ClassRules, classRulesFor, stateClasses } from '../c
 import { buildClassPlayoffs, ClassDistrict, fitRoundNames, GameSim, generateClassSchedule, playClassSchedule, postseasonClassFields, seasonPlayWeeks } from '../classSeason';
 import { advancePlayoffRound, bracketRoundLabel, bracketRoundWeek, PlayoffBracketState, PlayoffGameSim } from '../playoffEngine';
 import { FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK, MAX_PLAYOFF_ROUNDS, STATE_FINAL_WEEK } from '../scheduleEngine';
-import { rulesForState, STATE_RULES } from '../stateRules';
+import { rulesForState } from '../stateRules';
 import classDistricts from './fixtures/classDistricts.json';
 import { groupUnnamedDistricts } from '../classLeague';
 import type { TeamSchool } from '../../data/teamData';
@@ -199,25 +199,23 @@ describe('Every class plays a full season and playoffs', () => {
     expect(totalGames / totalSlots).toBeGreaterThan(0.93);
   }, 30_000);
 
-  it('matches the playable states\' top-class brackets (round count and field)', () => {
+  it("plays the national states' top classes in the rounds their hand-written formats had", () => {
     const random = mulberry32(7);
     const sims = seededGames(random);
-    const legacy: Record<string, string> = {
-      Texas: '6A', Georgia: '7A', Florida: '6A', Maryland: '4A', 'North Carolina': '8A', Alabama: '6A', Tennessee: '6A',
-      Ohio: 'D1', Pennsylvania: '6A', 'New Jersey': 'Group 5', Louisiana: '5A'
+    // [class, rounds]: the brackets the game played before every class came from the team data (1.26)
+    const tops: Record<string, [string, number]> = {
+      Texas: ['6A', 6], Georgia: ['7A', 5], Florida: ['6A', 5], Maryland: ['4A', 5], 'North Carolina': ['8A', 5], Alabama: ['6A', 5],
+      Tennessee: ['6A', 5], Ohio: ['D1', 6], Pennsylvania: ['6A', 5], 'New Jersey': ['Group 5', 5], Louisiana: ['5A', 5]
     };
-    Object.entries(legacy).forEach(([state, className]) => {
+    Object.entries(tops).forEach(([state, [className, rounds]]) => {
       const rules = classRulesFor(state, className)!;
-      const old = rulesForState(state).playoffs;
       const districts = buildLeague(state, rules, random, 1800);
       const teams = districts.flatMap((d) => d.teams);
       const schedule = generateClassSchedule(districts, rules, 2026, { random });
       playClassSchedule(teams, schedule, sims.regular);
       const { bracket } = buildClassPlayoffs(districts, rules, schedule);
-      const oldRounds = old.format === 'STATEWIDE_RANKING' ? Math.log2(old.bracketSize) : old.regional ? Math.log2(old.regional.regions.length * old.regional.regionBracketSize) : 6;
-      expect(bracket.roundNames.length, state).toBe(oldRounds);
+      expect(bracket.roundNames.length, state).toBe(rounds);
       expect(bracket.divisions.length, state).toBe(state === 'Texas' || state === 'Louisiana' ? 2 : 1); // UIL D1/D2; LHSAA select / non-select
-      expect(STATE_RULES[state]).toBeDefined();
       playBracket(bracket, sims.playoff);
     });
   });

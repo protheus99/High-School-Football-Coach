@@ -1,4 +1,4 @@
-import { rulesForLeague, leagueQualifyText } from '../sim/leagueRules';
+import { rulesForLeague, leaguePlayoffRace, leagueQualifyText } from '../sim/leagueRules';
 import React, { useState } from 'react';
 import { feederEventsOpen, useGameStore } from '../store/gameStore';
 import { track } from '../services/analytics';
@@ -30,7 +30,6 @@ import { gameStakes, specialNightLabel } from '../sim/talkPicker';
 import { calculateDistrictStandings } from '../sim/districtEngine';
 import { seasonLength, districtNameOf } from '../sim/league';
 import { HOT_SEAT_TRUST, programRating, ratingAlerts } from '../sim/programMeters';
-import { finishSpotsPerDistrict } from '../sim/stateRules';
 import { nationalTeams } from '../sim/nationalWorld';
 import { bracketRoundForWeek, bracketRoundLabel, findUserNode, powerRatings } from '../sim/playoffEngine';
 import { Player, Team } from '../types/game';
@@ -227,17 +226,9 @@ export const WeeklyAgenda: React.FC<{
   if (!team) return null;
 
   const stateRules = rulesForLeague(league);
-  // The district opener's one-line reminder of what's at stake
-  const openerRule =
-    stateRules.playoffs.format === 'STATEWIDE_RANKING'
-      ? `${stateRules.districtLabel.toLowerCase()} champions are guaranteed a playoff spot`
-      : stateRules.playoffs.format === 'DISTRICT_FINISH'
-        ? `the top ${stateRules.playoffs.qualifiersPerDistrict} make the playoffs`
-        : stateRules.playoffs.regional?.selection === 'DISTRICT_FINISH'
-          ? `the top ${finishSpotsPerDistrict(stateRules.playoffs.regional)} make the playoffs`
-          : stateRules.playoffs.regional?.championsSeededFirst
-            ? `${stateRules.districtLabel.toLowerCase()} champions get a top playoff seed`
-            : 'every win counts in the power ranking'
+  // How the class picks its playoff field (its own rules): the district opener's reminder and the playoff race
+  const race = leaguePlayoffRace(league);
+  const openerRule = race.opener;
   const ROUND_LABELS = stateRules.playoffs.roundLabels;
   const phase = getSeasonPhase(currentWeek);
   const totalWeeks = league ? seasonLength(league) : 28;
@@ -732,29 +723,22 @@ export const WeeklyAgenda: React.FC<{
       });
     }
   }
-  // The playoff race (weeks 14-17): a power ranking picks the field (Georgia, Florida, Maryland, North Carolina) ...
-  const regional = stateRules.playoffs.regional;
-  const rankingRace = stateRules.playoffs.format === 'STATEWIDE_RANKING' || (stateRules.playoffs.format === 'REGIONAL_SEEDED' && regional?.selection === 'RANKING');
-  if (phase === 'DISTRICT_PLAY' && currentWeek >= LAST_REGULAR_SEASON_WEEK - 3 && myRow && rankingRace) {
+  // The playoff race (weeks 14-17): a power ranking or point system picks the field ...
+  if (phase === 'DISTRICT_PLAY' && currentWeek >= LAST_REGULAR_SEASON_WEEK - 3 && myRow && race.ranking) {
     const ratings = powerRatings(leagueTeams, seasonSchedule);
-    // Ranked against the teams competing for the same spots: the state, or the user's playoff region
-    const districts = league?.regions.flatMap((r) => r.districts) ?? [];
-    const myDistrict = districts.findIndex((d) => d.teamIds.includes(userTeamId)) + 1;
-    const myRegion = regional && !regional.statewideQualifiers ? regional.regions.find((g) => g.districts.includes(myDistrict)) : undefined;
-    const field = myRegion ? leagueTeams.filter((t) => myRegion.districts.some((d) => districts[d - 1]?.teamIds.includes(t.id))) : leagueTeams;
-    const powerRank = [...field].sort((a, b) => (ratings.get(b.id) ?? 0) - (ratings.get(a.id) ?? 0)).findIndex((t) => t.id === userTeamId) + 1;
-    const spots = myRegion ? regional!.qualifiersPerRegion : regional?.statewideQualifiers ?? stateRules.playoffs.bracketSize;
+    const powerRank = [...leagueTeams].sort((a, b) => (ratings.get(b.id) ?? 0) - (ratings.get(a.id) ?? 0)).findIndex((t) => t.id === userTeamId) + 1;
+    const spots = race.field ?? leagueTeams.length;
     extras.push({
       id: 'race',
       icon: powerRank <= spots || myRow.rank === 1 ? '📊' : '⚠️',
-      title: `Playoff race: #${powerRank} in the ${myRegion ? `${myRegion.name} ` : ''}power ranking`,
+      title: `Playoff race: #${powerRank} in the power ranking`,
       detail: `${leagueQualifyText(league)} You're ${ordinal(myRow.rank)} in ${districtName} (${myRow.districtRecord}).`,
       tone: 'todo',
       link: { label: 'Standings', onClick: () => onNavigate('DISTRICT') }
     });
   }
-  // ... or the top N of each district (Texas, Alabama)
-  const finishSpots = stateRules.playoffs.format === 'DISTRICT_FINISH' ? stateRules.playoffs.qualifiersPerDistrict : regional?.selection === 'DISTRICT_FINISH' ? finishSpotsPerDistrict(regional) : 0;
+  // ... or the top N of each district
+  const finishSpots = race.finishSpots;
   if (phase === 'DISTRICT_PLAY' && currentWeek >= LAST_REGULAR_SEASON_WEEK - 3 && myRow && finishSpots > 0) {
     const remaining = (id: string) => seasonSchedule.filter((g) => g.isDistrictGame && g.homeScore === undefined && (g.homeTeamId === id || g.awayTeamId === id)).length;
     const wins = (id: string) => districtTeams.find((t) => t.id === id)?.record.districtWins ?? 0;

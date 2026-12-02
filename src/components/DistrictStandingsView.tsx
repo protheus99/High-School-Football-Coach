@@ -11,15 +11,7 @@ export const DistrictStandingsView: React.FC = () => {
   const [showAll, setShowAll] = useState(false);
   const rules = rulesForLeague(league);
   const standings = calculateDistrictStandings(districtTeams, leaguePlayoffSpots(league));
-  const districtCount = league?.regions.reduce((n, r) => n + r.districts.length, 0) ?? 4;
-  const { playoffs } = rulesForLeague(league);
-  const split = !!league?.splitDivisions && playoffs.divisionSplit === 'TOP_ENROLLMENT_HALF';
-  const bracketSize = districtCount * (split ? playoffs.qualifiersPerDistrict / playoffs.divisionNames.length : playoffs.qualifiersPerDistrict);
-  const qualifyText = playoffs.format !== 'DISTRICT_FINISH'
-    ? leagueQualifyText(league)
-    : split
-    ? `Top ${playoffs.qualifiersPerDistrict} teams qualify; they are split by enrollment into the ${playoffs.divisionNames.join(' and ')} state playoffs, ${bracketSize} teams each.`
-    : `Top ${playoffs.qualifiersPerDistrict} teams qualify for the ${bracketSize}-team state tournament.`;
+  const qualifyText = leagueQualifyText(league);
 
   if (showAll) return <AllDistrictsStandingsView onBack={() => setShowAll(false)} />;
 

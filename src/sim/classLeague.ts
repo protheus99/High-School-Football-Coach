@@ -124,7 +124,6 @@ export function buildClassWorld(data: StateTeamData, className: string, userScho
     name: `${body} ${/^\d+A$/.test(className) ? 'Class ' : ''}${className}`.trim(),
     state: data.state,
     className,
-    splitDivisions: false,
     regions: uilRegions(data.state, districts) ?? [{ name: className, districts }]
   };
   league.playoffRounds = classPlayoffRounds(league, teams);

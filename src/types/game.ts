@@ -557,29 +557,6 @@ export type StateGoverningBody =
   | 'NCHSAA'   // North Carolina
   | 'TSSAA';   // Tennessee
 
-export type PostseasonFormatType =
-  | 'SPLIT_ENROLLMENT_D1_D2'     // Texas (Top 4 qualifiers split into D1 Big & D2 Small)
-  | 'SELECT_NON_SELECT_SPLIT'    // Louisiana (Public vs Private/Charter separate brackets)
-  | 'COMPETITIVE_EQUITY_BOWLS'   // California (Power rank placement -> State Bowl)
-  | 'HARBIN_POINT_REGIONAL_16'   // Ohio (Level 1/2 computer points -> 4 16-team regions)
-  | 'DISTRICT_CHAMP_AT_LARGE_PR' // Florida (District Champs 1-4 + MaxPreps PR Wildcards 5-8)
-  | 'EAST_WEST_REGIONAL_BRACKET' // North Carolina & Pennsylvania
-  | 'QUADRANT_REGION_32'         // Georgia & Tennessee (8 regions, 4 quadrants)
-  | 'FOUR_REGION_FIXED_16'       // Alabama (4 8-team regions, 1v4/2v3 crossovers)
-  | 'NON_PUBLIC_SUPER_GROUP';    // New Jersey (Non-Public A statewide + Group 5 Sections)
-
-export interface StateChampionshipConfig {
-  governingBody: StateGoverningBody;
-  stateName: string;
-  classificationName: string;
-  formatType: PostseasonFormatType;
-  championshipVenueName: string; // e.g. "AT&T Stadium (Arlington, TX)"
-  championshipTrophyTitle: string; // e.g. "UIL 6A Division 1 State Championship"
-  totalQualifyingTeams: number;
-  hasSplitDivisionBrackets: boolean;
-  seedingMethod: 'DISTRICT_FINISH' | 'HARBIN_POINTS' | 'POWER_RANKING_HYBRID' | 'COMPETITIVE_EQUITY';
-}
-
 // ============================================================================
 // TEAM POLLS (NATIONAL TOP 25 & STATE RANKINGS)
 // ============================================================================

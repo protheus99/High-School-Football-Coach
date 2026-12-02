@@ -1,9 +1,12 @@
 import { ScheduledGame, Team } from '../types/game';
 import { simulateMacroMatch, rollGameInjuries } from './macroSim';
-import { LAST_REGULAR_SEASON_WEEK, firstPlayoffWeek } from './scheduleEngine';
-import { calculateDistrictStandings } from './districtEngine';
-import { StateRules, TEXAS_RULES, rulesForState } from './stateRules';
+import { LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
 import { LeagueStructure, playoffRoundCount } from './league';
+
+// ---------------------------------------------------------------------------
+// Playoff brackets: their shape, round names, seeding helpers, and playing them round by round. The brackets
+// themselves are built by classSeason.ts from each class's rules.
+// ---------------------------------------------------------------------------
 
 export type PlayoffRound =
   | 'BI_DISTRICT'
@@ -13,8 +16,15 @@ export type PlayoffRound =
   | 'STATE_SEMIFINAL'
   | 'STATE_FINAL';
 
-/** Round names shown in the game (the playable state's: Texas UIL). */
-export const ROUND_LABELS: Record<PlayoffRound, string> = TEXAS_RULES.playoffs.roundLabels;
+/** Round names for a bracket without its own (each class's bracket carries its own names). */
+export const ROUND_LABELS: Record<PlayoffRound, string> = {
+  BI_DISTRICT: 'Bi-District',
+  AREA: 'Area',
+  REGIONAL_SEMIFINAL: 'Regional Semifinal',
+  REGIONAL_FINAL: 'Regional Final',
+  STATE_SEMIFINAL: 'State Semifinal',
+  STATE_FINAL: 'State Championship'
+};
 
 /** One line on what each round is (the schedule shows it for weeks without the user's game). */
 export const ROUND_DESCRIPTIONS: Record<PlayoffRound, string> = {
@@ -78,14 +88,8 @@ const macroPlayoffGame: PlayoffGameSim = (node, week) => {
   return res;
 };
 
-/** The rounds a league's playoffs will have (before the bracket exists): by its state's format and size. */
-export function leagueRoundNames(league: LeagueStructure): PlayoffRound[] {
-  if (league.className) return bracketRoundNames(playoffRoundCount(league)); // a class league's bracket is a single bracket by size
-  const rules = rulesForState(league.state);
-  if (rules.playoffs.format !== 'DISTRICT_FINISH') return bracketRoundNames(playoffRoundCount(league));
-  const stateRounds = Math.log2(league.regions.length);
-  return roundNamesFor(playoffRoundCount(league) - stateRounds, stateRounds);
-}
+/** The rounds a league's playoffs will have (before the bracket exists): a single bracket of its round count. */
+export const leagueRoundNames = (league: LeagueStructure): PlayoffRound[] => bracketRoundNames(playoffRoundCount(league));
 
 /** A single statewide bracket's rounds: up to five use the region slots and the final; six add a state semifinal (Ohio). */
 export const bracketRoundNames = (rounds: number): PlayoffRound[] => (rounds <= 0 ? [] : rounds <= 5 ? roundNamesFor(rounds - 1, 1) : roundNamesFor(rounds - 2, 2));
@@ -100,109 +104,9 @@ export function roundNamesFor(regionRounds: number, stateRounds: number): Playof
   return names;
 }
 
-/** A district's qualifiers in district-finish order (excluding banned teams). */
-function districtQualifiers(teams: Team[], excludeTeamIds: string[], count: number): Team[] {
-  const eligible = teams.filter((t) => !excludeTeamIds.includes(t.id));
-  return calculateDistrictStandings(eligible)
-    .slice(0, count)
-    .map((row) => eligible.find((t) => t.id === row.teamId)!);
-}
-
-/** UIL 6A split: the two largest-enrollment qualifiers go to Division 1, the other two to Division 2 (each keeps finish order). */
-function splitByEnrollment(qualifiers: Team[], perDivision: number): [Team[], Team[]] {
-  const largest = [...qualifiers].sort((a, b) => (b.enrollment ?? 0) - (a.enrollment ?? 0)).slice(0, perDivision);
-  return [qualifiers.filter((t) => largest.includes(t)), qualifiers.filter((t) => !largest.includes(t))];
-}
-
-/**
- * First-round games for one region. Districts are paired (1-2, 3-4, ...). With two qualifiers per district
- * the district champion hosts the paired district's runner-up; with four, 1 vs 4 and 2 vs 3. Node order
- * interleaves district pairs so that adjacent winners meet next without an immediate same-district rematch.
- */
-function regionFirstRound(region: string, districtSeeds: Team[][]): BracketNode[] {
-  const pairGames: [Team, Team][][] = [];
-  for (let d = 0; d + 1 < districtSeeds.length; d += 2) {
-    const a = districtSeeds[d];
-    const b = districtSeeds[d + 1];
-    pairGames.push(a.length >= 4 ? [[a[0], b[3]], [b[1], a[2]], [b[0], a[3]], [a[1], b[2]]] : [[a[0], b[1]], [b[0], a[1]]]);
-  }
-  const ordered: [Team, Team][] = [];
-  if (pairGames[0]?.length === 2) {
-    for (let p = 0; p < pairGames.length; p += 2) {
-      const next = pairGames[p + 1] ?? [];
-      ordered.push(pairGames[p][0], ...(next[0] ? [next[0]] : []), pairGames[p][1], ...(next[1] ? [next[1]] : []));
-    }
-  } else {
-    pairGames.forEach((games) => ordered.push(...games));
-  }
-  // A missing opponent (a district short of qualifiers after state bans) means a bye: the other team advances
-  return ordered
-    .filter(([t1, t2]) => t1 || t2)
-    .map(([t1, t2], i) => {
-      const team1 = (t1 ?? t2)!;
-      const bye = !t1 || !t2;
-      return {
-        matchupId: `${region}_bd_${i + 1}`,
-        round: 'BI_DISTRICT' as PlayoffRound,
-        region,
-        team1,
-        team2: bye ? team1 : t2!,
-        ...(bye ? { isBye: true, winnerTeamId: team1.id } : {})
-      };
-    });
-}
-
-/**
- * Builds the state playoff bracket from the league (region -> district -> teams). Texas 6A splits each
- * district's four qualifiers into Division 1 and Division 2 by enrollment (64-team brackets, six rounds);
- * otherwise all four qualifiers enter one bracket.
- */
-export function buildPlayoffBracket(
-  regions: { name: string; districts: Team[][] }[],
-  options: { splitDivisions: boolean; excludeTeamIds?: string[]; rules?: StateRules; schedule?: ScheduledGame[] }
-): PlayoffBracketState {
-  const bracket = buildBracket(regions, options);
-  return { ...bracket, firstWeek: firstPlayoffWeek(bracket.roundNames.length) };
-}
-
 /** The week a bracket's round is played; and the round played in a week (-1 before the first, e.g. an open week). */
 export const bracketRoundWeek = (bracket: PlayoffBracketState, roundIndex: number) => (bracket.firstWeek ?? LAST_REGULAR_SEASON_WEEK + 1) + roundIndex;
 export const bracketRoundForWeek = (bracket: PlayoffBracketState, week: number) => week - (bracket.firstWeek ?? LAST_REGULAR_SEASON_WEEK + 1);
-
-function buildBracket(
-  regions: { name: string; districts: Team[][] }[],
-  options: { splitDivisions: boolean; excludeTeamIds?: string[]; rules?: StateRules; schedule?: ScheduledGame[] }
-): PlayoffBracketState {
-  const exclude = options.excludeTeamIds ?? [];
-  const { playoffs } = options.rules ?? TEXAS_RULES;
-  if (playoffs.format === 'STATEWIDE_RANKING') return buildRankedBracket(regions, exclude, options.rules ?? TEXAS_RULES, options.schedule ?? []);
-  if (playoffs.format === 'REGIONAL_SEEDED') return buildRegionalBracket(regions, exclude, options.rules ?? TEXAS_RULES, options.schedule ?? []);
-  // A split league uses the state's divisions (the enrollment split); otherwise one statewide bracket
-  const split = options.splitDivisions && playoffs.divisionSplit === 'TOP_ENROLLMENT_HALF';
-  const divisionNames = split ? playoffs.divisionNames : ['State'];
-
-  const divisions: PlayoffDivision[] = divisionNames.map((name, divisionIndex) => {
-    const firstRound = regions.flatMap((region) => {
-      const seeds = region.districts.map((teams) => {
-        const qualifiers = districtQualifiers(teams, exclude, playoffs.qualifiersPerDistrict);
-        return split ? splitByEnrollment(qualifiers, playoffs.qualifiersPerDistrict / divisionNames.length)[divisionIndex] : qualifiers;
-      });
-      return regionFirstRound(region.name, seeds);
-    });
-    return { name, rounds: [firstRound] };
-  });
-
-  const regionGames = divisions[0].rounds[0].length / Math.max(1, regions.length);
-  const regionRounds = Math.log2(regionGames * 2);
-  return {
-    isPlayoffsActive: true,
-    roundNames: roundNamesFor(regionRounds, Math.log2(regions.length)),
-    currentRoundIndex: 0,
-    divisions,
-    championshipTitle: playoffs.championshipTitle,
-    championshipVenue: playoffs.championshipVenue
-  };
-}
 
 /**
  * Power ratings in the GHSA style: a team's win % x its opponents' win % x its opponents' opponents' win %
@@ -237,143 +141,6 @@ export function seedOrder(n: number): number[] {
     order = order.flatMap((s) => [s, size + 1 - s]);
   }
   return order;
-}
-
-/**
- * One statewide bracket seeded by power rating (Georgia GHSA). Every district (region) champion is
- * guaranteed a top-half seed: a champion ranked lower takes the last top-half spot and the others move down.
- */
-function buildRankedBracket(regions: { name: string; districts: Team[][] }[], exclude: string[], rules: StateRules, schedule: ScheduledGame[]): PlayoffBracketState {
-  const { playoffs } = rules;
-  const size = playoffs.bracketSize;
-  const half = size / 2;
-  const eligible = regions.flatMap((r) => r.districts.flat()).filter((t) => !exclude.includes(t.id));
-  const ratings = powerRatings(eligible, schedule);
-  const champions = new Set(
-    regions.flatMap((r) =>
-      r.districts.map((teams) => calculateDistrictStandings(teams.filter((t) => !exclude.includes(t.id)))[0]?.teamId).filter((id): id is string => !!id)
-    )
-  );
-  const ranked = [...eligible].sort((a, b) => (ratings.get(b.id) ?? 0) - (ratings.get(a.id) ?? 0) || b.prestige - a.prestige);
-  const top = ranked.slice(0, half);
-  const rest = ranked.slice(half);
-  rest.filter((t) => champions.has(t.id)).forEach((champion) => {
-    const bumped = [...top].reverse().find((t) => !champions.has(t.id));
-    if (bumped) {
-      top.splice(top.indexOf(bumped), 1);
-      rest.unshift(bumped);
-    }
-    rest.splice(rest.indexOf(champion), 1);
-    top.push(champion);
-  });
-  rest.sort((a, b) => (ratings.get(b.id) ?? 0) - (ratings.get(a.id) ?? 0) || b.prestige - a.prestige);
-  const seeds = [...top, ...rest].slice(0, size);
-
-  const order = seedOrder(size);
-  const firstRound: BracketNode[] = [];
-  for (let i = 0; i < size / 2; i++) {
-    const high = seeds[order[2 * i] - 1];
-    const low = seeds[order[2 * i + 1] - 1];
-    if (!high && !low) continue;
-    const team1 = (high ?? low)!;
-    const bye = !high || !low;
-    firstRound.push({
-      matchupId: `state_r1_${i + 1}`,
-      round: 'BI_DISTRICT',
-      team1, // the higher seed hosts
-      team2: bye ? team1 : low!,
-      ...(bye ? { isBye: true, winnerTeamId: team1.id } : {})
-    });
-  }
-  return {
-    isPlayoffsActive: true,
-    roundNames: roundNamesFor(Math.log2(size) - 1, 1),
-    currentRoundIndex: 0,
-    divisions: [{ name: playoffs.divisionNames[0] ?? 'State', rounds: [firstRound] }],
-    championshipTitle: playoffs.championshipTitle,
-    championshipVenue: playoffs.championshipVenue
-  };
-}
-
-/**
- * Region brackets that merge into one state bracket (Florida, Maryland, North Carolina, Alabama). Each playoff
- * region picks and seeds its own teams; empty slots are byes for the top seeds. When teams leave a region before
- * its winner is decided (Maryland and Alabama send two to the state quarterfinals), the region's halves are
- * interleaved with the other regions' so those survivors meet teams from another region.
- */
-function buildRegionalBracket(regions: { name: string; districts: Team[][] }[], exclude: string[], rules: StateRules, schedule: ScheduledGame[]): PlayoffBracketState {
-  const { playoffs } = rules;
-  const config = playoffs.regional!;
-  const districts = regions.flatMap((r) => r.districts).map((teams) => teams.filter((t) => !exclude.includes(t.id)));
-  const ratings = powerRatings(districts.flat(), schedule);
-  const byRating = (a: Team, b: Team) => (ratings.get(b.id) ?? 0) - (ratings.get(a.id) ?? 0) || b.prestige - a.prestige;
-  const standings = districts.map((teams) => calculateDistrictStandings(teams).map((row) => teams.find((t) => t.id === row.teamId)!));
-  const champions = new Set(standings.map((rows) => rows[0]?.id).filter((id): id is string => !!id));
-  const groupTeams = (group: { districts: number[] }) => group.districts.flatMap((d) => districts[d - 1] ?? []);
-
-  // Each region's qualifiers, best seed first
-  let seeded: Team[][];
-  if (config.statewideQualifiers) {
-    // Statewide field, then split evenly across the regions in district order (NCHSAA: by longitude)
-    const order = config.regions.flatMap((g) => g.districts);
-    const districtIndex = new Map(districts.flatMap((teams, d) => teams.map((t) => [t.id, order.indexOf(d + 1)] as const)));
-    const field = districts.flat().sort(byRating).slice(0, config.statewideQualifiers);
-    const placed = [...field].sort((a, b) => (districtIndex.get(a.id) ?? 0) - (districtIndex.get(b.id) ?? 0) || byRating(a, b));
-    const per = Math.ceil(placed.length / config.regions.length);
-    seeded = config.regions.map((_, i) => placed.slice(i * per, (i + 1) * per).sort(byRating));
-  } else if (config.selection === 'DISTRICT_FINISH') {
-    // By district finish: every district's champion, then every runner-up, and so on (in district order), so a
-    // two-district group seeds 1A, 1B, 2A, 2B... and the bracket crosses them (1A v 4B, 2B v 3A: Tennessee)
-    seeded = config.regions.map((group) => {
-      const places = group.districts.map((d) => standings[d - 1] ?? []);
-      const depth = Math.max(0, ...places.map((p) => p.length));
-      return Array.from({ length: depth }, (_, place) => places.map((p) => p[place]).filter((t): t is Team => !!t)).flat().slice(0, config.qualifiersPerRegion);
-    });
-  } else {
-    seeded = config.regions.map((group) => {
-      const teams = groupTeams(group).sort(byRating);
-      const first = config.championsSeededFirst ? teams.filter((t) => champions.has(t.id)) : [];
-      return [...first, ...teams.filter((t) => !first.includes(t))].slice(0, config.qualifiersPerRegion);
-    });
-  }
-
-  // Each region's first-round games in bracket order (1v8, 4v5, 3v6, 2v7 for eight slots)
-  const order = seedOrder(config.regionBracketSize);
-  const regionGames = seeded.map((seeds, r) => {
-    const name = config.regions[r].name;
-    const games: BracketNode[] = [];
-    for (let i = 0; i < order.length / 2; i++) {
-      const high = seeds[order[2 * i] - 1];
-      const low = seeds[order[2 * i + 1] - 1];
-      const team1 = (high ?? low)!;
-      if (!team1) continue; // never happens with the configured sizes (each region fills at least half its slots)
-      const bye = !high || !low;
-      games.push({
-        matchupId: `${name.replace(/\s+/g, '').toLowerCase()}_r1_${i + 1}`,
-        round: 'BI_DISTRICT',
-        region: name,
-        team1,
-        team2: bye ? team1 : low!,
-        ...(bye ? { isBye: true, winnerTeamId: team1.id } : {})
-      });
-    }
-    return games;
-  });
-
-  // Interleave region pieces so the first cross-region round pairs region 1 with region 2, 3 with 4, ...
-  const pieces = 2 ** (Math.log2(config.regionBracketSize) - config.regionalRounds);
-  const pieceSize = config.regionBracketSize / 2 / pieces;
-  const firstRound: BracketNode[] = [];
-  for (let p = 0; p < pieces; p++) regionGames.forEach((games) => firstRound.push(...games.slice(p * pieceSize, (p + 1) * pieceSize)));
-
-  return {
-    isPlayoffsActive: true,
-    roundNames: bracketRoundNames(Math.log2(config.regions.length * config.regionBracketSize)),
-    currentRoundIndex: 0,
-    divisions: [{ name: playoffs.divisionNames[0] ?? 'State', rounds: [firstRound] }],
-    championshipTitle: playoffs.championshipTitle,
-    championshipVenue: playoffs.championshipVenue
-  };
 }
 
 export function currentRound(bracketState: PlayoffBracketState): PlayoffRound {

@@ -23,7 +23,6 @@ export interface LeagueStructure {
   state: string;
   className?: string; // the team data's class (played by classSeason.ts); unset only in saves from before (adoptClassLeague)
   playoffRounds?: number; // a class league's playoff rounds, from a dry run of its playoff selection when it was built
-  splitDivisions: boolean;
   regions: LeagueRegion[];
 }
 
@@ -81,7 +80,6 @@ export function buildCustomLeague(imported: Team[], districtName = 'Custom Distr
     league: {
       name: districtName,
       state: imported[0]?.state ?? 'Texas',
-      splitDivisions: false,
       regions: [
         { name: 'Region 1', districts: [district(imported[0]?.districtId ?? 'custom', districtName, imported), district('tx_6a_d25', 'District 25-6A', neighbor)] },
         { name: 'Region 2', districts: [district('tx_6a_d27', 'District 27-6A', regionC), district('tx_6a_d28', 'District 28-6A', regionD)] }
