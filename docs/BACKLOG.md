@@ -2,6 +2,15 @@
 
 Work that's decided but parked. Newest first.
 
+## Update post for 1.25 to 1.27.1 (written 2026-12-02)
+
+A player-facing post on everything from 1.25 (New Game, 2026 alignments) through 1.26 (four-zone New Game,
+Illinois and California) to 1.27 and 1.27.1 (every class of every state on the same data and engine). Text:
+[UPDATE-POST-1.25-1.27.1.md](UPDATE-POST-1.25-1.27.1.md).
+
+- **To do:** post it. Everything it describes is live (1.27.1, and the Hall of Fame Worker that takes every class).
+- Update it if anything ships before it goes out.
+
 ## School data pipeline that runs without Claude (proposed 2026-11-29)
 
 The 2026 alignment refreshes (v1.25.1 to v1.25.5) were done by hand in chat: finding each association's list,
