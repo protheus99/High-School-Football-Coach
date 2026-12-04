@@ -12,6 +12,10 @@ function load(key: string, playtest: boolean): ReplayOptions {
     const opts: ReplayOptions = { ...DEFAULT_REPLAY_OPTIONS, ...o, look: { ...DEFAULT_REPLAY_OPTIONS.look, ...o.look }, playtest };
     // (the old match card, "As now", is gone: an old choice of it gets the stadium board)
     if (!SCOREBOARDS.includes(opts.scoreboard)) opts.scoreboard = 'stadium';
+    // (Big plays became the default: options saved before then, which held "every play" without anyone choosing it,
+    // move to Big plays once; after that each browser keeps its own pick)
+    if (!o.bigPlaysDefault) opts.show = 'big';
+    opts.bigPlaysDefault = true;
     return opts;
   } catch {
     return { ...DEFAULT_REPLAY_OPTIONS, playtest };

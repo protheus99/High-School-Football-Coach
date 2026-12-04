@@ -1,6 +1,6 @@
 // PLAYTEST ONLY: the pieces of the match page (Game Screen Replay), the approved no-scroll layout: the four plan boxes
 // under the field, the choice cards that open over the field (a plan pick, a timeout, a decision that's due), the
-// timeout banner in the calling school's colors, the sheets that slide up (Stats, Other scores, Options, Play-by-play),
+// timeout banner in the calling school's colors, the sheets that slide up (Stats with Other scores, Options, Play-by-play),
 // and the halftime panel that takes the field's place.
 import React, { useState } from 'react';
 import { GameSimulationState, PlayEvent, PlayerStats, Team } from '../types/game';
@@ -35,6 +35,9 @@ export const MP_CSS = `
 .mp-bottom { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 0 calc(10px + env(safe-area-inset-bottom, 0px)); flex: none }
 .mp-qb { display: flex; align-items: center; justify-content: center; gap: 5px; font: 800 12.5px system-ui, sans-serif; color: #0F172A; background: #fff; border: 1px solid #CBD5E1; border-left: 4px solid #2563EB; border-radius: 9px; padding: 10px 2px; white-space: nowrap; min-width: 0; box-shadow: 0 2px 0 rgba(15,23,42,.08) }
 .mp-qb.mp-opts { border-left-color: #16A34A }
+.mp-psw { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #fff; border: 1px solid #CBD5E1; border-left: 4px solid #2563EB; border-radius: 9px; padding: 3px; box-shadow: 0 2px 0 rgba(15,23,42,.08); min-width: 0 }
+.mp-psw button { border: none; border-radius: 6px; background: transparent; color: #64748B; font: 800 11.5px/1.1 system-ui, sans-serif; padding: 4px 1px; white-space: nowrap; min-width: 0 }
+.mp-psw button[aria-pressed="true"] { background: #DBEAFE; color: #1E3A8A; box-shadow: inset 0 0 0 1.5px #2563EB }
 .mp-chooser { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 6; background: #fff; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.4); padding: 10px; border: 2px solid #1D4ED8 }
 .mp-chooser h3 { margin: 0 0 8px; font: 900 13px system-ui, sans-serif; letter-spacing: .05em; color: #1E3A8A; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-transform: uppercase }
 .mp-chooser .mp-sub { font: 600 13px system-ui, sans-serif; color: #334155; margin: -2px 0 8px }
@@ -205,17 +208,17 @@ const MarkIcon: React.FC<{ mark?: 'O' | 'X'; color: string }> = ({ mark, color }
     </span>
   ) : null;
 
-/** The stats sheet: Team stats (yards with bars in the school colors, first downs, time of possession) and Player
- * stats (each side's leader in passing, rushing and receiving yards, sacks and tackles) */
-export const StatsBody: React.FC<{ state: GameSimulationState; markOf?: (t: Team) => 'O' | 'X'; when: string }> = ({ state, markOf, when }) => {
-  const [tab, setTab] = useState<'team' | 'player'>('team');
+/** The stats sheet: Team stats (yards with bars in the school colors, first downs, time of possession), Player
+ * stats (each side's leader in passing, rushing and receiving yards, sacks and tackles) and, when given, Other scores */
+export const StatsBody: React.FC<{ state: GameSimulationState; markOf?: (t: Team) => 'O' | 'X'; when: string; scores?: React.ReactNode }> = ({ state, markOf, when, scores }) => {
+  const [tab, setTab] = useState<'team' | 'player' | 'scores'>('team');
   const { awayTeam: away, homeTeam: home } = state;
   const color = (t: Team) => readableOnWhite(t.primaryColor, t.secondaryColor);
   const [ac, hc] = [color(away), color(home)];
   const a = teamTotals(state, away), h = teamTotals(state, home);
   const top = possessionSeconds(state);
   const firstDowns = (t: Team) => state.eventLog.filter((e) => e.snapTeamId === t.id && !e.penalty && /FIRST DOWN/.test(e.textCommentary)).length;
-  const tabBtn = (k: 'team' | 'player', l: string) => (
+  const tabBtn = (k: 'team' | 'player' | 'scores', l: string) => (
     <button type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
       style={{ flex: 1, font: '800 13px system-ui, sans-serif', padding: '8px 4px', borderRadius: 8, border: `2px solid ${tab === k ? '#0F172A' : '#CBD5E1'}`, background: tab === k ? '#0F172A' : '#F8FAFC', color: tab === k ? '#fff' : '#334155' }}>
       {l}
@@ -232,7 +235,9 @@ export const StatsBody: React.FC<{ state: GameSimulationState; markOf?: (t: Team
       </span>
     </div>
   );
-  const tabs = <div style={{ display: 'flex', gap: 6, paddingTop: 8 }}>{tabBtn('team', 'Team stats')}{tabBtn('player', 'Player stats')}</div>;
+  const tabs = <div style={{ display: 'flex', gap: 6, paddingTop: 8 }}>{tabBtn('team', 'Team stats')}{tabBtn('player', 'Player stats')}{scores && tabBtn('scores', 'Other scores')}</div>;
+
+  if (tab === 'scores' && scores) return <>{tabs}{scores}</>;
 
   if (tab === 'team') {
     const bars: [string, number, number][] = [
@@ -394,7 +399,7 @@ export const OptionsBody: React.FC<{ opts: ReplayOptions; set: (o: ReplayOptions
   return (
     <>
       <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 8 }}>Changes apply from the next snap.</div>
-      {seg<ReplayOptions['show']>('Plays shown', opts.show, [['Every play', 'every'], ['Big plays only', 'big']], (show) => set({ ...opts, show }))}
+      {seg<ReplayOptions['show']>('Plays shown', opts.show, [['Big plays', 'big'], ['All plays', 'every']], (show) => set({ ...opts, show }))}
       {seg('Play-by-play', opts.pbp, [['Off', false], ['On', true]], (pbp) => set({ ...opts, pbp }))}
       {seg<ReplayOptions['scoreboard']>('Scoreboard', opts.scoreboard, [['Stadium', 'stadium'], ['Stadium simple', 'simple'], ['Score only', 'score']], (scoreboard) => set({ ...opts, scoreboard }))}
       {seg<FieldLook['style']>('Field', look.style, [['Before', 'now'], ['New', 'new']], (style) => setLook({ style }))}

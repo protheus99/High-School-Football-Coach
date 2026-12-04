@@ -303,7 +303,7 @@ export const App: React.FC = () => {
 
   // Render Active Match Screen
   if (activeMatch) {
-    // The match page (the stadium board, the play acted out on the field, the plan boxes, Stats / Other scores /
+    // The match page (the stadium board, the play acted out on the field, the plan boxes, Stats (with Other scores) / Plays shown /
     // Options), with this browser's match options
     return (
       <MatchOptionsProvider storageKey="hsfhc.matchOptions">

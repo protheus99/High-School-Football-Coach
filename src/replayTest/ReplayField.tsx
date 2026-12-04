@@ -542,9 +542,13 @@ interface Props {
   onInjury?: (stage: 'trainers' | 'up' | 'off') => void;
   /** With `bare`: fill the box it sits in, top to bottom (a taller box shows more of the field, never cropped sides) */
   fill?: boolean;
+  /** The ball changed hands since the last picture: the field turns around before the next snap (with look.flip) */
+  possessionTurn?: boolean;
+  /** Called as that turn starts (true) and ends (false) */
+  onTurn?: (turning: boolean) => void;
 }
 
-export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, clip, manual, walkBack, holdMs = 0, overlay, next, paused, onWhistle, onStart, look = FIELD_NOW, oTeamId, kickoffPreview, bare, afterWhistleMs, showMode, officials, foul: foulProp, walkOff: walkOffProp, onFlag, injury: injuryProp, onInjury, fill }) => {
+export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, clip, manual, walkBack, holdMs = 0, overlay, next, paused, onWhistle, onStart, look = FIELD_NOW, oTeamId, kickoffPreview, bare, afterWhistleMs, showMode, officials, foul: foulProp, walkOff: walkOffProp, onFlag, injury: injuryProp, onInjury, fill, possessionTurn, onTurn }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const layers = useRef<Record<string, SVGElement>>({});
   const libRef = useRef<LibPlay[] | null>(null);
@@ -554,6 +558,10 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
   const flagRef = useRef(onFlag);
   flagRef.current = onFlag;
   const injuryRef = useRef(onInjury);
+  const turnRef = useRef(onTurn);
+  turnRef.current = onTurn;
+  // The team the field was last drawn for (its offense going up), and whether that picture ended turned around
+  const lastShownRef = useRef<{ off: string; turned: boolean } | null>(null);
   injuryRef.current = onInjury;
   const whistleRef = useRef(onWhistle);
   whistleRef.current = onWhistle;
@@ -723,6 +731,7 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
     L.reticle.setAttribute('visibility', 'hidden');
     L.td.setAttribute('visibility', 'hidden');
     const los = state.yardLine;
+    lastShownRef.current = { off: state.possessionTeamId, turned: false };
     L.los.setAttribute('y1', String(-los));
     L.los.setAttribute('y2', String(-los));
     const g = los + state.distance;
@@ -753,6 +762,7 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
         const plan = planReplay(lib0, ev, board.homeTeam, board.awayTeam, new Set());
         if (plan) {
           draw(plan, ev).render(0);
+          lastShownRef.current = { off: kicking.id, turned: false };
           return;
         }
       }
@@ -760,6 +770,8 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
       return;
     }
     const lib = libRef.current ?? [];
+    // No plays yet (the library didn't load when the field opened): ask again, for the snaps after this one
+    if (!lib.length && !clip) loadReplayLibrary().then((l) => { if (l.length) libRef.current = l; });
     let plan = clip ?? planReplay(lib, event, board.homeTeam, board.awayTeam, usedRef.current);
     let extra: DrawExtra = {};
     const offenseOf = (id?: string) => (id === board.awayTeam.id ? board.awayTeam : board.homeTeam);
@@ -798,81 +810,139 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
     }
     const big = isBigPlay(event) || !!event.penalty || !!event.injury; // a flag or an injury always plays out
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const parts = draw(plan, event, extra);
-    const n = parts.frames;
-    if (manual) {
-      (window as unknown as { __clip: unknown }).__clip = { frames: n, end: parts.end, render: parts.render, rate: parts.rate };
-      return;
-    }
-    if (reduce || (show === 'big' && !big)) {
-      parts.render(parts.end);
-      startRef.current?.();
-      whistleRef.current?.();
-      if (parts.flagAt >= 0) flagRef.current?.();
-      const t = setTimeout(() => doneRef.current(), afterWhistleMs ?? 700);
-      return () => clearTimeout(t);
-    }
-    let raf = 0, hold: ReturnType<typeof setTimeout> | undefined, doneT: ReturnType<typeof setTimeout> | undefined;
-    const t0 = performance.now();
-    let last = t0, fi = 0, blown = false, waited = 0, started = false, flipT = 0, flagged = false;
-    let lastStage: string | null = null;
-    const tick = (now: number) => {
-      if (!svgRef.current) return; // this field is gone (the next play replaced it): stop
-      if (pausedRef.current) {
-        last = now;
-        raf = requestAnimationFrame(tick);
+    // The ball changed hands since the last picture (a punt, a kickoff, a turnover a skipped snap didn't show turning):
+    // the field turns around first, so the new offense goes up the screen from where the old one was
+    const prev = lastShownRef.current;
+    const offId = plan.offense.id;
+    const turn = !!possessionTurn && look.flip && !reduce && !clip && !manual && !!prev && prev.off !== offId && !prev.turned;
+    const finalPlan = plan, finalExtra = extra;
+    const snap = (): (() => void) | void => {
+      const parts = draw(finalPlan, event, finalExtra);
+      const n = parts.frames;
+      if (manual) {
+        (window as unknown as { __clip: unknown }).__clip = { frames: n, end: parts.end, render: parts.render, rate: parts.rate };
         return;
       }
-      // Lined up, waiting for the play
-      if (!started) {
-        waited += now - last;
-        last = now;
-        if (waited < holdRef.current) {
+      if (reduce || (show === 'big' && !big)) {
+        // Not acted out: lined up under the down card for the card's time (as every snap), then where the play ended.
+        // A turnover's picture stays the right way round: the field turns before the next snap instead
+        parts.render(0, 0);
+        lastShownRef.current = { off: offId, turned: !!reduce && parts.flipAt >= 0 };
+        let raf = 0, t: ReturnType<typeof setTimeout> | undefined, waited = 0, last = performance.now();
+        const result = () => {
+          parts.render(parts.end, reduce ? undefined : 0);
+          startRef.current?.();
+          whistleRef.current?.();
+          if (parts.flagAt >= 0) flagRef.current?.();
+          t = setTimeout(() => doneRef.current(), afterWhistleMs ?? 700);
+        };
+        const wait = (now: number) => {
+          if (!svgRef.current) return;
+          if (!pausedRef.current) waited += now - last;
+          last = now;
+          if (waited < holdRef.current) raf = requestAnimationFrame(wait);
+          else result();
+        };
+        if (holdRef.current > 0) raf = requestAnimationFrame(wait);
+        else result();
+        return () => {
+          cancelAnimationFrame(raf);
+          if (t) clearTimeout(t);
+        };
+      }
+      lastShownRef.current = { off: offId, turned: parts.flipAt >= 0 }; // (an acted-out turnover turns the field itself)
+      let raf = 0, hold: ReturnType<typeof setTimeout> | undefined, doneT: ReturnType<typeof setTimeout> | undefined;
+      const t0 = performance.now();
+      let last = t0, fi = 0, blown = false, waited = 0, started = false, flipT = 0, flagged = false;
+      let lastStage: string | null = null;
+      const tick = (now: number) => {
+        if (!svgRef.current) return; // this field is gone (the next play replaced it): stop
+        if (pausedRef.current) {
+          last = now;
           raf = requestAnimationFrame(tick);
           return;
         }
-        started = true;
-        startRef.current?.();
-      }
-      const dt = now - last;
-      let rate = parts.rate(fi);
-      // The turnover: the play slows almost to a stop while the field turns around (real time, any speed)
-      if (parts.flipAt >= 0 && fi >= parts.flipAt && flipT < 1) {
-        flipT = Math.min(1, flipT + dt / FLIP_MS);
-        rate = 0.12 / speedRef.current;
-      }
-      fi = Math.min(n - 1, fi + (dt / 100) * speedRef.current * rate); // the data is 10 frames a second
-      last = now;
-      parts.render(fi, parts.flipAt >= 0 && fi >= parts.flipAt ? flipT : 0);
-      if (parts.flagAt >= 0 && fi >= parts.flagAt && !flagged) {
-        flagged = true;
-        flagRef.current?.();
-      }
-      const inj = parts.injury;
-      if (inj) {
-        const stage = fi >= inj.gone ? 'off' : fi >= inj.up ? 'up' : fi >= inj.out ? 'trainers' : null;
-        if (stage && stage !== lastStage) {
-          lastStage = stage;
-          injuryRef.current?.(stage);
-          if (stage === 'off' && afterWhistleMs !== undefined) doneT = setTimeout(() => doneRef.current(), INJURY_OFF_MS);
+        // Lined up, waiting for the play
+        if (!started) {
+          waited += now - last;
+          last = now;
+          if (waited < holdRef.current) {
+            raf = requestAnimationFrame(tick);
+            return;
+          }
+          started = true;
+          startRef.current?.();
         }
-      }
-      if (fi >= parts.end && !blown) {
-        blown = true;
-        whistleRef.current?.();
-        // The result shows for a set time while the players walk back (or celebrate); then the game moves on
-        if (afterWhistleMs !== undefined && !parts.foul && !inj) doneT = setTimeout(() => doneRef.current(), afterWhistleMs);
-      }
-      // A flag: the FLAG banner and the call once the play is dead and the flag is down
-      if (parts.foul && blown && flagged && !doneT && afterWhistleMs !== undefined) doneT = setTimeout(() => doneRef.current(), FLAG_CALL_MS);
-      if (fi < n - 1) raf = requestAnimationFrame(tick);
-      else if (afterWhistleMs === undefined) hold = setTimeout(() => doneRef.current(), 500 / speedRef.current);
+        const dt = now - last;
+        let rate = parts.rate(fi);
+        // The turnover: the play slows almost to a stop while the field turns around (real time, any speed)
+        if (parts.flipAt >= 0 && fi >= parts.flipAt && flipT < 1) {
+          flipT = Math.min(1, flipT + dt / FLIP_MS);
+          rate = 0.12 / speedRef.current;
+        }
+        fi = Math.min(n - 1, fi + (dt / 100) * speedRef.current * rate); // the data is 10 frames a second
+        last = now;
+        parts.render(fi, parts.flipAt >= 0 && fi >= parts.flipAt ? flipT : 0);
+        if (parts.flagAt >= 0 && fi >= parts.flagAt && !flagged) {
+          flagged = true;
+          flagRef.current?.();
+        }
+        const inj = parts.injury;
+        if (inj) {
+          const stage = fi >= inj.gone ? 'off' : fi >= inj.up ? 'up' : fi >= inj.out ? 'trainers' : null;
+          if (stage && stage !== lastStage) {
+            lastStage = stage;
+            injuryRef.current?.(stage);
+            if (stage === 'off' && afterWhistleMs !== undefined) doneT = setTimeout(() => doneRef.current(), INJURY_OFF_MS);
+          }
+        }
+        if (fi >= parts.end && !blown) {
+          blown = true;
+          whistleRef.current?.();
+          // The result shows for a set time while the players walk back (or celebrate); then the game moves on
+          if (afterWhistleMs !== undefined && !parts.foul && !inj) doneT = setTimeout(() => doneRef.current(), afterWhistleMs);
+        }
+        // A flag: the FLAG banner and the call once the play is dead and the flag is down
+        if (parts.foul && blown && flagged && !doneT && afterWhistleMs !== undefined) doneT = setTimeout(() => doneRef.current(), FLAG_CALL_MS);
+        if (fi < n - 1) raf = requestAnimationFrame(tick);
+        else if (afterWhistleMs === undefined) hold = setTimeout(() => doneRef.current(), 500 / speedRef.current);
+      };
+      raf = requestAnimationFrame(tick);
+      return () => {
+        cancelAnimationFrame(raf);
+        if (hold) clearTimeout(hold);
+        if (doneT) clearTimeout(doneT);
+      };
     };
-    raf = requestAnimationFrame(tick);
+    if (!turn) return snap();
+    // The turn: the last picture spins half a turn around the middle of the view, with a slight pull back (as a
+    // turnover does mid-play); names and the chains are hidden while it turns. Then the new snap lines up.
+    const L = layers.current, svg = svgRef.current;
+    const vb = (svg?.getAttribute('viewBox') ?? '').split(' ').map(Number);
+    const cy = vb.length === 4 ? vb[1] + vb[3] / 2 : 0;
+    L.labels.innerHTML = '';
+    L.chips.innerHTML = '';
+    L.chain.setAttribute('visibility', 'hidden');
+    turnRef.current?.(true);
+    let turnRaf = 0, inner: (() => void) | void;
+    const t0 = performance.now();
+    let paused = 0, lastT = t0;
+    const step = (now: number) => {
+      if (!svgRef.current) return;
+      if (pausedRef.current) paused += now - lastT;
+      lastT = now;
+      const k = Math.min(1, (now - t0 - paused) / FLIP_MS), e = ease(k), zoom = 1 - 0.12 * Math.sin(Math.PI * e);
+      L.world.setAttribute('transform', `translate(${CX} ${cy.toFixed(2)}) rotate(${(180 * e).toFixed(2)}) scale(${zoom.toFixed(3)}) translate(${-CX} ${(-cy).toFixed(2)})`);
+      if (k < 1) turnRaf = requestAnimationFrame(step);
+      else {
+        turnRef.current?.(false);
+        inner = snap();
+      }
+    };
+    turnRaf = requestAnimationFrame(step);
     return () => {
-      cancelAnimationFrame(raf);
-      if (hold) clearTimeout(hold);
-      if (doneT) clearTimeout(doneT);
+      cancelAnimationFrame(turnRaf);
+      if (inner) inner();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, ready]);

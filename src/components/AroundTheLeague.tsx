@@ -38,7 +38,7 @@ export const AroundTheLeague: React.FC<{ quarter: GameQuarter; clock: number; is
     .filter((g) => !local.includes(g) && (rank.has(g.homeId) || rank.has(g.awayId)))
     .sort((a, b) => Math.min(rank.get(a.homeId) ?? 99, rank.get(a.awayId) ?? 99) - Math.min(rank.get(b.homeId) ?? 99, rank.get(b.awayId) ?? 99));
   const rows = [...local, ...ranked].slice(0, MAX_ROWS);
-  // PLAYTEST: the match page's Other scores sheet shows the list itself (no toggle), or says there are none
+  // PLAYTEST: the match page's Other scores tab (in Stats) shows the list itself (no toggle), or says there are none
   if (rows.length === 0) return bare ? <div style={{ padding: '12px 0', fontSize: '14px', color: '#64748B' }}>No other scores this week yet.</div> : null;
 
   const toggle = () =>

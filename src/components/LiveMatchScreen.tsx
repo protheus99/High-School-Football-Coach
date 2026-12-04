@@ -76,7 +76,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   const setReplayOpts = useContext(ReplayOptionsSetContext);
   // The match page: a plan choice or a timeout open over the field, a sheet slid up, a timeout banner, halftime's pick
   const [choice, setChoice] = useState<'offense' | 'defense' | 'bench' | 'timeout' | null>(null);
-  const [sheet, setSheet] = useState<'stats' | 'scores' | 'opts' | 'pbp' | null>(null);
+  const [sheet, setSheet] = useState<'stats' | 'opts' | 'pbp' | null>(null);
   const [toBanner, setToBanner] = useState<{ teamId: string; line: string } | null>(null);
   const toTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shownTimeoutRef = useRef<string | null>(null);
@@ -119,13 +119,13 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   }, [replayOpts, runPending]);
   const [leveragePrompt, setLeveragePrompt] = useState<LeverageType | null>(null);
   const [autoPlay, setAutoPlay] = useState(false);
-  // Sim to End asks twice: the first tap arms it for a few seconds
-  const [confirmEnd, setConfirmEnd] = useState(false);
+  // Sim Quarter, Sim Half and Sim to End each ask twice: the first tap arms that button for a few seconds
+  const [confirmSim, setConfirmSim] = useState<'QUARTER' | 'HALF' | 'END' | null>(null);
   useEffect(() => {
-    if (!confirmEnd) return;
-    const timer = setTimeout(() => setConfirmEnd(false), CONFIRM_END_MS);
+    if (!confirmSim) return;
+    const timer = setTimeout(() => setConfirmSim(null), CONFIRM_SIM_MS);
     return () => clearTimeout(timer);
-  }, [confirmEnd]);
+  }, [confirmSim]);
   // A flag: the game holds while it plays out (the play, FLAG, the call, the new spot)
   const [flag, setFlag] = useState<{ event: PlayEvent; stage: FlagStage } | null>(null);
   const flagTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -354,7 +354,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
 
   const handleDecision = (concept: PlayConcept) => {
     setLeveragePrompt(null);
-    simWorkerBridge.stepPlay(concept, undefined, resumeAutoRef.current); // (back to Begin after it: the staff's game)
+    simWorkerBridge.stepPlay(concept, undefined, resumeAutoRef.current); // (back to Kick off / Resume after it: the staff's game)
     resumeAutoSim();
   };
   // The coach's side of the score, for game events
@@ -380,7 +380,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   const simAhead = (to: 'QUARTER' | 'HALF' | 'END') => {
     setAutoPlay(false);
     setLeveragePrompt(null);
-    setConfirmEnd(false);
+    setConfirmSim(null);
     resumeAutoRef.current = false;
     simmingToEndRef.current = true;
     liveTally.simmed(to === 'QUARTER' ? 'quarter' : to === 'HALF' ? 'half' : 'end');
@@ -630,6 +630,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             afterWhistleMs={opts.bannerMs}
             showMode={opts.show}
             onStart={() => setPhase('live')}
+            possessionTurn
+            onTurn={(turning) => setPhase(turning ? 'turn' : 'pre')}
             onWhistle={() => {
               setPhase('post');
               if (!queuedRef.current) runPending(); // (a kickoff's whistle isn't the snap's)
@@ -702,15 +704,26 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
 
         <div className="mp-bottom">
           <button type="button" className="mp-qb" onClick={() => setSheet('stats')}>📊 Stats</button>
-          <button type="button" className="mp-qb" onClick={() => setSheet('scores')}>🏟️ Other scores</button>
+          {/* Plays shown: the same setting as in Options, both choices side by side */}
+          <div className="mp-psw" role="group" aria-label="Plays shown">
+            {([['big', '⭐ Big', 'plays'], ['every', '🎬 All', 'plays']] as const).map(([v, a, b]) => (
+              <button key={v} type="button" aria-pressed={opts.show === v} onClick={() => setReplayOpts?.({ ...opts, show: v })}>
+                {a}
+                <br />
+                {b}
+              </button>
+            ))}
+          </div>
           <button type="button" className="mp-qb mp-opts" onClick={() => setSheet('opts')}>⚙️ Options</button>
         </div>
 
         <Sheet open={sheet === 'stats'} title="📊 Game stats" onClose={() => setSheet(null)}>
-          <StatsBody state={gameState} markOf={markOf} when={gameState.isGameOver ? 'FINAL' : halftimeUp ? 'HALFTIME' : clockLabel.toUpperCase()} />
-        </Sheet>
-        <Sheet open={sheet === 'scores'} title="🏟️ Other scores" onClose={() => setSheet(null)}>
-          <AroundTheLeague bare quarter={gameState.currentQuarter} clock={gameState.clockSecondsRemaining} isOver={gameState.isGameOver} />
+          <StatsBody
+            state={gameState}
+            markOf={markOf}
+            when={gameState.isGameOver ? 'FINAL' : halftimeUp ? 'HALFTIME' : clockLabel.toUpperCase()}
+            scores={<AroundTheLeague bare quarter={gameState.currentQuarter} clock={gameState.clockSecondsRemaining} isOver={gameState.isGameOver} />}
+          />
         </Sheet>
         <Sheet open={sheet === 'opts'} title="⚙️ Options" onClose={() => setSheet(null)}>
           {setReplayOpts && <OptionsBody opts={opts} set={setReplayOpts} />}
@@ -736,7 +749,18 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     );
   }
 
-  // Begin / Pause, Sim Quarter, Sim Half (or Sim to End), or the box score at the final whistle
+  // A sim button: the first tap arms it (red, "Tap again to sim"), the second sims
+  const simButton = (to: 'QUARTER' | 'HALF' | 'END', label: string) =>
+    confirmSim === to ? (
+      <button key={to} onClick={() => simAhead(to)} style={{ ...controlBtnStyle, background: '#DC2626' }}>
+        Tap again to sim
+      </button>
+    ) : (
+      <button key={to} onClick={() => setConfirmSim(to)} disabled={!!flag} style={{ ...controlBtnStyle, ...(flag ? dimmed : {}) }}>
+        {label}
+      </button>
+    );
+  // Kick off / Pause / Resume, Sim Quarter, Sim Half (or Sim to End), or the box score at the final whistle
   const simButtons = (
     <div style={{ display: 'flex', gap: '8px' }}>
       {!gameState.isGameOver ? (
@@ -753,25 +777,11 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
               }}
               style={{ ...controlBtnStyle, ...(autoPlay ? { background: '#F59E0B', color: '#0F172A' } : { background: '#16A34A' }) }}
             >
-              {autoPlay ? '⏸ Pause' : started ? '▶ Resume' : '▶ Begin'}
+              {autoPlay ? '⏸ Pause' : started ? '▶ Resume' : '▶ Kick off'}
             </button>
           )}
-          <button onClick={() => simAhead('QUARTER')} disabled={!!flag} style={{ ...controlBtnStyle, ...(flag ? dimmed : {}) }}>
-            {gameState.currentQuarter === 'OT' ? '⏩ Sim OT' : '⏩ Sim Quarter'}
-          </button>
-          {firstHalf ? (
-            <button onClick={() => simAhead('HALF')} disabled={!!flag} style={{ ...controlBtnStyle, ...(flag ? dimmed : {}) }}>
-              ⏭ Sim Half
-            </button>
-          ) : confirmEnd ? (
-            <button onClick={() => simAhead('END')} style={{ ...controlBtnStyle, background: '#DC2626' }}>
-              Tap again to sim
-            </button>
-          ) : (
-            <button onClick={() => setConfirmEnd(true)} disabled={!!flag} style={{ ...controlBtnStyle, ...(flag ? dimmed : {}) }}>
-              🏁 Sim to End
-            </button>
-          )}
+          {simButton('QUARTER', gameState.currentQuarter === 'OT' ? '⏩ Sim OT' : '⏩ Sim Quarter')}
+          {firstHalf ? simButton('HALF', '⏭ Sim Half') : simButton('END', '🏁 Sim to End')}
         </>
       ) : (
         <button onClick={() => setShowBoxScore(true)} style={{ ...controlBtnStyle, background: '#047857', color: '#fff' }}>
@@ -916,7 +926,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         </div>
       )}
 
-      {/* The replay test: Begin and the sims right under the field, so the screen needs no scrolling */}
+      {/* The replay test: Kick off and the sims right under the field, so the screen needs no scrolling */}
       {replayOpts && <div style={{ marginBottom: 12 }}>{simButtons}</div>}
 
       {/* While the game is paused (or before it begins) the coach calls each play himself: one snap per call (the replay
@@ -933,7 +943,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             disabled={flag !== null}
           />
           <p style={{ margin: '-4px 2px 12px', fontSize: '12.5px', color: '#64748B' }}>
-            {started ? 'Paused: call plays yourself, or tap Resume to let your staff call them.' : 'Call the first play yourself, or tap Begin to let your staff call them.'}
+            {started ? 'Paused: call plays yourself, or tap Resume to let your staff call them.' : 'Call the first play yourself, or tap Kick off to let your staff call them.'}
           </p>
         </>
       )}
@@ -1056,8 +1066,8 @@ const btnStyle: React.CSSProperties = {
 };
 
 const ORDINAL: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
-// Sim to End's second tap has this long to land
-const CONFIRM_END_MS = 3000;
+// A sim button's second tap has this long to land
+const CONFIRM_SIM_MS = 3000;
 const dimmed: React.CSSProperties = { opacity: 0.5, cursor: 'default' };
 const LOG_OPEN_KEY = 'hsfhc.playByPlayOpen';
 

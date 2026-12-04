@@ -35,7 +35,11 @@ export const loadReplayLibrary = () =>
     .then((d) => (Array.isArray(d?.plays) ? (d.plays as LibPlay[]) : []))
     // (no library in this build: the site answers with its own page, which isn't JSON)
     .catch(() => [] as LibPlay[])
-    .catch(() => []));
+    .then((plays) => {
+      // An empty answer (no library yet, or the network dropped) isn't kept: the next snap asks again
+      if (plays.length === 0) cache = null;
+      return plays;
+    }));
 
 export interface ReplayPlan {
   play: LibPlay;

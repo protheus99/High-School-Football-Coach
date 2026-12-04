@@ -1,5 +1,5 @@
 // PLAYTEST ONLY: /?replaytest opens the real live match screen on a fresh game between two district teams, on the
-// match page (the board, the field, the plan boxes and the controls fit a phone; Stats, Other scores and Options slide
+// match page (the board, the field, the plan boxes and the controls fit a phone; Stats (with Other scores) and Options slide
 // up from the bottom), with the playtest's injury and flag switches in Options.
 import React, { useState } from 'react';
 import { LiveMatchScreen } from '../components/LiveMatchScreen';
