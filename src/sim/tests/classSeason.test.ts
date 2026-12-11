@@ -111,6 +111,9 @@ describe('Per-class rules data', () => {
     expect(fiveA.playoffs.championshipTitle).toBe('UIL Class 5A Division I State Championship');
     expect(classRulesFor('Texas', '6A')!.playoffs.split).toBe('ENROLLMENT');
     expect(classRulesFor('Louisiana', '5A')!.playoffs.split).toBe('SELECT');
+    // SCHSL 2026-28: Class A keeps its name but crowns Division I and Division II champions
+    expect(classRulesFor('South Carolina', 'A')!.playoffs.split).toBe('ENROLLMENT');
+    expect(classRulesFor('South Carolina', 'A')!.playoffs.bracketNames).toEqual(['Division I', 'Division II']);
     expect(classRulesFor('Maryland', '1A')!.defaults).toContain('season.games: 10');
     expect(classRulesFor('Alabama', 'A')!.playoffs.format).toBe('FALLBACK');
     expect(classRulesFor('Illinois', '1A')!.playoffs.selection).toBe('WIN_THRESHOLD');
