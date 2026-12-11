@@ -38,14 +38,16 @@ Where the data lives: the game files are generated from the research folder `exp
    (2026 finals: Fairfield Central vs. Bamberg-Ehrhardt in Division I, Lamar vs. Cross in Division II, per SI). Media
    write "5A ... 1A". (b) Decided 2026-12-11: A's playoffs are split (see "What was fixed"). Still open: (a) whether
    the pages use the SCHSL spelling (`class-aaaaa`) or the searched one (`class-5a`).
-6. **Oregon: league names don't match the classes.** After the 2026 reclassification, schools that changed class kept
-   their old special-district name: 4A holds "3A-SD5" (Cascade Christian and two others), "3A-SD1", "3A-SD2", "3A-SD4"
-   and "5A-SD3"; 5A holds "6A-3", "6A-4", "4A-SD1", "4A-SD3"; 6A holds "5A-SD2". The game then plays one-school
-   "districts". Needs the OSAA's 2026-28 league lists to fix (a source-data job, not a label fix). Related, not a
-   classification issue: Lake Oswego (2025 champion, 2026 finalist) is rated 52 and West Linn 43.
-7. **Delaware: the subgroups aren't real.** The game splits each class into "District 1/2/3". The DIAA has no football
-   districts; schools play in conferences (Blue Hen Flight A/B, Henlopen North/South, DSAC, independents). Fixing it
-   needs each school's conference.
+6. **Oregon: league names didn't match the classes. Fixed** (see below). Every 6A-3A school now plays in its OSAA 2026
+   league. Still open, not a classification issue: Lake Oswego (2025 champion, 2026 finalist) is rated 52 and West
+   Linn 43. That is prestige, not classification, and was left as it is.
+7. **Delaware: the subgroups are real. No change.** The question assumed the DIAA has no football districts, but its
+   2025-2026 football realignment (DIAA release, Dec 13, 2024, approved Dec 12) puts every class in districts: 3A
+   Districts 1-2, 2A Districts 1-3, 1A Districts 1-3. The game matches it school for school (all 47), and "District"
+   is the DIAA's own word, so the data and the label stay. The Blue Hen / Henlopen / DSAC conferences are the
+   all-sports leagues, not the football groups. Ahead for 2027: the DIAA board was to vote on Dec 10, 2026 on a
+   2027-28 realignment (press reports: classes renamed Division I-III, still in districts, with some schools moving,
+   e.g. Lake Forest, Howard, Red Lion Christian). Not verified at the DIAA; it doesn't affect the 2026 season.
 8. **New York: Roosevelt's 2026 Long Island class.** Fixed from PSAL 2A to Long Island Class II (see below), on
    Patch's report of Nassau Conference AA-II in 2025; the older data had Class III. Confirm against the Section VIII
    2026 alignment if a page will name it.
@@ -95,6 +97,21 @@ Where the data lives: the game files are generated from the research folder `exp
   and Division II State Championships". The SCHSL's exact cut between the divisions wasn't found. AAAAA is one bracket
   again in 2026 (the 2024-26 split ended), as the game already had it.
 
+- **Oregon: every school is in its 2026 OSAA league.** After the 2026 reclassification the data kept 2025 league
+  names, so classes held other classes' leagues (4A had "3A-SD5", 5A had "6A-3"...) and one-school "districts". From
+  the OSAA's 2026 Football Teams and Leagues page (osaa.org/activities/fbl/teams-leagues, read 2026-12-11), 60 of 146
+  schools changed league; classes and ids are unchanged. The groups are now 6A-1 (PIL, with Benson) to 6A-5,
+  6A-SD1/SD2 (McNary joins the Salem schools; Sheldon, Willamette, Grants Pass and the Medford schools are SD2);
+  5A-4 (Intermountain), 5A-SD1 to SD5; 4A-SD1 to SD5; 3A-SD1 to SD5 (Harrisburg and Horizon Christian leave
+  "Independent"). La Salle Prep is the OSAA's only 5A school with no league ("5A Independent", one school). The
+  subgroup word is now "League" (the OSAA lists leagues and special districts together as leagues). Edited in
+  `final/`, `master/` (oregon.csv and all-teams.csv) and `retrieved/oregon-full.csv`, District column only.
+  Not settled by the OSAA list, kept in their game class with their former league-mates: South Eugene (5A-SD5) and
+  Valley Catholic (3A-SD1) are not on the 2026 football list at all; La Pine and Lakeview play 2A (9-player, 2A-SD5)
+  football in 2026, so they stay in 3A together in 3A-SD3. Several schools play football a class away from their
+  enrollment class (e.g. Willamette 5A in 6A-SD2, Woodburn 5A in 4A-SD1, Kennedy 2A in 3A-SD2); the game already
+  uses the football class.
+
 How to rebuild: `node scripts/build-all-teams.mjs` and `node scripts/build-state-rules.mjs` reproduce the committed
 files from `expansion/` as it stands (checked 2026-12-11; only line endings differ). Don't rerun `derive_fields.py` for
 a small fix unless the scheme churn is wanted.
@@ -115,7 +132,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | California | Fixed | 10 CIF sections | CCS title named the Central Section (fixed). Sections as classes is a game simplification (engine note). | cifstate.org, cifss.org |
 | Colorado | OK | 5A-1A | No leagues in the data (one statewide group per class). 8-man/6-man not in game. | chsaa.org, CHSAA Now 2025 recap |
 | Connecticut | OK | LL, L, MM, M, S, SS | Names and order right. 42 schools have a blank conference (spread into the smallest conference by the engine). | ciacsports.com |
-| Delaware | Needs a decision | 3A, 2A, 1A | Classes right. "District 1/2/3" are not DIAA subgroups (open question 7). | diaa.org |
+| Delaware | OK | 3A, 2A, 1A | Classes and districts match the DIAA 2025-2026 football realignment school for school (open question 7). | DIAA release Dec 13, 2024 (education.delaware.gov/diaa) |
 | District of Columbia | Fixed | Stars, Stripes, WCAC, Private/Charter | WCAC title fixed. Stars and Private/Charter both carry "DCSAA Class AA" (Stars feeds the Turkey Bowl and DCSAA AA, per WTOP/Informer). | dcsaasports.com, WTOP |
 | Florida | OK | 6A-1A + independents, SSAA | FHSAA dropped 7A for 2026-28 (6A top); 2026 playoffs run 1A-6A plus Open Division and Independent League. SSAA classes carry "FHSAA" as governing body (state-wide field). | fhsaa.com 2026-28 classifications |
 | Georgia | Fixed | 7A-2A, A | 2026-28 is seven classes again (7A top: Buford, Carrollton, Grayson, Newton in the 2026 semis; 6A: Thomas County Central, Milton). Class A title fixed. Private championship missing (open question 3). | ghsa.net, AJC 2026 semifinals |
@@ -145,7 +162,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | North Dakota | OK | AAA, AA, A | NDHSAA writes Division AAA, AA, A (no "11"); 9-man not in game. 2026 Dakota Bowl A final: Harvey/Wells County vs. Langdon Area-Munich. | ndhsaa.com, Valley News Live |
 | Ohio | OK | D1-D7 | Region label right. Hoban in D1 is a scenario program. | ohsaa.org |
 | Oklahoma | OK (note) | 6A-1, 6A-2, 5A-3A, 2A-1, 2A-2, A-1, A-2 | Classes match the 2026 playoffs (12 classes; B-I, B-II, C not in game). Name spelling (open question 10). | ossaa.com, News 9 |
-| Oregon | Needs a decision | 6A-3A | Stale league names after reclassification (open question 6). 2A/1A not in game. | osaa.org, KATU |
+| Oregon | Fixed | 6A-3A | Every school in its 2026 league (was: stale league names after reclassification). Subgroup word now League. 2A/1A not in game. Lake Oswego 52 / West Linn 43 ratings (open question 6). | osaa.org 2026 Football Teams and Leagues, KATU |
 | Pennsylvania | OK | 6A-1A | District label right. Southern Columbia and Berwick in 6A are scenario programs (Southern Columbia plays PIAA 2A, District 4). | piaa.org, MaxPreps |
 | Rhode Island | OK | Division I-IV | Classes right. | riil.org |
 | South Carolina | Fixed | AAAAA-A (A: Division I / II playoffs) | Matches the SCHSL's own 2026-28 spelling; Class A has 10 regions in both. Class A's playoffs now split into Division I and II; URL spelling still open (open question 5). | schsl.org region placement memo, Jan 22 2026 |
