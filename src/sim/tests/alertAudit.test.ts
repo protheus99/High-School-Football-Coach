@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { simulateSnap } from '../matchEngine';
-import { alertsForPlay, isSnapTurnover, PlayAlertKind } from '../playAlerts';
+import { alertsForPlay, isSnapTurnover, PlayAlertKind, teamNamed } from '../playAlerts';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
 import { GameSimulationState } from '../../types/game';
 import { PlayAlert } from '../../components/PlayAlert';
@@ -70,8 +70,9 @@ describe('Every game alert, audited against what happened on the play', () => {
         // even when the play also holds a muffed punt's "recovers!"
         const kickoffFumble = /FUMBLES the kickoff return/i.test(text);
         for (const [, name] of text.matchAll(/FUMBLES the kickoff return! (.+?) recovers!/g)) {
-          const recoverer = [state.homeTeam, state.awayTeam].find((t) => t.name === name)!;
-          expect(alerts.some((a) => a.kind === 'FUMBLE' && a.team.id === recoverer.id), text).toBe(true);
+          const recoverer = teamNamed(state, name);
+          expect(recoverer, text).toBeDefined();
+          expect(alerts.some((a) => a.kind === 'FUMBLE' && a.team.id === recoverer!.id), text).toBe(true);
         }
         // At most one kickoff per play, never once the game is over, and a fumbled one is a turnover on the play
         expect(text.match(/Kickoff by|returns the kickoff|FUMBLES the kickoff return/g)?.length ?? 0, text).toBeLessThanOrEqual(1);
@@ -88,9 +89,10 @@ describe('Every game alert, audited against what happened on the play', () => {
             expect(alerts.some((a) => a.kind === 'FUMBLE' && a.team.id === offenseId), text).toBe(true);
           }
           if (event.turnoverType === 'DOWNS' && event.playConcept !== 'FIELD_GOAL') expect(team('TURNOVER_ON_DOWNS')).toBe(defenseId);
-          // Missed and blocked field goals say so (the engine records them as a turnover on downs)
+          // Missed and blocked field goals say so (the engine records them as a turnover on downs). One on the last
+          // play of the half shares its play with the halftime kickoff, whose fumble adds its own banner (checked above)
           if (event.playConcept === 'FIELD_GOAL' && event.turnoverType === 'DOWNS') {
-            expect(kinds).toEqual([/BLOCKED/i.test(text) ? 'FG_BLOCKED' : 'FG_MISSED']);
+            expect(kinds.filter((k) => !(k === 'FUMBLE' && kickoffFumble)), text).toEqual([/BLOCKED/i.test(text) ? 'FG_BLOCKED' : 'FG_MISSED']);
             expect(alerts[0].team.id).toBe(defenseId);
           }
           if (event.playConcept === 'PUNT' && !isSnapTurnover(event)) {

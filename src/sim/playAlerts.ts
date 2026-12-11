@@ -1,4 +1,5 @@
 import { GameSimulationState, PlayEvent, Team } from '../types/game';
+import { shortName } from '../utils/shortName';
 
 export type PlayAlertKind =
   | 'FIRST_DOWN'
@@ -27,6 +28,10 @@ export interface PreSnap {
   distance: number;
 }
 
+/** The team the play-by-play names: by its full name, or by the short name the commentary uses for long names. */
+export const teamNamed = (game: Pick<GameSimulationState, 'homeTeam' | 'awayTeam'>, name: string): Team | undefined =>
+  [game.homeTeam, game.awayTeam].find((t) => t.name === name) ?? [game.homeTeam, game.awayTeam].find((t) => shortName(t) === name);
+
 /** The snap itself lost the ball (not just the kickoff that followed it). */
 export const isSnapTurnover = (event: PlayEvent): boolean => event.isTurnover && event.turnoverType !== 'KICKOFF_FUMBLE';
 
@@ -46,10 +51,11 @@ export function alertsForPlay(event: PlayEvent, before: PreSnap, after: GameSimu
   // Kickoffs happen on the same play as a field goal, a try, or the snap that ends the half; each fumbled return is
   // an extra moment for the team the commentary says recovered it ("FUMBLES the kickoff return! Westlake recovers!").
   // Read the name right after the kickoff fumble: the same play can also hold a muffed punt's "recovers!", and the
-  // whole name must match, so "Spring Westfield recovers!" isn't read as "Westfield recovers!"
+  // whole name must match, so "Spring Westfield recovers!" isn't read as "Westfield recovers!". The play-by-play
+  // names the school by its short name ("Cy Fair recovers!"), so match that as well as the full name.
   const kickoffRecoverers = (): Team[] =>
     [...event.textCommentary.matchAll(/FUMBLES the kickoff return! (.+?) recovers!/g)]
-      .map((m) => [after.homeTeam, after.awayTeam].find((t) => t.name === m[1]))
+      .map((m) => teamNamed(after, m[1]))
       .filter((t): t is Team => t !== undefined);
   const withKickoffFumble = (list: PlayAlertData[]): PlayAlertData[] =>
     kickoffRecoverers().reduce(
