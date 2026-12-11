@@ -1034,6 +1034,10 @@ h3 {
   font-size: 14.5px;
   line-height: 1.45;
 }
+.title-pitch strong {
+  color: #facc15;
+  font-weight: 800;
+}
 /* The three features: an icon strip with thin dividers (no box or shadow, so they don't read as buttons) */
 .title-features {
   display: grid;

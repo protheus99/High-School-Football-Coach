@@ -388,10 +388,11 @@ function breadcrumbLd(parts) {
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items })}</script>`;
 }
 
-// The link cascade, picked again with each build: the homepage links the open states (FEATURED) plus a few more that
+// The link cascade, picked again with each build: the homepage links the top states (FEATURED) plus a few more that
 // change daily (HOME_EXTRA); those state pages split every other state between their footers, so each state is at
 // most two clicks from the homepage. Every other page links three to five states at random.
-const FEATURED = ['Texas', 'Georgia', 'Florida', 'California', 'Alabama'].filter((st) => INDEXED.includes(st));
+// The homepage's top states, in this order (the user's pick, 2026-12-11); every other state rotates in after them
+const FEATURED = ['Texas', 'Georgia', 'Florida', 'California', 'Pennsylvania', 'Ohio'];
 const HOME_EXTRA = (() => {
   const r = rng(`home|${BUILD_DAY}`);
   return WORLD.filter((w) => !FEATURED.includes(w.state))
@@ -742,33 +743,20 @@ for (const w of WORLD) {
 }
 
 // The title screen's line (src/components/SplashScreen.tsx) and the same words in index.html for crawlers that don't
-// run the game. The wording and the extra states change with each build, as the pages' footers do. Crawl order:
-// homepage -> state pages -> class pages -> school pages.
+// run the game: the top states, then three more picked at random with each build, as the pages' footers are. Crawl
+// order: homepage -> state pages -> class pages -> school pages.
 {
-  const r = rng(`home-words|${BUILD_DAY}`);
-  const pick = (list) => list[Math.floor(r.next() * list.length)];
   // No school links here: the homepage leads to state pages, they lead to class pages, and those to school pages
   const T = (t) => ({ t: t });
   const S = (state) => ({ t: state, href: `/${slugify(state)}/`, state });
   const list = (items, last = ' or ') => items.flatMap((x, i) => [...(i === 0 ? [] : [T(i === items.length - 1 ? last : ', ')]), x]);
   const featured = FEATURED.map(S);
   const extra = HOME_EXTRA.map(S);
-  const home = [
-    T('Real high school football: Friday nights under the lights, district rivals, the playoffs and one state title on the line. '),
-    ...pick([
-      () => [T('Who wins it in '), ...list(featured), T('? ')],
-      () => [T('Who takes the title in '), ...list(featured), T('? ')],
-      () => [T('See who comes out on top in '), ...list(featured, ' and '), T('. ')]
-    ])(),
-    ...pick([
-      () => [T('Or look further: '), ...list(extra, ' and '), T('. ')],
-      () => [T('Football Coach plays every state, from '), extra[0], T(' and '), extra[1], T(' to '), extra[2], T('. ')],
-      () => [T('There’s more: '), ...list(extra, ' and '), T(' are waiting too. ')],
-      () => [T('Then try '), ...list(extra), T('. ')]
-    ])(),
-    T(pick(['Then pick a school and go win state.', 'Then take a school there yourself.', 'Then pick a school and chase that title yourself.']))
+  const home = [T('Every state plays it its own way. Explore '), ...list(featured, ' and '), T(', then '), ...list(extra, ' and '), T('. '),
+    T('Football Coach plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. '),
+    T('The rest is your story: take over a program, call the plays on Friday night and build a legacy no one else will have.')
   ];
-  // The title screen's pitch quotes the school count, rounded down to the hundred ("over 13,400 schools")
+  // The title screen's pitch quotes the school count, rounded down to the hundred ("13,400+ real high schools")
   const schoolCount = WORLD.reduce((n, w) => n + w.classes.reduce((m, c) => m + c.districts.reduce((k, d) => k + d.schools.length, 0), 0), 0);
   const schoolsOver = (Math.floor(schoolCount / 100) * 100).toLocaleString('en-US');
   fs.writeFileSync(path.join(root, 'src', 'data', 'statePages.json'), JSON.stringify({ built: BUILD_DAY, schoolsOver, home }, null, 2) + '\n');
@@ -778,13 +766,13 @@ for (const w of WORLD) {
           .join('')}</p>
         <!-- /state links -->`;
   const indexFile = path.join(root, 'index.html');
-  const html = fs.readFileSync(indexFile, 'utf8').replace(/over [\d,]+ schools in 50 states/, `over ${schoolsOver} schools in 50 states`);
+  const html = fs.readFileSync(indexFile, 'utf8').replace(/[\d,]+\+<\/strong> real high schools/, `${schoolsOver}+</strong> real high schools`);
   const re = /<!-- state links:[\s\S]*?<!-- \/state links -->/;
   const anchor = '<p style="margin-top: 24px; color: #94a3b8">Loading the game';
   if (re.test(html)) fs.writeFileSync(indexFile, html.replace(re, block));
   else if (html.includes(anchor)) fs.writeFileSync(indexFile, html.replace(anchor, `${block}\n        ${anchor}`));
   else throw new Error('index.html: no place for the state links (the "Loading the game" line is gone)');
-  if (!fs.readFileSync(indexFile, 'utf8').includes(`over ${schoolsOver} schools`)) throw new Error('index.html: the pitch no longer quotes the school count');
+  if (!fs.readFileSync(indexFile, 'utf8').includes(`${schoolsOver}+</strong> real high schools`)) throw new Error('index.html: the pitch no longer quotes the school count');
 }
 
 const indexed = pages.filter((p) => p.index);

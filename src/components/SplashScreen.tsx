@@ -163,7 +163,9 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
           {view === 'MENU' && (
             <>
               {/* What the game is, for anyone arriving from a link (the same words are in index.html for search engines) */}
-              <p className="title-pitch">The high school football coaching sim. Select from over {STATE_PAGES.schoolsOver} schools in 50 states and build one into a dynasty. Can you win a national title?</p>
+              <p className="title-pitch">
+                Can you win a <strong>national title</strong>? Take over any of <strong>{STATE_PAGES.schoolsOver}+</strong> real high schools in all 50 states and build a <strong>dynasty</strong>.
+              </p>
               {/* A feature strip, not buttons: no box or shadow, so only the menu below looks tappable */}
               <ul className="title-features" aria-label="What you do">
                 {[

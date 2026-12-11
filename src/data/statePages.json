@@ -3,10 +3,7 @@
   "schoolsOver": "13,400",
   "home": [
     {
-      "t": "Real high school football: Friday nights under the lights, district rivals, the playoffs and one state title on the line. "
-    },
-    {
-      "t": "See who comes out on top in "
+      "t": "Every state plays it its own way. Explore "
     },
     {
       "t": "Texas",
@@ -38,45 +35,53 @@
       "state": "California"
     },
     {
+      "t": ", "
+    },
+    {
+      "t": "Pennsylvania",
+      "href": "/pennsylvania/",
+      "state": "Pennsylvania"
+    },
+    {
       "t": " and "
     },
     {
-      "t": "Alabama",
-      "href": "/alabama/",
-      "state": "Alabama"
+      "t": "Ohio",
+      "href": "/ohio/",
+      "state": "Ohio"
     },
     {
-      "t": ". "
+      "t": ", then "
     },
     {
-      "t": "There’s more: "
-    },
-    {
-      "t": "Minnesota",
-      "href": "/minnesota/",
-      "state": "Minnesota"
+      "t": "Michigan",
+      "href": "/michigan/",
+      "state": "Michigan"
     },
     {
       "t": ", "
     },
     {
-      "t": "New Hampshire",
-      "href": "/new-hampshire/",
-      "state": "New Hampshire"
+      "t": "Nevada",
+      "href": "/nevada/",
+      "state": "Nevada"
     },
     {
       "t": " and "
     },
     {
-      "t": "West Virginia",
-      "href": "/west-virginia/",
-      "state": "West Virginia"
+      "t": "Wisconsin",
+      "href": "/wisconsin/",
+      "state": "Wisconsin"
     },
     {
-      "t": " are waiting too. "
+      "t": ". "
     },
     {
-      "t": "Then pick a school and chase that title yourself."
+      "t": "Football Coach plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. "
+    },
+    {
+      "t": "The rest is your story: take over a program, call the plays on Friday night and build a legacy no one else will have."
     }
   ]
 }
