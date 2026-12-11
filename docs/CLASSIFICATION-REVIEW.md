@@ -21,13 +21,13 @@ Where the data lives: the game files are generated from the research folder `exp
    a public class page: a fan of Southern Columbia will know it plays 2A. **Decided (2026-12-11):** public pages show
    each school's real association class; the game keeps playing them where it does. **Done:**
    `src/data/associationClasses.json` (school id → state, name, game class, real class) carries the "(was ...)" class
-   of every row whose school plays elsewhere in the game (34 today, Alabama's Saraland and Vigor included; the team
-   files are untouched). `scripts/build-all-teams.mjs` writes it, or `node scripts/build-association-classes.mjs` on
+   of every row whose school plays elsewhere in the game (26 since New Jersey's Non-Public A became its own class,
+   Alabama's Saraland and Vigor included; the team files are untouched). `scripts/build-all-teams.mjs` writes it, or `node scripts/build-association-classes.mjs` on
    its own (`--check` to verify). Page builders get a school's class from `pageClass()` in `scripts/lib/associationClasses.mjs`. No live
    page names a class yet (the five team pages, the sitemap and `docs/site-pages.csv` don't), so nothing a visitor sees
    changed; the 2027 state and class pages must use `pageClass()`. Only the class is known, not the real district or
-   region. Once New Jersey's Non-Public A becomes its own class in the game, its eight rows need no entry and the
-   rebuild drops them. `src/utils/associationClasses.test.ts` checks every row against the team data.
+   region. New Jersey's eight Non-Public A rows now need no entry (they play their real class), so the rebuild
+   dropped them. `src/utils/associationClasses.test.ts` checks every row against the team data.
 2. **New Jersey: Non-Public A plays inside Group 5.** Decided 2026-12-11: Non-Public A is its own class, with all
    eight schools, the four scenario programs included (see "What was fixed"). Side effects to know: the game's
    background national world plays each state's top class, so New Jersey's national presence is now Group 5 without

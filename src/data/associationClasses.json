@@ -101,54 +101,6 @@
   "gameClass": "4A",
   "class": "2A/1A"
  },
- "team_bergen_catholic": {
-  "state": "New Jersey",
-  "name": "Bergen Catholic",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_delbarton": {
-  "state": "New Jersey",
-  "name": "Delbarton",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_don_bosco_prep": {
-  "state": "New Jersey",
-  "name": "Don Bosco Prep",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_seton_hall_prep": {
-  "state": "New Jersey",
-  "name": "Seton Hall Prep",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_st_augustine_prep": {
-  "state": "New Jersey",
-  "name": "St. Augustine Prep",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_st_joseph_metuchen_": {
-  "state": "New Jersey",
-  "name": "St. Joseph (Metuchen)",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_st_joseph_regional": {
-  "state": "New Jersey",
-  "name": "St. Joseph Regional",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
- "team_st_peter_s_prep": {
-  "state": "New Jersey",
-  "name": "St. Peter's Prep",
-  "gameClass": "Group 5",
-  "class": "Non-Public A"
- },
  "team_pisgah": {
   "state": "North Carolina",
   "name": "Pisgah",
