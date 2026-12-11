@@ -21,12 +21,13 @@ const schoolsOf = (state: string) =>
   );
 
 describe('Scenario programs', () => {
-  it.each(SCENARIOS.map((s) => [s.title, s] as const))('%s offers two programs in every national state, in its top class (California: any section)', (_, scenario) => {
+  // New Jersey's four (Bergen Catholic, Don Bosco, St. Joseph Regional, St. Peter's) play in their real class, Non-Public A
+  it.each(SCENARIOS.map((s) => [s.title, s] as const))('%s offers two programs in every national state, in its top class (California: any section; New Jersey: Non-Public A)', (_, scenario) => {
     NATIONAL_STATES.forEach((state) => {
       const programs = scenario.programs.filter((p) => p.state === state);
       expect(programs).toHaveLength(2);
       programs.forEach((p) => {
-        if (state === 'California') expect(schoolsOf(state).has(p.school), `${p.school} (${state})`).toBe(true);
+        if (state === 'California' || state === 'New Jersey') expect(schoolsOf(state).has(p.school), `${p.school} (${state})`).toBe(true);
         else expect(topClassSchool(state, p.school), `${p.school} (${state})`).toBeDefined();
         expect(p.legacy.length).toBeGreaterThan(40);
       });

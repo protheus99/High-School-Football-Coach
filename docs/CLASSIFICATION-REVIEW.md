@@ -13,17 +13,20 @@ Where the data lives: the game files are generated from the research folder `exp
 
 ## Open questions (need a decision)
 
-1. **Scenario programs sit in the wrong class on purpose.** `expansion/overrides/class-moves.csv` moves 34 famous
+1. **Scenario programs sit in the wrong class on purpose.** `expansion/overrides/class-moves.csv` moves 26 famous
    programs into their state's top class so they can be played there: e.g. Southern Columbia (PIAA 2A) and Berwick
    (4A) in Pennsylvania 6A, DeMatha (WCAC) in Maryland 4A, Alcoa (4A) and Brentwood Academy (DII-AAA) in Tennessee 6A,
    IMG Academy, American Heritage, Chaminade-Madonna and others in Florida 6A, Archbishop Hoban (D2) in Ohio D1,
    Reidsville, Shelby, Pisgah in North Carolina 8A, Clarke Central in Georgia 7A. That's fine for the game but wrong on
    a public class page: a fan of Southern Columbia will know it plays 2A. **Decision:** should the state and class
    pages list these schools under their real class (the "was ..." in `class-moves.csv`), or keep the game's class?
-2. **New Jersey: Non-Public A plays inside Group 5.** Eight Non-Public A schools (Bergen Catholic, Don Bosco, St. Joseph
-   Regional, St. Peter's Prep, Delbarton, Seton Hall Prep, St. Augustine, St. Joseph Metuchen) form a "Non-Public A"
-   district inside the game's Group 5, and its champion is crowned as the Group 5 champion. The NJSIAA crowns Non-Public
-   A separately (Non-Public B already has its own class here). Making it a class is a reshape: decide whether to.
+2. **New Jersey: Non-Public A plays inside Group 5.** Decided 2026-12-11: Non-Public A is its own class, with all
+   eight schools, the four scenario programs included (see "What was fixed"). Side effects to know: the game's
+   background national world plays each state's top class, so New Jersey's national presence is now Group 5 without
+   its four powerhouses; and a career started at one of them shows the default blue on the career card (the card's
+   color lookup reads top classes only, as for every non-top-class school since 1.27). The eight keep their planned school
+   pages: the site map takes New Jersey's Non-Public A as well as its top class (`EXTRA_CLASSES` in
+   `scripts/site-map/pages.mjs`).
 3. **Georgia: the GHSA's Private championship is missing.** For 2026-28 the GHSA plays seven classes (7A to A) plus a
    separate Private championship (2026 final: Prince Avenue Christian vs. TBD). The game has the seven classes; the
    private schools play in their enrollment classes (Prince Avenue Christian is in 2A). Adding a Private class is a
@@ -95,6 +98,14 @@ Where the data lives: the game files are generated from the research folder `exp
   and Division II State Championships". The SCHSL's exact cut between the divisions wasn't found. AAAAA is one bracket
   again in 2026 (the 2024-26 split ended), as the game already had it.
 
+- **New Jersey:** Non-Public A is now a class of its own, as the NJSIAA plays it: Bergen Catholic, Don Bosco Prep,
+  St. Joseph Regional, St. Peter's Prep, Delbarton, Seton Hall Prep, St. Augustine Prep and St. Joseph (Metuchen) left
+  Group 5 (they had played there as a "Non-Public A" district through `overrides/class-moves.csv`) and play an 8-team
+  statewide bracket (quarterfinal, semifinal, final at MetLife) for the "NJSIAA Non-Public A State Championship". The
+  2026 Non-Public A bracket was exactly these eight. School ids are unchanged; old saves keep their Group 5 as it was.
+  Group 5 now holds its 62 public schools. New Jersey's Powerhouses and Reclaiming the Crown programs (Bergen Catholic,
+  St. Joseph Regional, Don Bosco, St. Peter's) start in Non-Public A.
+
 How to rebuild: `node scripts/build-all-teams.mjs` and `node scripts/build-state-rules.mjs` reproduce the committed
 files from `expansion/` as it stands (checked 2026-12-11; only line endings differ). Don't rerun `derive_fields.py` for
 a small fix unless the scheme churn is wanted.
@@ -138,7 +149,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | Nebraska | OK | A, B, C1, C2 | District label right. D1/D2/D6 not in game. | nsaahome.org |
 | Nevada | Fixed | 5A, 4A, 3A, 2A, Independent | Classes right for 2026 (Clark County independence). Independent's made-up NIAA title replaced by "Independent schedule (no NIAA state title)"; no-playoffs class parked (open question 4). | Review-Journal Aug 2026, Record-Courier Mar 2026 |
 | New Hampshire | OK | Division I-IV | Classes right. | nhiaa.org |
-| New Jersey | Needs a decision | Groups 5-1, Non-Public B | Non-Public A inside Group 5 (open question 2). Section label right. | njsiaa.org |
+| New Jersey | Fixed | Groups 5-1, Non-Public A, Non-Public B | Non-Public A made its own class (8 schools, from inside Group 5). Section label right. | njsiaa.org, SI / NorthJersey.com 2026 Non-Public A bracket |
 | New Mexico | OK | 6A-2A | District label right. | nmact.org |
 | New York | Fixed | AA-D, LI Class I-IV, PSAL 4A-1A, CHSFL AAA/AA-I, MMAA, Prep | Roosevelt (Nassau) moved from PSAL 2A to Long Island Class II (open question 8 for the exact class). | nysphsaa.org, MaxPreps 2026 import, Patch |
 | North Carolina | OK | 8A-1A | 2025-29 eight classes; conference label right. Reidsville/Shelby/Pisgah/Weddington in 8A are scenario programs. | nchsaa.org |
