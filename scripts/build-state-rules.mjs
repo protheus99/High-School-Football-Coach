@@ -56,7 +56,11 @@ const PLAYOFF_OVERRIDES = {
   Louisiana: () => ({ note: 'select / non-select membership has no data: private-sounding names (Catholic, Academy, St., ...) are select, topped up to a quarter of the class; 1A and 2A crown separate Division IV champions' }),
   Texas: (cls) => (cls === '6A' ? { note: 'each district\'s top four split into Division I (two largest enrollments) and Division II' } : {}),
   California: () => ({ note: 'each CIF section is one class here: a single section bracket by ranking (real sections run many divisions, then NorCal/SoCal regionals and state bowls)' }),
-  'New Jersey': (cls) => (/^Group/.test(cls) ? { note: 'four sections of eight by power points; the North and South super sections meet in the state final' } : {})
+  'New Jersey': (cls) => (/^Group/.test(cls) ? { note: 'four sections of eight by power points; the North and South super sections meet in the state final' } : {}),
+  'South Carolina': (cls) =>
+    cls === 'A'
+      ? { note: 'Class A plays Division I (the larger schools) and Division II: the class is split at the median of the game\'s enrollment figures, 20 seeded per division (2026: 18 and 22)' }
+      : {}
 };
 
 // ---------------------------------------------------------------------------------------------------------------

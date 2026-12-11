@@ -28,14 +28,16 @@ Where the data lives: the game files are generated from the research folder `exp
    separate Private championship (2026 final: Prince Avenue Christian vs. TBD). The game has the seven classes; the
    private schools play in their enrollment classes (Prince Avenue Christian is in 2A). Adding a Private class is a
    reshape: decide whether to.
-4. **Nevada: the "Independent" class gets a state title that doesn't exist.** The 30 Clark County public 5A/4A schools
-   went independent for 2026-28: they schedule each other and are not eligible for NIAA playoffs or a state title. The
-   game plays them as a class called "Independent" with a generated "NIAA Independent State Championship". Options:
-   keep the playoff and retitle it (no official name exists), or give the class no playoffs (engine work).
+4. **Nevada: the "Independent" class gets a state title that doesn't exist.** Decided 2026-12-11: retitled (see
+   "What was fixed"); a class with no playoffs is parked in `docs/BACKLOG.md` (engine work). Still open: the game's
+   Independent class holds 33 schools, the 30 Clark County public schools plus The Meadows School (Las Vegas),
+   Silver Stage (Silver Springs) and Sierra Lutheran (Carson City), which MaxPreps also lists as independent. Whether
+   those three belong in an NIAA class (and which) is unchecked.
 5. **South Carolina: Class A splits into two divisions in the playoffs.** The SCHSL's own 2026-28 documents spell the
    classes "Class AAAAA" to "Class A" (the game matches), but the A playoffs crown Division I and Division II champions
-   (2026: Bamberg-Ehrhardt / Fairfield Central and Lamar / Lake View). Media write "5A ... 1A". Decide (a) whether the
-   pages use the SCHSL spelling (`class-aaaaa`) or the searched one (`class-5a`), and (b) whether to split A's playoffs.
+   (2026 finals: Fairfield Central vs. Bamberg-Ehrhardt in Division I, Lamar vs. Cross in Division II, per SI). Media
+   write "5A ... 1A". (b) Decided 2026-12-11: A's playoffs are split (see "What was fixed"). Still open: (a) whether
+   the pages use the SCHSL spelling (`class-aaaaa`) or the searched one (`class-5a`).
 6. **Oregon: league names don't match the classes.** After the 2026 reclassification, schools that changed class kept
    their old special-district name: 4A holds "3A-SD5" (Cascade Christian and two others), "3A-SD1", "3A-SD2", "3A-SD4"
    and "5A-SD3"; 5A holds "6A-3", "6A-4", "4A-SD1", "4A-SD3"; 6A holds "5A-SD2". The game then plays one-school
@@ -81,6 +83,18 @@ Where the data lives: the game files are generated from the research folder `exp
   into `master/` and `final/` by hand, because a full `derive_fields.py` rerun reshuffles the generated offense and
   defense schemes of about 20 states whenever one school changes class (the scheme pools are counted per class tier).
 
+- **Nevada:** the Independent class (the Clark County public schools, independent for 2026-28 with no NIAA
+  playoffs) was crowned "NIAA Independent State Championship", a title that doesn't exist. The engine can't yet play a
+  class with no playoffs, so the class keeps its fallback bracket, now titled "Independent schedule (no NIAA state
+  title)" (as Maryland's independents read). The no-playoffs class is in `docs/BACKLOG.md`.
+
+- **South Carolina:** Class A (70 SCHSL members for 2026-28) crowns two champions, Division I (the larger schools)
+  and Division II, with shared regions; the class keeps its name. The game now plays it so: the class is split at the
+  median of the game's enrollment figures (larger half to Division I, as Texas 6A), each division a statewide-seeded
+  field of 20 with region champions seeded in the top half (2026: 18 and 22 teams), titled "SCHSL Class A Division I
+  and Division II State Championships". The SCHSL's exact cut between the divisions wasn't found. AAAAA is one bracket
+  again in 2026 (the 2024-26 split ended), as the game already had it.
+
 How to rebuild: `node scripts/build-all-teams.mjs` and `node scripts/build-state-rules.mjs` reproduce the committed
 files from `expansion/` as it stands (checked 2026-12-11; only line endings differ). Don't rerun `derive_fields.py` for
 a small fix unless the scheme churn is wanted.
@@ -122,7 +136,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | Missouri | OK | Class 1-6 | District label right. | mshsaa.org |
 | Montana | OK | AA, A, B | 8-man C and 6-man not in game. | mhsa.org |
 | Nebraska | OK | A, B, C1, C2 | District label right. D1/D2/D6 not in game. | nsaahome.org |
-| Nevada | Needs a decision | 5A, 4A, 3A, 2A, Independent | Classes right for 2026 (Clark County independence). Independent title (open question 4). | Review-Journal Aug 2026, Record-Courier Mar 2026 |
+| Nevada | Fixed | 5A, 4A, 3A, 2A, Independent | Classes right for 2026 (Clark County independence). Independent's made-up NIAA title replaced by "Independent schedule (no NIAA state title)"; no-playoffs class parked (open question 4). | Review-Journal Aug 2026, Record-Courier Mar 2026 |
 | New Hampshire | OK | Division I-IV | Classes right. | nhiaa.org |
 | New Jersey | Needs a decision | Groups 5-1, Non-Public B | Non-Public A inside Group 5 (open question 2). Section label right. | njsiaa.org |
 | New Mexico | OK | 6A-2A | District label right. | nmact.org |
@@ -134,7 +148,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | Oregon | Needs a decision | 6A-3A | Stale league names after reclassification (open question 6). 2A/1A not in game. | osaa.org, KATU |
 | Pennsylvania | OK | 6A-1A | District label right. Southern Columbia and Berwick in 6A are scenario programs (Southern Columbia plays PIAA 2A, District 4). | piaa.org, MaxPreps |
 | Rhode Island | OK | Division I-IV | Classes right. | riil.org |
-| South Carolina | OK (note) | AAAAA-A | Matches the SCHSL's own 2026-28 spelling; Class A has 10 regions in both. Playoff divisions and URL spelling (open question 5). | schsl.org region placement memo, Jan 22 2026 |
+| South Carolina | Fixed | AAAAA-A (A: Division I / II playoffs) | Matches the SCHSL's own 2026-28 spelling; Class A has 10 regions in both. Class A's playoffs now split into Division I and II; URL spelling still open (open question 5). | schsl.org region placement memo, Jan 22 2026 |
 | South Dakota | Fixed | 11AAA, 11AA, 11A, 11B | Rules had no school counts (generator fix). 9-man not in game. | sdhsaa.com |
 | Tennessee | OK | 6A-1A, DII-AAA/AA/A | Region label right. Alcoa and Brentwood Academy in 6A are scenario programs. | tssaa.org |
 | Texas | OK | 6A, 5A-4A-3A-2A D1/D2, TAPPS, SPC, IND | District label right; 6A splits D1/D2 in the playoffs as UIL does. 1A six-man not in game. | uiltexas.org |
