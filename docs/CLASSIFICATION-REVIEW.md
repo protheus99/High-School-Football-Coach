@@ -27,10 +27,11 @@ Where the data lives: the game files are generated from the research folder `exp
    color lookup reads top classes only, as for every non-top-class school since 1.27). The eight keep their planned school
    pages: the site map takes New Jersey's Non-Public A as well as its top class (`EXTRA_CLASSES` in
    `scripts/site-map/pages.mjs`).
-3. **Georgia: the GHSA's Private championship is missing.** For 2026-28 the GHSA plays seven classes (7A to A) plus a
-   separate Private championship (2026 final: Prince Avenue Christian vs. TBD). The game has the seven classes; the
-   private schools play in their enrollment classes (Prince Avenue Christian is in 2A). Adding a Private class is a
-   reshape: decide whether to.
+3. **Georgia: the GHSA's Private championship is missing.** Decided 2026-12-11: added as a "Private" class (see
+   "What was fixed"). Still open: in reality these schools play their regular season in their enrollment regions with
+   public schools; in the game the Private class schedules itself, so four of them sit alone in their region (Hebron
+   Christian 8-3A, Aquinas 4-2A, Darlington 6-2A, Christian Heritage 7-2A) and region 5-2A keeps only two public
+   schools. Revisit if the GHSA publishes private regions or the class pages need it.
 4. **Nevada: the "Independent" class gets a state title that doesn't exist.** Decided 2026-12-11: retitled (see
    "What was fixed"); a class with no playoffs is parked in `docs/BACKLOG.md` (engine work). Still open: the game's
    Independent class holds 33 schools, the 30 Clark County public schools plus The Meadows School (Las Vegas),
@@ -70,7 +71,18 @@ Where the data lives: the game files are generated from the research folder `exp
 - **District of Columbia:** the WCAC's title was generated as "DCIAA WCAC State Championship" (the WCAC is not part of
   the DCIAA); now "WCAC Football Championship".
 - **Georgia:** Class A's title was "Class A Private", but the class holds the public A schools (Bowdon, Lincoln County,
-  Clinch County...); now "Class A". (The GHSA's Private championship is open question 3.)
+  Clinch County...); now "Class A".
+- **Georgia Private:** the GHSA's 2026-28 Private championship (AJC: "Class 4A-2A Private") takes the private schools
+  of 4A to 2A; 5A-7A private schools stay in their classes and Class A is public. The game's 27 private 4A-2A schools
+  were exactly the 2026 Private playoff field (Prince Avenue Christian, Holy Innocents', Aquinas, Lovett, Mount Vernon,
+  Wesleyan, Fellowship Christian, Greater Atlanta Christian, Calvary Day, Whitefield Academy, Christian Heritage,
+  Providence Christian, North Cobb Christian, King's Ridge, Eagle's Landing Christian, Mt. Bethel Christian,
+  Darlington, Hebron Christian, Athens Academy, Trinity Christian, Savannah Christian, Pace Academy, Mt. Pisgah
+  Christian, Westminster, Mt. Paran Christian, Landmark Christian, Walker). They now form a "Private" class, each keeping
+  its region as its district, with a statewide bracket of up to 32 seeded by rating (the PSR) and no region-champion
+  seeds, for the "GHSA Football State Championship (Private)" at Mercedes-Benz Stadium (2026 final: Prince Avenue
+  Christian vs. Holy Innocents', Dec 15). 4A, 3A and 2A now hold 57, 56 and 45 public schools; 2A's all-private region
+  9-2A is gone. School ids are unchanged; old saves keep the classes they were built with.
 - **Maryland:** the subgroup word was "County / Athletic District"; the data's subgroups are the MPSSAA's playoff
   regions (4A West, 4A North...), so it's now "Region". The private leagues' titles were generated as "MPSSAA WCAC /
   MIAA A / MIAA B / IAC / IND State Championship"; now "WCAC Football Championship", "MIAA A Conference Championship",
@@ -129,7 +141,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | Delaware | Needs a decision | 3A, 2A, 1A | Classes right. "District 1/2/3" are not DIAA subgroups (open question 7). | diaa.org |
 | District of Columbia | Fixed | Stars, Stripes, WCAC, Private/Charter | WCAC title fixed. Stars and Private/Charter both carry "DCSAA Class AA" (Stars feeds the Turkey Bowl and DCSAA AA, per WTOP/Informer). | dcsaasports.com, WTOP |
 | Florida | OK | 6A-1A + independents, SSAA | FHSAA dropped 7A for 2026-28 (6A top); 2026 playoffs run 1A-6A plus Open Division and Independent League. SSAA classes carry "FHSAA" as governing body (state-wide field). | fhsaa.com 2026-28 classifications |
-| Georgia | Fixed | 7A-2A, A | 2026-28 is seven classes again (7A top: Buford, Carrollton, Grayson, Newton in the 2026 semis; 6A: Thomas County Central, Milton). Class A title fixed. Private championship missing (open question 3). | ghsa.net, AJC 2026 semifinals |
+| Georgia | Fixed | 7A-2A, A, Private | 2026-28 is seven classes again (7A top: Buford, Carrollton, Grayson, Newton in the 2026 semis; 6A: Thomas County Central, Milton). Class A title fixed. Private class added (27 schools from 4A-2A; open question 3 for their regions). | ghsa.net, AJC 2026 semifinals and Private bracket |
 | Hawaii | OK | Open, Division I, Division II | League label right (OIA, ILH, BIIF, MIL, KIF). | hhsaa.org |
 | Idaho | OK | 6A-3A | District label right. 2A/1A (8-man) not in game. | idhsaa.org |
 | Illinois | OK | 8A-1A | Conference label right; conferences span classes, as in the IHSA. | ihsa.org |
