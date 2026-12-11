@@ -118,6 +118,48 @@ describe('Game alerts', () => {
       state
     );
     expect(scrimmage.map((a) => `${a.kind} ${a.team.name}`)).toEqual(['FUMBLE Westlake', 'FUMBLE Lake Travis']);
+
+    // A missed field goal on the last play of the half, then a fumbled halftime kickoff (seen in the alert audit):
+    // the miss keeps its banner and the kickoff fumble adds one
+    const missed = alertsForPlay(
+      {
+        ...event,
+        playConcept: 'FIELD_GOAL',
+        turnoverType: 'DOWNS',
+        textCommentary: "K Gray's 45-yard Field Goal attempt is NO GOOD! HALFTIME. Murphy III FUMBLES the kickoff return! Westlake recovers!"
+      },
+      before,
+      state
+    );
+    expect(missed.map((a) => `${a.kind} ${a.team.name}`)).toEqual(['FG_MISSED Westlake', 'FUMBLE Westlake']);
+  });
+
+  it('credits a kickoff fumble to a long-named school, which the play-by-play calls by its short name', () => {
+    const state = freshGame();
+    state.homeTeam.name = 'Cypress Falls Golden Eagles';
+    state.homeTeam.shortName = 'Cy Falls';
+    state.awayTeam.name = 'Lake Travis';
+    const before = { possessionTeamId: state.homeTeam.id, homeScore: 0, awayScore: 0, down: 1, distance: 10 };
+    Object.assign(state, { homeScore: 7, possessionTeamId: state.homeTeam.id });
+    const event: PlayEvent = {
+      playId: 'p2',
+      quarter: 1,
+      clockTimeRemainingSeconds: 600,
+      down: 1,
+      distance: 10,
+      yardLine: 40,
+      possessionTeamId: state.homeTeam.id,
+      playConcept: 'PAT_KICK',
+      yardsGained: 0,
+      isTurnover: true,
+      turnoverType: 'KICKOFF_FUMBLE',
+      isScore: true,
+      isTry: true,
+      scoreType: 'PAT',
+      isLeverageMoment: false,
+      textCommentary: "K #Lee's extra point is GOOD. #Diaz FUMBLES the kickoff return! Cy Falls recovers!"
+    };
+    expect(alertsForPlay(event, before, state).map((a) => `${a.kind} ${a.team.name}`)).toEqual(['FUMBLE Cypress Falls Golden Eagles']);
   });
 
   it('records a muffed punt as a recovery by the punting team', () => {
