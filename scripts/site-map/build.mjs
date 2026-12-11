@@ -116,7 +116,7 @@ ${byState.join('\n')}
 
 /** Folders in public/<state>/ that match no school in the game's data (a renamed or removed school). */
 function strays(pages) {
-  const known = new Set(pages.filter((p) => p.kind === 'school').map((p) => p.path));
+  const known = new Set(pages.filter((p) => p.kind === 'school' || p.kind === 'class').map((p) => p.path));
   const found = [];
   for (const state of new Set(pages.filter((p) => p.state).map((p) => slugify(p.state)))) {
     const dir = join(root, 'public', state);

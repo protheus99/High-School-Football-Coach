@@ -18,6 +18,8 @@ export const RULES = {
   game: { index: true, vendors: true, about: 'The game itself (one address; its screens have no addresses of their own)' },
   info: { index: true, vendors: true, about: 'About the game' },
   legal: { index: true, vendors: false, about: 'Privacy and terms: open to read, not for promotion' },
+  state: { index: true, vendors: true, about: 'One page per state: its classes and the game\'s 2027 predictions (scripts/hub-pages/build.mjs); a state not yet opened to search engines carries noindex' },
+  class: { index: true, vendors: true, about: 'One page per class in a state: its districts and the game\'s 2027 predictions (scripts/hub-pages/build.mjs); noindex like its state page' },
   school: { index: true, vendors: true, about: 'One page per school: "Can you help ... win state?"' },
   start: { index: false, vendors: false, about: 'A school page\'s "what to expect" step: reached only from its school page (and part of a test); the page carries noindex' },
   private: { index: false, vendors: false, about: 'Test tools and match data: blocked in robots.txt' }
@@ -69,7 +71,7 @@ function titleOf(file) {
 
 function withRules(page) {
   const rule = { ...RULES[page.kind], ...(OVERRIDES[page.path] ?? {}) };
-  return { ...page, index: page.status === 'live' && rule.index, vendors: page.status === 'live' && rule.vendors, note: OVERRIDES[page.path]?.note };
+  return { ...page, index: page.status === 'live' && rule.index && !page.noindex, vendors: page.status === 'live' && rule.vendors && !page.noindex, note: OVERRIDES[page.path]?.note };
 }
 
 /**
@@ -91,5 +93,35 @@ export function sitePages() {
       pages.push({ path: `${path}start/`, kind: 'start', state, school, status: existsSync(start) ? 'live' : 'planned', title: titleOf(start) ?? `${school} start (not built yet)` });
     }
   }
-  return pages.map((p) => withRules({ ...p, url: SITE + p.path }));
+  const schoolPaths = new Set(pages.map((p) => p.path));
+  for (const p of hubPages()) {
+    if (schoolPaths.has(p.path)) throw new Error(`${p.path} is both a school page and a ${p.kind} page`);
+    pages.push(p);
+  }
+  return pages.map(({ file, ...p }) => withRules({ ...p, url: SITE + p.path }));
+}
+
+const pageKind = (html) => /<meta name="page-kind" content="(state|class)"/.exec(html)?.[1];
+
+/** The state and class pages built by scripts/hub-pages/build.mjs: public/<state>/index.html and public/<state>/<class>/index.html. */
+export function hubPages() {
+  const found = [];
+  const pub = join(root, 'public');
+  for (const dir of readdirSync(pub, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    const stateFile = join(pub, dir.name, 'index.html');
+    if (!existsSync(stateFile)) continue;
+    const html = readFileSync(stateFile, 'utf8');
+    if (pageKind(html) !== 'state') continue;
+    const state = /"position":2,"name":"([^"]+)"/.exec(html)?.[1] ?? dir.name;
+    const noindex = (h) => h.includes('<meta name="robots" content="noindex');
+    found.push({ path: `/${dir.name}/`, kind: 'state', state, status: 'live', title: titleOf(stateFile), noindex: noindex(html) });
+    for (const sub of readdirSync(join(pub, dir.name), { withFileTypes: true }).filter((d) => d.isDirectory())) {
+      const file = join(pub, dir.name, sub.name, 'index.html');
+      if (!existsSync(file)) continue;
+      const page = readFileSync(file, 'utf8');
+      if (pageKind(page) !== 'class') continue;
+      found.push({ path: `/${dir.name}/${sub.name}/`, kind: 'class', state, status: 'live', title: titleOf(file), noindex: noindex(page) });
+    }
+  }
+  return found.sort((a, b) => a.path.localeCompare(b.path));
 }

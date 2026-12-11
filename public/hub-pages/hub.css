@@ -1,0 +1,117 @@
+/* The state and class pages (footballcoachgame.com/georgia/ and /georgia/class-7a/), written by
+   scripts/hub-pages/build.mjs from the approved mockup (December 2026). Phone first (375px), plain HTML with no script:
+   search engines read the finished page. System fonts only, so the pages make no outside requests. */
+:root { color-scheme: light; --navy: #0e1726; --navy2: #18243a; --ink: #0e1726; --muted: #4a5262; --line: #e3ddd1; --line2: #efe9de; --paper: #f6f4ef; --gold: #f5b301; --rust: #b23a0a; }
+* { box-sizing: border-box; }
+html { background: var(--navy); scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.page { max-width: 640px; margin: 0 auto; background: var(--paper); min-height: 100vh; }
+a { color: var(--ink); text-decoration-color: #c9c2b4; text-underline-offset: 3px; }
+a:hover { color: var(--rust); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cond { font-family: 'Oswald', 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; font-stretch: condensed; text-transform: uppercase; }
+
+/* Header and trail */
+.top { background: var(--navy); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top .logo img { height: 34px; width: auto; display: block; }
+.play { background: var(--gold); color: var(--navy); text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px 16px; border-radius: 8px; min-height: 44px; display: flex; align-items: center; box-shadow: 0 3px 0 #a87a00; }
+.play:hover { color: var(--navy); }
+.trail { padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+.trail a { color: var(--muted); }
+.trail [aria-current] { color: var(--ink); font-weight: 600; }
+.trail.dark { padding: 0; border: 0; color: #aab3c2; }
+.trail.dark a { color: #aab3c2; }
+.trail.dark [aria-current] { color: #fff; }
+
+/* Hero */
+.hero { background: var(--navy); color: #fff; padding: 24px 16px 26px; display: flex; flex-direction: column; gap: 12px; }
+.hero h1 { margin: 0; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+.hero .big { font-size: 56px; line-height: 0.95; }
+.hero .cls { font-size: 44px; line-height: 1; }
+.hero .kicker { font-size: 20px; line-height: 1.2; color: var(--gold); }
+.hero .alt { font-size: 22px; line-height: 1.1; color: #d8dde6; }
+.hero p { margin: 0; color: #d8dde6; }
+.hero .meta { font-size: 13px; color: #aab3c2; }
+.tiles { display: flex; gap: 8px; }
+.tile { flex: 1; background: var(--navy2); border-radius: 10px; padding: 10px 12px; }
+.tile b { display: block; font-size: 24px; font-weight: 600; }
+.tile span { font-size: 12px; color: #aab3c2; }
+
+/* Sections and cards */
+.sec { padding: 28px 16px 0; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 12px; }
+.sec h2 { margin: 0 0 4px; font-weight: 600; font-size: 24px; letter-spacing: 0.01em; }
+.sec > p { margin: 0; }
+.lede { color: var(--muted); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 6px rgba(14, 23, 38, 0.06); overflow: hidden; }
+.card.pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sub { font-size: 13px; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
+
+/* How the state is divided */
+table.split { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.split th { text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; font-weight: 700; }
+table.split td { padding: 10px 12px; border-top: 1px solid var(--line2); }
+table.split .num { text-align: right; }
+
+/* Every class */
+.classcard h3 { margin: 0; font-weight: 600; font-size: 21px; }
+.classcard .head { display: flex; flex-direction: column; gap: 2px; }
+.top3 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.top3 li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
+.rank { font-weight: 700; font-size: 18px; line-height: 1.2; color: var(--rust); }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.who .sub { width: 100%; }
+.cta { background: var(--navy); color: #fff; text-decoration: none; font-weight: 700; padding: 13px 14px; border-radius: 10px; min-height: 48px; display: flex; justify-content: space-between; align-items: center; }
+.cta:hover { color: var(--gold); }
+.rowlink { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 0; border-top: 1px solid var(--line2); text-decoration: none; min-height: 48px; }
+.rowlink .name { font-weight: 600; text-decoration: underline; text-decoration-color: #c9c2b4; text-underline-offset: 3px; }
+.rowlink .go { color: var(--rust); font-size: 18px; }
+.rowlink span.col { display: flex; flex-direction: column; }
+
+/* About */
+.about > div { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-top: 1px solid var(--line2); }
+.about > div:first-child { border-top: 0; }
+.about h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.about p { margin: 0; }
+
+/* Jump to */
+.jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.jump > a, .chips > a, .chips > span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 10px 12px; font-size: 14px; font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* Top 25 and playoff lists */
+ol.list { list-style: none; margin: 0; padding: 0; }
+ol.list li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 11px 14px; border-top: 1px solid var(--line2); }
+ol.list li:first-child { border-top: 0; }
+ol.list .rank { font-size: 20px; }
+ol.list .body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+ol.list .line1 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.school { font-weight: 600; }
+
+/* Region and district races */
+details.group > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px; min-height: 48px; font-weight: 600; font-size: 20px; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group[open] .chev { transform: rotate(90deg); }
+.chev { display: inline-block; font-size: 20px; }
+.dist { scroll-margin-top: 12px; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-top: 1px solid var(--line2); }
+.dist h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.dist .fav { font-size: 14px; }
+.dist .keyhead { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); margin-top: 4px; }
+.dist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dist li { display: flex; flex-direction: column; font-size: 14px; }
+.dist li b { font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.chips > a, .chips > span { background: var(--paper); font-weight: 400; min-height: 40px; padding: 8px 12px; }
+.dist .chips .dot { width: 8px; height: 8px; }
+
+/* Back to top: floats at the bottom of the screen while reading */
+.totop { position: sticky; bottom: 16px; height: 0; display: flex; justify-content: flex-end; padding-right: 16px; z-index: 5; }
+.totop a { transform: translateY(-100%); background: var(--navy); color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 14px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; box-shadow: 0 6px 16px rgba(14, 23, 38, 0.3); }
+
+/* Footer */
+footer { margin-top: 32px; background: var(--navy); color: #d8dde6; padding: 24px 16px 28px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; }
+footer .others { display: flex; flex-direction: column; gap: 6px; }
+footer .others .label { font-size: 15px; letter-spacing: 0.06em; color: var(--gold); }
+footer .others div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+footer .others a { color: #fff; padding: 8px 0; min-height: 40px; display: inline-flex; align-items: center; }
+footer .fine { margin: 0; font-size: 12px; color: #aab3c2; line-height: 1.5; }

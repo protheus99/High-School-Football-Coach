@@ -15,6 +15,8 @@ to it, or feature it. A page that isn't built yet allows neither.
 | game | yes | yes | The game itself (one address; its screens have no addresses of their own) |
 | info | yes | yes | About the game |
 | legal | yes | no | Privacy and terms: open to read, not for promotion |
+| state | yes | yes | One page per state: its classes and the game's 2027 predictions (scripts/hub-pages/build.mjs); a state not yet opened to search engines carries noindex |
+| class | yes | yes | One page per class in a state: its districts and the game's 2027 predictions (scripts/hub-pages/build.mjs); noindex like its state page |
 | school | yes | yes | One page per school: "Can you help ... win state?" |
 | start | no | no | A school page's "what to expect" step: reached only from its school page (and part of a test); the page carries noindex |
 | private | no | no | Test tools and match data: blocked in robots.txt |
@@ -24,11 +26,11 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 
 ## What vendors get
 
-- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (7 pages today).
+- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (63 pages today).
 - `https://footballcoachgame.com/sitemap.xml`: what search engines may list, split into one file per state.
 - `docs/site-pages.csv` (not on the site): every page, live or planned, for a spreadsheet.
 
-## Live pages (16)
+## Live pages (379)
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
@@ -48,6 +50,369 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/georgia/valdosta/start/` | Welcome to Valdosta High School, Coach | start | no | no |
 | `/texas/cypress-lakes/` | Can you help Cypress Lakes High School win state? | school | yes | yes |
 | `/texas/cypress-lakes/start/` | Welcome to Cypress Lakes High School, Coach | start | no | no |
+| `/alabama/` | Alabama High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/alabama/class-1a/` | Alabama Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/class-2a/` | Alabama Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/class-3a/` | Alabama Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/class-4a/` | Alabama Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/class-5a/` | Alabama Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/class-6a/` | Alabama Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/private-class-a/` | Alabama Private Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/private-class-aa/` | Alabama Private Class AA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alaska/` | Alaska High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/alaska/division-i/` | Alaska Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/alaska/division-ii/` | Alaska Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arizona/` | Arizona High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/arizona/class-1a/` | Arizona Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arizona/class-2a/` | Arizona Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arizona/class-3a/` | Arizona Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arizona/class-4a/` | Arizona Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arizona/class-5a/` | Arizona Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arizona/class-6a/` | Arizona Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arkansas/` | Arkansas High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/arkansas/class-2a/` | Arkansas Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arkansas/class-3a/` | Arkansas Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arkansas/class-4a/` | Arkansas Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arkansas/class-5a/` | Arkansas Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arkansas/class-6a/` | Arkansas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/arkansas/class-7a/` | Arkansas Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/california/` | California High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/california/cif-central-coast-section/` | California CIF Central Coast Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-central-section/` | California CIF Central Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-los-angeles-city-section/` | California CIF Los Angeles City Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-north-coast-section/` | California CIF North Coast Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-northern-section/` | California CIF Northern Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-oakland-section/` | California CIF Oakland Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-sac-joaquin-section/` | California CIF Sac-Joaquin Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-san-diego-section/` | California CIF San Diego Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-san-francisco-section/` | California CIF San Francisco Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/california/cif-southern-section/` | California CIF Southern Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/colorado/` | Colorado High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/colorado/class-1a/` | Colorado Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/colorado/class-2a/` | Colorado Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/colorado/class-3a/` | Colorado Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/colorado/class-4a/` | Colorado Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/colorado/class-5a/` | Colorado Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/connecticut/` | Connecticut High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/connecticut/class-l/` | Connecticut Class L Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/connecticut/class-ll/` | Connecticut Class LL Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/connecticut/class-m/` | Connecticut Class M Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/connecticut/class-mm/` | Connecticut Class MM Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/connecticut/class-s/` | Connecticut Class S Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/connecticut/class-ss/` | Connecticut Class SS Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/delaware/` | Delaware High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/delaware/class-1a/` | Delaware Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/delaware/class-2a/` | Delaware Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/delaware/class-3a/` | Delaware Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/district-of-columbia/` | District of Columbia High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/district-of-columbia/private-charter/` | District of Columbia Private/Charter Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/district-of-columbia/stars/` | District of Columbia Stars Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/district-of-columbia/stripes/` | District of Columbia Stripes Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/florida/` | Florida High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/florida/class-1a/` | Florida Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/class-2a/` | Florida Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/class-3a/` | Florida Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/class-4a/` | Florida Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/class-5a/` | Florida Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/class-6a/` | Florida Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/independent-no-league/` | Florida Independent (No League) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/independent-pool-a/` | Florida Independent Pool A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/independent-pool-b/` | Florida Independent Pool B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/ssaa-11-man/` | Florida SSAA 11-Man Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/florida/ssaa-atlantic/` | Florida SSAA Atlantic Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/` | Georgia High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/georgia/class-2a/` | Georgia Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/class-3a/` | Georgia Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/class-4a/` | Georgia Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/class-5a/` | Georgia Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/class-6a/` | Georgia Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/class-7a/` | Georgia Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/class-a/` | Georgia Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/hawaii/` | Hawaii High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/hawaii/division-i/` | Hawaii Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/hawaii/division-ii/` | Hawaii Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/hawaii/open-division/` | Hawaii Open Division Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/idaho/` | Idaho High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/idaho/class-3a/` | Idaho Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/idaho/class-4a/` | Idaho Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/idaho/class-5a/` | Idaho Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/idaho/class-6a/` | Idaho Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/` | Illinois High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/illinois/class-1a/` | Illinois Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-2a/` | Illinois Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-3a/` | Illinois Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-4a/` | Illinois Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-5a/` | Illinois Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-6a/` | Illinois Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-7a/` | Illinois Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/illinois/class-8a/` | Illinois Class 8A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/indiana/` | Indiana High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/indiana/class-1a/` | Indiana Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/indiana/class-2a/` | Indiana Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/indiana/class-3a/` | Indiana Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/indiana/class-4a/` | Indiana Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/indiana/class-5a/` | Indiana Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/indiana/class-6a/` | Indiana Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/iowa/` | Iowa High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/iowa/class-1a/` | Iowa Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/iowa/class-2a/` | Iowa Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/iowa/class-3a/` | Iowa Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/iowa/class-4a/` | Iowa Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/iowa/class-5a/` | Iowa Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/iowa/class-a/` | Iowa Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kansas/` | Kansas High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/kansas/class-1a/` | Kansas Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kansas/class-2a/` | Kansas Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kansas/class-3a/` | Kansas Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kansas/class-4a/` | Kansas Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kansas/class-5a/` | Kansas Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kansas/class-6a/` | Kansas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kentucky/` | Kentucky High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/kentucky/class-1a/` | Kentucky Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kentucky/class-2a/` | Kentucky Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kentucky/class-3a/` | Kentucky Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kentucky/class-4a/` | Kentucky Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kentucky/class-5a/` | Kentucky Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/kentucky/class-6a/` | Kentucky Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/louisiana/` | Louisiana High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/louisiana/class-1a/` | Louisiana Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/louisiana/class-2a/` | Louisiana Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/louisiana/class-3a/` | Louisiana Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/louisiana/class-4a/` | Louisiana Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/louisiana/class-5a/` | Louisiana Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maine/` | Maine High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/maine/class-a/` | Maine Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maine/class-b/` | Maine Class B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maine/class-c/` | Maine Class C Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maine/class-d/` | Maine Class D Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/` | Maryland High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/maryland/class-1a/` | Maryland Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/class-2a-1a/` | Maryland Class 2A/1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/class-2a/` | Maryland Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/class-3a/` | Maryland Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/class-4a-3a/` | Maryland Class 4A/3A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/class-4a/` | Maryland Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/miaa-a/` | Maryland MIAA A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/maryland/miaa-b/` | Maryland MIAA B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/` | Massachusetts High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/massachusetts/division-1/` | Massachusetts Division 1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-2/` | Massachusetts Division 2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-3/` | Massachusetts Division 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-4/` | Massachusetts Division 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-5/` | Massachusetts Division 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-6/` | Massachusetts Division 6 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-7/` | Massachusetts Division 7 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/massachusetts/division-8/` | Massachusetts Division 8 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/` | Michigan High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/michigan/division-1/` | Michigan Division 1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-2/` | Michigan Division 2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-3/` | Michigan Division 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-4/` | Michigan Division 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-5/` | Michigan Division 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-6/` | Michigan Division 6 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-7/` | Michigan Division 7 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/michigan/division-8/` | Michigan Division 8 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/minnesota/` | Minnesota High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/minnesota/class-1a/` | Minnesota Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/minnesota/class-2a/` | Minnesota Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/minnesota/class-3a/` | Minnesota Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/minnesota/class-4a/` | Minnesota Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/minnesota/class-5a/` | Minnesota Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/minnesota/class-6a/` | Minnesota Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/` | Mississippi High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/mississippi/class-1a/` | Mississippi Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/class-2a/` | Mississippi Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/class-3a/` | Mississippi Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/class-4a/` | Mississippi Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/class-5a/` | Mississippi Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/class-6a/` | Mississippi Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/mississippi/class-7a/` | Mississippi Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/missouri/` | Missouri High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/missouri/class-1/` | Missouri Class 1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/missouri/class-2/` | Missouri Class 2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/missouri/class-3/` | Missouri Class 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/missouri/class-4/` | Missouri Class 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/missouri/class-5/` | Missouri Class 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/missouri/class-6/` | Missouri Class 6 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/montana/` | Montana High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/montana/class-a/` | Montana Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/montana/class-aa/` | Montana Class AA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/montana/class-b/` | Montana Class B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nebraska/` | Nebraska High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/nebraska/class-a/` | Nebraska Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nebraska/class-b/` | Nebraska Class B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nebraska/class-c-1/` | Nebraska Class C-1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nebraska/class-c-2/` | Nebraska Class C-2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nevada/` | Nevada High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/nevada/class-2a/` | Nevada Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nevada/class-3a/` | Nevada Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nevada/class-4a/` | Nevada Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nevada/class-5a/` | Nevada Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/nevada/independent/` | Nevada Independent Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-hampshire/` | New Hampshire High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/new-hampshire/division-i/` | New Hampshire Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-hampshire/division-ii/` | New Hampshire Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-hampshire/division-iii/` | New Hampshire Division III Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-hampshire/division-iv/` | New Hampshire Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/` | New Jersey High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/new-jersey/group-1/` | New Jersey Group 1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/group-2/` | New Jersey Group 2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/group-3/` | New Jersey Group 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/group-4/` | New Jersey Group 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/group-5/` | New Jersey Group 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/non-public-b/` | New Jersey Non-Public B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-mexico/` | New Mexico High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/new-mexico/class-2a/` | New Mexico Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-mexico/class-3a/` | New Mexico Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-mexico/class-4a/` | New Mexico Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-mexico/class-5a/` | New Mexico Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-mexico/class-6a/` | New Mexico Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/` | New York High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/new-york/class-1a/` | New York Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-2a/` | New York Class 2A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-3a/` | New York Class 3A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-4a/` | New York Class 4A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-a/` | New York Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-aa-i/` | New York Class AA-I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-aa/` | New York Class AA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-aaa/` | New York Class AAA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-b/` | New York Class B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-c/` | New York Class C Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-d/` | New York Class D Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-i/` | New York Class I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-ii/` | New York Class II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-iii/` | New York Class III Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-iv/` | New York Class IV Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/class-mmaa/` | New York Class MMAA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-york/prep/` | New York Prep Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/` | North Carolina High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/north-carolina/class-1a/` | North Carolina Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-2a/` | North Carolina Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-3a/` | North Carolina Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-4a/` | North Carolina Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-5a/` | North Carolina Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-6a/` | North Carolina Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-7a/` | North Carolina Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-carolina/class-8a/` | North Carolina Class 8A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-dakota/` | North Dakota High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/north-dakota/class-a/` | North Dakota Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-dakota/class-aa/` | North Dakota Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/north-dakota/class-aaa/` | North Dakota Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/` | Ohio High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/ohio/division-i/` | Ohio Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/division-ii/` | Ohio Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/division-iii/` | Ohio Division III Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/division-iv/` | Ohio Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/division-v/` | Ohio Division V Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/division-vi/` | Ohio Division VI Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/division-vii/` | Ohio Division VII Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/` | Oklahoma High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/oklahoma/class-2a-division-i/` | Oklahoma Class 2A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-2a-division-ii/` | Oklahoma Class 2A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-3a/` | Oklahoma Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-4a/` | Oklahoma Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-5a/` | Oklahoma Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-6a-division-i/` | Oklahoma Class 6A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-6a-division-ii/` | Oklahoma Class 6A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-a-division-i/` | Oklahoma Class A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oklahoma/class-a-division-ii/` | Oklahoma Class A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oregon/` | Oregon High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/oregon/class-3a/` | Oregon Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oregon/class-4a/` | Oregon Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oregon/class-5a/` | Oregon Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/oregon/class-6a/` | Oregon Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/` | Pennsylvania High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/pennsylvania/class-1a/` | Pennsylvania Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/class-2a/` | Pennsylvania Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/class-3a/` | Pennsylvania Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/class-4a/` | Pennsylvania Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/class-5a/` | Pennsylvania Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/class-6a/` | Pennsylvania Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/rhode-island/` | Rhode Island High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/rhode-island/division-i/` | Rhode Island Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/rhode-island/division-ii/` | Rhode Island Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/rhode-island/division-iii/` | Rhode Island Division III Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/rhode-island/division-iv/` | Rhode Island Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-carolina/` | South Carolina High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/south-carolina/class-a/` | South Carolina Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-carolina/class-aa/` | South Carolina Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-carolina/class-aaa/` | South Carolina Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-carolina/class-aaaa/` | South Carolina Class AAAA (4A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-carolina/class-aaaaa/` | South Carolina Class AAAAA (5A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-dakota/` | South Dakota High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/south-dakota/class-11a/` | South Dakota Class 11A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-dakota/class-11aa/` | South Dakota Class 11AA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-dakota/class-11aaa/` | South Dakota Class 11AAA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/south-dakota/class-11b/` | South Dakota Class 11B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/` | Tennessee High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/tennessee/class-1a/` | Tennessee Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/class-2a/` | Tennessee Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/class-3a/` | Tennessee Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/class-4a/` | Tennessee Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/class-5a/` | Tennessee Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/class-6a/` | Tennessee Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/division-ii-a/` | Tennessee Division II-A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/division-ii-aa/` | Tennessee Division II-AA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/tennessee/division-ii-aaa/` | Tennessee Division II-AAA Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/texas/` | Texas High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/texas/class-2a-division-i/` | Texas Class 2A Division I (AA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-2a-division-ii/` | Texas Class 2A Division II (AA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-3a-division-i/` | Texas Class 3A Division I (AAA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-3a-division-ii/` | Texas Class 3A Division II (AAA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-4a-division-i/` | Texas Class 4A Division I (AAAA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-4a-division-ii/` | Texas Class 4A Division II (AAAA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-5a-division-i/` | Texas Class 5A Division I (AAAAA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-5a-division-ii/` | Texas Class 5A Division II (AAAAA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/class-6a/` | Texas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/spc-3a/` | Texas SPC 3A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/spc-4a/` | Texas SPC 4A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/tapps-division-i/` | Texas TAPPS Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/tapps-division-ii/` | Texas TAPPS Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/tapps-division-iii/` | Texas TAPPS Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/texas/tapps-division-iv/` | Texas TAPPS Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/utah/` | Utah High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/utah/class-1a/` | Utah Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/utah/class-2a/` | Utah Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/utah/class-3a/` | Utah Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/utah/class-4a/` | Utah Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/utah/class-5a/` | Utah Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/utah/class-6a/` | Utah Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/vermont/` | Vermont High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/vermont/division-i/` | Vermont Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/vermont/division-ii/` | Vermont Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/vermont/division-iii/` | Vermont Division III Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/` | Virginia High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/virginia/class-1/` | Virginia Class 1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/class-2/` | Virginia Class 2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/class-3/` | Virginia Class 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/class-4/` | Virginia Class 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/class-5/` | Virginia Class 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/class-6/` | Virginia Class 6 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/visaa-division-i/` | Virginia VISAA Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/virginia/visaa-division-ii-a/` | Virginia VISAA Division II-A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/washington/` | Washington High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/washington/class-1a/` | Washington Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/washington/class-2a/` | Washington Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/washington/class-2b/` | Washington Class 2B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/washington/class-3a/` | Washington Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/washington/class-4a/` | Washington Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/west-virginia/` | West Virginia High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/west-virginia/class-a/` | West Virginia Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/west-virginia/class-aa/` | West Virginia Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/west-virginia/class-aaa/` | West Virginia Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/west-virginia/class-aaaa/` | West Virginia Class AAAA (4A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/` | Wisconsin High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/wisconsin/division-1/` | Wisconsin Division 1 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/division-2/` | Wisconsin Division 2 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/division-3/` | Wisconsin Division 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/division-4/` | Wisconsin Division 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/division-5/` | Wisconsin Division 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/division-6/` | Wisconsin Division 6 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wisconsin/division-7/` | Wisconsin Division 7 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wyoming/` | Wyoming High School Football 2027 Predictions \| Football Coach | state | no | no |
+| `/wyoming/class-2a/` | Wyoming Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wyoming/class-3a/` | Wyoming Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/wyoming/class-4a/` | Wyoming Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 
 ## School pages by state (5 of 1237 built)
 
@@ -69,3 +434,42 @@ Every school in the game already has its address: `/<state>/<school>/`, in lower
 | Pennsylvania | 0 | 97 | none yet |
 | Tennessee | 0 | 51 | none yet |
 | Texas | 1 | 249 | `/sitemaps/texas.xml` |
+| Alaska | 0 | 0 | none yet |
+| Arizona | 0 | 0 | none yet |
+| Arkansas | 0 | 0 | none yet |
+| Colorado | 0 | 0 | none yet |
+| Connecticut | 0 | 0 | none yet |
+| Delaware | 0 | 0 | none yet |
+| District of Columbia | 0 | 0 | none yet |
+| Hawaii | 0 | 0 | none yet |
+| Idaho | 0 | 0 | none yet |
+| Illinois | 0 | 0 | none yet |
+| Indiana | 0 | 0 | none yet |
+| Iowa | 0 | 0 | none yet |
+| Kansas | 0 | 0 | none yet |
+| Kentucky | 0 | 0 | none yet |
+| Maine | 0 | 0 | none yet |
+| Massachusetts | 0 | 0 | none yet |
+| Michigan | 0 | 0 | none yet |
+| Minnesota | 0 | 0 | none yet |
+| Mississippi | 0 | 0 | none yet |
+| Missouri | 0 | 0 | none yet |
+| Montana | 0 | 0 | none yet |
+| Nebraska | 0 | 0 | none yet |
+| Nevada | 0 | 0 | none yet |
+| New Hampshire | 0 | 0 | none yet |
+| New Mexico | 0 | 0 | none yet |
+| New York | 0 | 0 | none yet |
+| North Dakota | 0 | 0 | none yet |
+| Oklahoma | 0 | 0 | none yet |
+| Oregon | 0 | 0 | none yet |
+| Rhode Island | 0 | 0 | none yet |
+| South Carolina | 0 | 0 | none yet |
+| South Dakota | 0 | 0 | none yet |
+| Utah | 0 | 0 | none yet |
+| Vermont | 0 | 0 | none yet |
+| Virginia | 0 | 0 | none yet |
+| Washington | 0 | 0 | none yet |
+| West Virginia | 0 | 0 | none yet |
+| Wisconsin | 0 | 0 | none yet |
+| Wyoming | 0 | 0 | none yet |
