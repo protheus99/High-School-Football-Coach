@@ -112,7 +112,8 @@ describe('Per-class rules data', () => {
     expect(classRulesFor('Texas', '6A')!.playoffs.split).toBe('ENROLLMENT');
     expect(classRulesFor('Louisiana', '5A')!.playoffs.split).toBe('SELECT');
     expect(classRulesFor('Maryland', '1A')!.defaults).toContain('season.games: 10');
-    expect(classRulesFor('Alabama', 'A')!.playoffs.format).toBe('FALLBACK');
+    expect(classRulesFor('Alabama', 'A')!.playoffs.format).toBe('DISTRICT_FINISH');
+    expect(classRulesFor('Alabama', 'AA')!.playoffs.regionalRounds).toBe(3);
     expect(classRulesFor('Illinois', '1A')!.playoffs.selection).toBe('WIN_THRESHOLD');
     expect(classRulesFor('Michigan', 'D1')!.playoffs.selection).toBe('POINTS');
     allClasses.forEach(({ rules }) => {
@@ -198,6 +199,35 @@ describe('Every class plays a full season and playoffs', () => {
     }
     expect(totalGames / totalSlots).toBeGreaterThan(0.93);
   }, 30_000);
+
+  it('Alabama private classes: Single A crosses regions from round one, Double A plays inside each region until the final', () => {
+    const random = mulberry32(2026);
+    const sims = seededGames(random);
+    const regionsMet = (state: PlayoffBracketState, round: number) =>
+      state.divisions[0].rounds[round].filter((n) => !n.isBye).map((n) => n.team1.districtId === n.team2.districtId);
+    for (const className of ['A', 'AA']) {
+      const rules = classRulesFor('Alabama', className)!;
+      const districts = buildLeague('Alabama', rules, random);
+      const teams = districts.flatMap((d) => d.teams);
+      const schedule = generateClassSchedule(districts, rules, 2026, { random });
+      playClassSchedule(teams, schedule, sims.regular);
+      const { bracket, fieldSizes } = buildClassPlayoffs(districts, rules, schedule);
+      expect(fieldSizes, className).toEqual([16]);
+      expect(bracket.roundNames.length, className).toBe(4);
+      let b = bracket;
+      const sameRegion: boolean[][] = [];
+      for (let r = 0; r < 4; r++) {
+        sameRegion.push(regionsMet(b, r));
+        b = advancePlayoffRound(b, sims.playoff);
+      }
+      expect(b.isPlayoffsActive).toBe(false);
+      if (className === 'A') expect(sameRegion[0].every((x) => !x)).toBe(true); // the top four of a region meet another region
+      else {
+        expect(sameRegion.slice(0, 3).flat().every((x) => x)).toBe(true); // all eight of a region play down to its champion
+        expect(sameRegion[3]).toEqual([false]);
+      }
+    }
+  });
 
   it("plays the national states' top classes in the rounds their hand-written formats had", () => {
     const random = mulberry32(7);
