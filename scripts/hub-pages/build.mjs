@@ -214,6 +214,15 @@ function playoffLine(c, w) {
     const q = p.qualifiersPerDistrict;
     return `The top ${NUM[q] ?? q} in every ${unit} make${q === 1 ? 's' : ''} the playoffs${split}.`;
   }
+  const nb = p.bracketNames?.length ?? 1;
+  if (nb > 1) {
+    // Each bracket fills its own field (as the forecast plays it)
+    const pool = Math.ceil(c.n / nb);
+    let f = p.fieldSize ? Math.min(p.fieldSize, Math.max(2, Math.ceil(pool * 0.75))) : 2;
+    if (!p.fieldSize) while (f * 2 <= Math.max(2, Math.floor(pool / 2))) f *= 2;
+    const by = p.split === 'SELECT' ? 'Select and Non-Select schools play for separate titles' : `schools play in ${listWords(p.bracketNames)} by size`;
+    return `The ${c.n} schools are split in two for the playoffs: ${by}. The best ${f} in each make it${p.championsSeededFirst ? `, with ${unit} champions seeded first` : ''}.`;
+  }
   if (p.fieldSize) {
     const f = Math.min(p.fieldSize, Math.max(2, Math.ceil(c.n * 0.75)));
     if (p.winThreshold) return `Teams with ${p.winThreshold} or more wins qualify, up to ${f} of the ${c.n} schools${split}.`;

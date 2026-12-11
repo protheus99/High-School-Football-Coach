@@ -113,6 +113,11 @@ export function forecastClass(key, teams, districts, rules) {
   const shape = playoffShape(rules, n, districts);
   const brackets = Math.max(1, rules?.playoffs?.bracketNames?.length ?? 1);
   const enroll = teams.map(() => r.next()); // a fixed stand-in for enrollment where a class splits its playoffs
+  // A split class: each bracket (by size, or Select/Non-Select) fills its own field (fieldSize is per bracket, as in the engine)
+  const byEnroll = teams.map((_, i) => i).sort((a, b) => enroll[b] - enroll[a]);
+  const per = Math.ceil(n / brackets);
+  const groups = brackets > 1 ? Array.from({ length: brackets }, (_, b) => byEnroll.slice(b * per, (b + 1) * per)) : [byEnroll];
+  const groupShapes = groups.map((g) => (brackets > 1 ? playoffShape(rules, g.length, districts) : shape));
   const ps = teams.map((t) => t.prestige).sort((x, y) => x - y);
   const mid = ps[Math.floor(ps.length / 2)];
   const acc = teams.map(() => ({ title: 0, po: 0, dt: 0, hist: new Array(16).fill(0) }));
@@ -137,25 +142,28 @@ export function forecastClass(key, teams, districts, rules) {
     const byFinish = byD.map((ids) => ids.slice().sort((a, b) => dw[b] - dw[a] || s[b] - s[a]));
     const champs = byFinish.map((ids) => ids[0]).filter((i) => i !== undefined);
     champs.forEach((i) => acc[i].dt++);
-    let field;
-    if (shape.perDistrict) {
-      field = byFinish.flatMap((ids) => ids.slice(0, shape.perDistrict));
-    } else {
-      let pool = teams.map((_, i) => i);
-      if (shape.winThreshold) {
-        const over = pool.filter((i) => wins[i] >= shape.winThreshold);
-        if (over.length >= 2) pool = over;
-      }
-      const first = shape.champsFirst ? champs.slice() : [];
-      const rest = pool.filter((i) => !first.includes(i)).sort((a, b) => power(b) - power(a));
-      field = first.concat(rest).slice(0, Math.max(shape.field, Math.min(first.length, shape.field)));
-    }
     const fields = [];
-    if (brackets > 1) {
-      const byEnroll = field.slice().sort((a, b) => enroll[b] - enroll[a]);
-      const per = Math.ceil(byEnroll.length / brackets);
-      for (let b = 0; b < brackets; b++) fields.push(byEnroll.slice(b * per, (b + 1) * per));
-    } else fields.push(field);
+    if (shape.perDistrict) {
+      // District qualifiers first, then (Texas 6A) split by size into its brackets
+      const field = byFinish.flatMap((ids) => ids.slice(0, shape.perDistrict));
+      if (brackets > 1) {
+        const sorted = field.slice().sort((a, b) => enroll[b] - enroll[a]);
+        const half = Math.ceil(sorted.length / brackets);
+        for (let b = 0; b < brackets; b++) fields.push(sorted.slice(b * half, (b + 1) * half));
+      } else fields.push(field);
+    } else {
+      groups.forEach((g, gi) => {
+        const gs = groupShapes[gi];
+        let pool = g;
+        if (gs.winThreshold) {
+          const over = pool.filter((i) => wins[i] >= gs.winThreshold);
+          if (over.length >= 2) pool = over;
+        }
+        const first = gs.champsFirst ? champs.filter((i) => g.includes(i)) : [];
+        const rest = pool.filter((i) => !first.includes(i)).sort((a, b) => power(b) - power(a));
+        fields.push(first.concat(rest).slice(0, Math.max(gs.field, Math.min(first.length, gs.field))));
+      });
+    }
     for (const f of fields) {
       if (!f.length) continue;
       const seeded = shape.champsFirst
