@@ -742,12 +742,12 @@ for (const w of WORLD) {
 }
 
 // The title screen's line (src/components/SplashScreen.tsx) and the same words in index.html for crawlers that don't
-// run the game. The wording and the extra states change with each build, as the pages' footers do.
+// run the game. The wording and the extra states change with each build, as the pages' footers do. Crawl order:
+// homepage -> state pages -> class pages -> school pages.
 {
   const r = rng(`home-words|${BUILD_DAY}`);
   const pick = (list) => list[Math.floor(r.next() * list.length)];
-  const teamPages = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'teamPages.json'), 'utf8'));
-  const teams = FEATURED.flatMap((st) => teamPages.filter((t) => t.state === st));
+  // No school links here: the homepage leads to state pages, they lead to class pages, and those to school pages
   const T = (t) => ({ t: t });
   const S = (state) => ({ t: state, href: `/${slugify(state)}/`, state });
   const list = (items, last = ' or ') => items.flatMap((x, i) => [...(i === 0 ? [] : [T(i === items.length - 1 ? last : ', ')]), x]);
@@ -766,23 +766,25 @@ for (const w of WORLD) {
       () => [T('There’s more: '), ...list(extra, ' and '), T(' are waiting too. ')],
       () => [T('Then try '), ...list(extra), T('. ')]
     ])(),
-    T(pick(['Can you win state with ', 'Could you win state with '])),
-    ...list(teams.map((t) => ({ t: t.short, href: t.path, state: t.state, school: t.school, label: `${t.full}, ${t.state}` }))),
-    T('? Or take your own school there.')
+    T(pick(['Then pick a school and go win state.', 'Then take a school there yourself.', 'Then pick a school and chase that title yourself.']))
   ];
-  fs.writeFileSync(path.join(root, 'src', 'data', 'statePages.json'), JSON.stringify({ built: BUILD_DAY, home }, null, 2) + '\n');
+  // The title screen's pitch quotes the school count, rounded down to the hundred ("over 13,400 schools")
+  const schoolCount = WORLD.reduce((n, w) => n + w.classes.reduce((m, c) => m + c.districts.reduce((k, d) => k + d.schools.length, 0), 0), 0);
+  const schoolsOver = (Math.floor(schoolCount / 100) * 100).toLocaleString('en-US');
+  fs.writeFileSync(path.join(root, 'src', 'data', 'statePages.json'), JSON.stringify({ built: BUILD_DAY, schoolsOver, home }, null, 2) + '\n');
   const block = `<!-- state links: written by scripts/hub-pages/build.mjs (the title screen's line, src/components/SplashScreen.tsx) -->
         <p style="margin: 22px auto 0; max-width: 330px; font-size: 12px; line-height: 1.6; color: #64748b">${home
           .map((x) => (x.href ? `<a href="${x.href}" style="color: #94a3b8">${esc(x.t)}</a>` : esc(x.t)))
           .join('')}</p>
         <!-- /state links -->`;
   const indexFile = path.join(root, 'index.html');
-  const html = fs.readFileSync(indexFile, 'utf8');
+  const html = fs.readFileSync(indexFile, 'utf8').replace(/over [\d,]+ schools in 50 states/, `over ${schoolsOver} schools in 50 states`);
   const re = /<!-- state links:[\s\S]*?<!-- \/state links -->/;
   const anchor = '<p style="margin-top: 24px; color: #94a3b8">Loading the game';
   if (re.test(html)) fs.writeFileSync(indexFile, html.replace(re, block));
   else if (html.includes(anchor)) fs.writeFileSync(indexFile, html.replace(anchor, `${block}\n        ${anchor}`));
   else throw new Error('index.html: no place for the state links (the "Loading the game" line is gone)');
+  if (!fs.readFileSync(indexFile, 'utf8').includes(`over ${schoolsOver} schools`)) throw new Error('index.html: the pitch no longer quotes the school count');
 }
 
 const indexed = pages.filter((p) => p.index);

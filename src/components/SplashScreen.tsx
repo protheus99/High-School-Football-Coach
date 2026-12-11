@@ -163,7 +163,7 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
           {view === 'MENU' && (
             <>
               {/* What the game is, for anyone arriving from a link (the same words are in index.html for search engines) */}
-              <p className="title-pitch">The high school football coaching sim. Take over a program and build it into a dynasty. Can you win a national title?</p>
+              <p className="title-pitch">The high school football coaching sim. Select from over {STATE_PAGES.schoolsOver} schools in 50 states and build one into a dynasty. Can you win a national title?</p>
               {/* A feature strip, not buttons: no box or shadow, so only the menu below looks tappable */}
               <ul className="title-features" aria-label="What you do">
                 {[
@@ -273,7 +273,7 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
           </div>
         )}
         {/* The state and team pages: a quiet line for fans and search engines. scripts/hub-pages/build.mjs writes it
-            (src/data/statePages.json), with the open states, a few more that change daily, and the team pages */}
+            (src/data/statePages.json): the open states and a few more that change daily. No school links: home -> states -> classes -> schools */}
         {view === 'MENU' && STATE_PAGES.home.length > 0 && (
           <p className="title-teams">
             {STATE_PAGES.home.map((x, i) =>
@@ -314,7 +314,7 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
 };
 
 /** The title screen's line: text and links, in order (scripts/hub-pages/build.mjs). */
-const STATE_PAGES = STATE_PAGE_DATA as { built: string; home: { t: string; href?: string; state?: string; school?: string; label?: string }[] };
+const STATE_PAGES = STATE_PAGE_DATA as { built: string; schoolsOver: string; home: { t: string; href?: string; state?: string; school?: string; label?: string }[] };
 
 const BackButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <div style={{ textAlign: 'center', marginTop: '20px' }}>
