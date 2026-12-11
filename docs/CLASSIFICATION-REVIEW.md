@@ -18,8 +18,16 @@ Where the data lives: the game files are generated from the research folder `exp
    (4A) in Pennsylvania 6A, DeMatha (WCAC) in Maryland 4A, Alcoa (4A) and Brentwood Academy (DII-AAA) in Tennessee 6A,
    IMG Academy, American Heritage, Chaminade-Madonna and others in Florida 6A, Archbishop Hoban (D2) in Ohio D1,
    Reidsville, Shelby, Pisgah in North Carolina 8A, Clarke Central in Georgia 7A. That's fine for the game but wrong on
-   a public class page: a fan of Southern Columbia will know it plays 2A. **Decision:** should the state and class
-   pages list these schools under their real class (the "was ..." in `class-moves.csv`), or keep the game's class?
+   a public class page: a fan of Southern Columbia will know it plays 2A. **Decided (2026-12-11):** public pages show
+   each school's real association class; the game keeps playing them where it does. **Done:**
+   `src/data/associationClasses.json` (school id → state, name, game class, real class) carries the "(was ...)" class
+   of every row whose school plays elsewhere in the game (34 today, Alabama's Saraland and Vigor included; the team
+   files are untouched). `scripts/build-all-teams.mjs` writes it, or `node scripts/build-association-classes.mjs` on
+   its own (`--check` to verify). Page builders get a school's class from `pageClass()` in `scripts/lib/associationClasses.mjs`. No live
+   page names a class yet (the five team pages, the sitemap and `docs/site-pages.csv` don't), so nothing a visitor sees
+   changed; the 2027 state and class pages must use `pageClass()`. Only the class is known, not the real district or
+   region. Once New Jersey's Non-Public A becomes its own class in the game, its eight rows need no entry and the
+   rebuild drops them. `src/utils/associationClasses.test.ts` checks every row against the team data.
 2. **New Jersey: Non-Public A plays inside Group 5.** Eight Non-Public A schools (Bergen Catholic, Don Bosco, St. Joseph
    Regional, St. Peter's Prep, Delbarton, Seton Hall Prep, St. Augustine, St. Joseph Metuchen) form a "Non-Public A"
    district inside the game's Group 5, and its champion is crowned as the Group 5 champion. The NJSIAA crowns Non-Public
