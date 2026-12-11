@@ -197,10 +197,10 @@ export const PENNSYLVANIA_RULES: StateRules = {
 };
 
 /**
- * New Jersey NJSIAA (2026-27): 70 programs in Non-Public A and Public Group 5 (North and South). Modeled on the Maryland
+ * New Jersey NJSIAA (2026-27): Public Group 5 (North and South; Non-Public A is its own class). Modeled on the Maryland
  * format, the closest fit to NJSIAA's power-point sectional seeding: the top eight in each of four playoff
  * regions by ranking, two sectional rounds, then the two survivors from each region meet other regions in
- * the state quarterfinals. (In reality Non-Public A and Group 5 crown separate champions.)
+ * the state quarterfinals.
  */
 export const NEW_JERSEY_RULES: StateRules = {
   state: 'New Jersey',

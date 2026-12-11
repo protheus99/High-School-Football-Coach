@@ -38,7 +38,10 @@ const SEASON_OVERRIDES = {
 const PLAYOFF_OVERRIDES = {
   Florida: (cls) =>
     /^\dA$/.test(cls) ? { championsSeededFirst: true, note: 'district champions take seeds 1-4 in their region (FHSAA, as the playable 6A)' } : {},
-  Georgia: () => ({ championsSeededFirst: true, note: 'region champions are guaranteed a top-half seed (GHSA PSR bracket)' }),
+  Georgia: (cls) =>
+    cls === 'Private'
+      ? { note: 'the 4A-2A private schools keep their enrollment regions as districts; the bracket is seeded by PSR alone (modeled by rating), with no region-champion seeds' }
+      : { championsSeededFirst: true, note: 'region champions are guaranteed a top-half seed (GHSA PSR bracket)' },
   Ohio: () => ({ selection: 'POINTS', note: 'Harbin computer points modeled by the generic points formula (wins plus opponents\' wins)' }),
   Virginia: (cls) => (/^Class/.test(cls) ? { selection: 'POINTS', note: 'VHSL power points modeled by the generic points formula' } : {}),
   Illinois: () => ({

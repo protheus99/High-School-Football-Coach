@@ -114,6 +114,9 @@ describe('Per-class rules data', () => {
     // SCHSL 2026-28: Class A keeps its name but crowns Division I and Division II champions
     expect(classRulesFor('South Carolina', 'A')!.playoffs.split).toBe('ENROLLMENT');
     expect(classRulesFor('South Carolina', 'A')!.playoffs.bracketNames).toEqual(['Division I', 'Division II']);
+    // GHSA: region champions are seeded first in the enrollment classes, the Private bracket is seeded by PSR alone
+    expect(classRulesFor('Georgia', '2A')!.playoffs.championsSeededFirst).toBe(true);
+    expect(classRulesFor('Georgia', 'Private')!.playoffs.championsSeededFirst).toBe(false);
     expect(classRulesFor('Maryland', '1A')!.defaults).toContain('season.games: 10');
     expect(classRulesFor('Alabama', 'A')!.playoffs.format).toBe('DISTRICT_FINISH');
     expect(classRulesFor('Alabama', 'AA')!.playoffs.regionalRounds).toBe(3);
