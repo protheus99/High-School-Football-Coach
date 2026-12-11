@@ -38,7 +38,10 @@ const SEASON_OVERRIDES = {
 const PLAYOFF_OVERRIDES = {
   Florida: (cls) =>
     /^\dA$/.test(cls) ? { championsSeededFirst: true, note: 'district champions take seeds 1-4 in their region (FHSAA, as the playable 6A)' } : {},
-  Georgia: () => ({ championsSeededFirst: true, note: 'region champions are guaranteed a top-half seed (GHSA PSR bracket)' }),
+  Georgia: (cls) =>
+    cls === 'Private'
+      ? { note: 'the 4A-2A private schools keep their enrollment regions as districts; the bracket is seeded by PSR alone (modeled by rating), with no region-champion seeds' }
+      : { championsSeededFirst: true, note: 'region champions are guaranteed a top-half seed (GHSA PSR bracket)' },
   Ohio: () => ({ selection: 'POINTS', note: 'Harbin computer points modeled by the generic points formula (wins plus opponents\' wins)' }),
   Virginia: (cls) => (/^Class/.test(cls) ? { selection: 'POINTS', note: 'VHSL power points modeled by the generic points formula' } : {}),
   Illinois: () => ({
@@ -56,7 +59,11 @@ const PLAYOFF_OVERRIDES = {
   Louisiana: () => ({ note: 'select / non-select membership has no data: private-sounding names (Catholic, Academy, St., ...) are select, topped up to a quarter of the class; 1A and 2A crown separate Division IV champions' }),
   Texas: (cls) => (cls === '6A' ? { note: 'each district\'s top four split into Division I (two largest enrollments) and Division II' } : {}),
   California: () => ({ note: 'each CIF section is one class here: a single section bracket by ranking (real sections run many divisions, then NorCal/SoCal regionals and state bowls)' }),
-  'New Jersey': (cls) => (/^Group/.test(cls) ? { note: 'four sections of eight by power points; the North and South super sections meet in the state final' } : {})
+  'New Jersey': (cls) => (/^Group/.test(cls) ? { note: 'four sections of eight by power points; the North and South super sections meet in the state final' } : {}),
+  'South Carolina': (cls) =>
+    cls === 'A'
+      ? { note: 'Class A plays Division I (the larger schools) and Division II: the class is split at the median of the game\'s enrollment figures, 20 seeded per division (2026: 18 and 22)' }
+      : {}
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -288,18 +295,20 @@ function buildState(file) {
     if (seasonOverride.note) approximations.push(seasonOverride.note);
     if (scheduling === 'SELF_SCHEDULED' || scheduling === 'LEAGUE_ASSIGNED' || scheduling === 'MIXED')
       approximations.push(`${scheduling.toLowerCase().replace('_', '-')} schedule approximated by district games plus nearby opponents`);
+    // The class's school count is the team data's (final/<state>.csv), so it always matches the schools the game plays;
+    // the research file's own count (often the association's whole membership) is the fallback for a class with no teams
+    const sizes = csv.get(cls.class);
     classes.push({
       state: json.state,
       governingBody: json.governingBody ?? '',
       className: cls.class,
-      schools: cls.schools ?? null,
+      schools: sizes ? [...sizes.values()].reduce((a, b) => a + b, 0) : cls.schools ?? null,
       districtLabel: json.districtLabel ?? 'District',
       season: { games, districtGames, scheduling },
       playoffs,
       defaults: [...seasonDefaults, ..._defaults],
       approximations
     });
-    const sizes = csv.get(cls.class);
     districts[cls.class] = sizes ? [...sizes].map(([name, n]) => [name, n]) : [];
   }
   const missing = [...csv.keys()].filter((k) => !byName.has(k));

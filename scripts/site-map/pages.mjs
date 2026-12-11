@@ -39,9 +39,12 @@ const FIXED = [
 /** "St. Peter's Prep" → "st-peter-s-prep" (the same slugs as src/sim/teamLink.ts and the team pages). */
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
+/** Classes beyond the top one whose schools keep an address (New Jersey's Non-Public A left Group 5 on 2026-12-11). */
+const EXTRA_CLASSES = { 'New Jersey': ['Non-Public A'] };
+
 /**
- * The schools with an address, by state: the national states' top classes (src/data/topClasses.json), plus any school in
- * the team data (src/data/teams/) whose page is built.
+ * The schools with an address, by state: the national states' top classes (src/data/topClasses.json) and EXTRA_CLASSES,
+ * plus any school in the team data (src/data/teams/) whose page is built.
  */
 export function schoolsByState() {
   const byState = new Map();
@@ -51,6 +54,7 @@ export function schoolsByState() {
   const teamsDir = join(root, 'src', 'data', 'teams');
   for (const f of readdirSync(teamsDir).filter((x) => x.endsWith('.json'))) {
     const data = JSON.parse(readFileSync(join(teamsDir, f), 'utf8'));
+    for (const c of data.classes) if (EXTRA_CLASSES[data.state]?.includes(c.className)) for (const d of c.districts) for (const s of d.schools) add(data.state, s.name);
     const stateDir = join(root, 'public', slugify(data.state));
     if (!existsSync(stateDir)) continue;
     const built = new Set(readdirSync(stateDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name));
