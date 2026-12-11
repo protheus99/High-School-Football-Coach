@@ -288,18 +288,20 @@ function buildState(file) {
     if (seasonOverride.note) approximations.push(seasonOverride.note);
     if (scheduling === 'SELF_SCHEDULED' || scheduling === 'LEAGUE_ASSIGNED' || scheduling === 'MIXED')
       approximations.push(`${scheduling.toLowerCase().replace('_', '-')} schedule approximated by district games plus nearby opponents`);
+    // The class's school count is the team data's (final/<state>.csv), so it always matches the schools the game plays;
+    // the research file's own count (often the association's whole membership) is the fallback for a class with no teams
+    const sizes = csv.get(cls.class);
     classes.push({
       state: json.state,
       governingBody: json.governingBody ?? '',
       className: cls.class,
-      schools: cls.schools ?? null,
+      schools: sizes ? [...sizes.values()].reduce((a, b) => a + b, 0) : cls.schools ?? null,
       districtLabel: json.districtLabel ?? 'District',
       season: { games, districtGames, scheduling },
       playoffs,
       defaults: [...seasonDefaults, ..._defaults],
       approximations
     });
-    const sizes = csv.get(cls.class);
     districts[cls.class] = sizes ? [...sizes].map(([name, n]) => [name, n]) : [];
   }
   const missing = [...csv.keys()].filter((k) => !byName.has(k));
