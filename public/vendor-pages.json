@@ -35,7 +35,7 @@
       "about": "Test tools and match data: blocked in robots.txt"
     }
   },
-  "count": 63,
+  "count": 64,
   "pages": [
     {
       "url": "https://footballcoachgame.com/",
@@ -320,6 +320,12 @@
       "url": "https://footballcoachgame.com/georgia/class-a/",
       "kind": "class",
       "title": "Georgia Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Georgia"
+    },
+    {
+      "url": "https://footballcoachgame.com/georgia/private-class/",
+      "kind": "class",
+      "title": "Georgia Private Class Football 2027 Predictions & Top 25 | Football Coach",
       "state": "Georgia"
     },
     {

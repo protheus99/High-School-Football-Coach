@@ -29,6 +29,7 @@ export function className(state, key, rules) {
   let m;
   const letters = (n) => (n >= 2 && n <= 7 ? 'A'.repeat(n) : '');
   if (CIF[key]) return { full: CIF[key], alt: '' };
+  if (key === 'Private') return { full: 'Private Class', alt: '' }; // Georgia's GHSA Private championship
   if (state === 'Alabama' && (key === 'A' || key === 'AA') && /private/i.test(rules?.playoffs?.championshipTitle ?? '')) return { full: `Private Class ${key}`, alt: '' };
   if ((m = /^(\d)A$/.exec(key))) return { full: `Class ${key}`, alt: state === 'New York' ? '' : letters(+m[1]) };
   if ((m = /^(\d)A-D(\d)$/.exec(key))) return { full: `Class ${m[1]}A Division ${ROMAN[+m[2]]}`, alt: `${letters(+m[1])} Division ${ROMAN[+m[2]]}` };

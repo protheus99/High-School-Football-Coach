@@ -239,6 +239,7 @@ function aboutClass(w, c, i) {
   const n = list.length;
   let set;
   if (w.state === 'California') set = `${c.full} is one of the CIF’s ${w.classes.length} sections. It groups schools by area and crowns its own champions.`;
+  else if (c.private && w.classes.filter((x) => x.private).length === 1) set = `${c.full} is where ${w.state}’s private schools play for their own state title.`;
   else if (c.private) set = `${c.full} is one of ${w.state}’s private-school leagues, with its own playoffs.`;
   else {
     const k = list.indexOf(c);
@@ -427,7 +428,7 @@ function statePage(w) {
   const description = `Every ${w.body} school is in Football Coach. We played ${YEAR} 10,000 times: the top three in every class, from ${first.full}${alt} to ${last.full}.`;
   let hero;
   if (w.state === 'California') hero = `Every CIF school is in Football Coach, across all ${w.classes.length} sections.`;
-  else hero = pub.length > 1 ? `Every ${w.body} school is in Football Coach, from ${first.full} down to ${last.full}${priv.length ? ', plus the private leagues' : ''}.` : `Every ${w.body} school is in Football Coach.`;
+  else hero = pub.length > 1 ? `Every ${w.body} school is in Football Coach, from ${first.full} down to ${last.full}${priv.length === 1 ? `, plus the ${priv[0].full}` : priv.length ? ', plus the private leagues' : ''}.` : `Every ${w.body} school is in Football Coach.`;
 
   const sizes = w.classes.flatMap((c) => c.districts.map((d) => d.schools.length)).filter((x) => x > 0);
   let divide;

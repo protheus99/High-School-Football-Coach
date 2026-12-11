@@ -26,11 +26,11 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 
 ## What vendors get
 
-- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (63 pages today).
+- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (64 pages today).
 - `https://footballcoachgame.com/sitemap.xml`: what search engines may list, split into one file per state.
 - `docs/site-pages.csv` (not on the site): every page, live or planned, for a spreadsheet.
 
-## Live pages (379)
+## Live pages (381)
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,7 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/georgia/class-6a/` | Georgia Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/georgia/class-7a/` | Georgia Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/georgia/class-a/` | Georgia Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/georgia/private-class/` | Georgia Private Class Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/hawaii/` | Hawaii High School Football 2027 Predictions \| Football Coach | state | no | no |
 | `/hawaii/division-i/` | Hawaii Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/hawaii/division-ii/` | Hawaii Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
@@ -260,6 +261,7 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/new-jersey/group-3/` | New Jersey Group 3 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/new-jersey/group-4/` | New Jersey Group 4 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/new-jersey/group-5/` | New Jersey Group 5 Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/new-jersey/non-public-a/` | New Jersey Non-Public A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/new-jersey/non-public-b/` | New Jersey Non-Public B Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/new-mexico/` | New Mexico High School Football 2027 Predictions \| Football Coach | state | no | no |
 | `/new-mexico/class-2a/` | New Mexico Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
