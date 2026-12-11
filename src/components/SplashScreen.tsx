@@ -13,7 +13,7 @@ import { loadAllPlayedGames } from '../services/playedGames';
 import { gamesSince, PlayedGame } from '../sim/gameLock';
 import { reopenCookieBanner } from '../services/consent';
 import { setEntrySource, track } from '../services/analytics';
-import TEAM_PAGES from '../data/teamPages.json';
+import STATE_PAGE_DATA from '../data/statePages.json';
 import { parseTeamLink } from '../sim/teamLink';
 import { AccountSheet, SignInResult, SignInSheet } from './AccountPanels';
 import { version } from '../../package.json';
@@ -272,20 +272,24 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
             <BackButton onClick={() => setView('MENU')} />
           </div>
         )}
-        {/* The team pages (scripts/team-pages/build.mjs writes the list): a quiet line, for fans and search engines */}
-        {view === 'MENU' && TEAM_PAGES.length > 0 && (
+        {/* The state and team pages: a quiet line for fans and search engines. scripts/hub-pages/build.mjs writes it
+            (src/data/statePages.json), with the open states, a few more that change daily, and the team pages */}
+        {view === 'MENU' && STATE_PAGES.home.length > 0 && (
           <p className="title-teams">
-            Real high school football: Friday nights under the lights, district rivals, the playoffs and one state title on the line. Can you win state
-            with{' '}
-            {TEAM_PAGES.map((t, i) => (
-              <React.Fragment key={t.path}>
-                {i > 0 && (i === TEAM_PAGES.length - 1 ? ' or ' : ', ')}
-                <a href={sitePage(t.path)} aria-label={`${t.full}, ${t.state}`} onClick={() => track('title_team_link', { state: t.state, school: t.school })}>
-                  {t.short}
+            {STATE_PAGES.home.map((x, i) =>
+              x.href ? (
+                <a
+                  key={i}
+                  href={sitePage(x.href)}
+                  aria-label={x.label}
+                  onClick={() => (x.school ? track('title_team_link', { state: x.state, school: x.school }) : track('title_state_link', { state: x.state }))}
+                >
+                  {x.t}
                 </a>
-              </React.Fragment>
-            ))}
-            ? Or take your own school there.
+              ) : (
+                <React.Fragment key={i}>{x.t}</React.Fragment>
+              )
+            )}
           </p>
         )}
         <nav className="title-links" aria-label="Policies">
@@ -308,6 +312,9 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
     </div>
   );
 };
+
+/** The title screen's line: text and links, in order (scripts/hub-pages/build.mjs). */
+const STATE_PAGES = STATE_PAGE_DATA as { built: string; home: { t: string; href?: string; state?: string; school?: string; label?: string }[] };
 
 const BackButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <div style={{ textAlign: 'center', marginTop: '20px' }}>

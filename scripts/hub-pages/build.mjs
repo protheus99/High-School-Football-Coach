@@ -388,8 +388,35 @@ function breadcrumbLd(parts) {
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items })}</script>`;
 }
 
-/** Three to five other states, a different set with each build (no script: the build picks them). */
+// The link cascade, picked again with each build: the homepage links the open states (FEATURED) plus a few more that
+// change daily (HOME_EXTRA); those state pages split every other state between their footers, so each state is at
+// most two clicks from the homepage. Every other page links three to five states at random.
+const FEATURED = ['Texas', 'Georgia', 'Florida', 'California', 'Alabama'].filter((st) => INDEXED.includes(st));
+const HOME_EXTRA = (() => {
+  const r = rng(`home|${BUILD_DAY}`);
+  return WORLD.filter((w) => !FEATURED.includes(w.state))
+    .map((w) => [r.next(), w.state])
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, 3)
+    .map((x) => x[1])
+    .sort((a, b) => a.localeCompare(b));
+})();
+const CASCADE = (() => {
+  const r = rng(`cascade|${BUILD_DAY}`);
+  const top = [...FEATURED, ...HOME_EXTRA];
+  const rest = WORLD.filter((w) => !top.includes(w.state))
+    .map((w) => [r.next(), w])
+    .sort((a, b) => a[0] - b[0])
+    .map((x) => x[1]);
+  const map = new Map(top.map((st) => [st, []]));
+  rest.forEach((w, i) => map.get(top[i % top.length]).push(w));
+  for (const list of map.values()) list.sort((a, b) => a.state.localeCompare(b.state));
+  return map;
+})();
+
+/** The states a page's footer links: a homepage state's share of the cascade, else three to five at random. */
 function otherStates(w, pathName) {
+  if (pathName === `/${w.slug}/` && CASCADE.has(w.state)) return CASCADE.get(w.state);
   const r = rng(`${pathName}|${BUILD_DAY}`);
   const pool = WORLD.filter((x) => x !== w).map((x) => [r.next(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   return pool.slice(0, 3 + Math.floor(r.next() * 3));
@@ -712,6 +739,50 @@ for (const w of WORLD) {
       console.log(`Removed the old page /${slugify(w.state)}/${sub.name}/`);
     }
   }
+}
+
+// The title screen's line (src/components/SplashScreen.tsx) and the same words in index.html for crawlers that don't
+// run the game. The wording and the extra states change with each build, as the pages' footers do.
+{
+  const r = rng(`home-words|${BUILD_DAY}`);
+  const pick = (list) => list[Math.floor(r.next() * list.length)];
+  const teamPages = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'teamPages.json'), 'utf8'));
+  const teams = FEATURED.flatMap((st) => teamPages.filter((t) => t.state === st));
+  const T = (t) => ({ t: t });
+  const S = (state) => ({ t: state, href: `/${slugify(state)}/`, state });
+  const list = (items, last = ' or ') => items.flatMap((x, i) => [...(i === 0 ? [] : [T(i === items.length - 1 ? last : ', ')]), x]);
+  const featured = FEATURED.map(S);
+  const extra = HOME_EXTRA.map(S);
+  const home = [
+    T('Real high school football: Friday nights under the lights, district rivals, the playoffs and one state title on the line. '),
+    ...pick([
+      () => [T('Who wins it in '), ...list(featured), T('? ')],
+      () => [T('Who takes the title in '), ...list(featured), T('? ')],
+      () => [T('See who comes out on top in '), ...list(featured, ' and '), T('. ')]
+    ])(),
+    ...pick([
+      () => [T('Or look further: '), ...list(extra, ' and '), T('. ')],
+      () => [T('Football Coach plays every state, from '), extra[0], T(' and '), extra[1], T(' to '), extra[2], T('. ')],
+      () => [T('There’s more: '), ...list(extra, ' and '), T(' are waiting too. ')],
+      () => [T('Then try '), ...list(extra), T('. ')]
+    ])(),
+    T(pick(['Can you win state with ', 'Could you win state with '])),
+    ...list(teams.map((t) => ({ t: t.short, href: t.path, state: t.state, school: t.school, label: `${t.full}, ${t.state}` }))),
+    T('? Or take your own school there.')
+  ];
+  fs.writeFileSync(path.join(root, 'src', 'data', 'statePages.json'), JSON.stringify({ built: BUILD_DAY, home }, null, 2) + '\n');
+  const block = `<!-- state links: written by scripts/hub-pages/build.mjs (the title screen's line, src/components/SplashScreen.tsx) -->
+        <p style="margin: 22px auto 0; max-width: 330px; font-size: 12px; line-height: 1.6; color: #64748b">${home
+          .map((x) => (x.href ? `<a href="${x.href}" style="color: #94a3b8">${esc(x.t)}</a>` : esc(x.t)))
+          .join('')}</p>
+        <!-- /state links -->`;
+  const indexFile = path.join(root, 'index.html');
+  const html = fs.readFileSync(indexFile, 'utf8');
+  const re = /<!-- state links:[\s\S]*?<!-- \/state links -->/;
+  const anchor = '<p style="margin-top: 24px; color: #94a3b8">Loading the game';
+  if (re.test(html)) fs.writeFileSync(indexFile, html.replace(re, block));
+  else if (html.includes(anchor)) fs.writeFileSync(indexFile, html.replace(anchor, `${block}\n        ${anchor}`));
+  else throw new Error('index.html: no place for the state links (the "Loading the game" line is gone)');
 }
 
 const indexed = pages.filter((p) => p.index);
