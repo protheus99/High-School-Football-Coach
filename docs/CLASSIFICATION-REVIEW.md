@@ -28,10 +28,11 @@ Where the data lives: the game files are generated from the research folder `exp
    separate Private championship (2026 final: Prince Avenue Christian vs. TBD). The game has the seven classes; the
    private schools play in their enrollment classes (Prince Avenue Christian is in 2A). Adding a Private class is a
    reshape: decide whether to.
-4. **Nevada: the "Independent" class gets a state title that doesn't exist.** The 30 Clark County public 5A/4A schools
-   went independent for 2026-28: they schedule each other and are not eligible for NIAA playoffs or a state title. The
-   game plays them as a class called "Independent" with a generated "NIAA Independent State Championship". Options:
-   keep the playoff and retitle it (no official name exists), or give the class no playoffs (engine work).
+4. **Nevada: the "Independent" class gets a state title that doesn't exist.** Decided 2026-12-11: retitled (see
+   "What was fixed"); a class with no playoffs is parked in `docs/BACKLOG.md` (engine work). Still open: the game's
+   Independent class holds 33 schools, the 30 Clark County public schools plus The Meadows School (Las Vegas),
+   Silver Stage (Silver Springs) and Sierra Lutheran (Carson City), which MaxPreps also lists as independent. Whether
+   those three belong in an NIAA class (and which) is unchecked.
 5. **South Carolina: Class A splits into two divisions in the playoffs.** The SCHSL's own 2026-28 documents spell the
    classes "Class AAAAA" to "Class A" (the game matches), but the A playoffs crown Division I and Division II champions
    (2026: Bamberg-Ehrhardt / Fairfield Central and Lamar / Lake View). Media write "5A ... 1A". Decide (a) whether the
@@ -81,6 +82,11 @@ Where the data lives: the game files are generated from the research folder `exp
   into `master/` and `final/` by hand, because a full `derive_fields.py` rerun reshuffles the generated offense and
   defense schemes of about 20 states whenever one school changes class (the scheme pools are counted per class tier).
 
+- **Nevada:** the Independent class (the Clark County public schools, independent for 2026-28 with no NIAA
+  playoffs) was crowned "NIAA Independent State Championship", a title that doesn't exist. The engine can't yet play a
+  class with no playoffs, so the class keeps its fallback bracket, now titled "Independent schedule (no NIAA state
+  title)" (as Maryland's independents read). The no-playoffs class is in `docs/BACKLOG.md`.
+
 How to rebuild: `node scripts/build-all-teams.mjs` and `node scripts/build-state-rules.mjs` reproduce the committed
 files from `expansion/` as it stands (checked 2026-12-11; only line endings differ). Don't rerun `derive_fields.py` for
 a small fix unless the scheme churn is wanted.
@@ -122,7 +128,7 @@ Sources: the association's site first (the URL each class was built from is in `
 | Missouri | OK | Class 1-6 | District label right. | mshsaa.org |
 | Montana | OK | AA, A, B | 8-man C and 6-man not in game. | mhsa.org |
 | Nebraska | OK | A, B, C1, C2 | District label right. D1/D2/D6 not in game. | nsaahome.org |
-| Nevada | Needs a decision | 5A, 4A, 3A, 2A, Independent | Classes right for 2026 (Clark County independence). Independent title (open question 4). | Review-Journal Aug 2026, Record-Courier Mar 2026 |
+| Nevada | Fixed | 5A, 4A, 3A, 2A, Independent | Classes right for 2026 (Clark County independence). Independent's made-up NIAA title replaced by "Independent schedule (no NIAA state title)"; no-playoffs class parked (open question 4). | Review-Journal Aug 2026, Record-Courier Mar 2026 |
 | New Hampshire | OK | Division I-IV | Classes right. | nhiaa.org |
 | New Jersey | Needs a decision | Groups 5-1, Non-Public B | Non-Public A inside Group 5 (open question 2). Section label right. | njsiaa.org |
 | New Mexico | OK | 6A-2A | District label right. | nmact.org |

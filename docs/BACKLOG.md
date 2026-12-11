@@ -2,6 +2,19 @@
 
 Work that's decided but parked. Newest first.
 
+## A class with no state playoffs (parked 2026-12-11)
+
+Nevada's 30 Clark County public schools went independent for 2026-28: they schedule each other and play no NIAA
+playoffs, so there is no state title. The engine always plays a bracket for every class (the smallest field is two
+teams), so the game's Nevada "Independent" class keeps a fallback playoff, now titled "Independent schedule (no NIAA
+state title)" rather than a made-up NIAA championship.
+
+- **To do:** let a class's rules say "no playoffs" (`fieldSize: 0` or a flag in `expansion/rules`), and make the
+  season go from the last regular-season week straight to the banquet for it: the playoff state is read in about 18
+  files (the store's postseason and advance-week flow, the schedule, the banquet, awards, rankings, the season
+  scorecard, career score, run-ahead and the national world's light leagues).
+- Then set Nevada's Independent class to no playoffs and drop its playoff title.
+
 ## Update post for 1.25 to 1.27.1 (written 2026-12-02)
 
 A player-facing post on everything from 1.25 (New Game, 2026 alignments) through 1.26 (four-zone New Game,
