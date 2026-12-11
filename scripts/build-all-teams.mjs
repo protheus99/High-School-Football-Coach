@@ -9,6 +9,8 @@
 //   src/data/teamManifest.ts           the small index the New Game screens read without loading any team data
 //   src/data/schoolIndex.json          New Game's national school list, with each school's size level (lib/schoolIndex.mjs)
 //   src/data/topClasses.json           the national states' top classes, bundled with the game (the background world)
+//   src/data/associationClasses.json   the real class of the schools played in another class on purpose, for the public
+//                                       pages (expansion/overrides/class-moves.csv; lib/associationClasses.mjs)
 //
 // Facts are never invented. A blank mascot stays blank (the game shows nothing); blank colors become one neutral slate/white
 // pair with colorsConfirmed: false; a blank city or district is left out.
@@ -28,6 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findExpansionDir, readCsvRows, slugify } from './lib/expansion.mjs';
+import { buildAssociationClasses } from './lib/associationClasses.mjs';
 import { buildSchoolIndex } from './lib/schoolIndex.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -347,7 +350,9 @@ const tunedMissing = Object.keys(tuned).filter((id) => !tunedUsed.has(id));
 if (tunedMissing.length) console.log(`  hand-tuned schools not in the data (kept in hand-tuned.json, unused): ${tunedMissing.join(', ')}`);
 
 buildSchoolIndex(repo, expansion);
+const realClasses = buildAssociationClasses(repo, expansion);
 console.log(`${manifest.length} states, ${schools} schools -> src/data/teams/*.json + src/data/teamManifest.ts + src/data/schoolIndex.json`);
+console.log(`  ${realClasses} schools played outside their real class -> src/data/associationClasses.json`);
 console.log(`  school ids: ${newIds} new, ${movedKeys} kept through a city change, ${Object.keys(lock).length - usedIds.size} reserved for schools not in this data (scripts/data/school-ids.json)`);
 console.log(`  ${noMascot} without a mascot (shown blank), ${unconfirmed} with neutral colors (colorsConfirmed: false)`);
 if (unknownColors.size) console.log(`  color names without a hex (treated as unconfirmed): ${[...unknownColors].map(([k, n]) => `${k} x${n}`).join(', ')}`);

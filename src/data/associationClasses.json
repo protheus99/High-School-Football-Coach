@@ -1,0 +1,206 @@
+{
+ "team_saraland": {
+  "state": "Alabama",
+  "name": "Saraland",
+  "gameClass": "6A",
+  "class": "5A"
+ },
+ "team_vigor": {
+  "state": "Alabama",
+  "name": "Vigor",
+  "gameClass": "6A",
+  "class": "4A"
+ },
+ "team_american_heritage": {
+  "state": "Florida",
+  "name": "American Heritage",
+  "gameClass": "6A",
+  "class": "4A"
+ },
+ "team_armwood": {
+  "state": "Florida",
+  "name": "Armwood",
+  "gameClass": "6A",
+  "class": "5A"
+ },
+ "team_booker_t_washington": {
+  "state": "Florida",
+  "name": "Booker T. Washington",
+  "gameClass": "6A",
+  "class": "2A"
+ },
+ "team_cardinal_gibbons": {
+  "state": "Florida",
+  "name": "Cardinal Gibbons",
+  "gameClass": "6A",
+  "class": "3A"
+ },
+ "team_chaminade_madonna": {
+  "state": "Florida",
+  "name": "Chaminade-Madonna",
+  "gameClass": "6A",
+  "class": "2A"
+ },
+ "team_img_academy": {
+  "state": "Florida",
+  "name": "IMG Academy",
+  "gameClass": "6A",
+  "class": "National Independent"
+ },
+ "team_lakeland": {
+  "state": "Florida",
+  "name": "Lakeland",
+  "gameClass": "6A",
+  "class": "5A"
+ },
+ "team_mandarin": {
+  "state": "Florida",
+  "name": "Mandarin",
+  "gameClass": "6A",
+  "class": "5A"
+ },
+ "team_miami_carol_city": {
+  "state": "Florida",
+  "name": "Miami Carol City",
+  "gameClass": "6A",
+  "class": "2A"
+ },
+ "team_miami_central": {
+  "state": "Florida",
+  "name": "Miami Central",
+  "gameClass": "6A",
+  "class": "3A"
+ },
+ "team_miami_northwestern": {
+  "state": "Florida",
+  "name": "Miami Northwestern",
+  "gameClass": "6A",
+  "class": "4A"
+ },
+ "team_st_thomas_aquinas": {
+  "state": "Florida",
+  "name": "St. Thomas Aquinas",
+  "gameClass": "6A",
+  "class": "5A"
+ },
+ "team_clarke_central": {
+  "state": "Georgia",
+  "name": "Clarke Central",
+  "gameClass": "7A",
+  "class": "6A"
+ },
+ "team_dematha_catholic": {
+  "state": "Maryland",
+  "name": "DeMatha Catholic",
+  "gameClass": "4A",
+  "class": "WCAC"
+ },
+ "team_dunbar": {
+  "state": "Maryland",
+  "name": "Dunbar",
+  "gameClass": "4A",
+  "class": "2A/1A"
+ },
+ "team_bergen_catholic": {
+  "state": "New Jersey",
+  "name": "Bergen Catholic",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_delbarton": {
+  "state": "New Jersey",
+  "name": "Delbarton",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_don_bosco_prep": {
+  "state": "New Jersey",
+  "name": "Don Bosco Prep",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_seton_hall_prep": {
+  "state": "New Jersey",
+  "name": "Seton Hall Prep",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_st_augustine_prep": {
+  "state": "New Jersey",
+  "name": "St. Augustine Prep",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_st_joseph_metuchen_": {
+  "state": "New Jersey",
+  "name": "St. Joseph (Metuchen)",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_st_joseph_regional": {
+  "state": "New Jersey",
+  "name": "St. Joseph Regional",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_st_peter_s_prep": {
+  "state": "New Jersey",
+  "name": "St. Peter's Prep",
+  "gameClass": "Group 5",
+  "class": "Non-Public A"
+ },
+ "team_pisgah": {
+  "state": "North Carolina",
+  "name": "Pisgah",
+  "gameClass": "8A",
+  "class": "4A"
+ },
+ "team_reidsville": {
+  "state": "North Carolina",
+  "name": "Reidsville",
+  "gameClass": "8A",
+  "class": "4A"
+ },
+ "team_shelby": {
+  "state": "North Carolina",
+  "name": "Shelby",
+  "gameClass": "8A",
+  "class": "3A"
+ },
+ "team_weddington": {
+  "state": "North Carolina",
+  "name": "Weddington",
+  "gameClass": "8A",
+  "class": "7A"
+ },
+ "team_archbishop_hoban": {
+  "state": "Ohio",
+  "name": "Archbishop Hoban",
+  "gameClass": "D1",
+  "class": "D2"
+ },
+ "team_berwick": {
+  "state": "Pennsylvania",
+  "name": "Berwick",
+  "gameClass": "6A",
+  "class": "4A"
+ },
+ "team_southern_columbia": {
+  "state": "Pennsylvania",
+  "name": "Southern Columbia",
+  "gameClass": "6A",
+  "class": "2A"
+ },
+ "team_alcoa": {
+  "state": "Tennessee",
+  "name": "Alcoa",
+  "gameClass": "6A",
+  "class": "4A"
+ },
+ "team_brentwood_academy": {
+  "state": "Tennessee",
+  "name": "Brentwood Academy",
+  "gameClass": "6A",
+  "class": "DII-AAA"
+ }
+}
