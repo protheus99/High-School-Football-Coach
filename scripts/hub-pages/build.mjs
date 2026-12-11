@@ -29,7 +29,7 @@ const MIN_PAGE = 6; // a class needs this many schools for a page of its own
 
 // Wave 1 of indexing: the states that already have school pages. Their state page and every class page go in the
 // sitemap; everything else is built with noindex, follow until its wave is added here.
-const INDEXED = ['Alabama', 'California', 'Florida', 'Georgia', 'Texas'];
+const INDEXED = ['Alabama', 'California', 'Florida', 'Georgia', 'Ohio', 'Pennsylvania', 'Texas'];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Data

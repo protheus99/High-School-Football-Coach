@@ -26,7 +26,7 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 
 ## What vendors get
 
-- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (64 pages today).
+- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (79 pages today).
 - `https://footballcoachgame.com/sitemap.xml`: what search engines may list, split into one file per state.
 - `docs/site-pages.csv` (not on the site): every page, live or planned, for a spreadsheet.
 
@@ -300,14 +300,14 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/north-dakota/class-a/` | North Dakota Class A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/north-dakota/class-aa/` | North Dakota Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/north-dakota/class-aaa/` | North Dakota Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/` | Ohio High School Football 2027 Predictions \| Football Coach | state | no | no |
-| `/ohio/division-i/` | Ohio Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/division-ii/` | Ohio Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/division-iii/` | Ohio Division III Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/division-iv/` | Ohio Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/division-v/` | Ohio Division V Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/division-vi/` | Ohio Division VI Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/ohio/division-vii/` | Ohio Division VII Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/ohio/` | Ohio High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/ohio/division-i/` | Ohio Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/ohio/division-ii/` | Ohio Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/ohio/division-iii/` | Ohio Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/ohio/division-iv/` | Ohio Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/ohio/division-v/` | Ohio Division V Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/ohio/division-vi/` | Ohio Division VI Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/ohio/division-vii/` | Ohio Division VII Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/oklahoma/` | Oklahoma High School Football 2027 Predictions \| Football Coach | state | no | no |
 | `/oklahoma/class-2a-division-i/` | Oklahoma Class 2A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/oklahoma/class-2a-division-ii/` | Oklahoma Class 2A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
@@ -323,13 +323,13 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/oregon/class-4a/` | Oregon Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/oregon/class-5a/` | Oregon Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/oregon/class-6a/` | Oregon Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/pennsylvania/` | Pennsylvania High School Football 2027 Predictions \| Football Coach | state | no | no |
-| `/pennsylvania/class-1a/` | Pennsylvania Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/pennsylvania/class-2a/` | Pennsylvania Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/pennsylvania/class-3a/` | Pennsylvania Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/pennsylvania/class-4a/` | Pennsylvania Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/pennsylvania/class-5a/` | Pennsylvania Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
-| `/pennsylvania/class-6a/` | Pennsylvania Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
+| `/pennsylvania/` | Pennsylvania High School Football 2027 Predictions \| Football Coach | state | yes | yes |
+| `/pennsylvania/class-1a/` | Pennsylvania Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/pennsylvania/class-2a/` | Pennsylvania Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/pennsylvania/class-3a/` | Pennsylvania Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/pennsylvania/class-4a/` | Pennsylvania Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/pennsylvania/class-5a/` | Pennsylvania Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/pennsylvania/class-6a/` | Pennsylvania Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/rhode-island/` | Rhode Island High School Football 2027 Predictions \| Football Coach | state | no | no |
 | `/rhode-island/division-i/` | Rhode Island Division I Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |
 | `/rhode-island/division-ii/` | Rhode Island Division II Football 2027 Predictions & Top 25 \| Football Coach | class | no | no |

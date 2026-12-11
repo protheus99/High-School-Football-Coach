@@ -35,7 +35,7 @@
       "about": "Test tools and match data: blocked in robots.txt"
     }
   },
-  "count": 64,
+  "count": 79,
   "pages": [
     {
       "url": "https://footballcoachgame.com/",
@@ -327,6 +327,96 @@
       "kind": "class",
       "title": "Georgia Private Class Football 2027 Predictions & Top 25 | Football Coach",
       "state": "Georgia"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/",
+      "kind": "state",
+      "title": "Ohio High School Football 2027 Predictions | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-i/",
+      "kind": "class",
+      "title": "Ohio Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-ii/",
+      "kind": "class",
+      "title": "Ohio Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-iii/",
+      "kind": "class",
+      "title": "Ohio Division III Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-iv/",
+      "kind": "class",
+      "title": "Ohio Division IV Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-v/",
+      "kind": "class",
+      "title": "Ohio Division V Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-vi/",
+      "kind": "class",
+      "title": "Ohio Division VI Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/ohio/division-vii/",
+      "kind": "class",
+      "title": "Ohio Division VII Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Ohio"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/",
+      "kind": "state",
+      "title": "Pennsylvania High School Football 2027 Predictions | Football Coach",
+      "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/class-1a/",
+      "kind": "class",
+      "title": "Pennsylvania Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/class-2a/",
+      "kind": "class",
+      "title": "Pennsylvania Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/class-3a/",
+      "kind": "class",
+      "title": "Pennsylvania Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/class-4a/",
+      "kind": "class",
+      "title": "Pennsylvania Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/class-5a/",
+      "kind": "class",
+      "title": "Pennsylvania Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/pennsylvania/class-6a/",
+      "kind": "class",
+      "title": "Pennsylvania Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Pennsylvania"
     },
     {
       "url": "https://footballcoachgame.com/texas/",
