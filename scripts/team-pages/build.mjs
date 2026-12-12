@@ -78,6 +78,9 @@ function luminance(hex) {
   return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
 }
 
+// The picture search engines should show for the page: square, so a thumbnail crop keeps the whole logo
+const PRIMARY_IMAGE = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","primaryImageOfPage":{"@type":"ImageObject","url":"https://footballcoachgame.com/og-image-square.jpg","width":1200,"height":1200}}</script>';
+
 // noindex: the page stays out of search results (the start step is reached only from its team page)
 function head(t, title, description, path, color, noindex = false) {
   return `<!doctype html>
@@ -99,6 +102,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
+${PRIMARY_IMAGE}
 <link rel="stylesheet" href="/team-pages/team.css" />
 </head>`;
 }

@@ -34,6 +34,15 @@
             "publisher": { "@id": "https://footballcoachgame.com/#publisher" }
           },
           {
+            "@type": "WebPage",
+            "@id": "https://footballcoachgame.com/#webpage",
+            "url": "https://footballcoachgame.com/",
+            "name": "Football Coach High School Football Sim",
+            "isPartOf": { "@id": "https://footballcoachgame.com/#website" },
+            "about": { "@id": "https://footballcoachgame.com/#game" },
+            "primaryImageOfPage": { "@type": "ImageObject", "url": "https://footballcoachgame.com/og-image-square.jpg", "width": 1200, "height": 1200 }
+          },
+          {
             "@type": "Organization",
             "@id": "https://footballcoachgame.com/#publisher",
             "name": "Facada Inc",
@@ -48,7 +57,11 @@
             "alternateName": "Football Coach",
             "url": "https://footballcoachgame.com/",
             "description": "High school football coaching sim you play in your browser. Take over a program, recruit and develop players, call plays and chase a state and national title.",
-            "image": "https://footballcoachgame.com/og-image.jpg",
+            "image": [
+              "https://footballcoachgame.com/og-image.jpg",
+              "https://footballcoachgame.com/og-image-4x3.jpg",
+              "https://footballcoachgame.com/og-image-square.jpg"
+            ],
             "genre": ["Sports", "Simulation"],
             "gamePlatform": "Web browser",
             "applicationCategory": "GameApplication",

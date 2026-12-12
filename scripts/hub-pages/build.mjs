@@ -382,6 +382,10 @@ const BUILD_DAY = new Date().toISOString().slice(0, 10);
 // The stylesheet's address changes with its content, so a returning visitor never keeps an old copy
 const CSS_VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(root, 'public', 'hub-pages', 'hub.css'))).digest('hex').slice(0, 8);
 
+// The picture search engines should show for the page (the logo on the stadium background, square so a thumbnail
+// crop keeps all of it; the logo image on the page is see-through and its white letters vanish on a white result)
+const PRIMARY_IMAGE = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","primaryImageOfPage":{"@type":"ImageObject","url":"https://footballcoachgame.com/og-image-square.jpg","width":1200,"height":1200}}</script>';
+
 function head({ title, description, pathName, index, kind }) {
   return `<!doctype html>
 <html lang="en">
@@ -401,6 +405,7 @@ ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="i
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:image" content="${SITE}/og-image.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
+${PRIMARY_IMAGE}
 <link rel="stylesheet" href="/hub-pages/hub.css?v=${CSS_VERSION}" />
 </head>`;
 }
