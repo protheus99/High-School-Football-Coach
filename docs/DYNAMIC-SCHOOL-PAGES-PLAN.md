@@ -23,8 +23,8 @@ address, fetches that class's data file, and fills in the school: headline, butt
 2027 preview. The numbers come from one data file per class, written by the same weekly build that writes the class
 pages, from the same 10,000-season run, and deployed with them, so a school page never disagrees with its class page.
 A shared start step, `/start/`, works the same way. The 5 live pages move to their new addresses with permanent
-redirects. Search engines are let in by waves of whole classes, controlled mostly by which schools the class pages
-and sitemaps link, since a single shared page can't carry a different robots tag per school in its HTML.
+redirects. Every school page is open to search engines from the release: linked from the class pages and district
+cards, and listed in the sitemaps (user, 2026-12-12: no waves).
 
 ---
 
@@ -157,8 +157,8 @@ title and state title chances, rank and typical record (`c.teams`). Today it wri
   districts, and per school: address, name, headline name, button name, city, mascot, colors, job group, legend
   marker, and the four tile numbers. About 250 bytes a school: the biggest file (California's Southern Section, 377
   schools) is near 100 KB before compression.
-- `public/school-data/<state>/index.json` (51 files): address → class file, plus which classes are open to search
-  engines (§3.3). Texas, the biggest, is about 25 KB.
+- `public/school-data/<state>/index.json` (51 files): address → class file, plus any class closed to search engines
+  (empty unless the safety switch in §3.3 is used). Texas, the biggest, is about 25 KB.
 - `public/school-data/meta.json`: the build day and the stylesheet's version, the only thing that changes every week
   when the data doesn't (so the weekly commit stays small).
 - About 373 new files plus the two shared pages: `dist` goes from 559 to about 930, far under 20,000, and adding a
@@ -196,7 +196,7 @@ programs) keep their hand-written lines.
 | Colors not confirmed | The neutral theme; never invented colors |
 | No short name (6,446) | The name without " High" / " High School" (0 are over 16 letters after that) |
 | No district (1,152) | "Where they play" names the class and its 4–6 classmates nearest in the forecast (decision 6) |
-| No class page (23 schools in classes under 6) | No class link; the state page link instead, and never opened to search engines |
+| No class page (23 schools in classes under 6) | No class link; the state page link instead |
 | Likely duplicate (Evergreen Park, listed in two Illinois classes) | Kept out of search until a person checks it |
 
 These words appear on thousands of pages, so they need a mockup with real samples from each group and each gap
@@ -210,42 +210,34 @@ before building. The layout itself is already approved.
 
 `schoolLink` in `scripts/hub-pages/build.mjs` links only schools with a static page (`teamPageExists`). It changes to
 link schools at `/team_page/?state=…&amp;school=…`. That can turn the 7,212 bold names on class pages (top 25,
-district races, most likely playoff teams, the comparison paragraphs) into links. Only schools whose class is open become links
-(decision 5); the rest stay bold text until their wave. The homepage → state → class → school order stays: the homepage and state pages still don't link schools.
+district races, most likely playoff teams, the comparison paragraphs) into links, every one of them from the release (decisions 5 and 7). The homepage → state → class → school order stays: the homepage and state pages still don't link schools.
 The breadcrumbs' and `pages.mjs`'s school paths change to the query form.
 
 ### 3.2 "Where they play" links the whole district
 
 The card's district list links each school that has a page. With every school served, every district mate can be a
-link once its class is open (decision 5). District mates are always in the same class, so with whole-class waves a card's names are all links or none. Between the class page and the district cards, every school in a district is at most two
+link, from the release. Between the class page and the district cards, every school in a district is at most two
 clicks from its class page, which reaches the 6,275 schools no class page names. The 267 schools that are in no
 district and on no class page are reached through their classmates' cards (decision 6) and the sitemap.
 
-### 3.3 Search engines let in by waves
+### 3.3 Search engines: every school at once
 
-The user's worry is a spam or scaled-content penalty for 13,487 similar pages. With one shared page, each school's
-"in or out" can't be written into its HTML, so the waves rest on three things, strongest first:
+The user's decision (2026-12-12): no waves. Every school page is open to search engines from the release.
 
-1. **Links and sitemaps (fully in our hands):** only schools whose class is open are listed in the sitemap and linked
-   from class pages and district cards; the rest are plain text (decision 5). Search engines mostly
-   find query pages through links and sitemaps, so unlinked schools are rarely crawled.
-2. **The page's script adds `noindex`** for a school whose class isn't open yet (the state's `index.json` says which).
-   Google reads robots tags added by scripts, though it doesn't promise to. It does not work the other way round: a
-   `noindex` in the shell can't be lifted by the script, so the shell has none.
-3. **Search Console checks** between waves.
-
-- **Waves open whole classes**, so a class page's links lead to pages that are all in, or all out. The list lives in
-  `scripts/hub-pages/indexing.json` as a second block (`schools`: `everyDays`, `waveSize`, `opened`, `next`, plus a
-  `hold` switch that stops the waves). The weekly job opens the next wave when it's due, as it does for states.
-- **Suggested pace:** wave 1 is the top classes (about 1,230 schools, the planned list in `pages.mjs`). Then a 4-week
-  watch in Search Console (Pages report: indexed vs "Crawled - currently not indexed", and "Duplicate, Google chose
-  different canonical", the sign that it sees the shell instead of the school). If most are indexed, about 1,500
-  schools every 14 days, bigger classes first: all classes in by early July 2027 if wave 1 opens in February, ahead
-  of preseason searches. If many sit in those two states, set `hold` and fix before going on.
-- **Sitemaps** list opened school pages in the state sitemaps that exist (`public/sitemaps/<state>.xml`, with `&`
-  written `&amp;`; Texas at 1,190 schools is far under the 50,000 limit). `pages.mjs` takes the school list from the
-  data files instead of looking for folders: a school is live once it's in the data, indexed once its class is
-  opened. `docs/site-pages.csv` grows to about 13,500 school rows; `public/vendor-pages.json` lists indexed pages only.
+- **Links:** every school is linked from its class page (where named) and from its district mates' cards (§3.1, §3.2).
+- **Sitemaps:** every school page is listed in its state's sitemap (`public/sitemaps/<state>.xml`, with `&` written
+  `&amp;`; Texas at 1,190 schools is far under the 50,000 limit). `pages.mjs` takes the school list from the data files
+  instead of looking for folders: a school is live, and indexed, once it's in the data. `docs/site-pages.csv` grows to
+  about 13,500 school rows; `public/vendor-pages.json` grows with it.
+- **No `noindex`** on school pages, except the likely duplicates (Evergreen Park, two Illinois listings) until a person
+  checks them, and "not found" pages.
+- **Watch after release in Search Console** (Pages report): indexed vs "Crawled - currently not indexed", and
+  "Duplicate, Google chose different canonical", the sign that Google sees the shell instead of the school. Check
+  weekly for the first two months.
+- **Safety switch (unused unless needed):** a `closed` list of classes in `scripts/hub-pages/indexing.json`, empty at
+  release. A class put there drops out of the sitemaps, its schools become plain text on class pages and cards, and
+  the page's script adds `noindex` for its schools. Google reads robots tags added by scripts, though it doesn't promise
+  to. It doesn't work the other way round, so the shell itself never carries `noindex`.
 - **The start step** (`/start/`) is always `noindex` and out of the sitemap.
 - **Different facts on each page:** the four tiles, the district paragraph and the job group differ per school; the
   copy rotation (§2.4) keeps neighbors apart. A test fails the build if two schools in one class get the same story
@@ -277,10 +269,11 @@ The user's worry is a spam or scaled-content penalty for 13,487 similar pages. W
 2. **New Game reach** (§4). Can ship on its own: links to any school work before the pages exist.
 3. **Data files** written by the hub build (§2.2), replacing `cards.json`.
 4. **The shared pages** (`/team_page/`, `/start/`, `school.js`), with tests that run the template for every school:
-   unique addresses, no "undefined", button names within 16 letters, the robots tag per wave, the canonical form, and
+   unique addresses, no "undefined", button names within 16 letters, the robots tag (duplicates and "not found" only), the canonical form, and
    the 5 pages' text unchanged from today's static versions.
 5. **Copy for every school** (§2.4) and the "not found" message, after their mockup is approved.
-6. **Links and waves** (§3): class pages and district cards link opened schools; the `schools` waves block; sitemaps.
+6. **Links and sitemaps** (§3): class pages and district cards link every school; the sitemaps list them all; the
+   empty `closed` switch.
 7. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,
    50 random schools in 10 states fill correctly (right school, numbers match the class page) at 375px with the
    button on the first screen, an unknown school shows "not found" with `noindex`, and Search Console's URL
@@ -321,17 +314,19 @@ Settled:
    real samples from each group and each data gap (§2.4) comes first and must be approved before building.
 
 5. **Which schools are links (user, 2026-12-12):** only schools whose class is open to search engines, on class pages,
-   in "Where they play" and in the sitemaps; the rest stay plain text until their class's wave opens (§3.1–3.3).
+   in "Where they play" and in the sitemaps. With decision 7 every class is open from the release, so every school is
+   a link; the rule only matters for a class put on the `closed` switch (§3.3).
 
 6. **Schools with no district (1,152) (user, 2026-12-12):** "Where they play" names the class and its 4–6 classmates
-   nearest in the forecast (by title-chance rank), linked once the class is open (§2.4, §3.2). Part of the words
+   nearest in the forecast (by title-chance rank), linked (§2.4, §3.2). Part of the words
    mockup (decision 4).
+
+7. **No waves (user, 2026-12-12):** every school page is open to search engines from the release: linked, in the
+   sitemaps, no `noindex`. Search Console is watched weekly for two months; a `closed` switch per class exists for
+   emergencies, empty at release (§3.3).
 
 Still open, asked one at a time, in this order:
 
-7. **Waves for school pages:** top classes first (about 1,230), a 4-week Search Console watch, then about 1,500
-   schools every 14 days, whole classes, with a `hold` switch (recommended)? Or another size or pace, or each wave
-   opened by hand?
 8. **The start step:** one shared `/start/?state=…&school=…` page that keeps the running page-or-direct test
    (recommended), or end that test and send the button straight to New Game?
 9. **The 5 live pages' redirects:** to the plain new address (recommended: search engines move the indexed page to
