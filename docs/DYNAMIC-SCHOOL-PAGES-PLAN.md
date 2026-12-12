@@ -309,12 +309,12 @@ Settled:
 1. **Address and who fills the page (user, 2026-12-12):** the query page, `/team_page/?state=…&school=…`, filled in
    the browser. No Worker.
 
+2. **Clashing names (user, 2026-12-12):** the name slug; for the 79 clashing schools the id tail with the city
+   (`school=springfield-holland`), frozen once published. In the 4 groups where one id has no city, that school keeps
+   the plain name; an unclaimed plain name shows "not found" listing the namesakes (§1.2).
+
 Still open, asked one at a time, in this order:
 
-2. **Clashing names:** the name slug, and for the 79 clashing schools the id tail with the city
-   (`school=springfield-holland`), frozen once published (recommended); in the 4 groups where one id has no city, that
-   school keeps the plain name, and an unclaimed plain name shows "not found" listing the namesakes. Or every clashing
-   school takes its city, even those 4?
 3. **The state in the address:** its folder name, `state=texas` (recommended: the same as the state pages and today's
    game links), or the two-letter code `state=tx` from the November plan?
 4. **Words for 13,482 schools:** generated per job group with rotating lines, the legends hand-written
