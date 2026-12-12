@@ -215,6 +215,12 @@ page, all filled from the game's data and the class pages' run. Found while maki
 - Ohio's playoff regions list up to 24 schools; the mockup names 8 and counts the rest.
 - Today's cards say "the Region 6" for Ohio; the mockup writes "Region 6".
 
+Mockup choices (A–H on the canvas's note), decided one at a time:
+
+- **A (user, 2026-12-12):** the story heading follows the school's 2027 label (Favorite, Contender, Dark horse, Long
+  shot); the closing question follows the job the game opens. So the page never argues with its preview card or with
+  New Game.
+
 ---
 
 ## 3. Links and search engines
