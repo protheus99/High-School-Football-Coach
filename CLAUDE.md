@@ -30,6 +30,8 @@ Bug fixes, wording changes and behind-the-scenes work don't need a mockup, but s
 - Release: bump the version in `package.json` and the two lines in `package-lock.json`, commit
   "Version X.Y.Z: ...", merge with `--ff-only` into `main`, push, add an annotated tag, push it, then confirm the
   live site serves the new build (compare its `assets/index-*.js` with the local `dist`).
+- A weekly job (`.github/workflows/state-pages.yml`) pushes rebuilt state pages to `main`, so first merge `main` into
+  the version branch (rerun `node scripts/hub-pages/build.mjs` if its generated files conflict), then `--ff-only`.
 
 ## Commits
 

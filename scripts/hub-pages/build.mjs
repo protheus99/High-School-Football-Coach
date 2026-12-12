@@ -9,8 +9,8 @@
 // - One word for the classification ("class"), the state's own word for its subgroups, full class names for search.
 // - Links between states live in the text (a paragraph per page), not in lists; the footer's few state links rotate
 //   with each build.
-// - Pages join the search index slowly: only the states in INDEXED are indexed and in the sitemap; the rest are
-//   built with noindex, follow until their wave.
+// - Pages join the search index slowly: only the states opened in indexing.json are indexed and in the sitemap; the
+//   rest are built with noindex, follow until their wave. `--open-wave` (the weekly job) opens the next wave when due.
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -27,9 +27,26 @@ const SITE = 'https://footballcoachgame.com';
 const YEAR = 2027;
 const MIN_PAGE = 6; // a class needs this many schools for a page of its own
 
-// Wave 1 of indexing: the states that already have school pages. Their state page and every class page go in the
-// sitemap; everything else is built with noindex, follow until its wave is added here.
-const INDEXED = ['Alabama', 'California', 'Florida', 'Georgia', 'Ohio', 'Pennsylvania', 'Texas'];
+// Indexing waves (scripts/hub-pages/indexing.json): an opened state's page and every class page go in the sitemap;
+// everything else is built with noindex, follow until its wave opens.
+const WAVES_FILE = path.join(root, 'scripts', 'hub-pages', 'indexing.json');
+const WAVES = JSON.parse(fs.readFileSync(WAVES_FILE, 'utf8'));
+const OPENED_NOW = [];
+if (process.argv.includes('--open-wave') && WAVES.next.length) {
+  const today = new Date().toISOString().slice(0, 10);
+  const last = Object.values(WAVES.opened).sort().at(-1);
+  const days = (Date.parse(today) - Date.parse(last)) / 86400000;
+  if (days >= WAVES.everyDays) {
+    for (const st of WAVES.next.splice(0, WAVES.waveSize)) {
+      WAVES.opened[st] = today;
+      OPENED_NOW.push(st);
+    }
+    fs.writeFileSync(WAVES_FILE, JSON.stringify(WAVES, null, 2) + '\n');
+    console.log(`Opened to search engines: ${OPENED_NOW.join(', ')} (${WAVES.next.length} states still waiting).`);
+  } else console.log(`No wave today: the last opened ${last}, the next opens ${WAVES.everyDays - days} days from now.`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `opened=${OPENED_NOW.join(', ')}\n`);
+}
+const INDEXED = Object.keys(WAVES.opened);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Data
@@ -40,6 +57,18 @@ const STATES = fs
   .readdirSync(teamsDir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(fs.readFileSync(path.join(teamsDir, f), 'utf8')));
+
+// Every state is in exactly one of the two lists, so none is left out of the waves or opened twice
+{
+  const listed = [...INDEXED, ...WAVES.next];
+  const names = STATES.map((st) => st.state);
+  const problems = [
+    ...names.filter((n) => !listed.includes(n)).map((n) => `${n} is in neither list`),
+    ...listed.filter((n) => !names.includes(n)).map((n) => `${n} is not a state the game has`),
+    ...listed.filter((n, i) => listed.indexOf(n) !== i).map((n) => `${n} is listed twice`)
+  ];
+  if (problems.length) throw new Error(`scripts/hub-pages/indexing.json: ${problems.join('; ')}`);
+}
 
 /** The per-class rules, read from the generated src/data/stateClassRules.ts (one JSON object per line). */
 const RULES = new Map();
@@ -776,7 +805,7 @@ for (const w of WORLD) {
 }
 
 const indexed = pages.filter((p) => p.index);
-console.log(`Wrote ${pages.filter((p) => p.kind === 'state').length} state pages and ${pages.filter((p) => p.kind === 'class').length} class pages; ${indexed.length} indexed (${INDEXED.join(', ')}).`);
+console.log(`Wrote ${pages.filter((p) => p.kind === 'state').length} state pages and ${pages.filter((p) => p.kind === 'class').length} class pages; ${indexed.length} indexed (${INDEXED.length} states open, ${WAVES.next.length} waiting).`);
 
 // The sitemap, the vendor list and docs/site-pages.csv (scripts/site-map/pages.mjs finds these pages by their marker)
 execFileSync(process.execPath, [path.join(root, 'scripts', 'site-map', 'build.mjs')], { stdio: 'inherit' });

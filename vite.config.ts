@@ -93,9 +93,10 @@ function googleTag(): Plugin {
   };
 }
 
-// The team pages (public/texas/duncanville/index.html, written by scripts/team-pages/build.mjs) are folders with an
-// index.html. Cloudflare serves them at /texas/duncanville/; the dev server would hand that address to the game, so
-// it serves the folder's page itself
+// The team pages (public/texas/duncanville/index.html, written by scripts/team-pages/build.mjs) and the state and
+// class pages (public/texas/index.html, public/texas/class-6a/index.html, scripts/hub-pages/build.mjs) are folders
+// with an index.html. Cloudflare serves them at /texas/ and /texas/duncanville/; the dev server would hand those
+// addresses to the game, so it serves the folder's page itself
 function teamPages(): Plugin {
   let root = process.cwd();
   return {
@@ -106,7 +107,7 @@ function teamPages(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = decodeURIComponent((req.url ?? '').split('?')[0]);
-        if (!/^\/[a-z0-9-]+\/[a-z0-9-]+\/(start\/)?$/.test(path)) return next();
+        if (!/^\/[a-z0-9-]+\/([a-z0-9-]+\/(start\/)?)?$/.test(path)) return next();
         const file = join(root, 'public', path, 'index.html');
         if (!existsSync(file)) return next();
         res.setHeader('Content-Type', 'text/html; charset=utf-8');

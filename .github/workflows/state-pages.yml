@@ -1,0 +1,57 @@
+# Every Monday: rebuild the state and class pages on main and push them, which deploys the site (Cloudflare builds
+# from main). The rebuild rotates the footers' state links and the homepage's three extra states, and opens the next
+# wave of states to search engines when one is due (scripts/hub-pages/indexing.json: 5 states every 14 days).
+# Run it by hand from the Actions tab ("Run workflow") to rebuild now; a wave still opens only when due.
+name: Weekly state pages
+
+on:
+  schedule:
+    - cron: '0 11 * * 1' # Mondays 11:00 UTC (6 a.m. Eastern)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: state-pages
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The page scripts use Node's built-ins only, so there is nothing to install
+      - name: Rebuild the pages (and open a wave when due)
+        id: build
+        run: node scripts/hub-pages/build.mjs --open-wave
+
+      - name: Check the site map
+        run: node scripts/site-map/build.mjs --check
+
+      - name: Commit and push to main
+        env:
+          OPENED: ${{ steps.build.outputs.opened }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          if [ -n "$OPENED" ]; then
+            git commit -m "State pages: open $OPENED to search engines" -m "Weekly rebuild by .github/workflows/state-pages.yml."
+          else
+            git commit -m "State pages: weekly rebuild" -m "New footer and homepage state links. By .github/workflows/state-pages.yml."
+          fi
+          git push origin HEAD:main
