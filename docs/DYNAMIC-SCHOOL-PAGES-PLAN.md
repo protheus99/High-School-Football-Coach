@@ -235,8 +235,8 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
   is. A clashing school with no town on file (Iowa's 3A Washington, which holds the plain address) keeps the name
   alone.
 - **F (user, 2026-12-12):** the Cypress Lakes and Jupiter pages get new hand-written stories that pitch the job the
-  game opens them as (Reclaiming the Crown), and a test fails any page whose pitch differs from `groupOf()`. Drafts,
-  waiting for approval (no claims about real seasons; the game's view only):
+  game opens them as (Reclaiming the Crown), and a test fails any page whose pitch differs from `groupOf()`. Approved
+  by the user on 2026-12-12 (no claims about real seasons; the game's view only):
   - Cypress Lakes: "Cypress Lakes has the numbers. Now it needs the wins." / "The Spartans line up in Class 6A, the
     biggest stage in Texas, at a school big enough to take on anyone. Friday nights haven't caught up yet." /
     "Wake up the Spartans."
