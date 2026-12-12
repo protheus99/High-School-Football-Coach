@@ -210,14 +210,14 @@ before building. The layout itself is already approved.
 
 `schoolLink` in `scripts/hub-pages/build.mjs` links only schools with a static page (`teamPageExists`). It changes to
 link schools at `/team_page/?state=…&amp;school=…`. That can turn the 7,212 bold names on class pages (top 25,
-district races, most likely playoff teams, the comparison paragraphs) into links. Which ones become links depends on
-decision 5. The homepage → state → class → school order stays: the homepage and state pages still don't link schools.
+district races, most likely playoff teams, the comparison paragraphs) into links. Only schools whose class is open become links
+(decision 5); the rest stay bold text until their wave. The homepage → state → class → school order stays: the homepage and state pages still don't link schools.
 The breadcrumbs' and `pages.mjs`'s school paths change to the query form.
 
 ### 3.2 "Where they play" links the whole district
 
 The card's district list links each school that has a page. With every school served, every district mate can be a
-link (decision 5 again). Between the class page and the district cards, every school in a district is at most two
+link once its class is open (decision 5). District mates are always in the same class, so with whole-class waves a card's names are all links or none. Between the class page and the district cards, every school in a district is at most two
 clicks from its class page, which reaches the 6,275 schools no class page names. The 267 schools that are in no
 district and on no class page are reached through their classmates' cards (decision 6) and the sitemap.
 
@@ -227,7 +227,7 @@ The user's worry is a spam or scaled-content penalty for 13,487 similar pages. W
 "in or out" can't be written into its HTML, so the waves rest on three things, strongest first:
 
 1. **Links and sitemaps (fully in our hands):** only schools whose class is open are listed in the sitemap and linked
-   from class pages and district cards; the rest are plain text (recommended in decision 5). Search engines mostly
+   from class pages and district cards; the rest are plain text (decision 5). Search engines mostly
    find query pages through links and sitemaps, so unlinked schools are rarely crawled.
 2. **The page's script adds `noindex`** for a school whose class isn't open yet (the state's `index.json` says which).
    Google reads robots tags added by scripts, though it doesn't promise to. It does not work the other way round: a
@@ -320,10 +320,11 @@ Settled:
    opens), with line sets per group that rotate by school; the legends keep their hand-written lines. A mockup with
    real samples from each group and each data gap (§2.4) comes first and must be approved before building.
 
+5. **Which schools are links (user, 2026-12-12):** only schools whose class is open to search engines, on class pages,
+   in "Where they play" and in the sitemaps; the rest stay plain text until their class's wave opens (§3.1–3.3).
+
 Still open, asked one at a time, in this order:
 
-5. **Which schools are links:** only schools whose class is open to search engines, the rest plain text until their
-   wave (recommended, since links and sitemaps are the main way to stage a shared page), or every school at once?
 6. **Schools with no district (1,152):** "Where they play" names the class and its 4–6 nearest classmates in the
    forecast (recommended), or the class only?
 7. **Waves for school pages:** top classes first (about 1,230), a 4-week Search Console watch, then about 1,500
