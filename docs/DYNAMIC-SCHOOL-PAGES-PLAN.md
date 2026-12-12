@@ -84,7 +84,7 @@ template stay as they are. Not part of this plan.
 (`src` is set by the page itself; `v` and `flow` as today's `team.js`).
 
 - **`state`:** the state's folder name, the same as the state pages and today's game links (`texas`,
-  `north-carolina`, `district-of-columbia`). The earlier plan used two-letter codes (`tx`); decision 3.
+  `north-carolina`, `district-of-columbia`). Not two-letter codes (user, 2026-12-12).
 - **`school`:** the school's name slug (`cypress-lakes`), as today. When the name clashes inside its state, the
   school's id tail, which already carries its city (`springfield-holland`, `booker-t-washington-pensacola`). Written
   once into a frozen list, `scripts/data/school-slugs.json` (id → address, about 75 entries: only the schools whose
@@ -256,7 +256,7 @@ The user's worry is a spam or scaled-content penalty for 13,487 similar pages. W
 ## 4. New Game opens any school from its page
 
 - `parseTeamLink` stops checking schools against the bundled top classes. It checks the state (the 51 state folder
-  names, plus two-letter codes if decision 3 picks them), keeps the `src` and `v` tracking values, and returns the
+  names), keeps the `src` and `v` tracking values, and returns the
   school's address.
 - `NewGameScreen`'s `link` effect finds the school in the program index it already loads by
   `addressSlug(state, name, id)` instead of the exact name. The job comes from `groupOf()` as it does today, and
@@ -313,10 +313,11 @@ Settled:
    (`school=springfield-holland`), frozen once published. In the 4 groups where one id has no city, that school keeps
    the plain name; an unclaimed plain name shows "not found" listing the namesakes (§1.2).
 
+3. **The state in the address (user, 2026-12-12):** its folder name, `state=texas` (`north-carolina`,
+   `district-of-columbia`), the same as the state pages and today's game links. No two-letter codes.
+
 Still open, asked one at a time, in this order:
 
-3. **The state in the address:** its folder name, `state=texas` (recommended: the same as the state pages and today's
-   game links), or the two-letter code `state=tx` from the November plan?
 4. **Words for 13,482 schools:** generated per job group with rotating lines, the legends hand-written
    (recommended; mockup of samples before building)?
 5. **Which schools are links:** only schools whose class is open to search engines, the rest plain text until their
