@@ -35,7 +35,7 @@
       "about": "Test tools and match data: blocked in robots.txt"
     }
   },
-  "count": 79,
+  "count": 372,
   "pages": [
     {
       "url": "https://footballcoachgame.com/",
@@ -137,6 +137,108 @@
       "state": "Alabama"
     },
     {
+      "url": "https://footballcoachgame.com/alaska/",
+      "kind": "state",
+      "title": "Alaska High School Football 2027 Predictions | Football Coach",
+      "state": "Alaska"
+    },
+    {
+      "url": "https://footballcoachgame.com/alaska/division-i/",
+      "kind": "class",
+      "title": "Alaska Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Alaska"
+    },
+    {
+      "url": "https://footballcoachgame.com/alaska/division-ii/",
+      "kind": "class",
+      "title": "Alaska Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Alaska"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/",
+      "kind": "state",
+      "title": "Arizona High School Football 2027 Predictions | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/class-1a/",
+      "kind": "class",
+      "title": "Arizona Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/class-2a/",
+      "kind": "class",
+      "title": "Arizona Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/class-3a/",
+      "kind": "class",
+      "title": "Arizona Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/class-4a/",
+      "kind": "class",
+      "title": "Arizona Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/class-5a/",
+      "kind": "class",
+      "title": "Arizona Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arizona/class-6a/",
+      "kind": "class",
+      "title": "Arizona Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arizona"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/",
+      "kind": "state",
+      "title": "Arkansas High School Football 2027 Predictions | Football Coach",
+      "state": "Arkansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/class-2a/",
+      "kind": "class",
+      "title": "Arkansas Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arkansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/class-3a/",
+      "kind": "class",
+      "title": "Arkansas Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arkansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/class-4a/",
+      "kind": "class",
+      "title": "Arkansas Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arkansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/class-5a/",
+      "kind": "class",
+      "title": "Arkansas Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arkansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/class-6a/",
+      "kind": "class",
+      "title": "Arkansas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arkansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/arkansas/class-7a/",
+      "kind": "class",
+      "title": "Arkansas Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Arkansas"
+    },
+    {
       "url": "https://footballcoachgame.com/california/",
       "kind": "state",
       "title": "California High School Football 2027 Predictions | Football Coach",
@@ -201,6 +303,132 @@
       "kind": "class",
       "title": "California CIF Southern Section Football 2027 Predictions & Top 25 | Football Coach",
       "state": "California"
+    },
+    {
+      "url": "https://footballcoachgame.com/colorado/",
+      "kind": "state",
+      "title": "Colorado High School Football 2027 Predictions | Football Coach",
+      "state": "Colorado"
+    },
+    {
+      "url": "https://footballcoachgame.com/colorado/class-1a/",
+      "kind": "class",
+      "title": "Colorado Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Colorado"
+    },
+    {
+      "url": "https://footballcoachgame.com/colorado/class-2a/",
+      "kind": "class",
+      "title": "Colorado Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Colorado"
+    },
+    {
+      "url": "https://footballcoachgame.com/colorado/class-3a/",
+      "kind": "class",
+      "title": "Colorado Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Colorado"
+    },
+    {
+      "url": "https://footballcoachgame.com/colorado/class-4a/",
+      "kind": "class",
+      "title": "Colorado Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Colorado"
+    },
+    {
+      "url": "https://footballcoachgame.com/colorado/class-5a/",
+      "kind": "class",
+      "title": "Colorado Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Colorado"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/",
+      "kind": "state",
+      "title": "Connecticut High School Football 2027 Predictions | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/class-l/",
+      "kind": "class",
+      "title": "Connecticut Class L Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/class-ll/",
+      "kind": "class",
+      "title": "Connecticut Class LL Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/class-m/",
+      "kind": "class",
+      "title": "Connecticut Class M Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/class-mm/",
+      "kind": "class",
+      "title": "Connecticut Class MM Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/class-s/",
+      "kind": "class",
+      "title": "Connecticut Class S Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/connecticut/class-ss/",
+      "kind": "class",
+      "title": "Connecticut Class SS Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Connecticut"
+    },
+    {
+      "url": "https://footballcoachgame.com/delaware/",
+      "kind": "state",
+      "title": "Delaware High School Football 2027 Predictions | Football Coach",
+      "state": "Delaware"
+    },
+    {
+      "url": "https://footballcoachgame.com/delaware/class-1a/",
+      "kind": "class",
+      "title": "Delaware Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Delaware"
+    },
+    {
+      "url": "https://footballcoachgame.com/delaware/class-2a/",
+      "kind": "class",
+      "title": "Delaware Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Delaware"
+    },
+    {
+      "url": "https://footballcoachgame.com/delaware/class-3a/",
+      "kind": "class",
+      "title": "Delaware Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Delaware"
+    },
+    {
+      "url": "https://footballcoachgame.com/district-of-columbia/",
+      "kind": "state",
+      "title": "District of Columbia High School Football 2027 Predictions | Football Coach",
+      "state": "District of Columbia"
+    },
+    {
+      "url": "https://footballcoachgame.com/district-of-columbia/private-charter/",
+      "kind": "class",
+      "title": "District of Columbia Private/Charter Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "District of Columbia"
+    },
+    {
+      "url": "https://footballcoachgame.com/district-of-columbia/stars/",
+      "kind": "class",
+      "title": "District of Columbia Stars Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "District of Columbia"
+    },
+    {
+      "url": "https://footballcoachgame.com/district-of-columbia/stripes/",
+      "kind": "class",
+      "title": "District of Columbia Stripes Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "District of Columbia"
     },
     {
       "url": "https://footballcoachgame.com/florida/",
@@ -329,6 +557,1032 @@
       "state": "Georgia"
     },
     {
+      "url": "https://footballcoachgame.com/hawaii/",
+      "kind": "state",
+      "title": "Hawaii High School Football 2027 Predictions | Football Coach",
+      "state": "Hawaii"
+    },
+    {
+      "url": "https://footballcoachgame.com/hawaii/division-i/",
+      "kind": "class",
+      "title": "Hawaii Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Hawaii"
+    },
+    {
+      "url": "https://footballcoachgame.com/hawaii/division-ii/",
+      "kind": "class",
+      "title": "Hawaii Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Hawaii"
+    },
+    {
+      "url": "https://footballcoachgame.com/hawaii/open-division/",
+      "kind": "class",
+      "title": "Hawaii Open Division Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Hawaii"
+    },
+    {
+      "url": "https://footballcoachgame.com/idaho/",
+      "kind": "state",
+      "title": "Idaho High School Football 2027 Predictions | Football Coach",
+      "state": "Idaho"
+    },
+    {
+      "url": "https://footballcoachgame.com/idaho/class-3a/",
+      "kind": "class",
+      "title": "Idaho Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Idaho"
+    },
+    {
+      "url": "https://footballcoachgame.com/idaho/class-4a/",
+      "kind": "class",
+      "title": "Idaho Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Idaho"
+    },
+    {
+      "url": "https://footballcoachgame.com/idaho/class-5a/",
+      "kind": "class",
+      "title": "Idaho Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Idaho"
+    },
+    {
+      "url": "https://footballcoachgame.com/idaho/class-6a/",
+      "kind": "class",
+      "title": "Idaho Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Idaho"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/",
+      "kind": "state",
+      "title": "Illinois High School Football 2027 Predictions | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-1a/",
+      "kind": "class",
+      "title": "Illinois Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-2a/",
+      "kind": "class",
+      "title": "Illinois Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-3a/",
+      "kind": "class",
+      "title": "Illinois Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-4a/",
+      "kind": "class",
+      "title": "Illinois Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-5a/",
+      "kind": "class",
+      "title": "Illinois Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-6a/",
+      "kind": "class",
+      "title": "Illinois Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-7a/",
+      "kind": "class",
+      "title": "Illinois Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/illinois/class-8a/",
+      "kind": "class",
+      "title": "Illinois Class 8A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Illinois"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/",
+      "kind": "state",
+      "title": "Indiana High School Football 2027 Predictions | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/class-1a/",
+      "kind": "class",
+      "title": "Indiana Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/class-2a/",
+      "kind": "class",
+      "title": "Indiana Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/class-3a/",
+      "kind": "class",
+      "title": "Indiana Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/class-4a/",
+      "kind": "class",
+      "title": "Indiana Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/class-5a/",
+      "kind": "class",
+      "title": "Indiana Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/indiana/class-6a/",
+      "kind": "class",
+      "title": "Indiana Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Indiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/",
+      "kind": "state",
+      "title": "Iowa High School Football 2027 Predictions | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/class-1a/",
+      "kind": "class",
+      "title": "Iowa Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/class-2a/",
+      "kind": "class",
+      "title": "Iowa Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/class-3a/",
+      "kind": "class",
+      "title": "Iowa Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/class-4a/",
+      "kind": "class",
+      "title": "Iowa Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/class-5a/",
+      "kind": "class",
+      "title": "Iowa Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/iowa/class-a/",
+      "kind": "class",
+      "title": "Iowa Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Iowa"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/",
+      "kind": "state",
+      "title": "Kansas High School Football 2027 Predictions | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/class-1a/",
+      "kind": "class",
+      "title": "Kansas Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/class-2a/",
+      "kind": "class",
+      "title": "Kansas Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/class-3a/",
+      "kind": "class",
+      "title": "Kansas Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/class-4a/",
+      "kind": "class",
+      "title": "Kansas Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/class-5a/",
+      "kind": "class",
+      "title": "Kansas Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kansas/class-6a/",
+      "kind": "class",
+      "title": "Kansas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kansas"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/",
+      "kind": "state",
+      "title": "Kentucky High School Football 2027 Predictions | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/class-1a/",
+      "kind": "class",
+      "title": "Kentucky Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/class-2a/",
+      "kind": "class",
+      "title": "Kentucky Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/class-3a/",
+      "kind": "class",
+      "title": "Kentucky Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/class-4a/",
+      "kind": "class",
+      "title": "Kentucky Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/class-5a/",
+      "kind": "class",
+      "title": "Kentucky Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/kentucky/class-6a/",
+      "kind": "class",
+      "title": "Kentucky Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Kentucky"
+    },
+    {
+      "url": "https://footballcoachgame.com/louisiana/",
+      "kind": "state",
+      "title": "Louisiana High School Football 2027 Predictions | Football Coach",
+      "state": "Louisiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/louisiana/class-1a/",
+      "kind": "class",
+      "title": "Louisiana Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Louisiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/louisiana/class-2a/",
+      "kind": "class",
+      "title": "Louisiana Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Louisiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/louisiana/class-3a/",
+      "kind": "class",
+      "title": "Louisiana Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Louisiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/louisiana/class-4a/",
+      "kind": "class",
+      "title": "Louisiana Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Louisiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/louisiana/class-5a/",
+      "kind": "class",
+      "title": "Louisiana Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Louisiana"
+    },
+    {
+      "url": "https://footballcoachgame.com/maine/",
+      "kind": "state",
+      "title": "Maine High School Football 2027 Predictions | Football Coach",
+      "state": "Maine"
+    },
+    {
+      "url": "https://footballcoachgame.com/maine/class-a/",
+      "kind": "class",
+      "title": "Maine Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maine"
+    },
+    {
+      "url": "https://footballcoachgame.com/maine/class-b/",
+      "kind": "class",
+      "title": "Maine Class B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maine"
+    },
+    {
+      "url": "https://footballcoachgame.com/maine/class-c/",
+      "kind": "class",
+      "title": "Maine Class C Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maine"
+    },
+    {
+      "url": "https://footballcoachgame.com/maine/class-d/",
+      "kind": "class",
+      "title": "Maine Class D Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maine"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/",
+      "kind": "state",
+      "title": "Maryland High School Football 2027 Predictions | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/class-1a/",
+      "kind": "class",
+      "title": "Maryland Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/class-2a-1a/",
+      "kind": "class",
+      "title": "Maryland Class 2A/1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/class-2a/",
+      "kind": "class",
+      "title": "Maryland Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/class-3a/",
+      "kind": "class",
+      "title": "Maryland Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/class-4a-3a/",
+      "kind": "class",
+      "title": "Maryland Class 4A/3A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/class-4a/",
+      "kind": "class",
+      "title": "Maryland Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/miaa-a/",
+      "kind": "class",
+      "title": "Maryland MIAA A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/maryland/miaa-b/",
+      "kind": "class",
+      "title": "Maryland MIAA B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Maryland"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/",
+      "kind": "state",
+      "title": "Massachusetts High School Football 2027 Predictions | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-1/",
+      "kind": "class",
+      "title": "Massachusetts Division 1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-2/",
+      "kind": "class",
+      "title": "Massachusetts Division 2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-3/",
+      "kind": "class",
+      "title": "Massachusetts Division 3 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-4/",
+      "kind": "class",
+      "title": "Massachusetts Division 4 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-5/",
+      "kind": "class",
+      "title": "Massachusetts Division 5 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-6/",
+      "kind": "class",
+      "title": "Massachusetts Division 6 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-7/",
+      "kind": "class",
+      "title": "Massachusetts Division 7 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/massachusetts/division-8/",
+      "kind": "class",
+      "title": "Massachusetts Division 8 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Massachusetts"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/",
+      "kind": "state",
+      "title": "Michigan High School Football 2027 Predictions | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-1/",
+      "kind": "class",
+      "title": "Michigan Division 1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-2/",
+      "kind": "class",
+      "title": "Michigan Division 2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-3/",
+      "kind": "class",
+      "title": "Michigan Division 3 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-4/",
+      "kind": "class",
+      "title": "Michigan Division 4 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-5/",
+      "kind": "class",
+      "title": "Michigan Division 5 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-6/",
+      "kind": "class",
+      "title": "Michigan Division 6 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-7/",
+      "kind": "class",
+      "title": "Michigan Division 7 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/michigan/division-8/",
+      "kind": "class",
+      "title": "Michigan Division 8 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Michigan"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/",
+      "kind": "state",
+      "title": "Minnesota High School Football 2027 Predictions | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/class-1a/",
+      "kind": "class",
+      "title": "Minnesota Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/class-2a/",
+      "kind": "class",
+      "title": "Minnesota Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/class-3a/",
+      "kind": "class",
+      "title": "Minnesota Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/class-4a/",
+      "kind": "class",
+      "title": "Minnesota Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/class-5a/",
+      "kind": "class",
+      "title": "Minnesota Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/minnesota/class-6a/",
+      "kind": "class",
+      "title": "Minnesota Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Minnesota"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/",
+      "kind": "state",
+      "title": "Mississippi High School Football 2027 Predictions | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-1a/",
+      "kind": "class",
+      "title": "Mississippi Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-2a/",
+      "kind": "class",
+      "title": "Mississippi Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-3a/",
+      "kind": "class",
+      "title": "Mississippi Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-4a/",
+      "kind": "class",
+      "title": "Mississippi Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-5a/",
+      "kind": "class",
+      "title": "Mississippi Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-6a/",
+      "kind": "class",
+      "title": "Mississippi Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/mississippi/class-7a/",
+      "kind": "class",
+      "title": "Mississippi Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Mississippi"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/",
+      "kind": "state",
+      "title": "Missouri High School Football 2027 Predictions | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/class-1/",
+      "kind": "class",
+      "title": "Missouri Class 1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/class-2/",
+      "kind": "class",
+      "title": "Missouri Class 2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/class-3/",
+      "kind": "class",
+      "title": "Missouri Class 3 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/class-4/",
+      "kind": "class",
+      "title": "Missouri Class 4 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/class-5/",
+      "kind": "class",
+      "title": "Missouri Class 5 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/missouri/class-6/",
+      "kind": "class",
+      "title": "Missouri Class 6 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Missouri"
+    },
+    {
+      "url": "https://footballcoachgame.com/montana/",
+      "kind": "state",
+      "title": "Montana High School Football 2027 Predictions | Football Coach",
+      "state": "Montana"
+    },
+    {
+      "url": "https://footballcoachgame.com/montana/class-a/",
+      "kind": "class",
+      "title": "Montana Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Montana"
+    },
+    {
+      "url": "https://footballcoachgame.com/montana/class-aa/",
+      "kind": "class",
+      "title": "Montana Class AA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Montana"
+    },
+    {
+      "url": "https://footballcoachgame.com/montana/class-b/",
+      "kind": "class",
+      "title": "Montana Class B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Montana"
+    },
+    {
+      "url": "https://footballcoachgame.com/nebraska/",
+      "kind": "state",
+      "title": "Nebraska High School Football 2027 Predictions | Football Coach",
+      "state": "Nebraska"
+    },
+    {
+      "url": "https://footballcoachgame.com/nebraska/class-a/",
+      "kind": "class",
+      "title": "Nebraska Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nebraska"
+    },
+    {
+      "url": "https://footballcoachgame.com/nebraska/class-b/",
+      "kind": "class",
+      "title": "Nebraska Class B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nebraska"
+    },
+    {
+      "url": "https://footballcoachgame.com/nebraska/class-c-1/",
+      "kind": "class",
+      "title": "Nebraska Class C-1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nebraska"
+    },
+    {
+      "url": "https://footballcoachgame.com/nebraska/class-c-2/",
+      "kind": "class",
+      "title": "Nebraska Class C-2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nebraska"
+    },
+    {
+      "url": "https://footballcoachgame.com/nevada/",
+      "kind": "state",
+      "title": "Nevada High School Football 2027 Predictions | Football Coach",
+      "state": "Nevada"
+    },
+    {
+      "url": "https://footballcoachgame.com/nevada/class-2a/",
+      "kind": "class",
+      "title": "Nevada Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nevada"
+    },
+    {
+      "url": "https://footballcoachgame.com/nevada/class-3a/",
+      "kind": "class",
+      "title": "Nevada Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nevada"
+    },
+    {
+      "url": "https://footballcoachgame.com/nevada/class-4a/",
+      "kind": "class",
+      "title": "Nevada Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nevada"
+    },
+    {
+      "url": "https://footballcoachgame.com/nevada/class-5a/",
+      "kind": "class",
+      "title": "Nevada Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nevada"
+    },
+    {
+      "url": "https://footballcoachgame.com/nevada/independent/",
+      "kind": "class",
+      "title": "Nevada Independent Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Nevada"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-hampshire/",
+      "kind": "state",
+      "title": "New Hampshire High School Football 2027 Predictions | Football Coach",
+      "state": "New Hampshire"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-hampshire/division-i/",
+      "kind": "class",
+      "title": "New Hampshire Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Hampshire"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-hampshire/division-ii/",
+      "kind": "class",
+      "title": "New Hampshire Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Hampshire"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-hampshire/division-iii/",
+      "kind": "class",
+      "title": "New Hampshire Division III Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Hampshire"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-hampshire/division-iv/",
+      "kind": "class",
+      "title": "New Hampshire Division IV Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Hampshire"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/",
+      "kind": "state",
+      "title": "New Jersey High School Football 2027 Predictions | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/group-1/",
+      "kind": "class",
+      "title": "New Jersey Group 1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/group-2/",
+      "kind": "class",
+      "title": "New Jersey Group 2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/group-3/",
+      "kind": "class",
+      "title": "New Jersey Group 3 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/group-4/",
+      "kind": "class",
+      "title": "New Jersey Group 4 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/group-5/",
+      "kind": "class",
+      "title": "New Jersey Group 5 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/non-public-a/",
+      "kind": "class",
+      "title": "New Jersey Non-Public A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-jersey/non-public-b/",
+      "kind": "class",
+      "title": "New Jersey Non-Public B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Jersey"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-mexico/",
+      "kind": "state",
+      "title": "New Mexico High School Football 2027 Predictions | Football Coach",
+      "state": "New Mexico"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-mexico/class-2a/",
+      "kind": "class",
+      "title": "New Mexico Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Mexico"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-mexico/class-3a/",
+      "kind": "class",
+      "title": "New Mexico Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Mexico"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-mexico/class-4a/",
+      "kind": "class",
+      "title": "New Mexico Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Mexico"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-mexico/class-5a/",
+      "kind": "class",
+      "title": "New Mexico Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Mexico"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-mexico/class-6a/",
+      "kind": "class",
+      "title": "New Mexico Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New Mexico"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/",
+      "kind": "state",
+      "title": "New York High School Football 2027 Predictions | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-1a/",
+      "kind": "class",
+      "title": "New York Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-2a/",
+      "kind": "class",
+      "title": "New York Class 2A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-3a/",
+      "kind": "class",
+      "title": "New York Class 3A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-4a/",
+      "kind": "class",
+      "title": "New York Class 4A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-a/",
+      "kind": "class",
+      "title": "New York Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-aa-i/",
+      "kind": "class",
+      "title": "New York Class AA-I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-aa/",
+      "kind": "class",
+      "title": "New York Class AA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-aaa/",
+      "kind": "class",
+      "title": "New York Class AAA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-b/",
+      "kind": "class",
+      "title": "New York Class B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-c/",
+      "kind": "class",
+      "title": "New York Class C Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-d/",
+      "kind": "class",
+      "title": "New York Class D Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-i/",
+      "kind": "class",
+      "title": "New York Class I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-ii/",
+      "kind": "class",
+      "title": "New York Class II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-iii/",
+      "kind": "class",
+      "title": "New York Class III Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-iv/",
+      "kind": "class",
+      "title": "New York Class IV Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/class-mmaa/",
+      "kind": "class",
+      "title": "New York Class MMAA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/new-york/prep/",
+      "kind": "class",
+      "title": "New York Prep Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "New York"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/",
+      "kind": "state",
+      "title": "North Carolina High School Football 2027 Predictions | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-1a/",
+      "kind": "class",
+      "title": "North Carolina Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-2a/",
+      "kind": "class",
+      "title": "North Carolina Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-3a/",
+      "kind": "class",
+      "title": "North Carolina Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-4a/",
+      "kind": "class",
+      "title": "North Carolina Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-5a/",
+      "kind": "class",
+      "title": "North Carolina Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-6a/",
+      "kind": "class",
+      "title": "North Carolina Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-7a/",
+      "kind": "class",
+      "title": "North Carolina Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-carolina/class-8a/",
+      "kind": "class",
+      "title": "North Carolina Class 8A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-dakota/",
+      "kind": "state",
+      "title": "North Dakota High School Football 2027 Predictions | Football Coach",
+      "state": "North Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-dakota/class-a/",
+      "kind": "class",
+      "title": "North Dakota Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-dakota/class-aa/",
+      "kind": "class",
+      "title": "North Dakota Class AA (2A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/north-dakota/class-aaa/",
+      "kind": "class",
+      "title": "North Dakota Class AAA (3A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "North Dakota"
+    },
+    {
       "url": "https://footballcoachgame.com/ohio/",
       "kind": "state",
       "title": "Ohio High School Football 2027 Predictions | Football Coach",
@@ -377,6 +1631,96 @@
       "state": "Ohio"
     },
     {
+      "url": "https://footballcoachgame.com/oklahoma/",
+      "kind": "state",
+      "title": "Oklahoma High School Football 2027 Predictions | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-2a-division-i/",
+      "kind": "class",
+      "title": "Oklahoma Class 2A Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-2a-division-ii/",
+      "kind": "class",
+      "title": "Oklahoma Class 2A Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-3a/",
+      "kind": "class",
+      "title": "Oklahoma Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-4a/",
+      "kind": "class",
+      "title": "Oklahoma Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-5a/",
+      "kind": "class",
+      "title": "Oklahoma Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-6a-division-i/",
+      "kind": "class",
+      "title": "Oklahoma Class 6A Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-6a-division-ii/",
+      "kind": "class",
+      "title": "Oklahoma Class 6A Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-a-division-i/",
+      "kind": "class",
+      "title": "Oklahoma Class A Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oklahoma/class-a-division-ii/",
+      "kind": "class",
+      "title": "Oklahoma Class A Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oklahoma"
+    },
+    {
+      "url": "https://footballcoachgame.com/oregon/",
+      "kind": "state",
+      "title": "Oregon High School Football 2027 Predictions | Football Coach",
+      "state": "Oregon"
+    },
+    {
+      "url": "https://footballcoachgame.com/oregon/class-3a/",
+      "kind": "class",
+      "title": "Oregon Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oregon"
+    },
+    {
+      "url": "https://footballcoachgame.com/oregon/class-4a/",
+      "kind": "class",
+      "title": "Oregon Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oregon"
+    },
+    {
+      "url": "https://footballcoachgame.com/oregon/class-5a/",
+      "kind": "class",
+      "title": "Oregon Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oregon"
+    },
+    {
+      "url": "https://footballcoachgame.com/oregon/class-6a/",
+      "kind": "class",
+      "title": "Oregon Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Oregon"
+    },
+    {
       "url": "https://footballcoachgame.com/pennsylvania/",
       "kind": "state",
       "title": "Pennsylvania High School Football 2027 Predictions | Football Coach",
@@ -417,6 +1761,162 @@
       "kind": "class",
       "title": "Pennsylvania Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
       "state": "Pennsylvania"
+    },
+    {
+      "url": "https://footballcoachgame.com/rhode-island/",
+      "kind": "state",
+      "title": "Rhode Island High School Football 2027 Predictions | Football Coach",
+      "state": "Rhode Island"
+    },
+    {
+      "url": "https://footballcoachgame.com/rhode-island/division-i/",
+      "kind": "class",
+      "title": "Rhode Island Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Rhode Island"
+    },
+    {
+      "url": "https://footballcoachgame.com/rhode-island/division-ii/",
+      "kind": "class",
+      "title": "Rhode Island Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Rhode Island"
+    },
+    {
+      "url": "https://footballcoachgame.com/rhode-island/division-iii/",
+      "kind": "class",
+      "title": "Rhode Island Division III Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Rhode Island"
+    },
+    {
+      "url": "https://footballcoachgame.com/rhode-island/division-iv/",
+      "kind": "class",
+      "title": "Rhode Island Division IV Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Rhode Island"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-carolina/",
+      "kind": "state",
+      "title": "South Carolina High School Football 2027 Predictions | Football Coach",
+      "state": "South Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-carolina/class-a/",
+      "kind": "class",
+      "title": "South Carolina Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-carolina/class-aa/",
+      "kind": "class",
+      "title": "South Carolina Class AA (2A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-carolina/class-aaa/",
+      "kind": "class",
+      "title": "South Carolina Class AAA (3A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-carolina/class-aaaa/",
+      "kind": "class",
+      "title": "South Carolina Class AAAA (4A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-carolina/class-aaaaa/",
+      "kind": "class",
+      "title": "South Carolina Class AAAAA (5A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Carolina"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-dakota/",
+      "kind": "state",
+      "title": "South Dakota High School Football 2027 Predictions | Football Coach",
+      "state": "South Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-dakota/class-11a/",
+      "kind": "class",
+      "title": "South Dakota Class 11A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-dakota/class-11aa/",
+      "kind": "class",
+      "title": "South Dakota Class 11AA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-dakota/class-11aaa/",
+      "kind": "class",
+      "title": "South Dakota Class 11AAA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/south-dakota/class-11b/",
+      "kind": "class",
+      "title": "South Dakota Class 11B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "South Dakota"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/",
+      "kind": "state",
+      "title": "Tennessee High School Football 2027 Predictions | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/class-1a/",
+      "kind": "class",
+      "title": "Tennessee Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/class-2a/",
+      "kind": "class",
+      "title": "Tennessee Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/class-3a/",
+      "kind": "class",
+      "title": "Tennessee Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/class-4a/",
+      "kind": "class",
+      "title": "Tennessee Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/class-5a/",
+      "kind": "class",
+      "title": "Tennessee Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/class-6a/",
+      "kind": "class",
+      "title": "Tennessee Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/division-ii-a/",
+      "kind": "class",
+      "title": "Tennessee Division II-A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/division-ii-aa/",
+      "kind": "class",
+      "title": "Tennessee Division II-AA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
+    },
+    {
+      "url": "https://footballcoachgame.com/tennessee/division-ii-aaa/",
+      "kind": "class",
+      "title": "Tennessee Division II-AAA Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Tennessee"
     },
     {
       "url": "https://footballcoachgame.com/texas/",
@@ -513,6 +2013,264 @@
       "kind": "class",
       "title": "Texas TAPPS Division IV Football 2027 Predictions & Top 25 | Football Coach",
       "state": "Texas"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/",
+      "kind": "state",
+      "title": "Utah High School Football 2027 Predictions | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/class-1a/",
+      "kind": "class",
+      "title": "Utah Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/class-2a/",
+      "kind": "class",
+      "title": "Utah Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/class-3a/",
+      "kind": "class",
+      "title": "Utah Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/class-4a/",
+      "kind": "class",
+      "title": "Utah Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/class-5a/",
+      "kind": "class",
+      "title": "Utah Class 5A (AAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/utah/class-6a/",
+      "kind": "class",
+      "title": "Utah Class 6A (AAAAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Utah"
+    },
+    {
+      "url": "https://footballcoachgame.com/vermont/",
+      "kind": "state",
+      "title": "Vermont High School Football 2027 Predictions | Football Coach",
+      "state": "Vermont"
+    },
+    {
+      "url": "https://footballcoachgame.com/vermont/division-i/",
+      "kind": "class",
+      "title": "Vermont Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Vermont"
+    },
+    {
+      "url": "https://footballcoachgame.com/vermont/division-ii/",
+      "kind": "class",
+      "title": "Vermont Division II Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Vermont"
+    },
+    {
+      "url": "https://footballcoachgame.com/vermont/division-iii/",
+      "kind": "class",
+      "title": "Vermont Division III Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Vermont"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/",
+      "kind": "state",
+      "title": "Virginia High School Football 2027 Predictions | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/class-1/",
+      "kind": "class",
+      "title": "Virginia Class 1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/class-2/",
+      "kind": "class",
+      "title": "Virginia Class 2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/class-3/",
+      "kind": "class",
+      "title": "Virginia Class 3 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/class-4/",
+      "kind": "class",
+      "title": "Virginia Class 4 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/class-5/",
+      "kind": "class",
+      "title": "Virginia Class 5 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/class-6/",
+      "kind": "class",
+      "title": "Virginia Class 6 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/visaa-division-i/",
+      "kind": "class",
+      "title": "Virginia VISAA Division I Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/virginia/visaa-division-ii-a/",
+      "kind": "class",
+      "title": "Virginia VISAA Division II-A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/washington/",
+      "kind": "state",
+      "title": "Washington High School Football 2027 Predictions | Football Coach",
+      "state": "Washington"
+    },
+    {
+      "url": "https://footballcoachgame.com/washington/class-1a/",
+      "kind": "class",
+      "title": "Washington Class 1A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Washington"
+    },
+    {
+      "url": "https://footballcoachgame.com/washington/class-2a/",
+      "kind": "class",
+      "title": "Washington Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Washington"
+    },
+    {
+      "url": "https://footballcoachgame.com/washington/class-2b/",
+      "kind": "class",
+      "title": "Washington Class 2B Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Washington"
+    },
+    {
+      "url": "https://footballcoachgame.com/washington/class-3a/",
+      "kind": "class",
+      "title": "Washington Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Washington"
+    },
+    {
+      "url": "https://footballcoachgame.com/washington/class-4a/",
+      "kind": "class",
+      "title": "Washington Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Washington"
+    },
+    {
+      "url": "https://footballcoachgame.com/west-virginia/",
+      "kind": "state",
+      "title": "West Virginia High School Football 2027 Predictions | Football Coach",
+      "state": "West Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/west-virginia/class-a/",
+      "kind": "class",
+      "title": "West Virginia Class A Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "West Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/west-virginia/class-aa/",
+      "kind": "class",
+      "title": "West Virginia Class AA (2A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "West Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/west-virginia/class-aaa/",
+      "kind": "class",
+      "title": "West Virginia Class AAA (3A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "West Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/west-virginia/class-aaaa/",
+      "kind": "class",
+      "title": "West Virginia Class AAAA (4A) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "West Virginia"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/",
+      "kind": "state",
+      "title": "Wisconsin High School Football 2027 Predictions | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-1/",
+      "kind": "class",
+      "title": "Wisconsin Division 1 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-2/",
+      "kind": "class",
+      "title": "Wisconsin Division 2 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-3/",
+      "kind": "class",
+      "title": "Wisconsin Division 3 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-4/",
+      "kind": "class",
+      "title": "Wisconsin Division 4 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-5/",
+      "kind": "class",
+      "title": "Wisconsin Division 5 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-6/",
+      "kind": "class",
+      "title": "Wisconsin Division 6 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wisconsin/division-7/",
+      "kind": "class",
+      "title": "Wisconsin Division 7 Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wisconsin"
+    },
+    {
+      "url": "https://footballcoachgame.com/wyoming/",
+      "kind": "state",
+      "title": "Wyoming High School Football 2027 Predictions | Football Coach",
+      "state": "Wyoming"
+    },
+    {
+      "url": "https://footballcoachgame.com/wyoming/class-2a/",
+      "kind": "class",
+      "title": "Wyoming Class 2A (AA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wyoming"
+    },
+    {
+      "url": "https://footballcoachgame.com/wyoming/class-3a/",
+      "kind": "class",
+      "title": "Wyoming Class 3A (AAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wyoming"
+    },
+    {
+      "url": "https://footballcoachgame.com/wyoming/class-4a/",
+      "kind": "class",
+      "title": "Wyoming Class 4A (AAAA) Football 2027 Predictions & Top 25 | Football Coach",
+      "state": "Wyoming"
     }
   ]
 }
