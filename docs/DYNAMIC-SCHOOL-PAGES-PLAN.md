@@ -230,6 +230,10 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
 - **D (user, 2026-12-12):** the button names the school up to 16 letters ("Coach Forney now"); a longer name uses the
   data's short name ("Coach Cent. Tusc. now", "Coach Hewitt-T now"), not the mascot. All 2,697 long names have a short
   name of 16 letters or fewer, so no other fallback is needed. The story text keeps the full name.
+- **E (user, 2026-12-12):** a school whose name clashes in its state puts its town in the headline ("Can you help
+  Springfield High School in Holland win state?") and in the page title, so a visitor from search sees which one it
+  is. A clashing school with no town on file (Iowa's 3A Washington, which holds the plain address) keeps the name
+  alone.
 
 ---
 
