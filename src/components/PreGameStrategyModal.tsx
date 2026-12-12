@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Team, OffensiveScheme, DefensiveScheme, WeatherType } from '../types/game';
 import { Sheet } from './ui/Sheet';
 import { GamePlanPicker, SecondStringPicker } from './GamePlanPicker';
-import { DEFENSE_NAMES, DEFENSE_STYLES, DefensiveFocus, OFFENSE_NAMES, OFFENSE_STYLES } from '../sim/gamePlan';
+import { DefensiveFocus } from '../sim/gamePlan';
 import { useGameStore } from '../store/gameStore';
-import { usePlayoffRecords } from '../hooks/usePlayoffRecords';
-import { recordText } from '../sim/seasonRecord';
 import { GameStakes, TalkOption, gameStakes, pickTalks, pregameSituation, talkCount } from '../sim/talkPicker';
-import { RECOMMENDS, SectionNote, SheetSection, SpeechList } from './SpeechPicker';
+import { FAMILY_COLORS } from '../sim/talks';
+import { SheetSection, SpeechList } from './SpeechPicker';
+import { isTrophyName, rivalryFor } from '../sim/rivalryEngine';
+import { shortName } from '../utils/shortName';
 
 /** The speech picked before kickoff and the ones that were offered (the next game's offer avoids repeating them). */
 export interface PregameSpeech {
   given: TalkOption;
   offered: TalkOption[];
 }
-import { isTrophyName, rivalryFor } from '../sim/rivalryEngine';
 
 interface PreGameStrategyModalProps {
   userTeam: Team;
@@ -25,15 +25,16 @@ interface PreGameStrategyModalProps {
 }
 
 const WEATHER_NAMES: Record<WeatherType, string> = { CLEAR: 'Clear', HEAVY_RAIN: 'Heavy rain', HIGH_WIND: 'High wind', EXTREME_HEAT: 'Extreme heat', FREEZING_SNOW: 'Snow' };
+const WEATHER_ICONS: Record<WeatherType, string> = { CLEAR: '☀️', HEAVY_RAIN: '🌧️', HIGH_WIND: '💨', EXTREME_HEAT: '🥵', FREEZING_SNOW: '❄️' };
 
 /**
- * The game plan, on one phone screen, in four parts: the game (its banner on a big night, the opponent and the
- * weather), the strategy (four offenses and four defenses with arrows for how each matches up, a star on the best
- * fit), when the second string goes in, and the pre-game speech. Take the Field waits until a speech is picked.
+ * The game plan, in two steps that each fit on one phone screen. Step 1: the pre-game speech (the game's banner on a
+ * big night above it). Step 2: the game plan (four offenses and four defenses with arrows for how each matches up, a
+ * star on the best fit, and when the second string goes in), already set to the coach's usual. Take the Field is on
+ * step 2. A game with no speeches to give opens on the game plan.
  */
 export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ userTeam, opponentTeam, forecast, onKickoff, onCancel }) => {
   const [offScheme, setOffScheme] = useState<OffensiveScheme>(userTeam.schemeOffense);
-  const playoffs = usePlayoffRecords();
   const [focus, setFocus] = useState<DefensiveFocus>('BALANCED');
   // The bench line is the coach's standing choice: it carries over from game to game
   const [bench, setBench] = useState<number | null>(() => useGameStore.getState().secondStringLead);
@@ -46,100 +47,197 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
     return { stakes: found, options: pickTalks(situation, { seed: `${found.gameId}:PRE`, count: talkCount('PRE', s.coachingStaff), recent: s.recentTalks }) };
   });
   const [speech, setSpeech] = useState<string | null>(null);
-  const ready = options.length === 0 || speech !== null;
+  const hasSpeeches = options.length > 0;
+  const [step, setStep] = useState<1 | 2>(hasSpeeches ? 1 : 2);
+  const speechList = useRef<HTMLDivElement>(null);
+  const given = options.find((o) => o.talk.id === speech);
 
-  const theirDefense = opponentTeam.schemeDefense;
-  const passFirst = OFFENSE_STYLES[opponentTeam.schemeOffense].toLowerCase();
   const rivalry = rivalryFor(userTeam, opponentTeam, useGameStore((s) => s.rivalryLog));
+  // A rivalry game's banner names it ("⚔️ Rivalry game: Jubilee Cup"), with the rivalry's note as its second line
+  const bannerTitle = stakes?.banner ? (rivalry ? stakes.banner.replace('Rivalry game', `Rivalry game: ${rivalry.name}`) : stakes.banner) : rivalry ? `⚔️ ${rivalry.name}` : null;
+  const rivalryNote = rivalry
+    ? `${
+        rivalry.theirs
+          ? `${opponentTeam.name}'s rivalry game: they'll be fired up.`
+          : rivalry.series.wins + rivalry.series.losses === 0
+            ? `Your first ${rivalry.name}.`
+            : `Your record in it: ${rivalry.series.wins}-${rivalry.series.losses}.`
+      } ${isTrophyName(rivalry.name) ? 'The winner keeps the trophy for a year.' : 'Win it for the boosters and the bragging rights.'}`
+    : null;
+
+  const goTo = (next: 1 | 2) => {
+    if (next === 2 && !given && hasSpeeches) return;
+    setStep(next);
+  };
+  // Select Game Plan before a speech is picked: point at the speeches
+  const nudge = () => {
+    const el = speechList.current;
+    if (!el) return;
+    el.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    el.animate?.([{ boxShadow: '0 0 0 0 #FCD34D' }, { boxShadow: '0 0 0 4px #FCD34D' }, { boxShadow: '0 0 0 0 #FCD34D' }], { duration: 900 });
+  };
+
+  const kickoff = () => {
+    useGameStore.getState().setSecondStringLead(bench);
+    onKickoff({
+      selectedOffScheme: offScheme,
+      selectedDefScheme: userTeam.schemeDefense,
+      focusTarget: focus,
+      ...(given && { speech: { given, offered: options } })
+    });
+  };
+
+  const footer =
+    step === 1 ? (
+      <>
+        <button
+          className="ui-btn ui-btn-block"
+          aria-disabled={!given}
+          onClick={given ? () => goTo(2) : nudge}
+          style={{
+            ...bigButton,
+            ...(given ? { background: '#1D4ED8', borderColor: '#1D4ED8', color: '#fff' } : { background: '#E2E8F0', borderColor: '#E2E8F0', color: '#94A3B8' })
+          }}
+        >
+          Select Game Plan →
+        </button>
+        {!given && <div style={{ textAlign: 'center', fontSize: '12px', fontWeight: 700, color: '#92400E', marginTop: '6px' }}>Pick a speech first</div>}
+      </>
+    ) : (
+      <div style={{ display: 'flex', gap: '8px' }}>
+        {hasSpeeches && (
+          <button className="ui-btn" onClick={() => goTo(1)} style={{ ...bigButton, flex: '0 0 96px' }}>
+            ← Back
+          </button>
+        )}
+        <button className="ui-btn ui-btn-block" onClick={kickoff} style={{ ...bigButton, flex: 1, background: '#047857', borderColor: '#047857', color: '#fff' }}>
+          🏈 Take the Field
+        </button>
+      </div>
+    );
 
   return (
     <Sheet
-      title="Game Night Strategy Room"
-      subtitle={`vs. ${opponentTeam.name}${opponentTeam.mascot ? ` ${opponentTeam.mascot}` : ''} (${recordText(opponentTeam, playoffs)})`}
-      onClose={onCancel}
-      footer={
-        <button
-          className="ui-btn ui-btn-block"
-          disabled={!ready}
-          style={{ ...(ready && { background: '#047857', borderColor: '#047857', color: '#fff' }), minHeight: '50px', fontSize: '15px' }}
-          onClick={() => {
-            useGameStore.getState().setSecondStringLead(bench);
-            const given = options.find((o) => o.talk.id === speech);
-            onKickoff({
-              selectedOffScheme: offScheme,
-              selectedDefScheme: userTeam.schemeDefense,
-              focusTarget: focus,
-              ...(given && { speech: { given, offered: options } })
-            });
-          }}
-        >
-          🏈 Take the Field
-        </button>
+      title={`${shortName(userTeam)} Game Strategy`}
+      subtitle={
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
+          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            vs. {opponentTeam.name}
+            {opponentTeam.mascot ? ` ${opponentTeam.mascot}` : ''}
+          </span>
+          <span style={{ flex: 'none', whiteSpace: 'nowrap', color: '#334155', fontWeight: 600 }}>
+            {WEATHER_ICONS[forecast.weather]} {WEATHER_NAMES[forecast.weather]} {forecast.temp}° · {forecast.wind} mph
+          </span>
+        </div>
       }
+      onClose={onCancel}
+      footer={footer}
     >
-      <SheetSection title="Game information" first>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
-          {/* A rivalry game's banner names it: "⚔️ Rivalry game: Jubilee Cup" */}
-          {stakes?.banner && <div style={banner}>{rivalry ? stakes.banner.replace('Rivalry game', `Rivalry game: ${rivalry.name}`) : stakes.banner}</div>}
-          {rivalry && (
-            <div style={{ display: 'flex', gap: '8px', padding: '8px 10px', borderRadius: '10px', border: '1px solid #FECACA', background: '#FFF5F5', fontSize: '12.5px', color: '#7F1D1D' }}>
-              <span aria-hidden="true">⚔️</span>
-              <span>
-                {rivalry.theirs
-                  ? `${opponentTeam.name}'s rivalry game: they'll be fired up.`
-                  : rivalry.series.wins + rivalry.series.losses === 0
-                    ? `Your first ${rivalry.name}.`
-                    : `Your record in it: ${rivalry.series.wins}-${rivalry.series.losses}.`}{' '}
-                {isTrophyName(rivalry.name) ? 'The winner keeps the trophy for a year.' : 'Win it for the boosters and the bragging rights.'}
-              </span>
+      {hasSpeeches && <StepBar step={step} canPlan={!!given} onStep={goTo} />}
+
+      {step === 1 ? (
+        <>
+          {bannerTitle && (
+            <div style={banner}>
+              {bannerTitle}
+              {rivalryNote && <div style={{ fontWeight: 600, fontSize: '12.5px', color: '#92400E', marginTop: '2px' }}>{rivalryNote}</div>}
             </div>
           )}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            <span style={chip}>
-              Offense: <b>{OFFENSE_NAMES[opponentTeam.schemeOffense]}</b> · {passFirst}
-            </span>
-            <span style={chip}>
-              Defense: <b>{DEFENSE_NAMES[theirDefense]}</b> · {DEFENSE_STYLES[theirDefense]}
-            </span>
-            <span style={chip}>
-              Weather: <b>{WEATHER_NAMES[forecast.weather]} {forecast.temp}°</b> · {forecast.wind} mph
-            </span>
-          </div>
-        </div>
-      </SheetSection>
-
-      <SheetSection title="Game Strategy" sub={`Arrows show how each option matches up against ${opponentTeam.name}.`}>
-        <GamePlanPicker
-          offense={offScheme}
-          onOffense={setOffScheme}
-          focus={focus}
-          onFocus={setFocus}
-          opponent={opponentTeam}
-          usualOffense={userTeam.schemeOffense}
-          weather={forecast.weather}
-          bench={bench}
-          onBench={setBench}
-          showBench={false}
-        />
-      </SheetSection>
-
-      <SheetSection title="When to play 2nd string" sub="Play second string when leading by">
-        <div style={{ marginTop: '6px' }}>
-          <SecondStringPicker bench={bench} onBench={setBench} label={false} />
-        </div>
-      </SheetSection>
-
-      {options.length > 0 && (
-        <SheetSection title="Pre-game speech" keyText={RECOMMENDS}>
-          <SpeechList options={options} selected={speech} onSelect={setSpeech} />
-          <SectionNote>{speech ? 'It lasts until halftime.' : 'Pick one to take the field. It lasts until halftime.'}</SectionNote>
-        </SheetSection>
+          <SheetSection title="Pre-game speech" keyText="It lasts until halftime" first={!bannerTitle}>
+            <div ref={speechList} style={{ borderRadius: '10px' }}>
+              <SpeechList options={options} selected={speech} onSelect={setSpeech} />
+            </div>
+          </SheetSection>
+        </>
+      ) : (
+        <>
+          {given && (
+            <button onClick={() => goTo(1)} aria-label="Change the pre-game speech" style={{ ...recap, borderLeft: `5px solid ${FAMILY_COLORS[given.talk.family].edge}` }}>
+              <span aria-hidden="true" style={{ fontSize: '15px' }}>
+                🎤
+              </span>
+              <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontStyle: 'italic', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                &ldquo;{given.talk.lines[given.line]}&rdquo;
+              </span>
+              <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#1D4ED8' }}>Change</span>
+            </button>
+          )}
+          <SheetSection title="Game plan" keyText="Set to your usual" first={!given}>
+            <GamePlanPicker
+              offense={offScheme}
+              onOffense={setOffScheme}
+              focus={focus}
+              onFocus={setFocus}
+              opponent={opponentTeam}
+              usualOffense={userTeam.schemeOffense}
+              weather={forecast.weather}
+              bench={bench}
+              onBench={setBench}
+              showBench={false}
+              compact
+            />
+            <SecondStringPicker bench={bench} onBench={setBench} compact />
+          </SheetSection>
+        </>
       )}
     </Sheet>
   );
 };
 
-const chip: React.CSSProperties = { fontSize: '12px', background: '#F1F5F9', color: '#334155', borderRadius: '999px', padding: '3px 8px', whiteSpace: 'nowrap' };
+/** "1 Pre-game speech —— 2 Game plan": where the coach is; tapping a step goes there (the plan once a speech is picked). */
+const StepBar: React.FC<{ step: 1 | 2; canPlan: boolean; onStep: (step: 1 | 2) => void }> = ({ step, canPlan, onStep }) => {
+  const item = (n: 1 | 2, label: string) => {
+    const current = step === n;
+    const done = n === 1 && step === 2;
+    return (
+      <button
+        onClick={() => onStep(n)}
+        disabled={n === 2 && !canPlan}
+        aria-current={current ? 'step' : undefined}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          minHeight: '32px',
+          padding: 0,
+          border: 'none',
+          background: 'none',
+          font: 'inherit',
+          fontSize: '13px',
+          fontWeight: 800,
+          whiteSpace: 'nowrap',
+          cursor: n === 2 && !canPlan ? 'default' : 'pointer',
+          color: done ? '#166534' : current ? '#0F172A' : '#94A3B8'
+        }}
+      >
+        <span
+          style={{
+            display: 'inline-grid',
+            placeItems: 'center',
+            width: '22px',
+            height: '22px',
+            borderRadius: '50%',
+            fontSize: '12px',
+            color: '#fff',
+            background: done ? '#16A34A' : current ? '#0F172A' : '#CBD5E1'
+          }}
+        >
+          {done ? '✓' : n}
+        </span>
+        {label}
+      </button>
+    );
+  };
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '-14px -16px 12px', padding: '4px 16px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+      {item(1, 'Pre-game speech')}
+      <span style={{ flex: 1, height: '2px', borderRadius: '2px', background: '#CBD5E1' }} />
+      {item(2, 'Game plan')}
+    </div>
+  );
+};
+
+const bigButton: React.CSSProperties = { minHeight: '50px', fontSize: '15px' };
 const banner: React.CSSProperties = {
   background: 'linear-gradient(90deg, #FEF3C7, #FFFBEB)',
   border: '1px solid #F59E0B',
@@ -148,4 +246,19 @@ const banner: React.CSSProperties = {
   fontSize: '14px',
   fontWeight: 800,
   color: '#78350F'
+};
+const recap: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  width: '100%',
+  minHeight: '40px',
+  padding: '5px 10px',
+  textAlign: 'left',
+  font: 'inherit',
+  color: '#0F172A',
+  background: '#fff',
+  border: '1px solid #CBD5E1',
+  borderRadius: '10px',
+  cursor: 'pointer'
 };

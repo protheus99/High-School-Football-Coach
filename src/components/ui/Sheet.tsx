@@ -34,7 +34,7 @@ export const Sheet: React.FC<{
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ui-sheet-header">
-          <div style={{ minWidth: 0 }}>
+          <div style={{ minWidth: 0, flex: '1 1 auto' }}>
             <h2 id={titleId} className="ui-sheet-title">
               {title}
             </h2>

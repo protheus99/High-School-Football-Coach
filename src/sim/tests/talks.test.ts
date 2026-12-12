@@ -68,10 +68,10 @@ describe('Speeches: the catalog', () => {
 });
 
 describe('Speeches: what each screen offers', () => {
-  it('offers 3 before kickoff and 4 at halftime (5 with a Halftime Adjuster), each a different kind of plan', () => {
+  it('offers 4 before kickoff and 4 at halftime (5 with a Halftime Adjuster), each a different kind of plan', () => {
     const pre = pickTalks(situation({ phase: 'PRE' }), { seed: 'g', count: talkCount('PRE', []) });
     const half = pickTalks(situation(), { seed: 'g', count: talkCount('HALF', []) });
-    expect(pre).toHaveLength(3);
+    expect(pre).toHaveLength(4);
     expect(half).toHaveLength(4);
     const adjuster = [{ role: 'OFFENSIVE_COORDINATOR', name: 'X', rating: 80, effectIds: ['oc_halftime'] }] as HiredCoach[];
     expect(talkCount('HALF', adjuster)).toBe(5);

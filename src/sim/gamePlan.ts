@@ -17,6 +17,9 @@ export const secondStringNote = (lead: number | null) =>
   lead === null
     ? 'Your starters play the whole game, whatever the score.'
     : `The backups come in once you lead by ${lead}. If the lead falls under ${lead}, the starters come back on automatically.`;
+/** The same note in one short line, for the strategy room. */
+export const secondStringShortNote = (lead: number | null) =>
+  lead === null ? 'Starters play the whole game.' : `Backups in at +${lead}, starters back if it drops.`;
 
 /** The coach's defensive plan for a game: Balanced lets the staff call it by down and distance. */
 export type DefensiveFocus = 'BALANCED' | 'STOP_RUN' | 'STOP_PASS' | 'BLITZ';
