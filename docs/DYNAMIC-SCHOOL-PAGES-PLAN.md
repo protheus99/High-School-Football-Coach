@@ -325,9 +325,10 @@ Settled:
    sitemaps, no `noindex`. Search Console is watched weekly for two months; a `closed` switch per class exists for
    emergencies, empty at release (§3.3).
 
-Still open, asked one at a time, in this order:
+8. **The start step (user, 2026-12-12):** one shared `/start/?state=…&school=…` page, always `noindex`, filled the same
+   way as the school page; today's page-or-direct test keeps running (`team.js`, `flow`).
 
-8. **The start step:** one shared `/start/?state=…&school=…` page that keeps the running page-or-direct test
-   (recommended), or end that test and send the button straight to New Game?
+Still open:
+
 9. **The 5 live pages' redirects:** to the plain new address (recommended: search engines move the indexed page to
    exactly its canonical), or to the address tagged `v=old_page`, so visits through old links are counted apart?
