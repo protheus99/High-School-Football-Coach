@@ -1,6 +1,7 @@
 /* The team pages (footballcoachgame.com/texas/duncanville/ and its start/ page), written by scripts/team-pages/build.mjs.
-   One team per page, all on a football field in the school's color: the logo and the challenge, then the team's story
-   and "You can do it." with one button as cards on the field. Phone first (375px); the start page fits an iPhone SE in Safari with no scrolling. */
+   One team per page, all on a football field in the school's color: the challenge and its button (on the first screen
+   of any phone, so no logo), then cards on the field: the team's story, "You can do it.", where they play, the 2027
+   preview, and "Beat the odds." with the second button. Phone first (375px); the start page fits an iPhone SE in Safari with no scrolling. */
 :root { color-scheme: light; --navy: #0F172A; --navy2: #1E3A8A; --ink: #0F172A; --muted: #475569; --line: #E2E8F0; --paper: #F8FAFC; --gold: #FBBF24; --gold-dk: #B45309; --gold-ink: #422006; }
 * { box-sizing: border-box; }
 html { min-height: 100%; background: var(--navy); }
@@ -16,11 +17,12 @@ body {
 main { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 a:focus-visible, button:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
 
-.hero { color: #fff; padding: calc(18px + env(safe-area-inset-top)) 22px 30px; text-align: center; }
+.hero { color: #fff; padding: calc(26px + env(safe-area-inset-top)) 20px 24px; text-align: center; }
 .hero a.logo { display: block; width: 210px; max-width: 70%; margin: 4px auto 0; }
 .hero img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
-.hero h1 { margin: 18px 0 0; font-size: 34px; line-height: 1.08; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.hero h1 { margin: 0; font-size: 30px; line-height: 1.08; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .hero h1 em { font-style: normal; color: var(--accent); }
+.hero .play { margin-top: 18px; }
 
 /* The story and the call to action: cards on the field */
 .story { padding: 24px 20px; margin: -6px 14px 0; background: #fff; border-radius: 18px; border-top: 6px solid var(--accent); box-shadow: 0 14px 30px rgba(0,0,0,.35); }
@@ -33,6 +35,28 @@ a:focus-visible, button:focus-visible { outline: 3px solid #F59E0B; outline-offs
 .go p { margin: 12px auto 0; color: #CBD5E1; font-size: 16px; line-height: 1.5; max-width: 32ch; }
 .play { margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 12px 18px; border-radius: 14px; background: var(--gold); color: var(--gold-ink); font-weight: 900; font-size: 18px; line-height: 1.2; text-decoration: none; box-shadow: 0 5px 0 var(--gold-dk); text-align: center; }
 .play:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gold-dk); }
+/* Where they play: one paragraph, its links in the text */
+.where { margin: 16px 14px 0; background: #fff; border-radius: 18px; border-left: 6px solid var(--edge); padding: 20px 18px 18px; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.where h2, .preview h2 { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 900; }
+.where p { margin: 8px 0 0; color: #1E293B; font-size: 16px; line-height: 1.75; }
+.where a, .preview .lede a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* The 2027 preview: a label and four numbers from the game's 10,000-season run */
+.preview { margin: 16px 14px 0; background: #fff; border-radius: 18px; border-top: 6px solid var(--accent); padding: 20px 18px 16px; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.preview .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.preview .tag { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--edge); color: #fff; font-size: 12.5px; font-weight: 800; }
+.preview .lede { margin: 8px 0 0; color: #334155; font-size: 14.5px; line-height: 1.6; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.tile { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.tile b { display: block; font-size: 19px; line-height: 1.15; font-weight: 900; color: var(--ink); }
+.tile span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.preview .note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #64748B; }
+
+/* Beat the odds: the second button, a shorter "You can do it." */
+.go.again { padding: 22px 20px; }
+.go.again h2 { font-size: 30px; }
+.go.again .play { margin-top: 16px; }
+
 .fine { margin: 0; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.72); text-align: center; }
 
 /* The start page: one screen, no scrolling */

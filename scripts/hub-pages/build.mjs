@@ -812,5 +812,48 @@ for (const w of WORLD) {
 const indexed = pages.filter((p) => p.index);
 console.log(`Wrote ${pages.filter((p) => p.kind === 'state').length} state pages and ${pages.filter((p) => p.kind === 'class').length} class pages; ${indexed.length} indexed (${INDEXED.length} states open, ${WAVES.next.length} waiting).`);
 
-// The sitemap, the vendor list and docs/site-pages.csv (scripts/site-map/pages.mjs finds these pages by their marker)
-execFileSync(process.execPath, [path.join(root, 'scripts', 'site-map', 'build.mjs')], { stdio: 'inherit' });
+// The school pages' "Where they play" and "2027 preview" cards (scripts/team-pages/build.mjs draws them): for each
+// school with a page (src/data/teamPages.json), its real class and district, the district's other schools, and its
+// own numbers from the same 10,000-season run as the class pages. Approved in the "School page links up" mockup
+// (2026-12-12).
+{
+  const label = (rank, n, title) => {
+    if (rank <= 3 && title >= 0.1) return 'Favorite';
+    if (rank <= Math.max(5, Math.ceil(n * 0.15))) return 'Contender';
+    if (rank <= Math.ceil(n * 0.4)) return 'Dark horse';
+    return 'Long shot';
+  };
+  const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+  const cards = {};
+  const teamPages = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'teamPages.json'), 'utf8'));
+  for (const page of teamPages) {
+    const w = BY_STATE.get(page.state);
+    let found = null;
+    for (const c of w.classes) for (const d of c.districts) for (const s of d.schools) if (slugify(s.name) === page.school) found = { c, d, s };
+    if (!found) throw new Error(`${page.path}: ${page.school} is not in the ${page.state} data`);
+    const { c, d, s } = found;
+    const t = c.teams.find((x) => x.id === s.id || x.name === s.name);
+    cards[`${page.state}|${page.school}`] = {
+      cls: `${w.state} ${c.full}`,
+      clsShort: c.full,
+      clsHref: c.href,
+      statePath: `/${w.slug}/`,
+      unit: c.unit,
+      // "District 16-6A"; a named one reads "the SFL league" (Michigan "the OK-Red league")
+      district: /^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}` : new RegExp(`\\b${c.unit}\\b`, 'i').test(d.name) ? `the ${d.name}` : `the ${d.name} ${c.unit}`,
+      rivals: d.schools.filter((x) => x.name !== s.name).map((x) => ({ name: x.name, href: teamPageExists(w.slug, x.name) ? `/${w.slug}/${slugify(x.name)}/` : null })),
+      win: titleWord(w, c) === 'Title' ? 'win the title' : 'win state', // California's sections and private classes: "Title", as on the class pages
+      label: label(t.rank, c.n, t.title),
+      rank: `${nth(t.rank)} of ${c.n}`,
+      po: t.po,
+      dt: t.dt,
+      title: t.title,
+      record: `${t.med}-${t.games - t.med}`
+    };
+  }
+  fs.writeFileSync(path.join(root, 'scripts', 'team-pages', 'cards.json'), JSON.stringify({ built: BUILD_DAY, cards }, null, 2) + '\n');
+}
+
+// The school pages (with their new cards), then the sitemap, the vendor list and docs/site-pages.csv
+// (scripts/team-pages/build.mjs runs scripts/site-map/build.mjs; it finds these pages by their marker)
+execFileSync(process.execPath, [path.join(root, 'scripts', 'team-pages', 'build.mjs')], { stdio: 'inherit' });

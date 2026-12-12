@@ -1,7 +1,8 @@
 // The team pages' script (written by hand; the pages come from scripts/team-pages/build.mjs).
 // - The cookie question, the same as the game's: nothing is measured before "Allow analytics" (same storage key).
 // - Google Analytics events: team_page_view / team_page_click on the team page, start_page_view / start_page_click
-//   on its start page. Only the game's own ids: state, school, scenario and the test version.
+//   on its start page. Only the game's own ids: state, school, scenario, the test version, and which button
+//   (spot: "top" under the headline, "bottom" after the 2027 preview, "start" on the start page).
 // - Test 1: half the visitors see the start page after the button, half go straight to New Game. The version is
 //   picked on the first visit and kept in this browser; ?flow=page or ?flow=direct shows one on purpose.
 // On localhost nothing is sent: events go to the console as [analytics], like the game's dev server.
@@ -39,8 +40,9 @@
     gtag('js', new Date());
     gtag('config', GA_ID);
   }
-  function send(name) {
+  function send(name, spot) {
     var params = { state: page.state, school: page.school, scenario: page.scenario, flow: flow, transport_type: 'beacon' };
+    if (spot) params.spot = spot;
     if (local) return console.debug('[analytics]', name, params);
     if (read(CONSENT) !== 'analytics') return;
     loadAnalytics();
@@ -50,14 +52,16 @@
   var start = page.page === 'start';
   send(start ? 'start_page_view' : 'team_page_view');
 
-  // The button: on the team page it opens the start page or New Game (the test); on the start page, New Game
-  var button = document.getElementById('go');
-  if (button) {
-    if (!start && flow === 'direct') button.href = page.game + '&v=direct';
-    if (start) button.href = page.game + '&v=page';
-    button.addEventListener('click', function () {
-      send(start ? 'start_page_click' : 'team_page_click');
-    });
+  // The buttons: on the team page they open the start page or New Game (the test); on the start page, New Game
+  var buttons = document.querySelectorAll('a.play');
+  for (var i = 0; i < buttons.length; i++) {
+    (function (button) {
+      if (!start && flow === 'direct') button.href = page.game + '&v=direct';
+      if (start) button.href = page.game + '&v=page';
+      button.addEventListener('click', function () {
+        send(start ? 'start_page_click' : 'team_page_click', button.getAttribute('data-spot'));
+      });
+    })(buttons[i]);
   }
 
   if (read(CONSENT) === null) {

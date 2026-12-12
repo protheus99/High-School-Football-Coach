@@ -1,0 +1,210 @@
+{
+  "built": "2026-12-12",
+  "cards": {
+    "Alabama|thompson": {
+      "cls": "Alabama Class 6A",
+      "clsShort": "Class 6A",
+      "clsHref": "/alabama/class-6a/",
+      "statePath": "/alabama/",
+      "unit": "region",
+      "district": "Region 3-6A",
+      "rivals": [
+        {
+          "name": "Hewitt-Trussville",
+          "href": null
+        },
+        {
+          "name": "Hoover",
+          "href": null
+        },
+        {
+          "name": "Oak Mountain",
+          "href": null
+        },
+        {
+          "name": "Prattville",
+          "href": null
+        },
+        {
+          "name": "Spain Park",
+          "href": null
+        },
+        {
+          "name": "Tuscaloosa County",
+          "href": null
+        },
+        {
+          "name": "Vestavia Hills",
+          "href": null
+        }
+      ],
+      "win": "win state",
+      "label": "Favorite",
+      "rank": "1st of 32",
+      "po": 0.8975,
+      "dt": 0.2928,
+      "title": 0.1205,
+      "record": "7-3"
+    },
+    "Georgia|valdosta": {
+      "cls": "Georgia Class 7A",
+      "clsShort": "Class 7A",
+      "clsHref": "/georgia/class-7a/",
+      "statePath": "/georgia/",
+      "unit": "region",
+      "district": "Region 1-7A",
+      "rivals": [
+        {
+          "name": "Camden County",
+          "href": null
+        },
+        {
+          "name": "Colquitt County",
+          "href": null
+        },
+        {
+          "name": "Lowndes",
+          "href": null
+        },
+        {
+          "name": "Richmond Hill",
+          "href": null
+        }
+      ],
+      "win": "win state",
+      "label": "Contender",
+      "rank": "6th of 50",
+      "po": 0.8144,
+      "dt": 0.3232,
+      "title": 0.0647,
+      "record": "6-3"
+    },
+    "California|folsom": {
+      "cls": "California CIF Sac-Joaquin Section",
+      "clsShort": "CIF Sac-Joaquin Section",
+      "clsHref": "/california/cif-sac-joaquin-section/",
+      "statePath": "/california/",
+      "unit": "league",
+      "district": "the SFL league",
+      "rivals": [
+        {
+          "name": "Del Oro",
+          "href": null
+        },
+        {
+          "name": "Oak Ridge",
+          "href": null
+        },
+        {
+          "name": "Rocklin",
+          "href": null
+        },
+        {
+          "name": "Jesuit",
+          "href": null
+        },
+        {
+          "name": "Whitney",
+          "href": null
+        },
+        {
+          "name": "Granite Bay",
+          "href": null
+        }
+      ],
+      "win": "win the title",
+      "label": "Contender",
+      "rank": "3rd of 144",
+      "po": 0.6932,
+      "dt": 0.3291,
+      "title": 0.0427,
+      "record": "7-3"
+    },
+    "Florida|jupiter": {
+      "cls": "Florida Class 6A",
+      "clsShort": "Class 6A",
+      "clsHref": "/florida/class-6a/",
+      "statePath": "/florida/",
+      "unit": "district",
+      "district": "District 13-6A",
+      "rivals": [
+        {
+          "name": "Dr. Joaquin Garcia",
+          "href": null
+        },
+        {
+          "name": "Lake Worth",
+          "href": null
+        },
+        {
+          "name": "Palm Beach Central",
+          "href": null
+        },
+        {
+          "name": "Palm Beach Lakes",
+          "href": null
+        },
+        {
+          "name": "Santaluces",
+          "href": null
+        },
+        {
+          "name": "Wellington",
+          "href": null
+        }
+      ],
+      "win": "win state",
+      "label": "Long shot",
+      "rank": "44th of 81",
+      "po": 0.3985,
+      "dt": 0.1184,
+      "title": 0.0019,
+      "record": "5-5"
+    },
+    "Texas|cypress-lakes": {
+      "cls": "Texas Class 6A",
+      "clsShort": "Class 6A",
+      "clsHref": "/texas/class-6a/",
+      "statePath": "/texas/",
+      "unit": "district",
+      "district": "District 16-6A",
+      "rivals": [
+        {
+          "name": "Cy-Fair",
+          "href": null
+        },
+        {
+          "name": "Cypress Creek",
+          "href": null
+        },
+        {
+          "name": "Cypress Falls",
+          "href": null
+        },
+        {
+          "name": "Cypress Ridge",
+          "href": null
+        },
+        {
+          "name": "Cypress Woods",
+          "href": null
+        },
+        {
+          "name": "Jersey Village",
+          "href": null
+        },
+        {
+          "name": "Langham Creek",
+          "href": null
+        }
+      ],
+      "win": "win state",
+      "label": "Long shot",
+      "rank": "231st of 249",
+      "po": 0.2159,
+      "dt": 0.0207,
+      "title": 0.0002,
+      "record": "4-6"
+    }
+  }
+}

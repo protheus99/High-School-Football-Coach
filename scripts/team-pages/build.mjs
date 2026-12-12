@@ -1,9 +1,14 @@
 // Writes the team pages: public/<state>/<school>/index.html ("Can you help ... win state?") and its start/ page
 // ("what to expect", then New Game). Run it after changing the teams below: `node scripts/team-pages/build.mjs`.
+// The team page's "Where they play" and "2027 preview" cards come from scripts/team-pages/cards.json, which
+// scripts/hub-pages/build.mjs writes (and then runs this script), so the numbers match the class pages. Layout approved
+// in the "School page links up" mockup (2026-12-12): no logo, the button under the headline so it shows as the page
+// opens on any phone, "You can do it." without a button, the two cards, then a second button ("Beat the odds.").
 // The pages share public/team-pages/team.css and team.js. Copy rules: written for the team's fans, no game terms or
 // stats, never the word "bracket", never the number of states.
 import { execFileSync } from 'child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { createHash } from 'crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -56,6 +61,13 @@ const TEAMS = [
   }
 ];
 
+// The stylesheet's address changes with its content, so a returning visitor never keeps an old copy
+const CSS_VERSION = createHash('sha1').update(readFileSync(join(root, 'public', 'team-pages', 'team.css'))).digest('hex').slice(0, 8);
+
+// Each school's cards (scripts/hub-pages/build.mjs writes them from its 10,000-season run)
+const CARDS_FILE = join(root, 'scripts', 'team-pages', 'cards.json');
+const CARDS = existsSync(CARDS_FILE) ? JSON.parse(readFileSync(CARDS_FILE, 'utf8')).cards : {};
+
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -82,7 +94,7 @@ function luminance(hex) {
 const PRIMARY_IMAGE = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","primaryImageOfPage":{"@type":"ImageObject","url":"https://footballcoachgame.com/og-image-square.jpg","width":1200,"height":1200}}</script>';
 
 // noindex: the page stays out of search results (the start step is reached only from its team page)
-function head(t, title, description, path, color, noindex = false) {
+function head(t, title, description, path, color, noindex = false, extra = '') {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -103,11 +115,59 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 ${PRIMARY_IMAGE}
-<link rel="stylesheet" href="/team-pages/team.css" />
+${extra}<link rel="stylesheet" href="/team-pages/team.css?v=${CSS_VERSION}" />
 </head>`;
 }
 
 const FINE = 'Football Coach High School Edition is an independent game, not affiliated with or endorsed by any school or athletic association. All players, games and results are fictional.';
+const NOTE = 'Simulated results from Football Coach, these results are for entertainment only and are not linked to real games or any prediction.';
+
+/** "2 of 10" / "1 in 48" / "0 of 10,000": the class pages' chance words, split into the big number and the rest. */
+function tileChance(p) {
+  if (p * 10000 < 1) return '0 of 10,000';
+  if (p >= 0.95) return '9 of 10';
+  if (p >= 0.25) return `${Math.round(p * 10)} of 10`;
+  const n = 1 / p;
+  let step = 1;
+  for (const st of [1, 5, 10, 50, 100, 500]) if (n >= st * 10) step = st;
+  return `1 in ${(Math.round(n / step) * step).toLocaleString('en-US')}`;
+}
+const listWords = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const link = (href, text) => (href ? `<a href="${esc(href)}">${esc(text)}</a>` : esc(text));
+
+/** "Where the Spartans play" and "2027 preview", or nothing when the school has no card yet. */
+function cardsHtml(t, s, card) {
+  if (!card) return '';
+  const rivals = card.rivals.map((r) => link(r.href, r.name));
+  const where = `  <section class="where">
+    <h2>Where the ${esc(s.mascot)} play</h2>
+    <p>${esc(t.short)} plays in ${link(card.clsHref, card.cls)}, ${esc(card.district)}${rivals.length ? `, with ${listWords(rivals)}` : ''}.</p>
+  </section>`;
+  const tile = (big, small) => `      <div class="tile"><b>${esc(big)}</b><span>${esc(small)}</span></div>`;
+  const forecast = card.clsHref ? `the ${link(card.clsHref, `${card.clsShort} forecast`)} has every school’s chances` : 'every school played every game';
+  const preview = `  <section class="preview">
+    <div class="hd"><h2>2027 preview</h2><span class="tag">${esc(card.label)}</span></div>
+    <p class="lede">We played Football Coach’s 2027 season 10,000 times; ${forecast}. In the game, ${esc(t.short)}…</p>
+    <div class="tiles">
+${tile(tileChance(card.po), 'seasons make the playoffs')}
+${tile(tileChance(card.dt), `seasons win ${card.unit}`)}
+${tile(tileChance(card.title), `seasons ${card.win ?? 'win state'} (${card.rank} in ${card.clsShort})`)}
+${tile(card.record, 'a typical regular season')}
+    </div>
+    <p class="note">${esc(NOTE)}</p>
+  </section>`;
+  return `${where}\n${preview}\n`;
+}
+
+/** The trail for search engines (not shown): Football Coach › Texas › Class 6A › Cypress Lakes. */
+function breadcrumbs(t, path, card) {
+  const items = [['Football Coach', '/'], [t.state, card?.statePath ?? `/${slugify(t.state)}/`]];
+  if (card?.clsHref) items.push([card.clsShort, card.clsHref]);
+  items.push([t.short, path]);
+  const list = items.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${href}` }));
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list })}</script>\n`;
+}
+
 const LOGO = '<a class="logo" href="/"><img src="/logo/football-coach-logo.webp" alt="Football Coach High School Edition" width="840" height="459" /></a>';
 
 // The list the game reads for the title screen's line about the team pages (src/data/teamPages.json)
@@ -128,12 +188,15 @@ for (const t of TEAMS) {
   const title = `Can you help ${t.full} ${goal}?`;
   const description = `Can you help the ${t.short} ${s.mascot} ${goal}? Take over the program in Football Coach High School Edition.`;
 
-  const teamPage = `${head(t, title, description, path, darken(field))}
+  const card = CARDS[`${t.state}|${schoolSlug}`];
+  if (!card) console.warn(`${path}: no cards yet (run node scripts/hub-pages/build.mjs, which writes them and runs this script)`);
+  const button = (spot) => `<a class="play" data-spot="${spot}" href="start/">🏈 Coach ${esc(t.short)} now</a>`;
+  const teamPage = `${head(t, title, description, path, darken(field), false, breadcrumbs(t, path, card))}
 <body ${data} data-page="team" style="${style}">
 <main>
   <section class="hero">
-    ${LOGO}
     <h1>Can you help <em>${esc(t.full)}</em> ${esc(goal)}?</h1>
+    ${button('top')}
   </section>
   <section class="story">
     <h2>${esc(t.head)}</h2>
@@ -143,7 +206,11 @@ for (const t of TEAMS) {
   <section class="go">
     <h2>You can do it.</h2>
     <p>${esc(t.close ?? CLOSE(t.venue))}</p>
-    <a class="play" id="go" href="start/">🏈 Coach ${esc(t.short)} now</a>
+  </section>
+${cardsHtml(t, s, card)}  <section class="go again">
+    <h2>Beat the odds.</h2>
+    <p>Those 10,000 seasons were played without you. Take over the ${esc(s.mascot)} and write a different ending.</p>
+    ${button('bottom')}
   </section>
   <p class="fine">${FINE}</p>
 </main>
@@ -169,7 +236,7 @@ for (const t of TEAMS) {
     <ol class="season">
 ${steps.map(([b, line], i) => `      <li><span class="n">${i + 1}</span><div><b>${esc(b)}</b><span class="t">${esc(line)}</span></div></li>`).join('\n')}
     </ol>
-    <a class="play" id="go" href="${esc(game)}&amp;v=page">🏈 Let’s go</a>
+    <a class="play" data-spot="start" href="${esc(game)}&amp;v=page">🏈 Let’s go</a>
     <p class="next">Next: name your coach and you’re on the sideline.</p>
   </section>
 </main>

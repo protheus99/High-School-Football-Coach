@@ -65,4 +65,17 @@ describe('The team pages in public/', () => {
       expect(html.toLowerCase()).not.toContain('bracket');
     }
   });
+
+  // The layout approved on 2026-12-12: the button right under the headline (on the first screen of any phone), the
+  // "Where they play" and "2027 preview" cards linking to a class page that exists, and a second button at the end
+  it.each(pages)('$path has its button up top, its cards and a second button', ({ path, dir }) => {
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    expect(html, path).toMatch(/<section class="hero">\s*<h1>[\s\S]*?<\/h1>\s*<a class="play" data-spot="top"/);
+    expect(html).toContain('<section class="where">');
+    expect(html).toContain('<section class="preview">');
+    expect(html).toContain('not linked to real games or any prediction');
+    expect(html).toContain('data-spot="bottom"');
+    const cls = html.match(/<section class="where">[\s\S]*?<a href="(\/[^"]+\/)">/)![1];
+    expect(existsSync(join(publicDir, cls, 'index.html')), cls).toBe(true);
+  });
 });
