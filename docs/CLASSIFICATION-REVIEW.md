@@ -21,13 +21,13 @@ Where the data lives: the game files are generated from the research folder `exp
    a public class page: a fan of Southern Columbia will know it plays 2A. **Decided (2026-12-11):** public pages show
    each school's real association class; the game keeps playing them where it does. **Done:**
    `src/data/associationClasses.json` (school id → state, name, game class, real class) carries the "(was ...)" class
-   of every row whose school plays elsewhere in the game (34 today, Alabama's Saraland and Vigor included; the team
-   files are untouched). `scripts/build-all-teams.mjs` writes it, or `node scripts/build-association-classes.mjs` on
+   of every row whose school plays elsewhere in the game (26 since New Jersey's Non-Public A became its own class,
+   Alabama's Saraland and Vigor included; the team files are untouched). `scripts/build-all-teams.mjs` writes it, or `node scripts/build-association-classes.mjs` on
    its own (`--check` to verify). Page builders get a school's class from `pageClass()` in `scripts/lib/associationClasses.mjs`. No live
    page names a class yet (the five team pages, the sitemap and `docs/site-pages.csv` don't), so nothing a visitor sees
    changed; the 2027 state and class pages must use `pageClass()`. Only the class is known, not the real district or
-   region. New Jersey's Non-Public A is now its own class in the game, so its eight rows need no entry and the
-   rebuild drops them. `src/utils/associationClasses.test.ts` checks every row against the team data.
+   region. New Jersey's eight Non-Public A rows now need no entry (they play their real class), so the rebuild
+   dropped them. `src/utils/associationClasses.test.ts` checks every row against the team data.
 2. **New Jersey: Non-Public A plays inside Group 5.** Decided 2026-12-11: Non-Public A is its own class, with all
    eight schools, the four scenario programs included (see "What was fixed"). Side effects to know: the game's
    background national world plays each state's top class, so New Jersey's national presence is now Group 5 without
@@ -120,6 +120,14 @@ Where the data lives: the game files are generated from the research folder `exp
   and Division II State Championships". The SCHSL's exact cut between the divisions wasn't found. AAAAA is one bracket
   again in 2026 (the 2024-26 split ended), as the game already had it.
 
+- **New Jersey:** Non-Public A is now a class of its own, as the NJSIAA plays it: Bergen Catholic, Don Bosco Prep,
+  St. Joseph Regional, St. Peter's Prep, Delbarton, Seton Hall Prep, St. Augustine Prep and St. Joseph (Metuchen) left
+  Group 5 (they had played there as a "Non-Public A" district through `overrides/class-moves.csv`) and play an 8-team
+  statewide bracket (quarterfinal, semifinal, final at MetLife) for the "NJSIAA Non-Public A State Championship". The
+  2026 Non-Public A bracket was exactly these eight. School ids are unchanged; old saves keep their Group 5 as it was.
+  Group 5 now holds its 62 public schools. New Jersey's Powerhouses and Reclaiming the Crown programs (Bergen Catholic,
+  St. Joseph Regional, Don Bosco, St. Peter's) start in Non-Public A.
+
 - **Oregon: every school is in its 2026 OSAA league.** After the 2026 reclassification the data kept 2025 league
   names, so classes held other classes' leagues (4A had "3A-SD5", 5A had "6A-3"...) and one-school "districts". From
   the OSAA's 2026 Football Teams and Leagues page (osaa.org/activities/fbl/teams-leagues, read 2026-12-11), 60 of 146
@@ -134,14 +142,6 @@ Where the data lives: the game files are generated from the research folder `exp
   football in 2026, so they stay in 3A together in 3A-SD3. Several schools play football a class away from their
   enrollment class (e.g. Willamette 5A in 6A-SD2, Woodburn 5A in 4A-SD1, Kennedy 2A in 3A-SD2); the game already
   uses the football class.
-
-- **New Jersey:** Non-Public A is now a class of its own, as the NJSIAA plays it: Bergen Catholic, Don Bosco Prep,
-  St. Joseph Regional, St. Peter's Prep, Delbarton, Seton Hall Prep, St. Augustine Prep and St. Joseph (Metuchen) left
-  Group 5 (they had played there as a "Non-Public A" district through `overrides/class-moves.csv`) and play an 8-team
-  statewide bracket (quarterfinal, semifinal, final at MetLife) for the "NJSIAA Non-Public A State Championship". The
-  2026 Non-Public A bracket was exactly these eight. School ids are unchanged; old saves keep their Group 5 as it was.
-  Group 5 now holds its 62 public schools. New Jersey's Powerhouses and Reclaiming the Crown programs (Bergen Catholic,
-  St. Joseph Regional, Don Bosco, St. Peter's) start in Non-Public A.
 
 How to rebuild: `node scripts/build-all-teams.mjs` and `node scripts/build-state-rules.mjs` reproduce the committed
 files from `expansion/` as it stands (checked 2026-12-11; only line endings differ). Don't rerun `derive_fields.py` for
