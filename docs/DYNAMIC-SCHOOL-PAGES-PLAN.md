@@ -220,6 +220,9 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
 - **A (user, 2026-12-12):** the story heading follows the school's 2027 label (Favorite, Contender, Dark horse, Long
   shot); the closing question follows the job the game opens. So the page never argues with its preview card or with
   New Game.
+- **B (user, 2026-12-12):** the story reuses New Game's lines (`src/data/schoolDescriptionLines.ts`: opening, one local
+  fact, the job question), so a school reads the same on its page and its New Game card. The only new lines are the
+  21 headings (5–6 per 2027 label), kept beside them in the same file.
 
 ---
 
