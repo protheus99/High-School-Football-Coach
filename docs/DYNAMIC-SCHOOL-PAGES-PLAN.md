@@ -1,6 +1,6 @@
 # A school page for every school, without a file per school
 
-Status: plan only (2026-12-12). Nothing is built. Branch `claude/dynamic-school-pages-plan`, based on
+Status: plan only (2026-12-12), every decision made. Nothing is built. Branch `claude/dynamic-school-pages-plan`, based on
 `claude/state-class-pages` (v1.28.3, the approved school page layout).
 
 Goal: every school in Football Coach gets its school page (the approved layout of the 5 live pages), at a dynamic
@@ -328,7 +328,9 @@ Settled:
 8. **The start step (user, 2026-12-12):** one shared `/start/?state=…&school=…` page, always `noindex`, filled the same
    way as the school page; today's page-or-direct test keeps running (`team.js`, `flow`).
 
-Still open:
+9. **The 5 live pages' redirects (user, 2026-12-12):** permanent (301) redirects to the plain new address, no tag:
+   `/georgia/valdosta/` → `/team_page/?state=georgia&school=valdosta`, and each `start/` to `/start/?state=…&school=…`
+   (§1.3).
 
-9. **The 5 live pages' redirects:** to the plain new address (recommended: search engines move the indexed page to
-   exactly its canonical), or to the address tagged `v=old_page`, so visits through old links are counted apart?
+All nine decisions are made. Before building: the words mockup (decision 4, with decision 6's classmates line and the
+"not found" message).
