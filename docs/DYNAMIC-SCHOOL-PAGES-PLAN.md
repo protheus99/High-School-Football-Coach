@@ -316,10 +316,12 @@ Settled:
 3. **The state in the address (user, 2026-12-12):** its folder name, `state=texas` (`north-carolina`,
    `district-of-columbia`), the same as the state pages and today's game links. No two-letter codes.
 
+4. **Words for 13,482 schools (user, 2026-12-12):** generated from the job group `groupOf()` gives (the one New Game
+   opens), with line sets per group that rotate by school; the legends keep their hand-written lines. A mockup with
+   real samples from each group and each data gap (§2.4) comes first and must be approved before building.
+
 Still open, asked one at a time, in this order:
 
-4. **Words for 13,482 schools:** generated per job group with rotating lines, the legends hand-written
-   (recommended; mockup of samples before building)?
 5. **Which schools are links:** only schools whose class is open to search engines, the rest plain text until their
    wave (recommended, since links and sitemaps are the main way to stage a shared page), or every school at once?
 6. **Schools with no district (1,152):** "Where they play" names the class and its 4–6 nearest classmates in the
