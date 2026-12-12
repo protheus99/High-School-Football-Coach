@@ -202,6 +202,19 @@ programs) keep their hand-written lines.
 These words appear on thousands of pages, so they need a mockup with real samples from each group and each gap
 before building. The layout itself is already approved.
 
+Mockup (2026-12-12, waiting for approval): canvas "School page words for every school (mockup)",
+https://claude.ai/artifact/QdWSqV8Ybyc4VJxRSBQ6tS. Seven real schools (Powerhouse, Contender, Reclaim, Rebuild, no
+mascot/colors/city, no district, clashing name), one district's eight story cards side by side, and the "not found"
+page, all filled from the game's data and the class pages' run. Found while making it:
+
+- 1,679 Contenders are Long shots in the 2027 forecast, so the mockup takes the story heading from the 2027 label
+  and the closing question from the job (21 new heading lines; the opening, local-fact and job lines are New Game's).
+- 2,697 names are over 16 letters, and the data's short names are scoreboard abbreviations ("Cent. Tusc."), so the
+  button uses the mascot instead ("Coach the Bears now"), or "Coach them now".
+- About 199 mascots are singular or cut off in the data ("Blue Devil", "Golden Torn.", "Flying Dutchm").
+- Ohio's playoff regions list up to 24 schools; the mockup names 8 and counts the rest.
+- Today's cards say "the Region 6" for Ohio; the mockup writes "Region 6".
+
 ---
 
 ## 3. Links and search engines
