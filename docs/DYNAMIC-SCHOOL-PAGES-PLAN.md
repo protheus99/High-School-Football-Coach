@@ -194,7 +194,7 @@ programs) keep their hand-written lines.
 | --- | --- |
 | No mascot (458) | "Where {short} plays" instead of "Where the {mascot} play"; the headline uses the school name |
 | Colors not confirmed | The neutral theme; never invented colors |
-| No short name (6,446) | The name without " High" / " High School" (0 are over 16 letters after that) |
+| No short name (6,446) | The name without " High" / " High School" (0 are over 16 letters after that); every longer name has a short name (choice D) |
 | No district (1,152) | "Where they play" names the class and its 4–6 classmates nearest in the forecast (decision 6) |
 | No class page (23 schools in classes under 6) | No class link; the state page link instead |
 | Likely duplicate (Evergreen Park, listed in two Illinois classes) | Kept out of search until a person checks it |
@@ -227,6 +227,9 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
   more schools"). The 8 are the district mates nearest the school in the 2027 forecast, not the first 8 in the list
   (the mockup shows the first 8): that way each card names a different 8 and every school in a long district is
   still linked from some of its mates' cards (§3.2).
+- **D (user, 2026-12-12):** the button names the school up to 16 letters ("Coach Forney now"); a longer name uses the
+  data's short name ("Coach Cent. Tusc. now", "Coach Hewitt-T now"), not the mascot. All 2,697 long names have a short
+  name of 16 letters or fewer, so no other fallback is needed. The story text keeps the full name.
 
 ---
 
