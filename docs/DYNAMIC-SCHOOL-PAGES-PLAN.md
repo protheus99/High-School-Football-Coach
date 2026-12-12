@@ -223,6 +223,10 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
 - **B (user, 2026-12-12):** the story reuses New Game's lines (`src/data/schoolDescriptionLines.ts`: opening, one local
   fact, the job question), so a school reads the same on its page and its New Game card. The only new lines are the
   21 headings (5–6 per 2027 label), kept beside them in the same file.
+- **C (user, 2026-12-12):** a district with more than 8 other schools names 8 of them and counts the rest ("and 16
+  more schools"). The 8 are the district mates nearest the school in the 2027 forecast, not the first 8 in the list
+  (the mockup shows the first 8): that way each card names a different 8 and every school in a long district is
+  still linked from some of its mates' cards (§3.2).
 
 ---
 
