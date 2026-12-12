@@ -195,7 +195,7 @@ programs) keep their hand-written lines.
 | No mascot (458) | "Where {short} plays" instead of "Where the {mascot} play"; the headline uses the school name |
 | Colors not confirmed | The neutral theme; never invented colors |
 | No short name (6,446) | The name without " High" / " High School" (0 are over 16 letters after that) |
-| No district (1,152) | "Where they play" names the class and the classmates nearest in the forecast (decision 6) |
+| No district (1,152) | "Where they play" names the class and its 4–6 classmates nearest in the forecast (decision 6) |
 | No class page (23 schools in classes under 6) | No class link; the state page link instead, and never opened to search engines |
 | Likely duplicate (Evergreen Park, listed in two Illinois classes) | Kept out of search until a person checks it |
 
@@ -323,10 +323,12 @@ Settled:
 5. **Which schools are links (user, 2026-12-12):** only schools whose class is open to search engines, on class pages,
    in "Where they play" and in the sitemaps; the rest stay plain text until their class's wave opens (§3.1–3.3).
 
+6. **Schools with no district (1,152) (user, 2026-12-12):** "Where they play" names the class and its 4–6 classmates
+   nearest in the forecast (by title-chance rank), linked once the class is open (§2.4, §3.2). Part of the words
+   mockup (decision 4).
+
 Still open, asked one at a time, in this order:
 
-6. **Schools with no district (1,152):** "Where they play" names the class and its 4–6 nearest classmates in the
-   forecast (recommended), or the class only?
 7. **Waves for school pages:** top classes first (about 1,230), a 4-week Search Console watch, then about 1,500
    schools every 14 days, whole classes, with a `hold` switch (recommended)? Or another size or pace, or each wave
    opened by hand?
