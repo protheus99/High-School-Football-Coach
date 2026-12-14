@@ -1,12 +1,10 @@
-import { SCENARIOS, ScenarioId } from '../data/scenarios';
-import { NATIONAL_STATES, TOP_CLASSES } from '../data/topClasses';
-import TEAM_PAGES from '../data/teamPages.json';
+import { TEAM_MANIFEST } from '../data/teamManifest';
 
 // ---------------------------------------------------------------------------
-// Links into New Game from the team pages (footballcoachgame.com/texas/duncanville/): /?state=texas&school=duncanville
-// opens New Game with that state and school picked. A featured program opens in its scenario (Powerhouses or
-// Reclaiming the Crown), any other school in Your Pick. The slugs are the names in lowercase with hyphens, the same
-// ones scripts/team-pages/build.mjs writes into the pages.
+// Links into New Game from the school pages: /?state=texas&school=cypress-lakes opens New Game with that school picked,
+// in the job New Game gives it. Any of the country's schools: the school part is its address on the site
+// (src/sim/schoolAddress.ts), which New Game matches against its program index once that's loaded. A link to an
+// address no school holds opens New Game's home with nothing picked.
 // ---------------------------------------------------------------------------
 
 /** "St. Peter's Prep" → "st-peter-s-prep" */
@@ -17,30 +15,21 @@ export const slugify = (text: string) =>
     .replace(/^-+|-+$/g, '');
 
 export interface TeamLink {
-  state: string;
-  school: string; // the school's name in the game
-  scenario: ScenarioId;
+  state: string; // the state's name in the game
+  address: string; // the school's address in its state (src/sim/schoolAddress.ts)
   source?: string; // where the visitor came from, e.g. team_page
   variant?: string; // the team page test version they saw
 }
 
-/** The school a page address asks for, or null when the link names no school in the game. */
+/** The state and school address a page link asks for, or null when it names no state in the game or no school. */
 export function parseTeamLink(search: string): TeamLink | null {
   const params = new URLSearchParams(search);
   const stateSlug = params.get('state');
   const schoolSlug = params.get('school');
   if (!stateSlug || !schoolSlug) return null;
-  const state = NATIONAL_STATES.find((s) => slugify(s) === slugify(stateSlug));
-  if (!state) return null;
-  // The state's top class (bundled), the scenario programs and the team pages' schools (which may play in a smaller class)
-  const names = [
-    ...TOP_CLASSES[state].classes.flatMap((c) => c.districts.flatMap((d) => d.schools.map((x) => x.name))),
-    ...SCENARIOS.flatMap((sc) => sc.programs.filter((p) => p.state === state).map((p) => p.school)),
-    ...TEAM_PAGES.filter((p) => p.state === state).map((p) => p.short)
-  ];
-  const school = names.find((n) => slugify(n) === slugify(schoolSlug));
-  if (!school) return null;
-  const featured = SCENARIOS.find((sc) => sc.programs.some((p) => p.state === state && p.school === school));
+  const state = TEAM_MANIFEST.find((m) => slugify(m.state) === slugify(stateSlug))?.state;
+  const address = slugify(schoolSlug);
+  if (!state || !address || address.length > 80) return null;
   const clean = (v: string | null) => (v && /^[a-z0-9_-]{1,40}$/i.test(v) ? v : undefined);
-  return { state, school, scenario: featured?.id ?? 'OPEN', source: clean(params.get('src')), variant: clean(params.get('v')) };
+  return { state, address, source: clean(params.get('src')), variant: clean(params.get('v')) };
 }

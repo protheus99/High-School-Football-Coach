@@ -364,7 +364,10 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    added later); `src/data/schoolSlugs.json` holds the 75 that aren't the name slug, for the game;
    `src/sim/schoolAddress.ts` (`schoolAddress`, `schoolPagePath`) is the game's side, checked against the lock by
    `src/sim/tests/schoolAddress.test.ts`. The page's script needs no copy: the data files (step 4) carry each address.
-2. **New Game reach** (§4). Can ship on its own: links to any school work before the pages exist.
+2. **New Game reach** (§4). Can ship on its own: links to any school work before the pages exist. **Built 2026-12-14:**
+   `parseTeamLink` reads any of the 51 states and returns the school's address; New Game finds the school with
+   `linkedProgram` (`src/sim/schoolAddress.ts`); an address no school holds opens New Game's home. `teamLink.test.ts`
+   checks all 13,487 addresses and the 5 pages' jobs (Cypress Lakes and Jupiter listed as waiting for choice F's stories).
 3. **Mascot fix** (choice G): the list reviewed once, the data corrected, the mascot test added. Can ship on its own;
    New Game's cards read better at once. **Built 2026-12-14:** `scripts/data/mascot-fixes.json` (applied last by
    `scripts/build-all-teams.mjs`) fixes 167 schools; 6 whose mascot was a school name or junk are left blank until a

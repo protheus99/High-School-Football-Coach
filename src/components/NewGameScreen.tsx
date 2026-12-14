@@ -7,6 +7,7 @@ import { badgeColors, heroBackground, schoolInitials, teamEdge } from '../utils/
 import { stateAbbreviation } from '../utils/format';
 import { NewGameStart, PickPath } from '../sim/newGameStart';
 import { describeSchool } from '../sim/schoolDescription';
+import { linkedProgram } from '../sim/schoolAddress';
 
 // ---------------------------------------------------------------------------
 // New Game: pick a program, then the coach. The first screen has four zones: 🔍 Search all schools, ⚡ Quick Pick (a
@@ -44,7 +45,7 @@ export const NewGameScreen: React.FC<{
   onStart: (start: NewGameStart) => void;
   busy: boolean;
   error?: string | null; // the start failed (shown over the screen)
-  link?: { state: string; school: string } | null; // a team page link: that school picked, straight to Coach Information
+  link?: { state: string; address: string } | null; // a school page link: that school picked, straight to Coach Information
 }> = ({ onBack, onStart, busy, error, link }) => {
   const [index, setIndex] = useState<ProgramIndex | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -186,8 +187,8 @@ export const NewGameScreen: React.FC<{
   useEffect(() => {
     if (!index || !link || linked.current) return;
     linked.current = true;
-    const p = index.programs.find((x) => x.state === link.state && x.name === link.school);
-    if (!p) return;
+    const p = linkedProgram(index.programs, link);
+    if (!p) return; // no school at that address: New Game's home, nothing picked
     setPicked({ program: p, path: 'link' });
     setStack(['home', 'coach']);
     setLength(10);

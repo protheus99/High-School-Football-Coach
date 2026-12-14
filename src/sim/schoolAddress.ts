@@ -1,5 +1,6 @@
 import SCHOOL_SLUGS from '../data/schoolSlugs.json';
 import { slugify } from './teamLink';
+import type { Program } from './quickPick';
 
 // ---------------------------------------------------------------------------
 // A school's address on the site: /team_page/?state=<state folder>&school=<address>. The address is the school's name
@@ -16,6 +17,11 @@ export const stateAddress = (state: string) => slugify(state);
 /** The school's address in its state: "cypress-lakes", or "springfield-holland" for a clashing name. */
 export function schoolAddress(state: string, id: string, name: string): string {
   return EXCEPTIONS[state]?.[id] ?? slugify(name);
+}
+
+/** The school a link's address names in New Game's program index, or undefined when no school holds that address. */
+export function linkedProgram(programs: Program[], link: { state: string; address: string }): Program | undefined {
+  return programs.find((p) => p.state === link.state && schoolAddress(p.state, p.id ?? '', p.name) === link.address);
 }
 
 /** The school's page: /team_page/?state=texas&school=cypress-lakes */

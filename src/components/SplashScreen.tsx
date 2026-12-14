@@ -61,8 +61,9 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
     return games.length === 1 ? `🔒 ${games[0].year === save.currentYear ? '' : `${games[0].year} `}Week ${games[0].week} already played: the result stands` : `🔒 ${games.length} games already played: results stand`;
   };
 
-  // A link from a team page (/?state=texas&school=duncanville) opens New Game with that school and 10 seasons picked,
-  // ready for the coach's name; the address is cleaned up so a refresh shows the title screen
+  // A link from a school page (/?state=texas&school=duncanville) opens New Game with that school and 10 seasons picked,
+  // ready for the coach's name (New Game's home when no school holds the address); the address is cleaned up so a
+  // refresh shows the title screen
   const [teamLink] = useState(() => parseTeamLink(window.location.search));
   useEffect(() => {
     if (!teamLink) return;
@@ -126,7 +127,7 @@ export const SplashScreen: React.FC<{ onEnterGame: () => void; canContinue: bool
         onStart={startCareer}
         busy={busy}
         error={error}
-        link={teamLink && { state: teamLink.state, school: teamLink.school }}
+        link={teamLink && { state: teamLink.state, address: teamLink.address }}
       />
     );
 
