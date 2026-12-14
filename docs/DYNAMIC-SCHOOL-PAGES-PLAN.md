@@ -1,6 +1,7 @@
 # A school page for every school, without a file per school
 
-Status: plan only (2026-12-12), every decision made. Nothing is built. Branch `claude/dynamic-school-pages-plan`, based on
+Status: plan only (2026-12-12, finished 2026-12-14), every decision made, the words mockup approved (choices A–H) and
+each page's metadata decided (§3.4). Nothing is built. Branch `claude/dynamic-school-pages-plan`, based on
 `claude/state-class-pages` (v1.28.3, the approved school page layout).
 
 Goal: every school in Football Coach gets its school page (the approved layout of the 5 live pages), at a dynamic
@@ -202,7 +203,7 @@ programs) keep their hand-written lines.
 These words appear on thousands of pages, so they need a mockup with real samples from each group and each gap
 before building. The layout itself is already approved.
 
-Mockup (2026-12-12, waiting for approval): canvas "School page words for every school (mockup)",
+Mockup (2026-12-12, approved 2026-12-14 with choices A–H below): canvas "School page words for every school (mockup)",
 https://claude.ai/artifact/QdWSqV8Ybyc4VJxRSBQ6tS. Seven real schools (Powerhouse, Contender, Reclaim, Rebuild, no
 mascot/colors/city, no district, clashing name), one district's eight story cards side by side, and the "not found"
 page, all filled from the game's data and the class pages' run. Found while making it:
@@ -210,7 +211,7 @@ page, all filled from the game's data and the class pages' run. Found while maki
 - 1,679 Contenders are Long shots in the 2027 forecast, so the mockup takes the story heading from the 2027 label
   and the closing question from the job (21 new heading lines; the opening, local-fact and job lines are New Game's).
 - 2,697 names are over 16 letters, and the data's short names are scoreboard abbreviations ("Cent. Tusc."), so the
-  button uses the mascot instead ("Coach the Bears now"), or "Coach them now".
+  button uses the mascot instead ("Coach the Bears now"), or "Coach them now". (Changed by choice D: the short name.)
 - About 199 mascots are singular or cut off in the data ("Blue Devil", "Golden Torn.", "Flying Dutchm").
 - Ohio's playoff regions list up to 24 schools; the mockup names 8 and counts the rest.
 - Today's cards say "the Region 6" for Ohio; the mockup writes "Region 6".
@@ -247,6 +248,9 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
   ("Blue Devil" → "Blue Devils", "Golden Torn." → "Golden Tornadoes", "Flying Dutchm" → "Flying Dutchmen"), with a
   test that flags a mascot ending in "." or not ending in a plural form unless it's on a short allow list (true
   singulars such as "Heat", "Storm", "Crimson Tide"). New Game's cards get the fix too. Build step 3.
+- **H (user, 2026-12-14):** the "not found" page as drawn: "We couldn't find that school.", the state's schools that
+  share the name listed with their towns (Ohio's two Norths), a "🏈 Find a school" button to the state's page (the
+  home page when the state is unknown too), and `noindex`.
 
 ---
 
@@ -363,7 +367,7 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    unique addresses, no "undefined", button names within 16 letters, the robots tag (duplicates and "not found" only), the canonical form, and
    the 5 pages' text unchanged from today's static versions except the two rewritten stories (choice F), and every
    page's pitch matching the job New Game opens.
-6. **Copy for every school** (§2.4) and the "not found" message, after their mockup is approved.
+6. **Copy for every school** (§2.4) and the "not found" message, approved in the words mockup (2026-12-14).
 7. **Links and sitemaps** (§3): class pages and district cards link every school; the sitemaps list them all; the
    empty `closed` switch.
 8. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,
