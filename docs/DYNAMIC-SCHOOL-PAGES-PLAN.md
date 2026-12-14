@@ -243,6 +243,10 @@ Mockup choices (A–H on the canvas's note), decided one at a time:
   - Jupiter: "Jupiter is too big to stay quiet." / "The Warriors play in Florida's biggest class, with the hallways
     and the crowd to match anyone in the state. In Football Coach, they're a giant waiting to wake up." /
     "Make the Warriors the team everyone fears."
+- **G (user, 2026-12-12):** the about 199 singular or cut-off mascots are fixed in the school data before launch
+  ("Blue Devil" → "Blue Devils", "Golden Torn." → "Golden Tornadoes", "Flying Dutchm" → "Flying Dutchmen"), with a
+  test that flags a mascot ending in "." or not ending in a plural form unless it's on a short allow list (true
+  singulars such as "Heat", "Storm", "Crimson Tide"). New Game's cards get the fix too. Build step 3.
 
 ---
 
@@ -309,14 +313,17 @@ The user's decision (2026-12-12): no waves. Every school page is open to search 
 1. **Addresses:** `addressSlug` and the frozen `school-slugs.json`, with the uniqueness test. Behind the scenes, no
    visible change.
 2. **New Game reach** (§4). Can ship on its own: links to any school work before the pages exist.
-3. **Data files** written by the hub build (§2.2), replacing `cards.json`.
-4. **The shared pages** (`/team_page/`, `/start/`, `school.js`), with tests that run the template for every school:
+3. **Mascot fix** (choice G): the list reviewed once, the data corrected, the mascot test added. Can ship on its own;
+   New Game's cards read better at once.
+4. **Data files** written by the hub build (§2.2), replacing `cards.json`.
+5. **The shared pages** (`/team_page/`, `/start/`, `school.js`), with tests that run the template for every school:
    unique addresses, no "undefined", button names within 16 letters, the robots tag (duplicates and "not found" only), the canonical form, and
-   the 5 pages' text unchanged from today's static versions.
-5. **Copy for every school** (§2.4) and the "not found" message, after their mockup is approved.
-6. **Links and sitemaps** (§3): class pages and district cards link every school; the sitemaps list them all; the
+   the 5 pages' text unchanged from today's static versions except the two rewritten stories (choice F), and every
+   page's pitch matching the job New Game opens.
+6. **Copy for every school** (§2.4) and the "not found" message, after their mockup is approved.
+7. **Links and sitemaps** (§3): class pages and district cards link every school; the sitemaps list them all; the
    empty `closed` switch.
-7. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,
+8. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,
    50 random schools in 10 states fill correctly (right school, numbers match the class page) at 375px with the
    button on the first screen, an unknown school shows "not found" with `noindex`, and Search Console's URL
    Inspection shows the filled page (not the shell) for a few schools.
