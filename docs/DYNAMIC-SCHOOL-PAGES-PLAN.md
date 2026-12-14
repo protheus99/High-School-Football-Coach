@@ -315,7 +315,7 @@ most other engines read only the shell. Measured on all 13,487 schools.
 | `/start/` | Shell | Title "Get ready to coach · Football Coach", always `noindex` | As decided |
 
 **Title lines (proposed 2026-12-14).** `{School}` is the name with "High School"; `{n}` is the school's state titles in
-the 10,000 simulated seasons (the class page's own count); `{odds}` is the class pages' "1 in 5,000" form. Each ends
+the 10,000 simulated seasons (the class page's own count); `{odds}` is the class pages' "1 in 5,000" form, written "1 of 5,000" after "wins state in". Each ends
 "| Football Coach Game". Examples are real schools from today's forecast.
 
 - Any school (the game and the sim):
@@ -328,13 +328,13 @@ the 10,000 simulated seasons (the class page's own count); `{odds}` is the class
   6. "{School} wins state in {n} of 10,000 sims. Can you keep the crown?" (Thompson High School wins state in 1,205 ...)
   7. "{School} is the sim's 2027 favorite. Don't let it slip"
 - Contender:
-  8. "{School} wins state in {odds} sims. Can you make it a sure thing?" (Hoover High School wins state in 1 in 10 sims ...)
+  8. "{School} wins state in {odds} sims. Can you make it a sure thing?" (Hoover High School wins state in 1 of 10 sims ...)
   9. "{School} is close in the sim. Can you get it over the top?"
 - Dark horse:
   10. "{School} is the sim's dark horse: {odds} to win state" (Forney High School is the sim's dark horse: 1 in 100 ...)
   11. "{School} wins state in {n} of 10,000 sims. Can you make it more?" (Forney High School wins state in 96 ...)
 - Long shot:
-  12. "{School} wins state in {odds} sims. Can you beat the odds?" (Alma Bryant High School wins state in 1 in 5,000 sims ...)
+  12. "{School} wins state in {odds} sims. Can you beat the odds?" (Alma Bryant High School wins state in 1 of 5,000 sims ...)
   13. "{School}: the sim says long shot. Prove it wrong"
 - Never won in the sim (657 schools):
   14. "{School} never won state in 10,000 sims. Can you be the first?" (Brookwood High School never won state ...)
