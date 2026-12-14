@@ -291,6 +291,33 @@ The user's decision (2026-12-12): no waves. Every school page is open to search 
 
 ---
 
+### 3.4 Each page's metadata (options, 2026-12-13)
+
+Today's 5 pages write every tag into the HTML (`head()` in `scripts/team-pages/build.mjs`). On the shared page the
+shell carries what is the same for every school; the script writes the rest after it reads the address. Google
+indexes what the script writes (it renders the page); link previews (iMessage, Facebook, X, Discord, Slack) and
+most other engines read only the shell. Measured on all 13,487 schools.
+
+| Tag | Where | Options | Recommended |
+| --- | --- | --- | --- |
+| `<title>` | Script | **T0 today:** "Can you help Cypress Lakes High School win state? · Football Coach High School Edition": median 84 characters, all 13,487 over Google's ~60, so the brand is always cut and every title starts with the same 13 characters. **T1:** "Can you help Cypress Lakes win state? \| Football Coach": median 53, 2,507 over 60. **T2:** "Cypress Lakes Spartans: win state in Football Coach": median 50, 1,404 over 60; the school comes first, where searches for it match, and the brand still says it's a game | T2. Clashing names add the town (choice E); over 60 drops the mascot |
+| `meta description` | Script | **D0 today:** "Can you help the Cypress Lakes Spartans win state? Take over the program in Football Coach High School Edition." The same for every school apart from the name. **D1:** the page's own number: "Football Coach's 2027 sim gives Alma Bryant a 1 in 5,000 shot at the Alabama Class 6A title. Take over the Hurricanes and change that." Median 133 characters, 283 over 155 (those drop the class's state). Changes weekly with the forecast; Google may show an older one | D1: each snippet differs, and says "sim" before any number (rule: sim-only value) |
+| `canonical` | Script | Decided (§1.2): `/team_page/?state=…&school=…`, nothing else, absolute | As decided |
+| `robots` | Script | Decided (§3.3): none, except `noindex` on duplicates and "not found" | As decided |
+| `og:title`, `og:description`, `og:image`, `twitter:card` | Shell | Previews run no script, so every school shares one preview. **P1:** a neutral one: "Find your school in Football Coach High School Edition", today's `og-image.jpg`. **P2:** leave them out and let each app guess. A school's own preview needs the Worker (§1.1, later) | P1, and no `og:url` (a fixed one would make Facebook treat every school as one link) |
+| Share text | Script | The page's share action (`navigator.share`, copy link) sends the school's own words with the link: "Can you help Cypress Lakes win state?". The preview stays neutral; the message doesn't | Add it, if the layout's mockup gets a share button (not in the approved layout today) |
+| `theme-color` | Shell, then script | The shell has the game's color; the script sets the school's field color (today's pages do it in the HTML) | Script sets it |
+| Breadcrumbs (JSON-LD `BreadcrumbList`) | Script | Today's: Football Coach › Texas › Class 6A › school, the school's item at its new address | Keep |
+| `primaryImageOfPage` (JSON-LD) | Shell | Today's square image, the same for every school | Keep |
+| More structured data | — | `SportsTeam` would tell search engines the page is the real team's, with game numbers as its facts, which breaks "clearly a game". `VideoGame` / `SoftwareApplication` earn no rich result without ratings and price. `FAQPage` results are no longer shown for sites like this | None |
+| `<h1>` | Script | The headline: "Can you help Cypress Lakes High School win state?" (already in the layout) | As is |
+| "Not found" | Script | Title "School not found · Football Coach", the neutral description, `noindex` | As drawn (choice H) |
+| `/start/` | Shell | Title "Get ready to coach · Football Coach", always `noindex` | As decided |
+
+Open: the title (T2), the description (D1) and the preview (P1) are recommendations, asked one at a time. Tests
+(build step 5): every title, description and canonical is unique per school, and none has "undefined" or a number
+without "sim" before it.
+
 ## 4. New Game opens any school from its page
 
 - `parseTeamLink` stops checking schools against the bundled top classes. It checks the state (the 51 state folder
