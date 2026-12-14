@@ -304,7 +304,7 @@ most other engines read only the shell. Measured on all 13,487 schools.
 | `meta description` | Script | **D0 today:** "Can you help the Cypress Lakes Spartans win state? Take over the program in Football Coach High School Edition." The same for every school apart from the name. **D1:** the page's own number: "Football Coach's 2027 sim gives Alma Bryant a 1 in 5,000 shot at the Alabama Class 6A title. Take over the Hurricanes and change that." Median 133 characters, 283 over 155 (those drop the class's state). Changes weekly with the forecast; Google may show an older one | **Decided (user, 2026-12-13): D1.** Each snippet differs, and says "sim" before any number (rule: sim-only value) |
 | `canonical` | Script | Decided (§1.2): `/team_page/?state=…&school=…`, nothing else, absolute | As decided |
 | `robots` | Script | Decided (§3.3): none, except `noindex` on duplicates and "not found" | As decided |
-| `og:title`, `og:description`, `og:image`, `twitter:card` | Shell | Previews run no script, so every school shares one preview. **P1:** a neutral one: "Find your school in Football Coach High School Edition", today's `og-image.jpg`. **P2:** leave them out and let each app guess. A school's own preview needs the Worker (§1.1, later) | P1, and no `og:url` (a fixed one would make Facebook treat every school as one link) |
+| `og:title`, `og:description`, `og:image`, `twitter:card` | Shell | Previews run no script, so every school shares one preview. **P1:** a neutral one: "Find your school in Football Coach High School Edition", today's `og-image.jpg`. **P2:** leave them out and let each app guess. A school's own preview needs the Worker (§1.1, later) | **Decided (user, 2026-12-14): P1.** "Find your school in Football Coach High School Edition", today's `og-image.jpg`, and no `og:url` (a fixed one would make Facebook treat every school as one link) |
 | Share text | Script | The page's share action (`navigator.share`, copy link) sends the school's own words with the link: "Can you help Cypress Lakes win state?". The preview stays neutral; the message doesn't | Add it, if the layout's mockup gets a share button (not in the approved layout today) |
 | `theme-color` | Shell, then script | The shell has the game's color; the script sets the school's field color (today's pages do it in the HTML) | Script sets it |
 | Breadcrumbs (JSON-LD `BreadcrumbList`) | Script | Today's: Football Coach › Texas › Class 6A › school, the school's item at its new address | Keep |
@@ -330,7 +330,7 @@ Dropped: the other proposed lines, and "needs a coach". Names with their own sch
 lines 5 and 6, whose ending says "High School". Tests: every school has at least two lines it qualifies for, and
 the drought line never names real years.
 
-Decided: the description and the title (above). Open: the preview (P1).
+Every metadata choice is decided (2026-12-14).
 (build step 5): every title, description and canonical is unique per school, and none has "undefined", a number
 without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "vacancy" or "position" (no reading as a real opening).
 
