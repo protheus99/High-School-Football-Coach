@@ -372,7 +372,11 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    New Game's cards read better at once. **Built 2026-12-14:** `scripts/data/mascot-fixes.json` (applied last by
    `scripts/build-all-teams.mjs`) fixes 167 schools; 6 whose mascot was a school name or junk are left blank until a
    person fills them in; `src/sim/tests/mascots.test.ts`.
-4. **Data files** written by the hub build (§2.2), replacing `cards.json`.
+4. **Data files** written by the hub build (§2.2), replacing `cards.json`. **Built 2026-12-14:** the block "The school
+   data files" in `scripts/hub-pages/build.mjs`, with the words from `scripts/lib/schoolWords.mjs` (headline and button
+   names, the job by the same rule as `groupOf()`), the empty `scripts/hub-pages/closed.json` switch, and
+   `src/sim/tests/schoolData.test.ts`. `cards.json` stays until the 5 static pages are replaced (step 5). Ohio's
+   "Region 6" no longer reads "the Region 6".
 5. **The shared pages** (`/team_page/`, `/start/`, `school.js`), with tests that run the template for every school:
    unique addresses, no "undefined", button names within 16 letters, the robots tag (duplicates and "not found" only), the canonical form, and
    the 5 pages' text unchanged from today's static versions except the two rewritten stories (choice F), and every

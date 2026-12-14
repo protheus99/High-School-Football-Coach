@@ -18,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { forecastClass, rng } from './forecast.mjs';
+import { buttonName, headlineName, jobGroup, readLegends, readLevels } from '../lib/schoolWords.mjs';
 import {
   BIG, NEIGHBORS, NUM, bodiesFine, bodyShort, chance, className, classOrder, esc, isPrivate, listWords, of10k, ordinal, slugify, unitWord
 } from './names.mjs';
@@ -816,14 +817,16 @@ console.log(`Wrote ${pages.filter((p) => p.kind === 'state').length} state pages
 // school with a page (src/data/teamPages.json), its real class and district, the district's other schools, and its
 // own numbers from the same 10,000-season run as the class pages. Approved in the "School page links up" mockup
 // (2026-12-12).
+const label = (rank, n, title) => {
+  if (rank <= 3 && title >= 0.1) return 'Favorite';
+  if (rank <= Math.max(5, Math.ceil(n * 0.15))) return 'Contender';
+  if (rank <= Math.ceil(n * 0.4)) return 'Dark horse';
+  return 'Long shot';
+};
+const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+// "District 16-6A"; a named one reads "the SFL league" (Michigan "the OK-Red league")
+const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}` : new RegExp(`^${c.unit}\\b`, 'i').test(d.name) ? d.name : new RegExp(`\\b${c.unit}\\b`, 'i').test(d.name) ? `the ${d.name}` : `the ${d.name} ${c.unit}`);
 {
-  const label = (rank, n, title) => {
-    if (rank <= 3 && title >= 0.1) return 'Favorite';
-    if (rank <= Math.max(5, Math.ceil(n * 0.15))) return 'Contender';
-    if (rank <= Math.ceil(n * 0.4)) return 'Dark horse';
-    return 'Long shot';
-  };
-  const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
   const cards = {};
   const teamPages = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'teamPages.json'), 'utf8'));
   for (const page of teamPages) {
@@ -839,8 +842,7 @@ console.log(`Wrote ${pages.filter((p) => p.kind === 'state').length} state pages
       clsHref: c.href,
       statePath: `/${w.slug}/`,
       unit: c.unit,
-      // "District 16-6A"; a named one reads "the SFL league" (Michigan "the OK-Red league")
-      district: /^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}` : new RegExp(`\\b${c.unit}\\b`, 'i').test(d.name) ? `the ${d.name}` : `the ${d.name} ${c.unit}`,
+      district: districtPhrase(c, d),
       rivals: d.schools.filter((x) => x.name !== s.name).map((x) => ({ name: x.name, href: teamPageExists(w.slug, x.name) ? `/${w.slug}/${slugify(x.name)}/` : null })),
       win: titleWord(w, c) === 'Title' ? 'win the title' : 'win state', // California's sections and private classes: "Title", as on the class pages
       label: label(t.rank, c.n, t.title),
@@ -852,6 +854,86 @@ console.log(`Wrote ${pages.filter((p) => p.kind === 'state').length} state pages
     };
   }
   fs.writeFileSync(path.join(root, 'scripts', 'team-pages', 'cards.json'), JSON.stringify({ built: BUILD_DAY, cards }, null, 2) + '\n');
+}
+
+// The school data files: every school's page (/team_page/?state=texas&school=cypress-lakes) fills itself from its class's
+// file, written here from the same run as the class pages (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md §2.2):
+//   public/school-data/<state>/<class>.json   the class, its districts and every school's words and numbers
+//   public/school-data/<state>/index.json     address -> class file, and any class closed to search engines
+//   public/school-data/meta.json              the build day and the school page stylesheet's version
+{
+  const dataDir = path.join(root, 'public', 'school-data');
+  const slugLock = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'data', 'school-slugs.json'), 'utf8'));
+  const legends = readLegends(root);
+  const levels = readLevels(root);
+  const closed = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'hub-pages', 'closed.json'), 'utf8'));
+  fs.rmSync(dataDir, { recursive: true, force: true });
+  let files = 0;
+  let schoolCount = 0;
+  for (const w of WORLD) {
+    const stateDir = path.join(dataDir, w.slug);
+    fs.mkdirSync(stateDir, { recursive: true });
+    const index = { state: w.state, classes: {}, schools: {}, closed: closed[w.state] ?? [] };
+    const seenFolders = new Set();
+    for (const c of w.classes) {
+      let folder = c.slug;
+      for (let n = 2; seenFolders.has(folder); n++) folder = `${c.slug}-${n}`;
+      seenFolders.add(folder);
+      index.classes[folder] = c.full;
+      const schools = [];
+      c.districts.forEach((d, di) =>
+        d.schools.forEach((s) => {
+          const address = slugLock[w.state]?.[s.id];
+          if (!address) throw new Error(`${w.state} ${s.name} (${s.id}) has no address: run scripts/build-all-teams.mjs`);
+          const t = c.teams.find((x) => x.id === s.id || x.name === s.name);
+          const legend = legends.get(`${w.state}|${s.name}`);
+          const head = headlineName(s.name);
+          const clash = address !== slugify(s.name);
+          schools.push({
+            a: address,
+            id: s.id,
+            name: s.name,
+            head: clash && s.city ? `${head} in ${s.city}` : head,
+            btn: buttonName(s.name, s.shortName),
+            ...(s.city && { city: s.city }),
+            ...(s.mascot && { mascot: s.mascot }),
+            ...(s.colorsConfirmed !== false && { colors: [s.primaryColor, s.secondaryColor] }),
+            group: jobGroup({ prestige: s.prestige, level: levels.get(s.id) ?? 9, legend }),
+            ...(legend && { legend }),
+            d: di,
+            label: label(t.rank, c.n, t.title),
+            rank: t.rank,
+            po: t.po,
+            dt: t.dt,
+            title: t.title,
+            ...(t.games > 0 && { record: `${t.med}-${t.games - t.med}` }) // none for a school with no games scheduled
+          });
+          if (index.schools[address]) throw new Error(`${w.state}: two schools at ${address}`);
+          index.schools[address] = folder;
+        })
+      );
+      const out = {
+        state: w.state,
+        stateHref: `/${w.slug}/`,
+        cls: `${w.state} ${c.full}`,
+        clsShort: c.full,
+        clsHref: c.href,
+        unit: c.unit,
+        win: titleWord(w, c) === 'Title' ? 'win the title' : 'win state',
+        n: c.n,
+        districts: c.districts.map((d) => ({ name: d.name, phrase: d.name ? districtPhrase(c, d) : null })),
+        schools
+      };
+      fs.writeFileSync(path.join(stateDir, `${folder}.json`), JSON.stringify(out) + '\n');
+      files++;
+      schoolCount += schools.length;
+    }
+    fs.writeFileSync(path.join(stateDir, 'index.json'), JSON.stringify(index) + '\n');
+    files++;
+  }
+  const css = crypto.createHash('sha1').update(fs.readFileSync(path.join(root, 'public', 'team-pages', 'team.css'))).digest('hex').slice(0, 8);
+  fs.writeFileSync(path.join(dataDir, 'meta.json'), JSON.stringify({ built: BUILD_DAY, css }) + '\n');
+  console.log(`Wrote ${files + 1} school data files for ${schoolCount} schools (public/school-data/).`);
 }
 
 // The school pages (with their new cards), then the sitemap, the vendor list and docs/site-pages.csv
