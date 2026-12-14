@@ -350,6 +350,13 @@ the 10,000 simulated seasons (the class page's own count); `{odds}` is the class
   18. The POWER job (76 schools) and Favorites: "{School} is a {State} powerhouse. Can you help them win a national
       title?" (Thompson High School is an Alabama powerhouse.) The game crowns a national champion; there's no
       national forecast on the class pages, so no number in this line.
+- Words in front (proposed 2026-12-14):
+  19. "Simulated 10,000 times: {School}'s 2027 season. See how it ends"
+  20. "In the sim, {School} wins state {odds}. Can you do better?" (In the sim, Alma Bryant High School wins state 1 in
+      5,000 times.)
+  21. "Only {n} state titles in 10,000 sims: can you lift {School}?" (Only 2 state titles in 10,000 sims: can you lift
+      Alma Bryant High School?) Long shots and dark horses.
+  22. "Never won state in 10,000 sims: can you take {School} there?" The 657 with none.
 
 Decided: the description (above) and the title's rules. Open: which title lines to keep (list above), the preview (P1). Tests
 (build step 5): every title, description and canonical is unique per school, and none has "undefined", a number
