@@ -358,7 +358,12 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
 ## 5. Build order
 
 1. **Addresses:** `addressSlug` and the frozen `school-slugs.json`, with the uniqueness test. Behind the scenes, no
-   visible change.
+   visible change. **Built 2026-12-14:** `scripts/lib/schoolSlugs.mjs` (run by `scripts/build-all-teams.mjs`) freezes
+   every school's address in `scripts/data/school-slugs.json` ({ state: { id: address } }, all 13,487, not only the
+   exceptions: with only the exceptions frozen, a school unique today could lose its plain address when a namesake is
+   added later); `src/data/schoolSlugs.json` holds the 75 that aren't the name slug, for the game;
+   `src/sim/schoolAddress.ts` (`schoolAddress`, `schoolPagePath`) is the game's side, checked against the lock by
+   `src/sim/tests/schoolAddress.test.ts`. The page's script needs no copy: the data files (step 4) carry each address.
 2. **New Game reach** (§4). Can ship on its own: links to any school work before the pages exist.
 3. **Mascot fix** (choice G): the list reviewed once, the data corrected, the mascot test added. Can ship on its own;
    New Game's cards read better at once. **Built 2026-12-14:** `scripts/data/mascot-fixes.json` (applied last by

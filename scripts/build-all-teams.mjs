@@ -9,6 +9,8 @@
 //   src/data/teamManifest.ts           the small index the New Game screens read without loading any team data
 //   src/data/schoolIndex.json          New Game's national school list, with each school's size level (lib/schoolIndex.mjs)
 //   src/data/topClasses.json           the national states' top classes, bundled with the game (the background world)
+//   scripts/data/school-slugs.json     every school's frozen address on the site (lib/schoolSlugs.mjs; commit it)
+//   src/data/schoolSlugs.json          the addresses that aren't the school's name slug, for the game
 //   src/data/associationClasses.json   the real class of the schools played in another class on purpose, for the public
 //                                       pages (expansion/overrides/class-moves.csv; lib/associationClasses.mjs)
 //
@@ -32,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { findExpansionDir, readCsvRows, slugify } from './lib/expansion.mjs';
 import { buildAssociationClasses } from './lib/associationClasses.mjs';
 import { buildSchoolIndex } from './lib/schoolIndex.mjs';
+import { assignSchoolSlugs } from './lib/schoolSlugs.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const expansion = findExpansionDir(repo, process.argv[2]);
@@ -240,6 +243,7 @@ function fixMascot(school) {
   return rest;
 }
 
+const addressStates = [];
 for (const file of stateFiles) {
   const rows = readCsvRows(path.join(finalDir, file));
   if (rows.length === 0) continue;
@@ -288,6 +292,7 @@ for (const file of stateFiles) {
   }
 
   fs.writeFileSync(path.join(outDir, `${stateSlug}.json`), JSON.stringify(out) + '\n');
+  addressStates.push({ state, schools: out.classes.flatMap((c) => c.districts.flatMap((d) => d.schools)) });
   manifest.push({
     state,
     slug: stateSlug,
@@ -361,6 +366,17 @@ fs.mkdirSync(path.dirname(idFile), { recursive: true });
 const sortedLock = Object.fromEntries(Object.entries(lock).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 fs.writeFileSync(idFile, JSON.stringify(sortedLock, null, 1) + '\n');
 
+// Addresses: frozen per school (scripts/lib/schoolSlugs.mjs)
+const slugFile = path.join(repo, 'scripts', 'data', 'school-slugs.json');
+const slugLock = fs.existsSync(slugFile) ? JSON.parse(fs.readFileSync(slugFile, 'utf8')) : {};
+const slugs = assignSchoolSlugs(addressStates, slugLock);
+const sortKeys = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+const sortedSlugs = sortKeys(Object.fromEntries(Object.entries(slugLock).map(([st, m]) => [st, sortKeys(m)])));
+fs.writeFileSync(slugFile, JSON.stringify(sortedSlugs, null, 1) + '\n');
+const exceptions = sortKeys(Object.fromEntries(Object.entries(slugs.exceptions).map(([st, m]) => [st, sortKeys(m)])));
+fs.writeFileSync(path.join(repo, 'src', 'data', 'schoolSlugs.json'), JSON.stringify(exceptions, null, 1) + '\n');
+const exceptionCount = Object.values(exceptions).reduce((n, m) => n + Object.keys(m).length, 0);
+
 const tunedMissing = Object.keys(tuned).filter((id) => !tunedUsed.has(id));
 if (tunedMissing.length) console.log(`  hand-tuned schools not in the data (kept in hand-tuned.json, unused): ${tunedMissing.join(', ')}`);
 
@@ -369,6 +385,7 @@ const realClasses = buildAssociationClasses(repo, expansion);
 console.log(`${manifest.length} states, ${schools} schools -> src/data/teams/*.json + src/data/teamManifest.ts + src/data/schoolIndex.json`);
 console.log(`  ${realClasses} schools played outside their real class -> src/data/associationClasses.json`);
 console.log(`  school ids: ${newIds} new, ${movedKeys} kept through a city change, ${Object.keys(lock).length - usedIds.size} reserved for schools not in this data (scripts/data/school-ids.json)`);
+console.log(`  addresses: ${slugs.added} new, ${exceptionCount} not the name slug (scripts/data/school-slugs.json, src/data/schoolSlugs.json)`);
 console.log(`  ${mascotsFixed} mascots fixed (scripts/data/mascot-fixes.json)`);
 console.log(`  ${noMascot} without a mascot (shown blank), ${unconfirmed} with neutral colors (colorsConfirmed: false)`);
 if (unknownColors.size) console.log(`  color names without a hex (treated as unconfirmed): ${[...unknownColors].map(([k, n]) => `${k} x${n}`).join(', ')}`);
