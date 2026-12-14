@@ -53,7 +53,7 @@ export interface GameSaveRecord {
   coachReckonings?: number; // reckonings in the coach's career so far
   gradesReviewed?: string; // the week the coach last opened Team › Grades
   bookedGradeFixes?: Record<string, import('../types/game').GradeFix>; // fixes paid for and not yet used, by player
-  pressLog?: { questionId: string; year: number; week: number; phrasing?: number }[];
+  pressLog?: { questionId: string; year: number; week: number; phrasing?: number; tone?: string }[];
   difficulty?: Difficulty;
   feederClassYear?: number;
   seasonRecap?: import('../store/gameStore').SeasonRecap | null;

@@ -5,7 +5,7 @@ import { soundFx } from '../utils/soundEngine';
 import { PostGameBoxScoreModal } from './PostGameBoxScoreModal';
 import { HalftimeSpeechModal } from './HalftimeSpeechModal';
 import { halftimeOffer } from './halftimeOffer';
-import { TalkOption, rememberTalks } from '../sim/talkPicker';
+import { TalkOption, gameStakes, pregameSituation, rememberTalks } from '../sim/talkPicker';
 import { ReplayField } from '../replayTest/ReplayField';
 import { ReplayOverlay } from '../replayTest/replayGameOverlay';
 import { kickoffBefore } from '../replayTest/kickoffReplay';
@@ -22,8 +22,10 @@ import { GamePlanBar, GamePlanSheet } from './GamePlanSheet';
 import { GameBallSheet, PressConferenceSheet } from './PostGameSheets';
 import { useGameStore } from '../store/gameStore';
 import { GameBallCandidate, gameBallCandidates } from '../sim/postGame';
-import { PressQuestion, buildPressContext, pickPressQuestion } from '../sim/pressConference';
-import { DilemmaChoice } from '../types/game';
+import { PressAnswer, PressQuestion, buildPressContext, pickPressQuestion } from '../sim/pressConference';
+import { rivalryFor, isTrophyName } from '../sim/rivalryEngine';
+import { leaguePlayoffRace, rulesForLeague } from '../sim/leagueRules';
+import { bracketRoundLabel, findUserNode } from '../sim/playoffEngine';
 import { DefensiveFocus, FOCUS_CALL, FOCUS_NAMES, OFFENSE_NAMES, OFFENSE_STYLES, SECOND_STRING_LEADS, focusFromCall, secondStringLabel } from '../sim/gamePlan';
 import { secondStringLead } from '../sim/matchEngine';
 import { recordAfter } from '../sim/lineScore';
@@ -473,13 +475,35 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     const s = useGameStore.getState();
     const team = s.districtTeams.find((t) => t.id === userTeamId);
     if (!team) return finishPostGame();
+    // The season around the game: the big nights, ranks before kickoff, the rivalry, the playoff round
+    const stakes = gameStakes(s);
+    const situation = stakes ? pregameSituation(s, stakes, gameState.weather) : undefined;
+    const opponentTeam = gameState.homeTeam.id === userTeamId ? gameState.awayTeam : gameState.homeTeam;
+    const rivalry = rivalryFor(team, opponentTeam, s.rivalryLog);
+    const bracket = s.playoffBracket;
+    const node = bracket ? findUserNode(bracket, userTeamId) : undefined;
+    const roundLabels = rulesForLeague(s.league ?? undefined).playoffs.roundLabels;
     const context = buildPressContext({
       game: gameState,
       team,
       userTeamId,
-      schedule: [...s.seasonSchedule, ...s.interstateGames],
       week: s.currentWeek,
-      bracket: s.playoffBracket,
+      season: {
+        schedule: [...s.seasonSchedule, ...s.interstateGames],
+        teams: s.leagueTeams,
+        districtTeams: s.districtTeams,
+        finishSpots: leaguePlayoffRace(s.league ?? undefined).finishSpots,
+        ourRank: situation?.ourRank ?? null,
+        theirRank: situation?.theirRank ?? null,
+        favored: situation?.favored ?? 0,
+        rivalry: rivalry ? { name: rivalry.name, trophy: isTrophyName(rivalry.name) } : undefined,
+        homecoming: !!stakes?.homecoming,
+        seniorNight: !!stakes?.seniorNight,
+        firstSeasonHere: s.career?.startedYear === s.currentYear,
+        playoffRound: bracket && node ? bracketRoundLabel(bracket, bracket.currentRoundIndex, roundLabels) : undefined,
+        nextRound: bracket && node ? bracketRoundLabel(bracket, bracket.currentRoundIndex + 1, roundLabels) : undefined,
+        titleGame: !!bracket && !!node && bracket.currentRoundIndex === node.division.rounds.length - 1
+      },
       gameBall: gameBall && team.roster.find((p) => p.id === gameBall.player.id),
       gameBallLine: gameBall?.line,
       changedPlanAtHalftime: changedPlanAtHalftimeRef.current
@@ -495,8 +519,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     useGameStore.getState().awardGameBall(c.player.id, { opponentName: opponent.name, won: ours > theirs, score: `${ours}-${theirs}`, line: c.line });
     askPress(c);
   };
-  const answerPress = (choice: DilemmaChoice) => {
-    if (pressQuestion) useGameStore.getState().answerPress(pressQuestion, choice);
+  const answerPress = (answer: PressAnswer | null) => {
+    if (pressQuestion) useGameStore.getState().answerPress(pressQuestion, answer);
     finishPostGame();
   };
 
@@ -610,7 +634,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             <SkipStep onReady={() => askPress()} />
           ))}
         {postStep === 'PRESS' && pressQuestion && (
-          <PressConferenceSheet question={pressQuestion} team={useGameStore.getState().districtTeams.find((t) => t.id === userTeamId) ?? userTeam} onAnswer={answerPress} />
+          <PressConferenceSheet question={pressQuestion} onAnswer={answerPress} />
         )}
 
         <ReplayScoreboard variant={opts.scoreboard} markOf={markOf} board={board} down={shownDown} distance={shownDistance} yardLine={shownYardLine} blankDown={halftimeUp} />
@@ -816,7 +840,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
           <SkipStep onReady={() => askPress()} />
         ))}
       {postStep === 'PRESS' && pressQuestion && (
-        <PressConferenceSheet question={pressQuestion} team={useGameStore.getState().districtTeams.find((t) => t.id === userTeamId) ?? userTeam} onAnswer={answerPress} />
+        <PressConferenceSheet question={pressQuestion} onAnswer={answerPress} />
       )}
 
       {planOpen && (

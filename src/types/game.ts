@@ -232,6 +232,9 @@ export interface Team {
   gameDayEdge?: number; // the coach's paid staff: team-rating points added on game day (capped at +2)
   fridayEdge?: number; // a dilemma decision's edge (or handicap) for the coach's next game, in team-rating points
   pendingFridayEdge?: number; // from the post-game press: becomes the Friday edge once this week's game is in the books
+  opponentEdge?: number; // the press fired up the coach's next opponent: their edge in that game, in team-rating points
+  pendingOpponentEdge?: number; // from the post-game press: becomes the opponent's edge once this week's game is in the books
+  pressNote?: { quote: string; ours: number; theirs: number; active: boolean }; // what the Strategy Room says about it
   injuryResistance?: number; // the coach's paid staff: share of game injuries avoided (0-1)
 }
 

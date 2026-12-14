@@ -183,8 +183,9 @@ export function simulateMacroMatch(
   awayTeam: Team,
   weather: WeatherType = 'CLEAR'
 ): CompactBoxScore {
-  const homeOvr = teamStarterRating(homeTeam);
-  const awayOvr = teamStarterRating(awayTeam);
+  // A quote from the coach's post-game press can fire up his next opponent
+  const homeOvr = teamStarterRating(homeTeam) + (awayTeam.opponentEdge ?? 0);
+  const awayOvr = teamStarterRating(awayTeam) + (homeTeam.opponentEdge ?? 0);
   // Flags: each side's penalty yards push the game toward the other
   const homeFlags = simulateTeamPenalties(homeTeam, false);
   const awayFlags = simulateTeamPenalties(awayTeam, true);

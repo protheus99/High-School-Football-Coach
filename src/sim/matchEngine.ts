@@ -105,8 +105,9 @@ export function calculateMatchupDelta(
 
   // The coach's paid staff: its game-day edge (team-rating points, capped at +2) helps every snap, on offense
   // and on defense, the same amount it adds in simulated games; so does a dilemma's Friday edge
-  const edgeOf = (t: Team) => (t.gameDayEdge ?? 0) + (t.fridayEdge ?? 0);
-  const staffEdge = LIVE_EDGE_SCALE * (edgeOf(offense) - edgeOf(defense));
+  // (and a quote from the post-game press that fired up the other side)
+  const edgeOf = (t: Team, other: Team) => (t.gameDayEdge ?? 0) + (t.fridayEdge ?? 0) + (other.opponentEdge ?? 0);
+  const staffEdge = LIVE_EDGE_SCALE * (edgeOf(offense, defense) - edgeOf(defense, offense));
   const withEdge = <T extends { delta: number }>(result: T): T => ({ ...result, delta: result.delta + staffEdge });
   let delta = 0;
 

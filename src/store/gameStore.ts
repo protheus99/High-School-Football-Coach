@@ -34,7 +34,7 @@ import { TEMPLATES } from '../sim/dilemmaTemplates';
 import { afterThreadChoice, buildThreadStep, CoachBench, maybeStartThread, NO_BENCH, reckoningInvalidates, threadSeverity } from '../sim/billyMartin';
 import { canBookFix, GRADE_FIXES, isReportCardWeek, reviewKey, weeksToReportCard } from '../sim/grades';
 import { attributeLabel, awardGameBall } from '../sim/postGame';
-import { NO_COMMENT, PressQuestion, PressRecord } from '../sim/pressConference';
+import { PRESS_BOOSTER_POINTS, PressAnswer, PressQuestion, PressRecord, pressHeadline, pressReaction } from '../sim/pressConference';
 import {
   COLLEGE_ACTION_COSTS,
   CollegeAction,
@@ -593,7 +593,7 @@ interface GameStoreState {
   resolveDilemma: (choice: DilemmaChoice) => void;
   applyReckoning: (reckoning: NonNullable<DilemmaChoice['impact']['reckoning']>, thread: MisconductThread) => void; // a major call ignored to the end
   awardGameBall: (playerId: string, summary: { opponentName: string; won: boolean; score: string; line: string }) => void;
-  answerPress: (question: PressQuestion, choice: DilemmaChoice) => void;
+  answerPress: (question: PressQuestion, answer: PressAnswer | null) => void;
   setPracticeIntensity: (mode: PracticeIntensity) => void;
   setActiveGame: (game: GameSimulationState | null) => void;
   recordUserGame: (finalState: GameSimulationState) => void;
@@ -1270,12 +1270,21 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const userPlayed =
       currentWeek > LAST_REGULAR_SEASON_WEEK ||
       [...seasonSchedule, ...get().interstateGames].some((g) => g.week === currentWeek && (g.homeTeamId === userTeamId || g.awayTeamId === userTeamId));
-    if (userPlayed) userTeam.fridayEdge = 0;
-    // What the coach said at the post-game press carries into next week's game
+    if (userPlayed) {
+      userTeam.fridayEdge = 0;
+      userTeam.opponentEdge = 0;
+      if (userTeam.pressNote?.active) delete userTeam.pressNote;
+    }
+    // What the coach said at the post-game press carries into next week's game (for his team, or for the opponent)
     if (userTeam.pendingFridayEdge) {
       userTeam.fridayEdge = Math.max(-3, Math.min(3, (userTeam.fridayEdge ?? 0) + userTeam.pendingFridayEdge));
       userTeam.pendingFridayEdge = 0;
     }
+    if (userTeam.pendingOpponentEdge) {
+      userTeam.opponentEdge = Math.min(3, (userTeam.opponentEdge ?? 0) + userTeam.pendingOpponentEdge);
+      userTeam.pendingOpponentEdge = 0;
+    }
+    if (userTeam.pressNote && !userTeam.pressNote.active) userTeam.pressNote.active = true;
 
     // The Director of Football Operations works the boosters and the compliance office every week
     // (meters stay whole numbers: a fraction of a point lands as a full point that often)
@@ -1645,6 +1654,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     delete oldTeam.gameDayEdge;
     delete oldTeam.fridayEdge;
     delete oldTeam.pendingFridayEdge;
+    delete oldTeam.opponentEdge;
+    delete oldTeam.pendingOpponentEdge;
+    delete oldTeam.pressNote;
     // The new school: the coach's name, a board that gives him time, and any probation it is already serving
     const probation = team.feederProfile?.probationUntil;
     delete team.feederProfile;
@@ -1843,28 +1855,39 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ districtTeams: [...districtTeams], newsArticles: [article, ...get().newsArticles] });
   },
 
-  // The post-game press: the answer works like a dilemma choice; its Friday edge waits for next week's game
-  answerPress: (question, choice) => {
+  // The post-game press: each tone gets its reaction (sim/pressConference): the next game (for the coach's team or
+  // the opponent, once this week's game is in the books), Rating (the boosters), Coach Points (the board), exposure
+  answerPress: (question, answer) => {
     const { districtTeams, userTeamId, currentYear, currentWeek, pressLog } = get();
     const team = districtTeams.find((t) => t.id === userTeamId);
     if (!team) return;
-    const { fridayEdgeDelta, ...rest } = choice.impact;
-    executeDilemmaDecision(team, { ...choice, impact: rest });
-    if (fridayEdgeDelta) team.pendingFridayEdge = (team.pendingFridayEdge ?? 0) + fridayEdgeDelta;
-    track('press_answer', { question: question.id, answer: choice.id, ...moment(get()) });
+    const fx = pressReaction(answer);
+    executeDilemmaDecision(team, {
+      id: answer?.id ?? 'no_comment',
+      label: answer?.text ?? 'No comment',
+      description: '',
+      tier: 'GOOD',
+      impact: { schoolBoardTrustDelta: 0, boosterApprovalDelta: fx.rating * PRESS_BOOSTER_POINTS, lockerRoomDisciplineDelta: 0, complianceScoreDelta: 0, exposurePlayerIds: fx.exposurePlayerId ? [fx.exposurePlayerId] : undefined }
+    });
+    if (fx.nextGame) team.pendingFridayEdge = (team.pendingFridayEdge ?? 0) + fx.nextGame;
+    if (fx.opponentNextGame) team.pendingOpponentEdge = (team.pendingOpponentEdge ?? 0) + fx.opponentNextGame;
+    if (answer && (fx.nextGame > 0 || fx.opponentNextGame > 0)) team.pressNote = { quote: answer.text, ours: fx.nextGame, theirs: fx.opponentNextGame, active: false };
+    else delete team.pressNote;
+    track('press_answer', { question: question.id, answer: answer?.id ?? 'no_comment', tone: answer?.tone ?? 'NO_COMMENT', ...moment(get()) });
+    const paper = pressHeadline(question, answer);
     const quote: NewsArticle = {
       id: `news_press_${question.id}_${currentYear}_${currentWeek}`,
       week: currentWeek,
       outlet: question.outlet,
-      headline: choice.id === NO_COMMENT.id ? `${team.name} Coach Skips the Press Conference` : `Coach on the Record: ${choice.label}`,
-      content: choice.id === NO_COMMENT.id ? `Asked "${question.question}", the ${team.name} coach left without taking questions.` : `Asked "${question.question}", the ${team.name} coach said ${choice.label}`,
-      impactSentiment: choice.id === NO_COMMENT.id ? 'NEGATIVE' : 'NEUTRAL',
+      headline: paper.headline,
+      content: answer ? `${paper.body} The coach said: "${answer.text}"` : paper.body,
+      impactSentiment: answer ? 'NEUTRAL' : 'NEGATIVE',
       featuredTeamName: team.name
     };
     set({
       districtTeams: [...districtTeams],
-      pressLog: [...pressLog, { questionId: question.id, year: currentYear, week: currentWeek, phrasing: question.phrasing }],
-      coachPoints: Math.max(0, get().coachPoints + (choice.impact.coachPointsDelta ?? 0)),
+      pressLog: [...pressLog, { questionId: question.id, year: currentYear, week: currentWeek, phrasing: question.phrasing, tone: answer?.tone ?? 'NO_COMMENT' }],
+      coachPoints: Math.max(0, get().coachPoints + fx.coachPoints),
       newsArticles: [quote, ...get().newsArticles]
     });
   },

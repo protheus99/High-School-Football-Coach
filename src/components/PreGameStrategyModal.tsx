@@ -53,6 +53,7 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
   const given = options.find((o) => o.talk.id === speech);
 
   const rivalry = rivalryFor(userTeam, opponentTeam, useGameStore((s) => s.rivalryLog));
+  const pressNote = useGameStore((s) => s.districtTeams.find((t) => t.id === userTeam.id)?.pressNote);
   // A rivalry game's banner names it ("⚔️ Rivalry game: Jubilee Cup"), with the rivalry's note as its second line
   const bannerTitle = stakes?.banner ? (rivalry ? stakes.banner.replace('Rivalry game', `Rivalry game: ${rivalry.name}`) : stakes.banner) : rivalry ? `⚔️ ${rivalry.name}` : null;
   const rivalryNote = rivalry
@@ -116,6 +117,19 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
       </div>
     );
 
+  // Last week's press quote, if it fired up either side for this game
+  const press = pressNote?.active && (pressNote.ours > 0 || pressNote.theirs > 0) ? pressNote : null;
+  const pressCard = press && (
+    <div style={pressStyle}>
+      <span aria-hidden style={{ fontSize: '18px' }}>{press.theirs > 0 ? '📰' : '🔥'}</span>
+      <div style={{ minWidth: 0 }}>
+        <b>{press.theirs > 0 ? `${shortName(opponentTeam)} read your quote` : 'Your players read your quote'}</b>
+        <span style={{ fontWeight: 800, color: press.theirs > 0 ? '#B45309' : '#15803D' }}> · +1 for {press.theirs > 0 ? 'them' : 'you'} this game</span>
+        <div style={{ fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>“{press.quote}”</div>
+      </div>
+    </div>
+  );
+
   return (
     <Sheet
       title={`${shortName(userTeam)} Game Strategy`}
@@ -135,6 +149,7 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
     >
       {hasSpeeches && <StepBar step={step} canPlan={!!given} onStep={goTo} />}
 
+      {(step === 1 || !hasSpeeches) && pressCard}
       {step === 1 ? (
         <>
           {bannerTitle && (
@@ -185,6 +200,20 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
 };
 
 /** "1 Pre-game speech —— 2 Game plan": where the coach is; tapping a step goes there (the plan once a speech is picked). */
+const pressStyle: React.CSSProperties = {
+  display: 'flex',
+  gap: '10px',
+  alignItems: 'center',
+  padding: '7px 10px',
+  marginBottom: '10px',
+  borderRadius: '10px',
+  background: '#FEF3C7',
+  border: '1px solid #F59E0B',
+  color: '#78350F',
+  fontSize: '12.5px',
+  lineHeight: 1.35
+};
+
 const StepBar: React.FC<{ step: 1 | 2; canPlan: boolean; onStep: (step: 1 | 2) => void }> = ({ step, canPlan, onStep }) => {
   const item = (n: 1 | 2, label: string) => {
     const current = step === n;
