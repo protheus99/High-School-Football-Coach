@@ -300,7 +300,7 @@ most other engines read only the shell. Measured on all 13,487 schools.
 
 | Tag | Where | Options | Recommended |
 | --- | --- | --- | --- |
-| `<title>` | Script | **T0 today:** "Can you help Cypress Lakes High School win state? · Football Coach High School Edition": median 84 characters, all 13,487 over Google's ~60, so the brand is always cut and every title starts with the same 13 characters. **T1:** "Can you help Cypress Lakes win state? \| Football Coach": median 53, 2,507 over 60. **T2:** "Cypress Lakes Spartans: win state in Football Coach": median 50, 1,404 over 60; the school comes first, where searches for it match, and the brand still says it's a game | **Decided (user, 2026-12-13/14):** "high school" always in it (the name may come first or after a few words, user 2026-12-14), built to draw the click, saying it's a game or a sim, and ending "\| Football Coach Game" so no one reads it as a real coaching job. "Needs a coach" is dropped (user, 2026-12-14). The title draws one of the lines below, rotating by school so a district's results don't read alike; the label lines follow the 2027 label like the story heading (choice A). Variants proposed 2026-12-14, waiting for approval (see the list under this table). "Auburn High" becomes "Auburn High School"; names with their own school word ("Faith Academy", 423) say "high school" in the line ("Faith Academy: 388 high school state titles in 10,000 simulated seasons"). Clashing names add the town (choice E). Length doesn't matter (user) |
+| `<title>` | Script | **T0 today:** "Can you help Cypress Lakes High School win state? · Football Coach High School Edition": median 84 characters, all 13,487 over Google's ~60, so the brand is always cut and every title starts with the same 13 characters. **T1:** "Can you help Cypress Lakes win state? \| Football Coach": median 53, 2,507 over 60. **T2:** "Cypress Lakes Spartans: win state in Football Coach": median 50, 1,404 over 60; the school comes first, where searches for it match, and the brand still says it's a game | **Decided (user, 2026-12-13/14):** "high school" always in it; the name may come first or after a few words; built to draw the click; ending "\| Football Coach Game" or "Football Coach High School Edition", so no one reads it as a real coaching job. Six lines rotate by school (list under this table). "Auburn High" becomes "Auburn High School"; clashing names add the town (choice E). Length doesn't matter (user) |
 | `meta description` | Script | **D0 today:** "Can you help the Cypress Lakes Spartans win state? Take over the program in Football Coach High School Edition." The same for every school apart from the name. **D1:** the page's own number: "Football Coach's 2027 sim gives Alma Bryant a 1 in 5,000 shot at the Alabama Class 6A title. Take over the Hurricanes and change that." Median 133 characters, 283 over 155 (those drop the class's state). Changes weekly with the forecast; Google may show an older one | **Decided (user, 2026-12-13): D1.** Each snippet differs, and says "sim" before any number (rule: sim-only value) |
 | `canonical` | Script | Decided (§1.2): `/team_page/?state=…&school=…`, nothing else, absolute | As decided |
 | `robots` | Script | Decided (§3.3): none, except `noindex` on duplicates and "not found" | As decided |
@@ -314,51 +314,23 @@ most other engines read only the shell. Measured on all 13,487 schools.
 | "Not found" | Script | Title "School not found · Football Coach", the neutral description, `noindex` | As drawn (choice H) |
 | `/start/` | Shell | Title "Get ready to coach · Football Coach", always `noindex` | As decided |
 
-**Title lines (proposed 2026-12-14).** `{School}` is the name with "High School"; `{n}` is the school's state titles in
-the 10,000 simulated seasons (the class page's own count); `{odds}` is the class pages' "1 in 5,000" form, written "1 of 5,000" after "wins state in". Each ends
-"| Football Coach Game". Examples are real schools from today's forecast.
+**Title lines (decided, user 2026-12-14).** `{School}` is the name with "High School" (rules in the table). Each
+school draws one of the lines it qualifies for, rotating by school so a district's results don't read alike:
 
-- Any school (the game and the sim):
-  1. "{School}'s 2027 season, simulated 10,000 times. See how it ends" (Forney High School's 2027 season, ...)
-  2. "{School}: {n} state titles in 10,000 simulated seasons. Can you add one?" (Hoover High School: 956 state titles ...)
-  3. "Play {School}'s 2027 season in a high school football sim": name second, so only where the name is short
-  4. "{School} in the sim: {odds} to win state. Your move" (Alma Bryant High School in the sim: 1 in 5,000 ...)
-  5. "Take {School} through a simulated 2027. Can you win state?"
-- Favorite:
-  6. "{School} wins state in {n} of 10,000 sims. Can you keep the crown?" (Thompson High School wins state in 1,205 ...)
-  7. "{School} is the sim's 2027 favorite. Don't let it slip"
-- Contender:
-  8. "{School} wins state in {odds} sims. Can you make it a sure thing?" (Hoover High School wins state in 1 of 10 sims ...)
-  9. "{School} is close in the sim. Can you get it over the top?"
-- Dark horse:
-  10. "{School} is the sim's dark horse: {odds} to win state" (Forney High School is the sim's dark horse: 1 in 100 ...)
-  11. "{School} wins state in {n} of 10,000 sims. Can you make it more?" (Forney High School wins state in 96 ...)
-- Long shot:
-  12. "{School} wins state in {odds} sims. Can you beat the odds?" (Alma Bryant High School wins state in 1 of 5,000 sims ...)
-  13. "{School}: the sim says long shot. Prove it wrong"
-- Never won in the sim (657 schools):
-  14. "{School} never won state in 10,000 sims. Can you be the first?" (Brookwood High School never won state ...)
-  15. "{School}: 0 state titles in 10,000 simulated seasons. Be the first"
-- The user's lines (2026-12-14), with the data behind each:
-  16. Any school: "Can you help {School} win a {State} state title?" (Can you help Forney High School win a Texas state
-      title?) The headline's own question, so the search result and the page agree.
-  17. Few or no titles in the sim: "{School} hasn't won {Class} in 10,000 simulated seasons. Can you help?" (Brookwood
-      High School hasn't won Alabama Class 5A in 10,000 simulated seasons.) and "{School} has won {Class} {n} times in
-      10,000 simulated seasons. Can you help?" for 1–9 titles (1,919 schools). The data has no real title years: the
-      legends' history is prose, and the rest have none, so the drought is the sim's, never "in 30 years" (rule: no
-      claims about real seasons).
-  18. The POWER job (76 schools) and Favorites: "{School} is a {State} powerhouse. Can you help them win a national
-      title?" (Thompson High School is an Alabama powerhouse.) The game crowns a national champion; there's no
-      national forecast on the class pages, so no number in this line.
-- Words in front (proposed 2026-12-14):
-  19. "Simulated 10,000 times: {School}'s 2027 season. See how it ends"
-  20. "In the sim, {School} wins state {odds}. Can you do better?" (In the sim, Alma Bryant High School wins state 1 in
-      5,000 times.)
-  21. "Only {n} state titles in 10,000 sims: can you lift {School}?" (Only 2 state titles in 10,000 sims: can you lift
-      Alma Bryant High School?) Long shots and dark horses.
-  22. "Never won state in 10,000 sims: can you take {School} there?" The 657 with none.
+| # | Line | Which schools |
+| --- | --- | --- |
+| 1 | "Can you help {School} win a {State} state title? \| Football Coach Game" (Can you help Forney High School win a Texas state title?) | Any |
+| 2 | "{School} hasn't won {Class} in 10K simulated seasons. Can you help? \| Football Coach Game" (Brookwood High School hasn't won Alabama Class 5A in 10K simulated seasons.) | The 657 with no title in the sim |
+| 3 | "{School} is a {State} powerhouse. Can you help them win a national title? \| Football Coach Game" (Thompson High School is an Alabama powerhouse.) No number: the forecast has no national odds | The POWER job and the 2027 Favorites |
+| 4 | "In the sim, {School} wins state {odds} times. Can you do better? \| Football Coach Game" (In the sim, Alma Bryant High School wins state 1 in 5,000 times.) | At least one title in the sim |
+| 5 | "Can you help {School} win state? · Football Coach High School Edition" (today's title) | Any |
+| 6 | "Coach {School} to a state title? \| Football Coach High School Edition" | Any |
 
-Decided: the description (above) and the title's rules. Open: which title lines to keep (list above), the preview (P1). Tests
+Dropped: the other proposed lines, and "needs a coach". Names with their own school word ("Faith Academy") use
+lines 5 and 6, whose ending says "High School". Tests: every school has at least two lines it qualifies for, and
+the drought line never names real years.
+
+Decided: the description and the title (above). Open: the preview (P1).
 (build step 5): every title, description and canonical is unique per school, and none has "undefined", a number
 without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "vacancy" or "position" (no reading as a real opening).
 
