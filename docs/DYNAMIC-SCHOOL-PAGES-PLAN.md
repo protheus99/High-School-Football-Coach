@@ -316,7 +316,7 @@ most other engines read only the shell. Measured on all 13,487 schools.
 
 Decided: the title and the description (above). Open: the preview (P1). Tests
 (build step 5): every title, description and canonical is unique per school, and none has "undefined", a number
-without "sim" or "sims" in the same sentence, or the words "job", "hiring" or "apply" (no reading as a real opening).
+without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "vacancy" or "position" (no reading as a real opening).
 
 ## 4. New Game opens any school from its page
 
