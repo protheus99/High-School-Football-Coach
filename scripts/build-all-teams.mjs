@@ -225,6 +225,21 @@ function handTuned(school) {
   return out;
 }
 
+// Mascot fixes (scripts/data/mascot-fixes.json, by the mascot as written): applied last, over the research data and the
+// hand-tuned schools, so the game's sentences ("the Blue Devils haven't...") read right. An empty fix blanks a mascot that
+// was a school name or junk. Checked by src/sim/tests/mascots.test.ts.
+const mascotFixFile = path.join(repo, 'scripts', 'data', 'mascot-fixes.json');
+const mascotFixes = fs.existsSync(mascotFixFile) ? JSON.parse(fs.readFileSync(mascotFixFile, 'utf8')).fixes : {};
+let mascotsFixed = 0;
+function fixMascot(school) {
+  if (!school.mascot || !Object.hasOwn(mascotFixes, school.mascot)) return school;
+  mascotsFixed++;
+  const fixed = mascotFixes[school.mascot];
+  if (fixed) return { ...school, mascot: fixed };
+  const { mascot: _blank, ...rest } = school;
+  return rest;
+}
+
 for (const file of stateFiles) {
   const rows = readCsvRows(path.join(finalDir, file));
   if (rows.length === 0) continue;
@@ -265,7 +280,7 @@ for (const file of stateFiles) {
               offenseScheme: offenseScheme(r.Off),
               defenseScheme: defenseScheme(r.Def)
             };
-            return handTuned(school);
+            return fixMascot(handTuned(school));
           })
       });
     }
@@ -354,5 +369,6 @@ const realClasses = buildAssociationClasses(repo, expansion);
 console.log(`${manifest.length} states, ${schools} schools -> src/data/teams/*.json + src/data/teamManifest.ts + src/data/schoolIndex.json`);
 console.log(`  ${realClasses} schools played outside their real class -> src/data/associationClasses.json`);
 console.log(`  school ids: ${newIds} new, ${movedKeys} kept through a city change, ${Object.keys(lock).length - usedIds.size} reserved for schools not in this data (scripts/data/school-ids.json)`);
+console.log(`  ${mascotsFixed} mascots fixed (scripts/data/mascot-fixes.json)`);
 console.log(`  ${noMascot} without a mascot (shown blank), ${unconfirmed} with neutral colors (colorsConfirmed: false)`);
 if (unknownColors.size) console.log(`  color names without a hex (treated as unconfirmed): ${[...unknownColors].map(([k, n]) => `${k} x${n}`).join(', ')}`);

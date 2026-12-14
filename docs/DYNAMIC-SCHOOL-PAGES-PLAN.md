@@ -361,7 +361,9 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    visible change.
 2. **New Game reach** (§4). Can ship on its own: links to any school work before the pages exist.
 3. **Mascot fix** (choice G): the list reviewed once, the data corrected, the mascot test added. Can ship on its own;
-   New Game's cards read better at once.
+   New Game's cards read better at once. **Built 2026-12-14:** `scripts/data/mascot-fixes.json` (applied last by
+   `scripts/build-all-teams.mjs`) fixes 167 schools; 6 whose mascot was a school name or junk are left blank until a
+   person fills them in; `src/sim/tests/mascots.test.ts`.
 4. **Data files** written by the hub build (§2.2), replacing `cards.json`.
 5. **The shared pages** (`/team_page/`, `/start/`, `school.js`), with tests that run the template for every school:
    unique addresses, no "undefined", button names within 16 letters, the robots tag (duplicates and "not found" only), the canonical form, and
