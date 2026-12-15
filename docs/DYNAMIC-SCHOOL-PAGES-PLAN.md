@@ -409,10 +409,10 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    - Schools are matched by id, not name. Same-named schools had shared one school's numbers, colors and rating, which
      also moved Florida's, Ohio's and Iowa's class strengths, so some comparison paragraphs read differently.
    - A wrong class name in `closed.json` stops the build. Closing a class keeps its schools' pages open to visitors.
-8. **Release:** the 5 redirects, the static folders deleted. **Prepared 2026-12-15, not live:** `public/_redirects`
+8. **Release:** the 5 redirects, the static folders deleted. **Released 2026-12-15 in v1.28.4:** `public/_redirects`
    sends the 5 old pages and their `start/` steps to the new addresses (301, with and without the last slash; checked in
    Cloudflare's local runner, `wrangler dev` on `dist`). A tag on an old link (`?utm_source=...`) doesn't come along. The
-   static folders are gone, and with them `teamPages.json`, `cards.json` and the code that wrote them. To go live:
+   static folders are gone, and with them `teamPages.json`, `cards.json` and the code that wrote them. The go-live steps:
    1. Rebuild the pages if `main` had a weekly rebuild since: merge it, then `node scripts/hub-pages/build.mjs`.
    2. Release as in CLAUDE.md (version, merge into `main`, push, tag, compare the live `assets/index-*.js`).
    3. On the live site: the 10 old addresses redirect; 50 random schools in 10 states fill correctly (right school,
