@@ -18,7 +18,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { forecastClass, rng } from './forecast.mjs';
-import { buttonName, headlineName, jobGroup, readLegends, readLevels } from '../lib/schoolWords.mjs';
+import { bracketTown, buttonName, cityName, headlineName, jobGroup, readLegends, readLevels, sayName } from '../lib/schoolWords.mjs';
+import { classStories, readStories } from '../lib/schoolStories.mjs';
+import { titlesFor } from '../../public/team-pages/school.js';
 import {
   BIG, NEIGHBORS, NUM, bodiesFine, bodyShort, chance, className, classOrder, esc, isPrivate, listWords, of10k, ordinal, slugify, unitWord
 } from './names.mjs';
@@ -856,11 +858,18 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
   fs.writeFileSync(path.join(root, 'scripts', 'team-pages', 'cards.json'), JSON.stringify({ built: BUILD_DAY, cards }, null, 2) + '\n');
 }
 
+/** The class's title game stadium as a sentence says it ("at Ford Field"), or null when it isn't a named place. */
+const stadium = (c) => {
+  const v = cleanVenue(c.rules?.playoffs?.championshipVenue)?.split(',')[0];
+  return v && /\b(Stadium|Field|Dome|Superdome|Complex|School|University)\b|Dome$/.test(v) ? v : null;
+};
+
 // The school data files: every school's page (/team_page/?state=texas&school=cypress-lakes) fills itself from its class's
 // file, written here from the same run as the class pages (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md §2.2):
 //   public/school-data/<state>/<class>.json   the class, its districts and every school's words and numbers
 //   public/school-data/<state>/index.json     address -> class file, and any class closed to search engines
-//   public/school-data/meta.json              the build day and the school page stylesheet's version
+//   public/school-data/meta.json              the build day
+// Each school also carries its story card (h, l, p) and its title line (t, one of TITLES in public/team-pages/school.js).
 {
   const dataDir = path.join(root, 'public', 'school-data');
   const slugLock = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'data', 'school-slugs.json'), 'utf8'));
@@ -868,13 +877,31 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
   const levels = readLevels(root);
   const closed = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'hub-pages', 'closed.json'), 'utf8'));
   fs.rmSync(dataDir, { recursive: true, force: true });
+  const stories = readStories(root);
+  // A headline name other states use too ("Lincoln High School"): its title names the state, so no two titles match
+  const headStates = new Map();
+  for (const w of WORLD)
+    for (const c of w.classes)
+      for (const d of c.districts) for (const s of d.schools) (headStates.get(headlineName(s.name)) ?? headStates.set(headlineName(s.name), []).get(headlineName(s.name))).push(w.state);
   let files = 0;
   let schoolCount = 0;
   for (const w of WORLD) {
     const stateDir = path.join(dataDir, w.slug);
     fs.mkdirSync(stateDir, { recursive: true });
-    const index = { state: w.state, classes: {}, schools: {}, closed: closed[w.state] ?? [] };
+    const index = { state: w.state, classes: {}, schools: {}, clashes: {}, closed: closed[w.state] ?? [] };
     const seenFolders = new Set();
+    const byTown = new Map(); // town -> its schools, strongest first
+    const names = new Map(); // name -> how many schools have it
+    const twins = new Map(); // name slug -> the schools that have it
+    for (const c of w.classes)
+      for (const d of c.districts)
+        for (const s of d.schools) {
+          names.set(s.name, (names.get(s.name) ?? 0) + 1);
+          if (s.city) (byTown.get(cityName(s.city)) ?? byTown.set(cityName(s.city), []).get(cityName(s.city))).push(s);
+          for (const slug of new Set([slugify(s.name), slugify(sayName(s.name))])) (twins.get(slug) ?? twins.set(slug, []).get(slug)).push({ s, cls: c.full });
+        }
+    for (const list of byTown.values()) list.sort((a, b) => b.prestige - a.prestige || a.name.localeCompare(b.name));
+    const peers = (city, name) => byTown.get(city)?.find((x) => x.name !== name)?.name;
     for (const c of w.classes) {
       let folder = c.slug;
       for (let n = 2; seenFolders.has(folder); n++) folder = `${c.slug}-${n}`;
@@ -888,14 +915,20 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
           const t = c.teams.find((x) => x.id === s.id || x.name === s.name);
           const legend = legends.get(`${w.state}|${s.name}`);
           const head = headlineName(s.name);
-          const clash = address !== slugify(s.name);
+          const city = s.city ? cityName(s.city) : bracketTown(s.name);
+          const bothStates = headStates.get(head);
+          // A name the state has twice ("North", or "Halls" and "Halls High") goes with its town
+          const clash = bothStates.filter((x) => x === w.state).length > 1;
           schools.push({
             a: address,
             id: s.id,
             name: s.name,
-            head: clash && s.city ? `${head} in ${s.city}` : head,
+            ...(sayName(s.name) !== s.name && { say: sayName(s.name) }),
+            head: clash && city ? `${head} in ${city}` : head,
+            ...(clash && city && { twin: 1 }),
+            ...(new Set(bothStates).size > 1 && { shared: 1 }),
             btn: buttonName(s.name, s.shortName),
-            ...(s.city && { city: s.city }),
+            ...(city && { city }),
             ...(s.mascot && { mascot: s.mascot }),
             ...(s.colorsConfirmed !== false && { colors: [s.primaryColor, s.secondaryColor] }),
             group: jobGroup({ prestige: s.prestige, level: levels.get(s.id) ?? 9, legend }),
@@ -912,6 +945,8 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
           index.schools[address] = folder;
         })
       );
+      const districts = c.districts.map((d) => ({ name: d.name, phrase: d.name ? districtPhrase(c, d) : null }));
+      const isTitle = titleWord(w, c) === 'Title';
       const out = {
         state: w.state,
         stateHref: `/${w.slug}/`,
@@ -919,20 +954,39 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
         clsShort: c.full,
         clsHref: c.href,
         unit: c.unit,
-        win: titleWord(w, c) === 'Title' ? 'win the title' : 'win state',
+        win: isTitle ? 'win the title' : 'win state',
+        ...(!isTitle && stadium(c) && { venue: stadium(c) }),
         n: c.n,
-        districts: c.districts.map((d) => ({ name: d.name, phrase: d.name ? districtPhrase(c, d) : null })),
+        districts,
         schools
       };
+      const prestige = new Map(c.districts.flatMap((d) => d.schools.map((s) => [s.id, s.prestige])));
+      const told = classStories({
+        state: w.state,
+        cls: c.full,
+        stories,
+        peers,
+        schools: schools.map((s) => ({ ...s, sameName: names.get(s.name) > 1, prestige: prestige.get(s.id), district: { key: s.d, phrase: districts[s.d].phrase } }))
+      });
+      schools.forEach((s, i) => {
+        s.story = told[i];
+        const written = stories[`${w.state}|${s.a}`];
+        if (written?.goal) s.goal = written.goal;
+        if (written?.venue) s.venue = written.venue;
+        const lines = titlesFor(out, s);
+        s.t = lines[i % lines.length]; // neighbors in a district take the lines in turn
+      });
       fs.writeFileSync(path.join(stateDir, `${folder}.json`), JSON.stringify(out) + '\n');
       files++;
       schoolCount += schools.length;
     }
+    // A plain name no school holds (state=ohio&school=north): the "not found" page lists the schools that share it
+    for (const [slug, list] of twins)
+      if (!index.schools[slug]) index.clashes[slug] = list.map(({ s, cls }) => ({ a: slugLock[w.state][s.id], name: sayName(s.name), city: s.city ? cityName(s.city) : bracketTown(s.name), cls }));
     fs.writeFileSync(path.join(stateDir, 'index.json'), JSON.stringify(index) + '\n');
     files++;
   }
-  const css = crypto.createHash('sha1').update(fs.readFileSync(path.join(root, 'public', 'team-pages', 'team.css'))).digest('hex').slice(0, 8);
-  fs.writeFileSync(path.join(dataDir, 'meta.json'), JSON.stringify({ built: BUILD_DAY, css }) + '\n');
+  fs.writeFileSync(path.join(dataDir, 'meta.json'), JSON.stringify({ built: BUILD_DAY }) + '\n');
   console.log(`Wrote ${files + 1} school data files for ${schoolCount} schools (public/school-data/).`);
 }
 

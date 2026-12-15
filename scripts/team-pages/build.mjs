@@ -1,5 +1,11 @@
-// Writes the team pages: public/<state>/<school>/index.html ("Can you help ... win state?") and its start/ page
-// ("what to expect", then New Game). Run it after changing the teams below: `node scripts/team-pages/build.mjs`.
+// Writes the school pages. Run it after changing team.css, school.js, the teams below or their stories:
+// `node scripts/team-pages/build.mjs` (scripts/hub-pages/build.mjs runs it too).
+// 1. The two shared pages that serve every school (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md): public/team_page/index.html and
+//    public/start/index.html. They hold only what is the same for every school; public/team-pages/school.js fills them
+//    in the visitor's browser from public/school-data/.
+// 2. Until the release that redirects them to the shared page, the 5 first pages as files of their own:
+//    public/<state>/<school>/index.html ("Can you help ... win state?") and its start/ page ("what to expect", then New
+//    Game). Their stories are in scripts/data/school-stories.json, which the shared page shows as well.
 // The team page's "Where they play" and "2027 preview" cards come from scripts/team-pages/cards.json, which
 // scripts/hub-pages/build.mjs writes (and then runs this script), so the numbers match the class pages. Layout approved
 // in the "School page links up" mockup (2026-12-12): no logo, the button under the headline so it shows as the page
@@ -26,43 +32,31 @@ const CLOSE_DYNASTY = 'Find the best prospects and convince them to join your sc
 const TEAMS = [
   {
     state: 'Alabama', school: 'Thompson', full: 'Thompson High School', short: 'Thompson', scenario: 'POWERHOUSE', goal: 'build a dynasty',
-    head: 'Thompson has been great. You can be better.',
-    legacy: 'The Warriors established a modern Alabama dynasty, winning six state titles in seven seasons through 2025.',
-    push: 'Six titles in seven seasons is the bar. Now raise it.',
     venue: 'Hancock Whitney Stadium', close: CLOSE_DYNASTY
   },
   {
     state: 'Georgia', school: 'Valdosta', full: 'Valdosta High School', short: 'Valdosta', scenario: 'RECLAIM',
-    head: 'Valdosta used to own Georgia.',
-    legacy: 'The Wildcats built a record-setting legacy, winning 22 Georgia state titles across several decades.',
-    push: 'Those glory days feel a long way off. Bring the Wildcats back to the top.',
     venue: 'Mercedes-Benz Stadium'
   },
   {
     state: 'California', school: 'Folsom', full: 'Folsom High School', short: 'Folsom', scenario: 'OPEN',
-    head: 'The Bulldogs get close every year.',
-    legacy: 'They’re in the conversation every fall. Close doesn’t win a trophy.',
-    push: 'Take them all the way.',
     venue: 'Saddleback College'
   },
   {
-    state: 'Florida', school: 'Jupiter', full: 'Jupiter High School', short: 'Jupiter', scenario: 'OPEN',
-    head: 'Jupiter is good enough to make the playoffs.',
-    legacy: 'Good enough isn’t the goal. Every December, someone else lifts the trophy.',
-    push: 'The Warriors don’t win it all. Yet.',
+    state: 'Florida', school: 'Jupiter', full: 'Jupiter High School', short: 'Jupiter', scenario: 'RECLAIM',
     venue: 'Pitbull Stadium'
   },
   {
-    state: 'Texas', school: 'Cypress Lakes', full: 'Cypress Lakes High School', short: 'Cypress Lakes', scenario: 'OPEN',
-    head: 'Nobody picks the Spartans.',
-    legacy: 'Every Friday night, the other team is the favorite. Nobody in Texas expects Cypress Lakes to win a title.',
-    push: 'Prove them wrong.',
+    state: 'Texas', school: 'Cypress Lakes', full: 'Cypress Lakes High School', short: 'Cypress Lakes', scenario: 'RECLAIM',
     venue: 'AT&T Stadium'
   }
 ];
+const STORIES = JSON.parse(readFileSync(join(root, 'scripts', 'data', 'school-stories.json'), 'utf8')).stories;
 
-// The stylesheet's address changes with its content, so a returning visitor never keeps an old copy
-const CSS_VERSION = createHash('sha1').update(readFileSync(join(root, 'public', 'team-pages', 'team.css'))).digest('hex').slice(0, 8);
+// A file's address changes with its content, so a returning visitor never keeps an old copy
+const version = (file) => createHash('sha1').update(readFileSync(join(root, 'public', 'team-pages', file), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+const CSS_VERSION = version('team.css');
+const JS_VERSION = version('school.js');
 
 // Each school's cards (scripts/hub-pages/build.mjs writes them from its 10,000-season run)
 const CARDS_FILE = join(root, 'scripts', 'team-pages', 'cards.json');
@@ -170,6 +164,81 @@ function breadcrumbs(t, path, card) {
 
 const LOGO = '<a class="logo" href="/"><img src="/logo/football-coach-logo.webp" alt="Football Coach High School Edition" width="840" height="459" /></a>';
 
+// ---------------------------------------------------------------------------------------------------------------
+// 1. The shared pages
+// ---------------------------------------------------------------------------------------------------------------
+
+// No canonical, no robots tag and no og:url on the school page: a fixed one would tell search engines and Facebook that
+// every school is the same page. school.js adds the school's own. Link previews run no scripts, so every school shares
+// one neutral preview. The two data requests start here, before the stylesheet, so the page fills as early as it can.
+const ASK = `(function () {
+  var q = new URLSearchParams(location.search);
+  var clean = function (k) { return (q.get(k) || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); };
+  var state = clean('state'), address = clean('school');
+  // A missing state's file comes back as a 404, or as the game's own page: both mean there is no such state
+  var read = function (file) {
+    return fetch('/school-data/' + state + '/' + file + '.json?v=${JS_VERSION}').then(function (r) {
+      if (r.status === 404 || !/json/.test(r.headers.get('content-type') || '')) return null;
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  };
+  window.schoolPage = { state: state, address: address, data: !state ? Promise.resolve({ index: null, cls: null }) : read('index').then(function (index) {
+    var file = index && index.schools[address];
+    return file ? read(file).then(function (cls) { if (!cls) throw new Error('no class file'); return { index: index, cls: cls }; }) : { index: index, cls: null };
+  }) };
+  window.schoolPage.data.catch(function () {}); // school.js shows the message
+})();`;
+const PREVIEW = 'Find your school in Football Coach High School Edition';
+const PREVIEW_LINE = 'Take over any high school football program in the country, call the plays on Friday night and win state.';
+
+function shell(start) {
+  const title = start ? 'Get ready to coach · Football Coach' : 'Football Coach High School Edition';
+  return `<!doctype html>
+<html lang="en" data-school-page="${start ? 'start' : 'team'}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${title}</title>
+<script>
+${ASK}
+</script>
+<meta name="description" content="${PREVIEW_LINE}" />
+${start ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel="icon" href="/favicon.ico" />
+<meta name="theme-color" content="#1E293B" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Football Coach High School Edition" />
+<meta property="og:title" content="${PREVIEW}" />
+<meta property="og:description" content="${PREVIEW_LINE}" />
+<meta property="og:image" content="${SITE}/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+${PRIMARY_IMAGE}
+<link rel="stylesheet" href="/team-pages/team.css?v=${CSS_VERSION}" />
+<script type="module" src="/team-pages/school.js?v=${JS_VERSION}"></script>
+</head>
+<body${start ? ' class="start"' : ''} style="--sc:#334155;--field:#1E293B;--accent:#FBBF24;--edge:#B45309">
+<main aria-busy="true">
+  <section class="hero wait">
+    <p class="hold" role="status"><span>Loading the school…</span></p>
+  </section>
+  <noscript><p class="why">This page needs JavaScript. <a href="/">Open Football Coach</a></p></noscript>
+</main>
+</body>
+</html>
+`;
+}
+for (const [dir, start] of [['team_page', false], ['start', true]]) {
+  mkdirSync(join(root, 'public', dir), { recursive: true });
+  writeFileSync(join(root, 'public', dir, 'index.html'), shell(start));
+  console.log(`/${dir}/  (shared)`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 2. The first 5 pages as files of their own (until the release redirects them)
+// ---------------------------------------------------------------------------------------------------------------
+
 // The list the game reads for the title screen's line about the team pages (src/data/teamPages.json)
 const links = [];
 for (const t of TEAMS) {
@@ -188,6 +257,7 @@ for (const t of TEAMS) {
   const title = `Can you help ${t.full} ${goal}?`;
   const description = `Can you help the ${t.short} ${s.mascot} ${goal}? Take over the program in Football Coach High School Edition.`;
 
+  const story = STORIES[`${t.state}|${schoolSlug}`];
   const card = CARDS[`${t.state}|${schoolSlug}`];
   if (!card) console.warn(`${path}: no cards yet (run node scripts/hub-pages/build.mjs, which writes them and runs this script)`);
   const button = (spot) => `<a class="play" data-spot="${spot}" href="start/">🏈 Coach ${esc(t.short)} now</a>`;
@@ -199,9 +269,9 @@ for (const t of TEAMS) {
     ${button('top')}
   </section>
   <section class="story">
-    <h2>${esc(t.head)}</h2>
-    <p class="legacy">${esc(t.legacy)}</p>
-    <p class="push">${esc(t.push)}</p>
+    <h2>${esc(story.h)}</h2>
+    <p class="legacy">${esc(story.l)}</p>
+    <p class="push">${esc(story.p)}</p>
   </section>
   <section class="go">
     <h2>You can do it.</h2>

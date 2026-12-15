@@ -380,8 +380,24 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
 5. **The shared pages** (`/team_page/`, `/start/`, `school.js`), with tests that run the template for every school:
    unique addresses, no "undefined", button names within 16 letters, the robots tag (duplicates and "not found" only), the canonical form, and
    the 5 pages' text unchanged from today's static versions except the two rewritten stories (choice F), and every
-   page's pitch matching the job New Game opens.
-6. **Copy for every school** (§2.4) and the "not found" message, approved in the words mockup (2026-12-14).
+   page's pitch matching the job New Game opens. **Built 2026-12-15, with step 6:** the shells are written by
+   `scripts/team-pages/build.mjs` (which also still writes the 5 static pages until step 8, now with choice F's two
+   stories); `public/team-pages/school.js` holds the template, the titles and the loader;
+   `src/sim/tests/schoolPages.test.ts` runs it for every school.
+6. **Copy for every school** (§2.4) and the "not found" message, approved in the words mockup (2026-12-14). **Built
+   2026-12-15:** each school's story card and title line are picked in the hub build and stored in the data files
+   (`scripts/lib/schoolStories.mjs`; the headings are `HEADING_LINES` in `src/data/schoolDescriptionLines.ts`; the 5
+   hand-written stories are in `scripts/data/school-stories.json`). Settled while building:
+   - The legends open with their history from `src/data/scenarios.ts`, as on their New Game cards.
+   - New Game's lines that say "opening" or "job" stay off the pages, so none reads like a real coaching job.
+   - The data's shorthand is written out on the pages only (`scripts/lib/schoolWords.mjs`): "Nashoba Reg." is Nashoba
+     Regional, "San Luis Ob." San Luis Obispo, "Freedom (South Riding)" Freedom High School in South Riding.
+   - A name other states use too adds its state in title lines 4 to 6, so no two pages share a title.
+   - A school alone in its district names its nearest classmates, like a school with no district.
+   - Rivalries are stored by school name, so a name two schools share gets no rivalry line.
+   - A class's stadium is named only when it is confirmed and the class plays for a state title.
+   - Evergreen Park is now in one Illinois class only, so no page needs `noindex` today (a school's `noindex` field in
+     the data files still turns it on).
 7. **Links and sitemaps** (§3): class pages and district cards link every school; the sitemaps list them all; the
    empty `closed` switch.
 8. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,

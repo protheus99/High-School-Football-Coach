@@ -107,7 +107,7 @@ function teamPages(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = decodeURIComponent((req.url ?? '').split('?')[0]);
-        if (!/^\/[a-z0-9-]+\/([a-z0-9-]+\/(start\/)?)?$/.test(path)) return next();
+        if (!/^\/[a-z0-9_-]+\/([a-z0-9-]+\/(start\/)?)?$/.test(path)) return next();
         const file = join(root, 'public', path, 'index.html');
         if (!existsSync(file)) return next();
         res.setHeader('Content-Type', 'text/html; charset=utf-8');

@@ -1,0 +1,36 @@
+{
+  "_about": "The school pages' hand-written stories, keyed state|school address: h the heading, l the line under it, p the push; goal and venue where the page says something other than its class. Every other school's story is made from the game's lines (scripts/lib/schoolStories.mjs). Cypress Lakes and Jupiter were rewritten on 2026-12-14 to pitch the job New Game opens (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md, choice F).",
+  "stories": {
+    "Alabama|thompson": {
+      "h": "Thompson has been great. You can be better.",
+      "l": "The Warriors established a modern Alabama dynasty, winning six state titles in seven seasons through 2025.",
+      "p": "Six titles in seven seasons is the bar. Now raise it.",
+      "venue": "Hancock Whitney Stadium"
+    },
+    "Georgia|valdosta": {
+      "h": "Valdosta used to own Georgia.",
+      "l": "The Wildcats built a record-setting legacy, winning 22 Georgia state titles across several decades.",
+      "p": "Those glory days feel a long way off. Bring the Wildcats back to the top.",
+      "venue": "Mercedes-Benz Stadium"
+    },
+    "California|folsom": {
+      "h": "The Bulldogs get close every year.",
+      "l": "They’re in the conversation every fall. Close doesn’t win a trophy.",
+      "p": "Take them all the way.",
+      "goal": "win state",
+      "venue": "Saddleback College"
+    },
+    "Florida|jupiter": {
+      "h": "Jupiter is too big to stay quiet.",
+      "l": "The Warriors play in Florida’s biggest class, with the hallways and the crowd to match anyone in the state. In Football Coach, they’re a giant waiting to wake up.",
+      "p": "Make the Warriors the team everyone fears.",
+      "venue": "Pitbull Stadium"
+    },
+    "Texas|cypress-lakes": {
+      "h": "Cypress Lakes has the numbers. Now it needs the wins.",
+      "l": "The Spartans line up in Class 6A, the biggest stage in Texas, at a school big enough to take on anyone. Friday nights haven’t caught up yet.",
+      "p": "Wake up the Spartans.",
+      "venue": "AT&T Stadium"
+    }
+  }
+}

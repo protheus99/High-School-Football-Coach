@@ -1,0 +1,241 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import { createHash } from 'crypto';
+import { existsSync, readdirSync, readFileSync } from 'fs';
+import { join, resolve } from 'path';
+import { parseTeamLink } from '../teamLink';
+import { loadProgramIndex } from '../programIndex';
+import { linkedProgram, schoolPagePath } from '../schoolAddress';
+import { careerArgs } from '../newGameStart';
+
+// The shared school page (public/team_page/, filled by public/team-pages/school.js from public/school-data/): the
+// template runs here for every school the game has (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md, build step 5)
+
+interface School {
+  a: string;
+  id: string;
+  name: string;
+  head: string;
+  btn: string;
+  mascot?: string;
+  colors?: [string, string];
+  label: string;
+  title: number;
+  d: number;
+  noindex?: boolean;
+  story: { h: string; l: string; p: string };
+  t: number;
+}
+interface Cls {
+  state: string;
+  cls: string;
+  clsShort: string;
+  clsHref: string | null;
+  venue?: string;
+  districts: { name: string; phrase: string | null }[];
+  schools: School[];
+}
+interface Index {
+  state: string;
+  schools: Record<string, string>;
+  clashes: Record<string, { a: string; name: string }[]>;
+}
+interface Page {
+  SITE: string;
+  schoolHtml(cls: Cls, s: School): string;
+  startHtml(cls: Cls, s: School): string;
+  schoolMeta(cls: Cls, s: School): { title: string; description: string; canonical: string; noindex: boolean; breadcrumbs: { itemListElement: { item: string }[] } };
+  titlesFor(cls: Cls, s: School): number[];
+  notFoundHtml(index: Index | null, address: string): string;
+  failedHtml(state: string, address: string): string;
+  theme(s: School): { field: string; accent: string; edge: string; style: string };
+  contrast(a: string, b: string): number;
+  scenarioOf(s: School): string;
+}
+
+const pub = resolve(__dirname, '../../../public');
+const dataDir = join(pub, 'school-data');
+const read = <T,>(...parts: string[]): T => JSON.parse(readFileSync(join(dataDir, ...parts), 'utf8'));
+const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/ ([,.?])/g, '$1').trim();
+
+let page: Page;
+const indexes: Index[] = [];
+const all: { cls: Cls; s: School; html: string; key: string }[] = [];
+
+beforeAll(async () => {
+  page = (await import(/* @vite-ignore */ join(pub, 'team-pages', 'school.js').replace(/\\/g, '/'))) as Page;
+  for (const st of readdirSync(dataDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    const index = read<Index>(st.name, 'index.json');
+    indexes.push(index);
+    for (const file of new Set(Object.values(index.schools))) {
+      const cls = read<Cls>(st.name, `${file}.json`);
+      for (const s of cls.schools) all.push({ cls, s, html: page.schoolHtml(cls, s), key: `${cls.state} ${s.a}` });
+    }
+  }
+}, 60_000);
+
+const find = (state: string, address: string) => all.find((x) => x.cls.state === state && x.s.a === address)!;
+/** Every problem, so a failure names the schools. */
+const problems = (check: (x: (typeof all)[number]) => string | false | undefined) => all.map((x) => [x.key, check(x)]).filter(([, p]) => p).slice(0, 10);
+
+describe('The shared school page, filled for every school', () => {
+  it('has no gaps, none of the words kept off the pages, and the button under the headline', () => {
+    expect(all.length).toBeGreaterThan(13_000);
+    expect(
+      problems(({ cls, s, html }) => {
+        const words = text(html + page.startHtml(cls, s));
+        if (/undefined|\bnull\b|\bNaN\b|\[object|\{\w+\}/.test(words)) return 'a gap';
+        if (/\bbrackets?\b|\bthe the\b|\bhiring\b|\bapply\b|\bvacancy\b|\bopening\b|,,|\.\./i.test(words)) return `a word: ${/.{0,20}(bracket|the the|hiring|apply|vacancy|opening|,,|\.\.).{0,20}/i.exec(words)?.[0]}`;
+        if (!/^\s*<section class="hero">\s*<h1>[^]*?<\/h1>\s*<a class="play" data-spot="top" href="\/start\/\?state=/.test(html)) return 'no button on top';
+        if (!s.story.h || !s.story.l || !s.story.p) return 'no story';
+        if (s.btn.length > 16) return 'a long button';
+      })
+    ).toEqual([]);
+  });
+
+  it('has a title, description and canonical address of its own', () => {
+    const seen = new Map<string, string>();
+    expect(
+      problems(({ cls, s, key }) => {
+        const m = page.schoolMeta(cls, s);
+        for (const tag of [m.title, m.description, m.canonical]) {
+          if (seen.has(tag)) return `"${tag}" is also ${seen.get(tag)}`;
+          seen.set(tag, key);
+          if (/undefined|\bnull\b|\bNaN\b|\b(hiring|apply|vacancy|position)\b/.test(tag)) return tag;
+        }
+        // A number always says it's from the sim
+        if (/\d (in|of) \d|10K|10,000/.test(m.title) && !/\bsim/i.test(m.title)) return m.title;
+        if (!/\bsim\b/.test(m.description)) return m.description;
+        if (!/high school/i.test(m.title) || !/\| Football Coach Game$|Football Coach High School Edition$/.test(m.title)) return m.title;
+        if (m.canonical !== page.SITE + schoolPagePath(cls.state, s.id, s.name)) return m.canonical;
+        if (m.noindex) return 'noindex';
+        const lines = page.titlesFor(cls, s);
+        if (lines.length < 2 || !lines.includes(s.t)) return `title line ${s.t} of ${lines}`;
+      })
+    ).toEqual([]);
+  });
+
+  it('opens its own school in New Game, in the job the page pitches', async () => {
+    const { programs } = await loadProgramIndex();
+    const byState = new Map<string, typeof programs>();
+    for (const p of programs) (byState.get(p.state) ?? byState.set(p.state, []).get(p.state)!).push(p);
+    expect(
+      problems(({ cls, s }) => {
+        const href = /class="play" data-spot="start" href="\/([^"]+)"/.exec(page.startHtml(cls, s))![1].replace(/&amp;/g, '&');
+        const program = linkedProgram(byState.get(cls.state)!, parseTeamLink(href)!);
+        if (program?.id !== s.id) return `opens ${program?.name}`;
+        if (careerArgs(program).scenario !== page.scenarioOf(s)) return 'another job';
+      })
+    ).toEqual([]);
+  });
+
+  it('never tells two schools in one class the same story', () => {
+    const seen = new Set<string>();
+    expect(
+      problems(({ cls, s }) => {
+        const key = [cls.cls, s.story.h, s.story.l, s.story.p].join('|');
+        if (seen.has(key)) return s.story.l;
+        seen.add(key);
+      })
+    ).toEqual([]);
+  });
+
+  it('links only to schools and class pages that exist, and every school from another one', () => {
+    const addresses = new Set(all.map(({ cls, s }) => schoolPagePath(cls.state, s.id, s.name)));
+    const linked = new Set<string>();
+    expect(
+      problems(({ html }) => {
+        for (const [, href] of html.matchAll(/<a href="([^"]+)"/g)) {
+          const to = href.replace(/&amp;/g, '&');
+          if (to.startsWith('/team_page/')) {
+            if (!addresses.has(to)) return to;
+            linked.add(to);
+          } else if (!existsSync(join(pub, to, 'index.html'))) return to;
+        }
+      })
+    ).toEqual([]);
+    // A few have no district mate and no neighbor close enough: the class page and the sitemap lead there
+    expect([...addresses].filter((a) => !linked.has(a)).length).toBeLessThan(300);
+    expect(
+      problems(({ cls, s }) => {
+        const mates = cls.districts[s.d].phrase ? cls.schools.filter((x) => x.d === s.d) : [];
+        if (mates.length > 1 && !linked.has(schoolPagePath(cls.state, s.id, s.name))) return 'no page links here';
+      })
+    ).toEqual([]);
+  });
+
+  it('reads on every school color', () => {
+    expect(
+      problems(({ s }) => {
+        const t = page.theme(s);
+        if (page.contrast(t.field, '#FFFFFF') < 4.5) return `white on ${t.field}`;
+        if (page.contrast(t.accent, t.field) < 3) return `${t.accent} on ${t.field}`;
+        if (page.contrast(t.edge, '#FFFFFF') < 4.5) return `the tag on ${t.edge}`;
+      })
+    ).toEqual([]);
+  });
+
+  it('fills the gaps the approved way: no mascot, no colors, no district, a shared name, a long district', () => {
+    const gaps = find('Alabama', 'central-tuscaloosa');
+    expect(text(gaps.html)).toContain('Where Central Tuscaloosa plays');
+    expect(page.theme(gaps.s).field).toBe(page.theme({ ...gaps.s, colors: undefined }).field);
+    expect(text(find('Colorado', 'palisade').html)).toMatch(/plays in Colorado Class \dA\. In Football Coach’s 2027 forecast, the schools closest to them are ([^,.]+, ){3}[^,.]+ and [^,.]+\./);
+    expect(text(find('Ohio', 'springfield-holland').html)).toContain('Can you help Springfield High School in Holland win state?');
+    expect(text(find('Virginia', 'freedom-south-riding').html)).toContain('Can you help Freedom High School in South Riding win state?');
+    const long = all.find(({ html }) => / and \d+ more schools\./.test(text(html)))!;
+    expect(/<section class="where">[^]*?<\/section>/.exec(long.html)![0].match(/<a href="\/team_page\//g)).toHaveLength(8);
+  });
+
+  // The first five pages (public/<state>/<school>/, until the release redirects them): the same words on the shared page
+  it.each([
+    ['Alabama', 'thompson'],
+    ['Georgia', 'valdosta'],
+    ['California', 'folsom'],
+    ['Florida', 'jupiter'],
+    ['Texas', 'cypress-lakes']
+  ])('says about %s %s what its own page says', (state, address) => {
+    const { cls, s, html } = find(state, address);
+    const main = (file: string) => /<main>([^]*)<\/main>/.exec(readFileSync(join(pub, state.toLowerCase(), address, file), 'utf8'))![1];
+    const section = (h: string, name: string) => text(new RegExp(`<section class="${name}">[^]*?</section>`).exec(h)![0]);
+    for (const name of ['hero', 'story', 'go', 'go again']) expect(section(html, name)).toBe(section(main('index.html'), name));
+    expect(text(page.startHtml(cls, s))).toBe(text(main('start/index.html')));
+  });
+});
+
+describe('A school page with no school', () => {
+  it('names the schools that share the name, and leads to the state', () => {
+    const ohio = indexes.find((x) => x.state === 'Ohio')!;
+    const html = page.notFoundHtml(ohio, 'north');
+    expect(text(html)).toContain('Ohio has 2 schools called North');
+    expect(html).toContain('href="/team_page/?state=ohio&amp;school=north-akron"');
+    expect(html).toContain('href="/ohio/"');
+    for (const index of indexes)
+      for (const [address, list] of Object.entries(index.clashes)) {
+        expect(index.schools[address], `${index.state} ${address}`).toBeUndefined();
+        for (const x of list) expect(index.schools[x.a], `${index.state} ${x.a}`).toBeDefined();
+      }
+  });
+  it('says so for an unknown school or state', () => {
+    expect(text(page.notFoundHtml(indexes[0], 'no-such-school'))).toContain('We couldn’t find that school.');
+    expect(page.notFoundHtml(null, 'x')).toContain('<a class="play" href="/">');
+  });
+  it('still opens the game when the data does not load', () => {
+    expect(page.failedHtml('texas', 'allen')).toContain('href="/?state=texas&amp;school=allen&amp;src=team_page"');
+  });
+});
+
+describe('The shared shells', () => {
+  const version = (file: string) => createHash('sha1').update(readFileSync(join(pub, 'team-pages', file), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+  it.each(['team_page', 'start'])('/%s/ holds nothing of one school, and the latest script and stylesheet', (dir) => {
+    const html = readFileSync(join(pub, dir, 'index.html'), 'utf8');
+    expect(html).not.toMatch(/rel="canonical"|og:url/);
+    expect(html.includes('name="robots"')).toBe(dir === 'start');
+    // Out of date? Run node scripts/team-pages/build.mjs
+    expect(html).toContain(`/team-pages/school.js?v=${version('school.js')}`);
+    expect(html).toContain(`/team-pages/team.css?v=${version('team.css')}`);
+    expect(html.indexOf('window.schoolPage')).toBeLessThan(html.indexOf('rel="stylesheet"'));
+  });
+  it('robots.txt leaves the page, its script and its data open', () => {
+    const robots = readFileSync(join(pub, 'robots.txt'), 'utf8');
+    for (const p of ['/team_page', '/team-pages', '/school-data']) expect(robots).not.toContain(`Disallow: ${p}`);
+  });
+});

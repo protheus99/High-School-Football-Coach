@@ -1,4 +1,5 @@
-/* The team pages (footballcoachgame.com/texas/duncanville/ and its start/ page), written by scripts/team-pages/build.mjs.
+/* The school pages (footballcoachgame.com/team_page/?state=texas&school=duncanville and /start/), written by
+   scripts/team-pages/build.mjs and filled by public/team-pages/school.js.
    One team per page, all on a football field in the school's color: the challenge and its button (on the first screen
    of any phone, so no logo), then cards on the field: the team's story, "You can do it.", where they play, the 2027
    preview, and "Beat the odds." with the second button. Phone first (375px); the start page fits an iPhone SE in Safari with no scrolling. */
@@ -15,6 +16,7 @@ body {
     var(--field, var(--navy));
 }
 main { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, p, li { overflow-wrap: break-word; }
 a:focus-visible, button:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
 
 .hero { color: #fff; padding: calc(26px + env(safe-area-inset-top)) 20px 24px; text-align: center; }
@@ -58,6 +60,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid #F59E0B; outline-offs
 .go.again .play { margin-top: 16px; }
 
 .fine { margin: 0; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.72); text-align: center; }
+
+/* The shared page before its school arrives: the room the headline and the button will take */
+.hold { margin: 0; min-height: 173px; display: grid; place-items: center; }
+.hold span { font-size: 15px; color: #CBD5E1; opacity: 0; animation: late .3s 1s forwards; }
+@keyframes late { to { opacity: 1; } }
+.start .hold { min-height: 110px; }
+
+/* No such school, or no connection */
+.why { margin: 10px auto 0; max-width: 34ch; font-size: 15px; line-height: 1.5; color: #CBD5E1; text-align: center; }
+.why a { color: var(--gold); }
+.where.same { margin-top: 0; border-left: 0; border-top: 6px solid var(--accent); }
+.where.same ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; color: var(--muted); }
+.where.same li { margin-top: 6px; }
+.where.same a { display: inline-block; padding: 4px 0; }
 
 /* The start page: one screen, no scrolling */
 .start .hero { padding: calc(10px + env(safe-area-inset-top)) 20px 12px; }

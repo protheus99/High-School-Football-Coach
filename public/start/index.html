@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-school-page="start">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Get ready to coach · Football Coach</title>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var clean = function (k) { return (q.get(k) || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); };
+  var state = clean('state'), address = clean('school');
+  // A missing state's file comes back as a 404, or as the game's own page: both mean there is no such state
+  var read = function (file) {
+    return fetch('/school-data/' + state + '/' + file + '.json?v=556bebd6').then(function (r) {
+      if (r.status === 404 || !/json/.test(r.headers.get('content-type') || '')) return null;
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  };
+  window.schoolPage = { state: state, address: address, data: !state ? Promise.resolve({ index: null, cls: null }) : read('index').then(function (index) {
+    var file = index && index.schools[address];
+    return file ? read(file).then(function (cls) { if (!cls) throw new Error('no class file'); return { index: index, cls: cls }; }) : { index: index, cls: null };
+  }) };
+  window.schoolPage.data.catch(function () {}); // school.js shows the message
+})();
+</script>
+<meta name="description" content="Take over any high school football program in the country, call the plays on Friday night and win state." />
+<meta name="robots" content="noindex, follow" />
+<link rel="icon" href="/favicon.ico" />
+<meta name="theme-color" content="#1E293B" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Football Coach High School Edition" />
+<meta property="og:title" content="Find your school in Football Coach High School Edition" />
+<meta property="og:description" content="Take over any high school football program in the country, call the plays on Friday night and win state." />
+<meta property="og:image" content="https://footballcoachgame.com/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","primaryImageOfPage":{"@type":"ImageObject","url":"https://footballcoachgame.com/og-image-square.jpg","width":1200,"height":1200}}</script>
+<link rel="stylesheet" href="/team-pages/team.css?v=d5309f7f" />
+<script type="module" src="/team-pages/school.js?v=556bebd6"></script>
+</head>
+<body class="start" style="--sc:#334155;--field:#1E293B;--accent:#FBBF24;--edge:#B45309">
+<main aria-busy="true">
+  <section class="hero wait">
+    <p class="hold" role="status"><span>Loading the school…</span></p>
+  </section>
+  <noscript><p class="why">This page needs JavaScript. <a href="/">Open Football Coach</a></p></noscript>
+</main>
+</body>
+</html>

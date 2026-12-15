@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { loadProgramIndex } from '../programIndex';
 import { schoolAddress, stateAddress } from '../schoolAddress';
-import { buttonName, headlineName, saysHighSchool } from '../../../scripts/lib/schoolWords.mjs';
+import { buttonName, cityName, headlineName, sayName, saysHighSchool } from '../../../scripts/lib/schoolWords.mjs';
 
 // The school data files scripts/hub-pages/build.mjs writes for the school pages (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md §2.2)
 
@@ -11,6 +11,7 @@ interface DataSchool {
   a: string;
   id: string;
   name: string;
+  say?: string; // the name a sentence uses, where it differs
   head: string;
   btn: string;
   city?: string;
@@ -50,6 +51,17 @@ describe('School page words', () => {
     expect(buttonName('Hewitt-Trussville High School', 'Hewitt-T')).toBe('Hewitt-T');
     expect(buttonName('Cypress Lakes High School', 'C. Lakes')).toBe('Cypress Lakes');
   });
+
+  it("writes out the data's shorthand", () => {
+    expect(headlineName('Nashoba Reg. High School')).toBe('Nashoba Regional High School');
+    expect(headlineName('Malone (Franklin Acad.)')).toBe('Malone High School');
+    expect(headlineName('Mathews Jr/Sr High')).toBe('Mathews High School');
+    expect(sayName('Auburn High')).toBe('Auburn');
+    expect(cityName('San Luis Ob.')).toBe('San Luis Obispo');
+    expect(cityName('Arlington Hts')).toBe('Arlington Heights');
+    expect(cityName('St. Louis')).toBe('St. Louis');
+    expect(cityName('Houston (Aldine)')).toBe('Houston');
+  });
 });
 
 describe.runIf(existsSync(dataDir))('The school data files in public/school-data/', () => {
@@ -78,8 +90,11 @@ describe.runIf(existsSync(dataDir))('The school data files in public/school-data
           expect(s.a, key).toBe(schoolAddress(cls.state, s.id, s.name));
           expect(index.schools[s.a], key).toBe(file.replace(/\.json$/, ''));
           expect(s.group, `${key} job`).toBe(p!.group);
+          expect(s.say ?? s.name, key).toBe(sayName(s.name));
+          // No shorthand from the data on a page
+          expect(`${s.say ?? s.name} ${s.city ?? ''}`, key).not.toMatch(/[()]|\b(HS|Reg|Acad|Cath|Hts|Twp|Pk|Bch|Vly)\b/);
           expect(s.btn.length, `${key} button "${s.btn}"`).toBeLessThanOrEqual(16);
-          expect(s.head.toLowerCase(), key).toContain(s.name.toLowerCase().replace(/ high( school)?$/, ''));
+          expect(s.head.toLowerCase(), key).toContain(sayName(s.name).toLowerCase());
           expect(cls.districts[s.d], key).toBeDefined();
           expect(['Favorite', 'Contender', 'Dark horse', 'Long shot']).toContain(s.label);
           for (const x of [s.po, s.dt, s.title]) expect(x >= 0 && x <= 1, key).toBe(true);
@@ -98,9 +113,8 @@ describe.runIf(existsSync(dataDir))('The school data files in public/school-data
     expect(seminole.head).toBe('Seminole High School in Sanford');
   });
 
-  it('carries the build day and the stylesheet version', () => {
-    const meta = read<{ built: string; css: string }>('meta.json');
+  it('carries the build day', () => {
+    const meta = read<{ built: string }>('meta.json');
     expect(meta.built).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(meta.css).toMatch(/^[0-9a-f]{8}$/);
   });
 });

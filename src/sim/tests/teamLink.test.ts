@@ -60,7 +60,6 @@ describe('Links into New Game from the school pages', () => {
 });
 
 // The pages written by scripts/team-pages/build.mjs: each one's button must open its own school in the game
-const PITCH_REWRITE_PENDING = new Set(['/florida/jupiter/', '/texas/cypress-lakes/']);
 
 describe('The team pages in public/', () => {
   const publicDir = join(__dirname, '..', '..', '..', 'public');
@@ -86,10 +85,7 @@ describe('The team pages in public/', () => {
       const program = linkedProgram(programs, link!);
       expect(program, `${path}${file}`).toBeDefined();
       expect(`/${stateAddress(program!.state)}/${schoolAddress(program!.state, program!.id ?? '', program!.name)}/`).toBe(path);
-      // Cypress Lakes and Jupiter still pitch an open job while New Game opens them in Reclaiming the Crown: their stories
-      // are rewritten in build step 5 (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md, choice F); this fails once they are, to drop the list
-      if (PITCH_REWRITE_PENDING.has(path)) expect(html).toContain('data-scenario="OPEN"');
-      else expect(html).toContain(`data-scenario="${careerArgs(program!).scenario}"`);
+      expect(html).toContain(`data-scenario="${careerArgs(program!).scenario}"`);
       // The stadium named on the page is the state's real title game venue (a powerhouse's team page names none)
       const venue = rulesForState(link!.state).playoffs.championshipVenue.replace(/\s*\(.*\)$/, '');
       if (!html.includes('chase a national title')) expect(html).toContain(venue.replace(/&/g, '&amp;'));

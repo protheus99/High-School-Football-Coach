@@ -1,0 +1,341 @@
+// The school pages' template and loader (written by hand). One shared page serves every school:
+//   /team_page/?state=texas&school=cypress-lakes   "Can you help ... win state?"
+//   /start/?state=texas&school=cypress-lakes       "what to expect", then New Game
+// The shells (public/team_page/index.html and public/start/index.html, written by scripts/team-pages/build.mjs) ask for
+// the school's class file in their <head>; this script fills the page from it (public/school-data/, written by
+// scripts/hub-pages/build.mjs). Everything up to "In the browser" is plain functions from data to HTML, with no browser
+// calls: the build and the tests (src/sim/tests/schoolPages.test.ts) run them in Node.
+// Copy rules: written for the team's fans, no game terms, never the word "bracket", never the number of states, and
+// nothing that reads like a real coaching job.
+
+export const SITE = 'https://footballcoachgame.com';
+export const FINE = 'Football Coach High School Edition is an independent game, not affiliated with or endorsed by any school or athletic association. All players, games and results are fictional.';
+export const NOTE = 'Simulated results from Football Coach, these results are for entertainment only and are not linked to real games or any prediction.';
+export const NEUTRAL = { title: 'Find your school · Football Coach High School Edition', description: 'Find your school in Football Coach High School Edition, take over the program and win state.' };
+
+const MAX_MATES = 8; // a longer district names the 8 nearest in the forecast and counts the rest
+const GOLD = '#FBBF24';
+
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+/** The name as fans say it ("Auburn" for Auburn High), for sentences: the data gives it where it differs. */
+const sayName = (s) => s.say ?? s.name;
+const listWords = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const link = (href, text) => (href ? `<a href="${esc(href)}">${esc(text)}</a>` : esc(text));
+const article = (word) => (/^([AEIO]|8)/.test(word) ? 'an' : 'a');
+
+export const pagePath = (state, address) => `/team_page/?state=${slugify(state)}&school=${address}`;
+export const startPath = (state, address) => `/start/?state=${slugify(state)}&school=${address}`;
+export const gamePath = (state, address) => `/?state=${slugify(state)}&school=${address}&src=team_page`;
+
+/** "2 of 10" / "1 in 48" / "0 of 10,000": the class pages' chance words. */
+export function chanceWords(p) {
+  if (p * 10000 < 1) return '0 of 10,000';
+  if (p >= 0.95) return '9 of 10';
+  if (p >= 0.25) return `${Math.round(p * 10)} of 10`;
+  const n = 1 / p;
+  let step = 1;
+  for (const st of [1, 5, 10, 50, 100, 500]) if (n >= st * 10) step = st;
+  return `1 in ${(Math.round(n / step) * step).toLocaleString('en-US')}`;
+}
+/** "1 in 5,000", "3 in 10": the same chance inside a sentence. */
+const odds = (p) => chanceWords(p).replace(' of ', ' in ');
+const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+// ---------- Colors: the school's own, kept readable ----------
+
+const rgb = (hex) => [16, 8, 0].map((k) => (parseInt(hex.slice(1), 16) >> k) & 255);
+const shade = (hex, keep) => '#' + rgb(hex).map((v) => Math.round(v * keep).toString(16).padStart(2, '0')).join('').toUpperCase();
+const brightness = (hex) => rgb(hex).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0) / 255;
+const light = (hex) => rgb(hex).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** The contrast between two colors (WCAG): 4.5 reads at any size, 3 reads for large text. */
+export const contrast = (a, b) => {
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+/** The color darkened to `keep`, and further until white text on it reaches the contrast asked for. */
+const readable = (hex, keep, min) => {
+  let k = keep;
+  while (contrast(shade(hex, k), '#FFFFFF') < min) k -= 0.04;
+  return shade(hex, k);
+};
+
+/** The page's colors. A school with no colors on file gets the neutral theme, never made-up colors. */
+export function theme(s) {
+  const primary = s.colors?.[0] ?? '#334155';
+  const second = s.colors?.[1] ?? GOLD;
+  const field = readable(primary, 0.72, 5.1); // gold reads on it too
+  const accent = brightness(second) > 0.45 && second.toUpperCase() !== '#FFFFFF' && contrast(second, field) >= 3 ? second : GOLD;
+  // On the white cards: the school's color, or amber where it would vanish or look black
+  const edge = !s.colors || brightness(primary) < 0.08 ? '#B45309' : readable(primary, 1, 4.5);
+  return { field, accent, edge, style: `--sc:${primary};--field:${field};--accent:${accent};--edge:${edge}` };
+}
+
+// ---------- The page ----------
+
+const SCENARIO = { POWER: 'POWERHOUSE', RECLAIM: 'RECLAIM' };
+export const scenarioOf = (s) => SCENARIO[s.group] ?? 'OPEN';
+/** A class whose champion isn't a state champion (California's sections, private leagues) "wins the title". */
+const winOf = (cls, s) => s.goal ?? cls.win;
+const isTitle = (cls, s) => winOf(cls, s) === 'win the title';
+const goalOf = (cls, s) => (s.group === 'POWER' ? 'build a dynasty' : winOf(cls, s));
+const venueOf = (cls, s) => s.venue ?? cls.venue;
+/** "North (Akron)" where the state has another North. */
+const listName = (x) => (x.twin ? `${sayName(x)} (${x.city})` : sayName(x));
+
+/** The schools nearest in the forecast, by place in the list, so every school is some neighbor's neighbor. */
+function nearest(schools, s, count) {
+  const ranked = [...schools].sort((a, b) => a.rank - b.rank);
+  const at = ranked.indexOf(s);
+  const near = new Set(
+    ranked
+      .map((x, i) => ({ x, gap: Math.abs(i - at) }))
+      .filter(({ x }) => x !== s)
+      .sort((a, b) => a.gap - b.gap)
+      .slice(0, count)
+      .map(({ x }) => x)
+  );
+  return schools.filter((x) => near.has(x));
+}
+
+/** The schools the page links to: its district mates (8 at most), or its nearest classmates when it has none. */
+export function neighbors(cls, s) {
+  const district = cls.schools.filter((x) => x.d === s.d);
+  if (!cls.districts[s.d].phrase || district.length < 2) return { near: true, mates: nearest(cls.schools, s, 5), more: 0, district: cls.districts[s.d].phrase };
+  const mates = nearest(district, s, MAX_MATES);
+  return { mates, more: district.length - 1 - mates.length, district: cls.districts[s.d].phrase };
+}
+
+function whereHtml(cls, s) {
+  const { mates, more, district, near } = neighbors(cls, s);
+  const names = mates.map((x) => link(pagePath(cls.state, x.a), listName(x)));
+  const name = esc(sayName(s));
+  const inClass = link(cls.clsHref ?? cls.stateHref, cls.cls);
+  const all = more ? [...names, `${more} more school${more === 1 ? '' : 's'}`] : names;
+  let text = `${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
+  if (!names.length) text += '.';
+  else if (near) text += `. In Football Coach’s 2027 forecast, the school${names.length === 1 ? '' : 's'} closest to them ${names.length === 1 ? 'is' : 'are'} ${listWords(names)}.`;
+  else text += `, with ${listWords(all)}.`;
+  return `  <section class="where">
+    <h2>${s.mascot ? `Where the ${esc(s.mascot)} play` : `Where ${name} plays`}</h2>
+    <p>${text.replace(/\.(<\/a>)?\.$/, '.$1')}</p>
+  </section>`;
+}
+
+function previewHtml(cls, s) {
+  const rank = `${nth(s.rank)} of ${cls.n}`;
+  const district = cls.districts[s.d].phrase;
+  const tiles = [
+    [chanceWords(s.po), 'seasons make the playoffs'],
+    district ? [chanceWords(s.dt), `seasons win the ${cls.unit}`] : [rank, `in ${cls.clsShort}’s forecast`],
+    [chanceWords(s.title), `seasons ${cls.win}${district ? ` (${rank} in ${cls.clsShort})` : ''}`],
+    ...(s.record ? [[s.record, 'a typical regular season']] : [])
+  ];
+  const forecast = cls.clsHref ? `the ${link(cls.clsHref, `${cls.clsShort} forecast`)} has every school’s chances` : 'every school played every game';
+  return `  <section class="preview">
+    <div class="hd"><h2>2027 preview</h2><span class="tag">${esc(s.label)}</span></div>
+    <p class="lede">We played Football Coach’s 2027 season 10,000 times; ${forecast}. In the game, ${esc(sayName(s))}…</p>
+    <div class="tiles">
+${tiles.map(([big, small]) => `      <div class="tile"><b>${esc(big)}</b><span>${esc(small)}</span></div>`).join('\n')}
+    </div>
+    <p class="note">${esc(NOTE)}</p>
+  </section>`;
+}
+
+const recruit = 'Find the best prospects and convince them to join your school. Call the plays on Friday night.';
+function closeLine(cls, s) {
+  if (s.group === 'POWER') return `${recruit} Win state, win it again, and chase a national title.`;
+  const venue = venueOf(cls, s);
+  return `${recruit} Win the playoffs and lift the ${isTitle(cls, s) ? 'trophy' : 'state trophy'}${venue ? ` at ${venue}` : ''}.`;
+}
+
+/** The school page's <main>. */
+export function schoolHtml(cls, s) {
+  const button = (spot) => `<a class="play" data-spot="${spot}" href="${esc(startPath(cls.state, s.a))}">🏈 Coach ${esc(s.btn)} now</a>`;
+  return `  <section class="hero">
+    <h1>Can you help <em>${esc(s.head)}</em> ${esc(goalOf(cls, s))}?</h1>
+    ${button('top')}
+  </section>
+  <section class="story">
+    <h2>${esc(s.story.h)}</h2>
+    <p class="legacy">${esc(s.story.l)}</p>
+    <p class="push">${esc(s.story.p)}</p>
+  </section>
+  <section class="go">
+    <h2>You can do it.</h2>
+    <p>${esc(closeLine(cls, s))}</p>
+  </section>
+${whereHtml(cls, s)}
+${previewHtml(cls, s)}
+  <section class="go again">
+    <h2>Beat the odds.</h2>
+    <p>Those 10,000 seasons were played without you. Take over ${s.mascot ? `the ${esc(s.mascot)}` : esc(sayName(s))} and write a different ending.</p>
+    ${button('bottom')}
+  </section>
+  <p class="fine">${FINE}</p>`;
+}
+
+/** The start step's <main>. */
+export function startHtml(cls, s) {
+  const venue = venueOf(cls, s);
+  const at = venue ? ` at ${venue}` : '';
+  const steps = [
+    ['Build your team', 'Find prospects, set the depth chart, pick your strategy.'],
+    ['Coach them up', 'Run practice and set the tone for the season.'],
+    ['Take the field', 'Call the plays on Friday night.'],
+    ['Lead them to glory', s.group === 'POWER' ? `Win state${at}, then win it again.` : `Win the playoffs and lift the trophy${at}.`]
+  ];
+  return `  <section class="hero">
+    <a class="logo" href="/"><img src="/logo/football-coach-logo.webp" alt="Football Coach High School Edition" width="840" height="459" /></a>
+    <h1>Welcome to <em>${esc(s.head)}</em>, Coach.</h1>
+  </section>
+  <section class="steps">
+    <ol class="season">
+${steps.map(([b, line], i) => `      <li><span class="n">${i + 1}</span><div><b>${esc(b)}</b><span class="t">${esc(line)}</span></div></li>`).join('\n')}
+    </ol>
+    <a class="play" data-spot="start" href="${esc(gamePath(cls.state, s.a))}&amp;v=page">🏈 Let’s go</a>
+    <p class="next">Next: name your coach and you’re on the sideline.</p>
+  </section>`;
+}
+
+// ---------- What search engines read ----------
+
+const GAME = ' | Football Coach Game';
+const EDITION = 'Football Coach High School Edition';
+/** The school in a title. A name other states use too ("Lincoln High School") says its state, so no two titles match. */
+const titleName = (cls, s) => (s.shared ? `${s.head}${s.twin ? ',' : ' in'} ${cls.state}` : s.head);
+
+/** The six title lines (decided 2026-12-14, docs/DYNAMIC-SCHOOL-PAGES-PLAN.md §3.4): which schools each fits, and its words. */
+export const TITLES = [
+  {
+    fits: () => true,
+    text: (cls, s) => `Can you help ${s.head} win ${article(cls.state)} ${cls.state} ${isTitle(cls, s) || cls.state === 'District of Columbia' ? 'title' : 'state title'}?${GAME}`
+  },
+  { fits: (cls, s) => s.title === 0, text: (cls, s) => `${s.head} hasn’t won ${cls.cls} in 10K simulated seasons. Can you help?${GAME}` },
+  {
+    fits: (cls, s) => s.group === 'POWER' || s.label === 'Favorite',
+    text: (cls, s) => `${s.head} is ${article(cls.state)} ${cls.state} powerhouse. Can you help them win a national title?${GAME}`
+  },
+  { fits: (cls, s) => s.title > 0, text: (cls, s) => `In the sim, ${titleName(cls, s)} ${isTitle(cls, s) ? 'wins the title' : 'wins state'} ${odds(s.title)} times. Can you do better?${GAME}` },
+  { edition: true, fits: () => true, text: (cls, s) => `Can you help ${titleName(cls, s)} ${winOf(cls, s)}? · ${EDITION}` },
+  { edition: true, fits: () => true, text: (cls, s) => `Coach ${titleName(cls, s)} to ${isTitle(cls, s) ? 'the title' : 'a state title'}? | ${EDITION}` }
+];
+/** The title lines a school can use. "Faith Academy" needs the ending that says "High School". */
+export const titlesFor = (cls, s) => TITLES.map((t, i) => ({ t, i })).filter(({ t }) => t.fits(cls, s) && (t.edition || /\bhigh school\b/i.test(s.head))).map(({ i }) => i);
+
+/** Every tag in the <head> that belongs to the school. */
+export function schoolMeta(cls, s) {
+  const bare = sayName(s);
+  const name = s.twin ? `${bare} in ${s.city}` : bare;
+  const team = s.mascot ? `the ${s.mascot}` : 'the program';
+  const describe = (c) =>
+    s.title > 0
+      ? `Football Coach’s 2027 sim gives ${name} ${article(odds(s.title))} ${odds(s.title)} shot at the ${c} title. Take over ${team} and ${s.label === 'Favorite' ? 'make it happen' : 'change that'}.`
+      : `In 10,000 seasons of Football Coach’s 2027 sim, ${name} never won the ${c} title. Take over ${team} and change that.`;
+  const long = describe(cls.cls);
+  const canonical = SITE + pagePath(cls.state, s.a);
+  const trail = [['Football Coach', `${SITE}/`], [cls.state, SITE + cls.stateHref], ...(cls.clsHref ? [[cls.clsShort, SITE + cls.clsHref]] : []), [bare, canonical]];
+  return {
+    title: TITLES[s.t].text(cls, s),
+    description: long.length <= 155 ? long : describe(cls.clsShort),
+    canonical,
+    noindex: !!s.noindex,
+    breadcrumbs: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item })) }
+  };
+}
+
+// ---------- No such school, or no connection ----------
+
+const findCard = (href, title, text, button) => `  <section class="go again">
+    <h2>${esc(title)}</h2>
+    <p>${esc(text)}</p>
+    <a class="play" href="${esc(href)}">🏈 ${esc(button)}</a>
+  </section>
+  <p class="fine">${FINE}</p>`;
+
+/** "We couldn't find that school.", with the state's schools of that name. index: the state's file, or null for an unknown state. */
+export function notFoundHtml(index, address) {
+  const same = index?.clashes?.[address] ?? [];
+  const list = same.length
+    ? `  <section class="where same">
+    <h2>${esc(index.state)} has ${same.length} schools called ${esc(same[0].name)}</h2>
+    <ul>
+${same.map((x) => `      <li>${link(pagePath(index.state, x.a), `${x.name}${x.city ? ` (${x.city})` : ''}`)} · ${esc(x.cls)}</li>`).join('\n')}
+    </ul>
+  </section>
+`
+    : '';
+  return `  <section class="hero">
+    <h1>We couldn’t find that school.</h1>
+    <p class="why">${same.length ? `More than one school in ${esc(index.state)} has that name.` : 'The link may be old, or the name is spelled another way.'}</p>
+  </section>
+${list}${findCard(index ? `/${slugify(index.state)}/` : '/', 'Pick any school.', 'Every real high school in Football Coach is waiting for a coach.', 'Find a school')}`;
+}
+
+/** The data didn't arrive: the button to New Game still works. */
+export function failedHtml(state, address) {
+  return `  <section class="hero">
+    <h1>This page didn’t load.</h1>
+    <p class="why">Check your connection and reload the page, or go straight to the game.</p>
+  </section>
+${findCard(state && address ? gamePath(state, address) : '/', 'Ready to coach?', 'The game opens with this school picked.', 'Open the game')}`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// In the browser: the shells mark <html data-school-page>
+// ---------------------------------------------------------------------------------------------------------------
+
+function setTag(selector, tag, attrs) {
+  let el = document.head.querySelector(selector);
+  if (!el) document.head.appendChild((el = document.createElement(tag)));
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+}
+const noindex = () => setTag('meta[name="robots"]', 'meta', { name: 'robots', content: 'noindex, follow' });
+
+async function fill() {
+  const main = document.querySelector('main');
+  const start = document.documentElement.dataset.schoolPage === 'start';
+  const { state, address, data } = window.schoolPage; // set by the shell's <head>
+  const show = (html) => {
+    main.innerHTML = html;
+    main.removeAttribute('aria-busy');
+  };
+  let found;
+  try {
+    found = await data; // { index, cls }: index null for an unknown state, cls null for an unknown school
+  } catch (e) {
+    document.body.classList.remove('start');
+    return show(failedHtml(state, address));
+  }
+  const s = found.cls?.schools.find((x) => x.a === address);
+  if (!s) {
+    document.title = 'School not found · Football Coach';
+    noindex();
+    document.body.classList.remove('start');
+    return show(notFoundHtml(found.index, address));
+  }
+  const { cls, index } = found;
+  const look = theme(s);
+  document.body.setAttribute('style', look.style);
+  setTag('meta[name="theme-color"]', 'meta', { name: 'theme-color', content: look.field });
+  Object.assign(document.body.dataset, { state: cls.state, school: s.a, scenario: scenarioOf(s), game: gamePath(cls.state, s.a), page: start ? 'start' : 'team' });
+  if (start) document.title = `Welcome to ${s.head}, Coach · ${EDITION}`;
+  else {
+    const meta = schoolMeta(cls, s);
+    document.title = meta.title;
+    setTag('meta[name="description"]', 'meta', { name: 'description', content: meta.description });
+    setTag('link[rel="canonical"]', 'link', { rel: 'canonical', href: meta.canonical });
+    if (meta.noindex || index.closed.includes(index.schools[address])) noindex();
+    const crumbs = document.createElement('script');
+    crumbs.type = 'application/ld+json';
+    crumbs.textContent = JSON.stringify(meta.breadcrumbs);
+    document.head.appendChild(crumbs);
+  }
+  show(start ? startHtml(cls, s) : schoolHtml(cls, s));
+  // The buttons' test, the events and the cookie question: the same script as before, once the page is in place
+  const script = document.createElement('script');
+  script.src = '/team-pages/team.js';
+  document.body.appendChild(script);
+}
+
+if (typeof document !== 'undefined' && document.documentElement.dataset.schoolPage) fill();

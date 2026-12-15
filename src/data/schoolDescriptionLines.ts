@@ -395,3 +395,36 @@ export const JOB_LINES: Record<'POWER' | 'CONTEND' | 'RECLAIM' | 'REBUILD', { as
     ]
   }
 };
+
+/** The school pages' story headings (scripts/lib/schoolStories.mjs), by the school's label in the 2027 forecast. */
+export const HEADING_LINES: Record<'Favorite' | 'Contender' | 'Dark horse' | 'Long shot', string[]> = {
+  Favorite: [
+    'Everyone in {cls} wants to beat {name}.',
+    'The {mascot} are the team to beat. Keep it that way.',
+    '{name} starts the season as the pick in {cls}.',
+    'The {mascot} don’t rebuild. They reload.',
+    'Top of {cls} is the hardest place to stay.'
+  ],
+  Contender: [
+    'The {mascot} are close. Get them over the top.',
+    '{name} can beat anyone on the right night.',
+    'The {mascot} are knocking on the door.',
+    '{name} is good. Make them great.',
+    'Nobody in {district} wants {name} on the schedule.'
+  ],
+  'Dark horse': [
+    'Nobody has the {mascot} in the final. Yet.',
+    '{name} is the team nobody wants to draw.',
+    'The {mascot} are one big Friday from changing everything.',
+    'Count out {name} at your own risk.',
+    'The favorites in {cls} should keep an eye on {name}.'
+  ],
+  'Long shot': [
+    'Nobody picks the {mascot}.',
+    'Every Friday, {name} is the underdog.',
+    'The {mascot} are ready for a fresh start.',
+    '{name} needs a believer.',
+    'The odds say no. The {mascot} haven’t asked you yet.',
+    'Great coaches start at places like {name}.'
+  ]
+};
