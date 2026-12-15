@@ -96,7 +96,7 @@ export const ScoreboardView: React.FC = () => {
   };
 
   // A rivalry game shows its name (the home team's name for it)
-  const rivalryOf = (r: ScoreRow) => rivalryName({ name: r.homeName, state: league?.state }, { name: r.awayName, state: league?.state });
+  const rivalryOf = (r: ScoreRow) => rivalryName({ id: r.homeId, name: r.homeName, state: league?.state }, { id: r.awayId, name: r.awayName, state: league?.state });
 
   const inScope = (id: string) =>
     scope === 'ALL' ||

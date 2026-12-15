@@ -61,6 +61,16 @@ describe('Rival games on the schedule', () => {
     // Oak Mountain lists Spain Park, which plays Hoover that week
     expect(locked.some((p) => p.includes('Oak Mountain'))).toBe(false);
   });
+
+  it('locks in the right one of two schools that share a name', () => {
+    const team = (id: string, name: string) => ({ id, name, state: 'Florida' }) as Team;
+    const [sanford, other, lakeMary] = [team('team_seminole', 'Seminole'), team('team_florida_seminole', 'Seminole'), team('team_lake_mary', 'Lake Mary')];
+    for (const district of [[sanford, other, lakeMary], [other, lakeMary, sanford]]) {
+      const locks = rivalryLocks([[district]]);
+      expect(locks.district.map((p) => [...p].sort())).toEqual([['team_lake_mary', 'team_seminole']]);
+    }
+    expect(rivalryLocks([[[other, lakeMary]]]).district).toEqual([]);
+  });
 });
 
 describe('Rivalry results', () => {
@@ -136,5 +146,11 @@ describe('Around the state', () => {
     expect(top.filter((t) => t.tag === 'RIVALRY')).toHaveLength(MAX_RIVALRY_GAMES);
     expect(gameRivalry(results[3])).toBe('91-Year Rivalry');
     expect(gameRivalry(results[0])).toBeUndefined();
+  });
+
+  it('tells schools that share a name apart', () => {
+    const atSeminole = (awayId: string) => ({ ...game('Lake Mary', 'Seminole', 0), state: 'Florida', awayId });
+    expect(gameRivalry(atSeminole('team_seminole'))).toBe('Battle of Rinehart Road');
+    expect(gameRivalry(atSeminole('team_florida_seminole'))).toBeUndefined();
   });
 });

@@ -13,7 +13,7 @@ import { Player, PlayerStats, Team } from '../types/game';
 import { playerMention } from '../utils/playerFormat';
 import { PlayerRow } from './ui/PlayerRow';
 import { playerRowProps } from './ui/playerRowProps';
-import { rivalOf, rivalryName } from '../data/rivalries';
+import { listsAsRival, rivalOf, rivalryName } from '../data/rivalries';
 import { rivalryFor } from '../sim/rivalryEngine';
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
@@ -50,7 +50,7 @@ export const TeamProfileSheet: React.FC<{ teamId: string; onClose: () => void; o
   const byId = new Map(nationalTeams(leagueTeams, nationalLeagues).map((t) => [t.id, t]));
   // The school's rival (a tap away when it's in this league), and the coach's series when this team is his rival
   const rival = rivalOf(team);
-  const rivalTeam = rival && rival.state === (team.state ?? 'Texas') ? leagueTeams.find((t) => t.name === rival.school) : undefined;
+  const rivalTeam = leagueTeams.find((t) => listsAsRival(team, t));
   const userTeam = leagueTeams.find((t) => t.id === userTeamId);
   const coachRivalry = !isUser && userTeam ? rivalryFor(userTeam, team, rivalryLog) : null;
 

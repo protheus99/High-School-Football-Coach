@@ -1,4 +1,4 @@
-import { RIVALRIES } from '../data/rivalries';
+import { rivalOf } from '../data/rivalries';
 import { CHASE_LINES, HUNTED_LINES, JOB_LINES, OPENING_LINES, RIVAL_LINES, TOWN_LINES } from '../data/schoolDescriptionLines';
 import { Program, programName } from './quickPick';
 
@@ -41,7 +41,7 @@ function factsOf(p: Program, all: readonly Program[]): Facts {
   const district = p.district ? all.filter((x) => x.state === p.state && x.className === p.className && x.district === p.district).sort(strongestFirst) : [];
   const top = district[0]?.key === p.key;
   const peer = p.city ? all.filter((x) => x.state === p.state && x.city === p.city && x.name !== p.name).sort(strongestFirst)[0] : undefined;
-  const rivalry = RIVALRIES[p.state]?.[p.name];
+  const rivalry = rivalOf(p);
   const name = programName(p);
   return {
     name,
@@ -51,7 +51,7 @@ function factsOf(p: Program, all: readonly Program[]): Facts {
     state: p.state,
     cls: p.className,
     district: p.district ? districtName(p.district) : undefined,
-    rival: rivalry?.rival,
+    rival: rivalry?.school,
     rivalry: rivalry?.name.replace(/^the /i, ''),
     leader: !top && district[0] ? programName(district[0]) : undefined,
     runner: top && district[1] ? programName(district[1]) : undefined,
