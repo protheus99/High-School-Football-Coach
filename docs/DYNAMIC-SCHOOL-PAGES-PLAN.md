@@ -409,10 +409,17 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    - Schools are matched by id, not name. Same-named schools had shared one school's numbers, colors and rating, which
      also moved Florida's, Ohio's and Iowa's class strengths, so some comparison paragraphs read differently.
    - A wrong class name in `closed.json` stops the build. Closing a class keeps its schools' pages open to visitors.
-8. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,
-   50 random schools in 10 states fill correctly (right school, numbers match the class page) at 375px with the
-   button on the first screen, an unknown school shows "not found" with `noindex`, and Search Console's URL
-   Inspection shows the filled page (not the shell) for a few schools.
+8. **Release:** the 5 redirects, the static folders deleted. **Prepared 2026-12-15, not live:** `public/_redirects`
+   sends the 5 old pages and their `start/` steps to the new addresses (301, with and without the last slash; checked in
+   Cloudflare's local runner, `wrangler dev` on `dist`). A tag on an old link (`?utm_source=...`) doesn't come along. The
+   static folders are gone, and with them `teamPages.json`, `cards.json` and the code that wrote them. To go live:
+   1. Rebuild the pages if `main` had a weekly rebuild since: merge it, then `node scripts/hub-pages/build.mjs`.
+   2. Release as in CLAUDE.md (version, merge into `main`, push, tag, compare the live `assets/index-*.js`).
+   3. On the live site: the 10 old addresses redirect; 50 random schools in 10 states fill correctly (right school,
+      numbers match the class page) at 375px with the button on the first screen; an unknown school shows "not found"
+      with `noindex`; the load time on a phone.
+   4. In Search Console: submit `sitemap.xml` again, and see in URL Inspection that a few schools show the filled page,
+      not the shell. Then weekly for two months (§3.3).
 
 Rollback: revert the release. The class pages and the game are untouched static files either way.
 

@@ -20,7 +20,6 @@ describe('site map', () => {
     const texas = readFileSync(join(root, 'public', 'sitemaps', 'texas.xml'), 'utf8');
     expect(texas).toContain('<loc>https://footballcoachgame.com/team_page/?state=texas&amp;school=cypress-lakes</loc>');
     expect(texas).not.toContain('/start/');
-    expect(texas).not.toContain('/texas/cypress-lakes/'); // its old address
     // The start step tells search engines not to list it; the school page doesn't
     expect(readFileSync(join(root, 'public', 'start', 'index.html'), 'utf8')).toContain('<meta name="robots" content="noindex, follow" />');
     expect(readFileSync(join(root, 'public', 'team_page', 'index.html'), 'utf8')).not.toContain('noindex');

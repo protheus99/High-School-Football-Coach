@@ -1,0 +1,22 @@
+# The first 5 school pages moved to the shared school page (docs/DYNAMIC-SCHOOL-PAGES-PLAN.md, decision 9). Cloudflare
+# matches each address as written, so every one is here with and without its last slash.
+/alabama/thompson/ /team_page/?state=alabama&school=thompson 301
+/alabama/thompson /team_page/?state=alabama&school=thompson 301
+/alabama/thompson/start/ /start/?state=alabama&school=thompson 301
+/alabama/thompson/start /start/?state=alabama&school=thompson 301
+/georgia/valdosta/ /team_page/?state=georgia&school=valdosta 301
+/georgia/valdosta /team_page/?state=georgia&school=valdosta 301
+/georgia/valdosta/start/ /start/?state=georgia&school=valdosta 301
+/georgia/valdosta/start /start/?state=georgia&school=valdosta 301
+/california/folsom/ /team_page/?state=california&school=folsom 301
+/california/folsom /team_page/?state=california&school=folsom 301
+/california/folsom/start/ /start/?state=california&school=folsom 301
+/california/folsom/start /start/?state=california&school=folsom 301
+/florida/jupiter/ /team_page/?state=florida&school=jupiter 301
+/florida/jupiter /team_page/?state=florida&school=jupiter 301
+/florida/jupiter/start/ /start/?state=florida&school=jupiter 301
+/florida/jupiter/start /start/?state=florida&school=jupiter 301
+/texas/cypress-lakes/ /team_page/?state=texas&school=cypress-lakes 301
+/texas/cypress-lakes /team_page/?state=texas&school=cypress-lakes 301
+/texas/cypress-lakes/start/ /start/?state=texas&school=cypress-lakes 301
+/texas/cypress-lakes/start /start/?state=texas&school=cypress-lakes 301

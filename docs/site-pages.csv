@@ -6,11 +6,6 @@ path,url,kind,state,school,index,vendors,title,note
 /start/,https://footballcoachgame.com/start/,start,,,no,no,Get ready to coach · Football Coach,
 /replay-data/,https://footballcoachgame.com/replay-data/,private,,,no,no,Match field play data,
 /playtest/,https://footballcoachgame.com/playtest/,private,,,no,no,Playtest pages,
-/alabama/thompson/,https://footballcoachgame.com/alabama/thompson/,school,,,no,no,Can you help Thompson High School build a dynasty?,old address: the release redirects it to the shared school page
-/georgia/valdosta/,https://footballcoachgame.com/georgia/valdosta/,school,,,no,no,Can you help Valdosta High School win state?,old address: the release redirects it to the shared school page
-/california/folsom/,https://footballcoachgame.com/california/folsom/,school,,,no,no,Can you help Folsom High School win state?,old address: the release redirects it to the shared school page
-/florida/jupiter/,https://footballcoachgame.com/florida/jupiter/,school,,,no,no,Can you help Jupiter High School win state?,old address: the release redirects it to the shared school page
-/texas/cypress-lakes/,https://footballcoachgame.com/texas/cypress-lakes/,school,,,no,no,Can you help Cypress Lakes High School win state?,old address: the release redirects it to the shared school page
 /team_page/?state=alabama&school=abbeville,https://footballcoachgame.com/team_page/?state=alabama&school=abbeville,school,Alabama,Abbeville,yes,yes,Can you help Abbeville High School win an Alabama state title? | Football Coach Game,
 /team_page/?state=alabama&school=addison,https://footballcoachgame.com/team_page/?state=alabama&school=addison,school,Alabama,Addison,yes,yes,Can you help Addison High School win an Alabama state title? | Football Coach Game,
 /team_page/?state=alabama&school=alabama-aerospace,https://footballcoachgame.com/team_page/?state=alabama&school=alabama-aerospace,school,Alabama,Alabama Aerospace,yes,yes,Can you help Alabama Aerospace High School win an Alabama state title? | Football Coach Game,

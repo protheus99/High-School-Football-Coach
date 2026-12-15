@@ -63,7 +63,7 @@ ${['site', ...states.map(slugify)].map((name) => `  <sitemap><loc>${SITE}/sitema
     [columns.join(','), ...pages.map((p) => columns.map((c) => csv(typeof p[c] === 'boolean' ? yes(p[c]) : p[c])).join(','))].join('\n') + '\n';
 
   // The map for people
-  const schools = pages.filter((p) => p.kind === 'school' && p.school);
+  const schools = pages.filter((p) => p.kind === 'school');
   const listed = pages.filter((p) => !schools.includes(p));
   const row = (p) => `| \`${p.path}\` | ${p.title.replace(/\|/g, '\\|')} | ${p.kind} | ${yes(p.index)} | ${yes(p.vendors)} |`;
   const byState = [...new Set(pages.filter((p) => p.state).map((p) => p.state))].map((state) => {
@@ -116,9 +116,9 @@ ${byState.join('\n')}
   return files;
 }
 
-/** Folders in public/<state>/ that match no school in the game's data (a renamed or removed school). */
+/** Folders in public/<state>/ that are no class page: left over from an earlier build. */
 function strays(pages) {
-  const known = new Set(pages.filter((p) => p.kind === 'school' || p.kind === 'class').map((p) => p.path));
+  const known = new Set(pages.filter((p) => p.kind === 'class').map((p) => p.path));
   const found = [];
   for (const state of new Set(pages.filter((p) => p.state).map((p) => slugify(p.state)))) {
     const dir = join(root, 'public', state);
@@ -131,7 +131,7 @@ function strays(pages) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes('--check');
   const files = outputs();
-  const problems = strays(sitePages()).map((p) => `${p} matches no school in the game's data`);
+  const problems = strays(sitePages()).map((p) => `${p} is no class page`);
   // State sitemaps that no longer have any page
   const dir = join(root, 'public', 'sitemaps');
   for (const f of existsSync(dir) ? readdirSync(dir) : []) if (!files[`public/sitemaps/${f}`]) problems.push(`public/sitemaps/${f} is left over`);

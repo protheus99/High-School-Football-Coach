@@ -29,12 +29,6 @@ export const RULES = {
 /** Single pages that differ from their kind's rule. Key: the address. Example: { '/team_page/?state=texas&school=allen': { vendors: false, note: 'The school asked' } } */
 export const OVERRIDES = {};
 
-/** The first 5 school pages at their old addresses, until the release redirects them to the shared page. */
-const OLD_SCHOOLS = JSON.parse(readFileSync(join(root, 'src', 'data', 'teamPages.json'), 'utf8'))
-  .map((p) => p.path)
-  .filter((path) => existsSync(join(root, 'public', path, 'index.html')));
-for (const path of OLD_SCHOOLS) OVERRIDES[path] = { index: false, vendors: false, note: 'old address: the release redirects it to the shared school page' };
-
 /** The site's own pages (the school pages come from the game's data). */
 const FIXED = [
   { path: '/', kind: 'game', title: 'Football Coach High School Edition', file: 'index.html' },
@@ -79,7 +73,6 @@ function withRules(page) {
 /** Every page. Fields: path, url, kind, title, state, school, index, vendors, note. */
 export function sitePages() {
   const pages = FIXED.map((p) => ({ ...p, title: titleOf(p.file && join(root, p.file)) ?? p.title }));
-  for (const path of OLD_SCHOOLS) pages.push({ path, kind: 'school', title: titleOf(join(root, 'public', path, 'index.html')) });
   pages.push(...schoolPages(), ...hubPages());
   const seen = new Set();
   for (const p of pages) {

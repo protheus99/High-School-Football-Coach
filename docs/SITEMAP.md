@@ -21,12 +21,8 @@ to it, or feature it.
 | start | no | no | The school pages' shared "what to expect" step: reached only from a school page (and part of a test); it carries noindex |
 | private | no | no | Test tools and match data: blocked in robots.txt |
 
-Exceptions (`OVERRIDES` in `pages.mjs`): 
-- `/alabama/thompson/`: index no, vendors no (old address: the release redirects it to the shared school page)
-- `/georgia/valdosta/`: index no, vendors no (old address: the release redirects it to the shared school page)
-- `/california/folsom/`: index no, vendors no (old address: the release redirects it to the shared school page)
-- `/florida/jupiter/`: index no, vendors no (old address: the release redirects it to the shared school page)
-- `/texas/cypress-lakes/`: index no, vendors no (old address: the release redirects it to the shared school page)
+Exceptions (`OVERRIDES` in `pages.mjs`): none.
+
 
 ## What vendors get
 
@@ -34,7 +30,7 @@ Exceptions (`OVERRIDES` in `pages.mjs`):
 - `https://footballcoachgame.com/sitemap.xml`: what search engines may list, split into one file per state.
 - `docs/site-pages.csv` (not on the site): every page, for a spreadsheet.
 
-## Pages (377, without the schools)
+## Pages (372, without the schools)
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
@@ -45,11 +41,6 @@ Exceptions (`OVERRIDES` in `pages.mjs`):
 | `/start/` | Get ready to coach · Football Coach | start | no | no |
 | `/replay-data/` | Match field play data | private | no | no |
 | `/playtest/` | Playtest pages | private | no | no |
-| `/alabama/thompson/` | Can you help Thompson High School build a dynasty? | school | no | no |
-| `/georgia/valdosta/` | Can you help Valdosta High School win state? | school | no | no |
-| `/california/folsom/` | Can you help Folsom High School win state? | school | no | no |
-| `/florida/jupiter/` | Can you help Jupiter High School win state? | school | no | no |
-| `/texas/cypress-lakes/` | Can you help Cypress Lakes High School win state? | school | no | no |
 | `/alabama/` | Alabama High School Football 2027 Predictions \| Football Coach | state | yes | yes |
 | `/alabama/class-1a/` | Alabama Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/alabama/class-2a/` | Alabama Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |

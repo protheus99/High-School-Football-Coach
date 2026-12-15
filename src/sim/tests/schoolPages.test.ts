@@ -239,19 +239,34 @@ describe('The shared school page, filled for every school', () => {
     expect(/<section class="where">[^]*?<\/section>/.exec(long.html)![0].match(/<a href="\/team_page\//g)).toHaveLength(8);
   });
 
-  // The first five pages (public/<state>/<school>/, until the release redirects them): the same words on the shared page
+  // The first five pages moved here (public/_redirects): their hand-written stories and goals came along
   it.each([
-    ['Alabama', 'thompson'],
-    ['Georgia', 'valdosta'],
-    ['California', 'folsom'],
-    ['Florida', 'jupiter'],
-    ['Texas', 'cypress-lakes']
-  ])('says about %s %s what its own page says', (state, address) => {
-    const { cls, s, html } = find(state, address);
-    const main = (file: string) => /<main>([^]*)<\/main>/.exec(readFileSync(join(pub, state.toLowerCase(), address, file), 'utf8'))![1];
-    const section = (h: string, name: string) => text(new RegExp(`<section class="${name}">[^]*?</section>`).exec(h)![0]);
-    for (const name of ['hero', 'story', 'go', 'go again']) expect(section(html, name)).toBe(section(main('index.html'), name));
-    expect(text(page.startHtml(cls, s))).toBe(text(main('start/index.html')));
+    ['Alabama', 'thompson', 'build a dynasty'],
+    ['Georgia', 'valdosta', 'win state'],
+    ['California', 'folsom', 'win state'],
+    ['Florida', 'jupiter', 'win state'],
+    ['Texas', 'cypress-lakes', 'win state']
+  ])('keeps the story written for %s %s', (state, address, goal) => {
+    const { html } = find(state, address);
+    const { stories } = JSON.parse(readFileSync(resolve(pub, '../scripts/data/school-stories.json'), 'utf8')) as { stories: Record<string, { h: string; l: string; p: string }> };
+    const story = stories[`${state}|${address}`];
+    for (const line of [story.h, story.l, story.p, `${goal}?`]) expect(text(html)).toContain(line);
+  });
+});
+
+describe('The old school pages', () => {
+  const rules = readFileSync(join(pub, '_redirects'), 'utf8').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split(' '));
+  it('lead to their school at its new address, with and without the last slash', () => {
+    expect(rules).toHaveLength(20);
+    for (const [from, to, code] of rules) {
+      const [, state, school, start] = /^\/([a-z-]+)\/([a-z-]+)(\/start)?\/?$/.exec(from)!;
+      expect(to).toBe(`/${start ? 'start' : 'team_page'}/?state=${state}&school=${school}`);
+      expect(code).toBe('301');
+      expect(indexes.find((x) => x.state.toLowerCase() === state)!.schools[school], from).toBeDefined();
+    }
+  });
+  it('are gone from public/, where a file would win over its redirect', () => {
+    expect(rules.filter(([from]) => existsSync(join(pub, from))).map(([from]) => from)).toEqual([]);
   });
 });
 

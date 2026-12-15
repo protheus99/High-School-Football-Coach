@@ -1,12 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, existsSync } from 'fs';
-import { join } from 'path';
 import { parseTeamLink, slugify } from '../teamLink';
 import { loadProgramIndex } from '../programIndex';
 import type { Program } from '../quickPick';
 import { linkedProgram, schoolAddress, stateAddress } from '../schoolAddress';
-import { careerArgs } from '../newGameStart';
-import { rulesForState } from '../stateRules';
 
 describe('Links into New Game from the school pages', () => {
   it('turns names into the slugs the pages use', () => {
@@ -56,53 +52,5 @@ describe('Links into New Game from the school pages', () => {
     }
     // The match New Game runs, on a sample from every state
     for (const p of programs.filter((_, i) => i % 97 === 0)) expect(linkedProgram(programs, { state: p.state, address: schoolAddress(p.state, p.id ?? '', p.name) })?.key).toBe(p.key);
-  });
-});
-
-// The pages written by scripts/team-pages/build.mjs: each one's button must open its own school in the game
-
-describe('The team pages in public/', () => {
-  const publicDir = join(__dirname, '..', '..', '..', 'public');
-  const pages = readdirSync(publicDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .flatMap((state) =>
-      readdirSync(join(publicDir, state.name), { withFileTypes: true })
-        .filter((d) => d.isDirectory() && existsSync(join(publicDir, state.name, d.name, 'start', 'index.html')))
-        .map((school) => ({ path: `/${state.name}/${school.name}/`, dir: join(publicDir, state.name, school.name) }))
-    );
-
-  it('finds the pages', () => {
-    expect(pages.length).toBeGreaterThanOrEqual(5);
-  });
-
-  it.each(pages)('$path opens its school in New Game, in the job the page pitches', async ({ path, dir }) => {
-    const { programs } = await loadProgramIndex();
-    for (const file of ['index.html', join('start', 'index.html')]) {
-      const html = readFileSync(join(dir, file), 'utf8');
-      const game = html.match(/data-game="([^"]+)"/)![1].replace(/&amp;/g, '&');
-      const link = parseTeamLink(game.slice(1));
-      expect(link, `${path}${file}`).not.toBeNull();
-      const program = linkedProgram(programs, link!);
-      expect(program, `${path}${file}`).toBeDefined();
-      expect(`/${stateAddress(program!.state)}/${schoolAddress(program!.state, program!.id ?? '', program!.name)}/`).toBe(path);
-      expect(html).toContain(`data-scenario="${careerArgs(program!).scenario}"`);
-      // The stadium named on the page is the state's real title game venue (a powerhouse's team page names none)
-      const venue = rulesForState(link!.state).playoffs.championshipVenue.replace(/\s*\(.*\)$/, '');
-      if (!html.includes('chase a national title')) expect(html).toContain(venue.replace(/&/g, '&amp;'));
-      expect(html.toLowerCase()).not.toContain('bracket');
-    }
-  });
-
-  // The layout approved on 2026-12-12: the button right under the headline (on the first screen of any phone), the
-  // "Where they play" and "2027 preview" cards linking to a class page that exists, and a second button at the end
-  it.each(pages)('$path has its button up top, its cards and a second button', ({ path, dir }) => {
-    const html = readFileSync(join(dir, 'index.html'), 'utf8');
-    expect(html, path).toMatch(/<section class="hero">\s*<h1>[\s\S]*?<\/h1>\s*<a class="play" data-spot="top"/);
-    expect(html).toContain('<section class="where">');
-    expect(html).toContain('<section class="preview">');
-    expect(html).toContain('not linked to real games or any prediction');
-    expect(html).toContain('data-spot="bottom"');
-    const cls = html.match(/<section class="where">[\s\S]*?<a href="(\/[^"]+\/)">/)![1];
-    expect(existsSync(join(publicDir, cls, 'index.html')), cls).toBe(true);
   });
 });
