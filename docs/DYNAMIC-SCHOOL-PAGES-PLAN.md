@@ -284,7 +284,7 @@ The user's decision (2026-12-12): no waves. Every school page is open to search 
 - **Watch after release in Search Console** (Pages report): indexed vs "Crawled - currently not indexed", and
   "Duplicate, Google chose different canonical", the sign that Google sees the shell instead of the school. Check
   weekly for the first two months.
-- **Safety switch (unused unless needed):** a `closed` list of classes in `scripts/hub-pages/indexing.json`, empty at
+- **Safety switch (unused unless needed):** a `closed` list of classes in `scripts/hub-pages/closed.json`, empty at
   release. A class put there drops out of the sitemaps, its schools become plain text on class pages and cards, and
   the page's script adds `noindex` for its schools. Google reads robots tags added by scripts, though it doesn't promise
   to. It doesn't work the other way round, so the shell itself never carries `noindex`.
@@ -399,7 +399,16 @@ without "sim" or "sims" in the same sentence, or the words "hiring", "apply", "v
    - Evergreen Park is now in one Illinois class only, so no page needs `noindex` today (a school's `noindex` field in
      the data files still turns it on).
 7. **Links and sitemaps** (§3): class pages and district cards link every school; the sitemaps list them all; the
-   empty `closed` switch.
+   empty `closed` switch. **Built 2026-12-15:** class pages link 13,169 schools directly (the top 25, the district
+   lists, the playoff list and the comparison paragraph); every other school of a class with a page is reached from
+   there through the schools' cards, and 25 schools in classes too small for a page are in the sitemaps only.
+   `scripts/site-map/pages.mjs` reads the schools from `public/school-data/`; the 5 old pages stay out of the sitemaps
+   until step 8 redirects them. Settled while building:
+   - State pages name their top three in bold, without links (they linked Thompson and Folsom by accident).
+   - A name a class has twice shows its town on the class page: "West (Iowa City)".
+   - Schools are matched by id, not name. Same-named schools had shared one school's numbers, colors and rating, which
+     also moved Florida's, Ohio's and Iowa's class strengths, so some comparison paragraphs read differently.
+   - A wrong class name in `closed.json` stops the build. Closing a class keeps its schools' pages open to visitors.
 8. **Release:** the 5 redirects, the static folders deleted. On the live site check: the 5 old addresses redirect,
    50 random schools in 10 states fill correctly (right school, numbers match the class page) at 375px with the
    button on the first screen, an unknown school shows "not found" with `noindex`, and Search Console's URL

@@ -81,6 +81,8 @@ describe.runIf(existsSync(dataDir))('The school data files in public/school-data
         const cls = read<DataClass>(st.name, file);
         expect(cls.state).toBe(index.state);
         expect(cls.n).toBe(cls.schools.length);
+        // Each school has its own place in the class, also when two share a name
+        expect(cls.schools.map((s) => s.rank).sort((a, b) => a - b), `${cls.state} ${file}`).toEqual(cls.schools.map((_, i) => i + 1));
         for (const s of cls.schools) {
           const key = `${cls.state}|${s.id}`;
           expect(seen.has(key), key).toBe(false);

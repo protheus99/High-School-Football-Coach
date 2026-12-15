@@ -196,6 +196,6 @@ export function forecastClass(key, teams, districts, rules) {
     dgames: sched
       .map((g, gi) => ({ g, gi }))
       .filter((x) => x.g.dist)
-      .map(({ g, gi }) => ({ h: teams[g.h].name, a: teams[g.a].name, d: teams[g.h].d, hw: gHome[gi] / SEASONS }))
+      .map(({ g, gi }) => ({ h: teams[g.h].id, a: teams[g.a].id, d: teams[g.h].d, hw: gHome[gi] / SEASONS }))
   };
 }

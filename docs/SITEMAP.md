@@ -8,7 +8,7 @@ their own, so the sitemap lists the game once. Everything else is a static page 
 ## The rules, by kind of page
 
 Index: listed in the sitemap and open to search engines. Vendors: outside vendors may link to it, send traffic or ads
-to it, or feature it. A page that isn't built yet allows neither.
+to it, or feature it.
 
 | Kind | Index | Vendors | What it is |
 | --- | --- | --- | --- |
@@ -18,19 +18,23 @@ to it, or feature it. A page that isn't built yet allows neither.
 | state | yes | yes | One page per state: its classes and the game's 2027 predictions (scripts/hub-pages/build.mjs); a state not yet opened to search engines carries noindex |
 | class | yes | yes | One page per class in a state: its districts and the game's 2027 predictions (scripts/hub-pages/build.mjs); noindex like its state page |
 | school | yes | yes | One page per school: "Can you help ... win state?" |
-| start | no | no | A school page's "what to expect" step: reached only from its school page (and part of a test); the page carries noindex |
+| start | no | no | The school pages' shared "what to expect" step: reached only from a school page (and part of a test); it carries noindex |
 | private | no | no | Test tools and match data: blocked in robots.txt |
 
-Exceptions (`OVERRIDES` in `pages.mjs`): none.
-
+Exceptions (`OVERRIDES` in `pages.mjs`): 
+- `/alabama/thompson/`: index no, vendors no (old address: the release redirects it to the shared school page)
+- `/georgia/valdosta/`: index no, vendors no (old address: the release redirects it to the shared school page)
+- `/california/folsom/`: index no, vendors no (old address: the release redirects it to the shared school page)
+- `/florida/jupiter/`: index no, vendors no (old address: the release redirects it to the shared school page)
+- `/texas/cypress-lakes/`: index no, vendors no (old address: the release redirects it to the shared school page)
 
 ## What vendors get
 
-- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (372 pages today).
+- `https://footballcoachgame.com/vendor-pages.json`: every page they may use, with the rules (13854 pages today).
 - `https://footballcoachgame.com/sitemap.xml`: what search engines may list, split into one file per state.
-- `docs/site-pages.csv` (not on the site): every page, live or planned, for a spreadsheet.
+- `docs/site-pages.csv` (not on the site): every page, for a spreadsheet.
 
-## Live pages (381)
+## Pages (377, without the schools)
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
@@ -38,18 +42,14 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/about` | About the Game | info | yes | yes |
 | `/privacy` | Privacy Policy | legal | yes | no |
 | `/terms` | Terms of Service | legal | yes | no |
+| `/start/` | Get ready to coach · Football Coach | start | no | no |
 | `/replay-data/` | Match field play data | private | no | no |
 | `/playtest/` | Playtest pages | private | no | no |
-| `/alabama/thompson/` | Can you help Thompson High School build a dynasty? | school | yes | yes |
-| `/alabama/thompson/start/` | Welcome to Thompson High School, Coach | start | no | no |
-| `/california/folsom/` | Can you help Folsom High School win state? | school | yes | yes |
-| `/california/folsom/start/` | Welcome to Folsom High School, Coach | start | no | no |
-| `/florida/jupiter/` | Can you help Jupiter High School win state? | school | yes | yes |
-| `/florida/jupiter/start/` | Welcome to Jupiter High School, Coach | start | no | no |
-| `/georgia/valdosta/` | Can you help Valdosta High School win state? | school | yes | yes |
-| `/georgia/valdosta/start/` | Welcome to Valdosta High School, Coach | start | no | no |
-| `/texas/cypress-lakes/` | Can you help Cypress Lakes High School win state? | school | yes | yes |
-| `/texas/cypress-lakes/start/` | Welcome to Cypress Lakes High School, Coach | start | no | no |
+| `/alabama/thompson/` | Can you help Thompson High School build a dynasty? | school | no | no |
+| `/georgia/valdosta/` | Can you help Valdosta High School win state? | school | no | no |
+| `/california/folsom/` | Can you help Folsom High School win state? | school | no | no |
+| `/florida/jupiter/` | Can you help Jupiter High School win state? | school | no | no |
+| `/texas/cypress-lakes/` | Can you help Cypress Lakes High School win state? | school | no | no |
 | `/alabama/` | Alabama High School Football 2027 Predictions \| Football Coach | state | yes | yes |
 | `/alabama/class-1a/` | Alabama Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/alabama/class-2a/` | Alabama Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
@@ -416,62 +416,63 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 | `/wyoming/class-3a/` | Wyoming Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 | `/wyoming/class-4a/` | Wyoming Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
 
-## School pages by state (5 of 1237 built)
+## School pages by state (13,487)
 
-Every school in the game already has its address: `/<state>/<school>/`, in lowercase with hyphens
-("St. Peter's Prep" → `st-peter-s-prep`). A page goes live, and into its state's sitemap, once
-`scripts/team-pages/build.mjs` builds it.
+One shared page serves every school: `/team_page/?state=<state>&school=<school>`, in lowercase with hyphens
+("St. Peter's Prep" → `st-peter-s-prep`; a name its state has twice ends with the town). The addresses are frozen in
+`scripts/data/school-slugs.json`. Every school is in its state's sitemap, unless its class is closed to search engines
+(`scripts/hub-pages/closed.json`, empty unless needed).
 
-| State | Built | Schools | Sitemap |
+| State | Schools | Open to search engines | Sitemap |
 | --- | --- | --- | --- |
-| Alabama | 1 | 34 | `/sitemaps/alabama.xml` |
-| California | 1 | 378 | `/sitemaps/california.xml` |
-| Florida | 1 | 93 | `/sitemaps/florida.xml` |
-| Georgia | 1 | 51 | `/sitemaps/georgia.xml` |
-| Louisiana | 0 | 66 | none yet |
-| Maryland | 0 | 31 | none yet |
-| New Jersey | 0 | 70 | none yet |
-| North Carolina | 0 | 36 | none yet |
-| Ohio | 0 | 81 | none yet |
-| Pennsylvania | 0 | 97 | none yet |
-| Tennessee | 0 | 51 | none yet |
-| Texas | 1 | 249 | `/sitemaps/texas.xml` |
-| Alaska | 0 | 0 | none yet |
-| Arizona | 0 | 0 | none yet |
-| Arkansas | 0 | 0 | none yet |
-| Colorado | 0 | 0 | none yet |
-| Connecticut | 0 | 0 | none yet |
-| Delaware | 0 | 0 | none yet |
-| District of Columbia | 0 | 0 | none yet |
-| Hawaii | 0 | 0 | none yet |
-| Idaho | 0 | 0 | none yet |
-| Illinois | 0 | 0 | none yet |
-| Indiana | 0 | 0 | none yet |
-| Iowa | 0 | 0 | none yet |
-| Kansas | 0 | 0 | none yet |
-| Kentucky | 0 | 0 | none yet |
-| Maine | 0 | 0 | none yet |
-| Massachusetts | 0 | 0 | none yet |
-| Michigan | 0 | 0 | none yet |
-| Minnesota | 0 | 0 | none yet |
-| Mississippi | 0 | 0 | none yet |
-| Missouri | 0 | 0 | none yet |
-| Montana | 0 | 0 | none yet |
-| Nebraska | 0 | 0 | none yet |
-| Nevada | 0 | 0 | none yet |
-| New Hampshire | 0 | 0 | none yet |
-| New Mexico | 0 | 0 | none yet |
-| New York | 0 | 0 | none yet |
-| North Dakota | 0 | 0 | none yet |
-| Oklahoma | 0 | 0 | none yet |
-| Oregon | 0 | 0 | none yet |
-| Rhode Island | 0 | 0 | none yet |
-| South Carolina | 0 | 0 | none yet |
-| South Dakota | 0 | 0 | none yet |
-| Utah | 0 | 0 | none yet |
-| Vermont | 0 | 0 | none yet |
-| Virginia | 0 | 0 | none yet |
-| Washington | 0 | 0 | none yet |
-| West Virginia | 0 | 0 | none yet |
-| Wisconsin | 0 | 0 | none yet |
-| Wyoming | 0 | 0 | none yet |
+| Alabama | 394 | 394 | `/sitemaps/alabama.xml` |
+| Alaska | 21 | 21 | `/sitemaps/alaska.xml` |
+| Arizona | 287 | 287 | `/sitemaps/arizona.xml` |
+| Arkansas | 189 | 189 | `/sitemaps/arkansas.xml` |
+| California | 1053 | 1053 | `/sitemaps/california.xml` |
+| Colorado | 201 | 201 | `/sitemaps/colorado.xml` |
+| Connecticut | 135 | 135 | `/sitemaps/connecticut.xml` |
+| Delaware | 47 | 47 | `/sitemaps/delaware.xml` |
+| District of Columbia | 24 | 24 | `/sitemaps/district-of-columbia.xml` |
+| Florida | 557 | 557 | `/sitemaps/florida.xml` |
+| Georgia | 413 | 413 | `/sitemaps/georgia.xml` |
+| Hawaii | 44 | 44 | `/sitemaps/hawaii.xml` |
+| Idaho | 88 | 88 | `/sitemaps/idaho.xml` |
+| Illinois | 401 | 401 | `/sitemaps/illinois.xml` |
+| Indiana | 316 | 316 | `/sitemaps/indiana.xml` |
+| Iowa | 260 | 260 | `/sitemaps/iowa.xml` |
+| Kansas | 213 | 213 | `/sitemaps/kansas.xml` |
+| Kentucky | 218 | 218 | `/sitemaps/kentucky.xml` |
+| Louisiana | 307 | 307 | `/sitemaps/louisiana.xml` |
+| Maine | 55 | 55 | `/sitemaps/maine.xml` |
+| Maryland | 201 | 201 | `/sitemaps/maryland.xml` |
+| Massachusetts | 272 | 272 | `/sitemaps/massachusetts.xml` |
+| Michigan | 487 | 487 | `/sitemaps/michigan.xml` |
+| Minnesota | 284 | 284 | `/sitemaps/minnesota.xml` |
+| Mississippi | 225 | 225 | `/sitemaps/mississippi.xml` |
+| Missouri | 299 | 299 | `/sitemaps/missouri.xml` |
+| Montana | 67 | 67 | `/sitemaps/montana.xml` |
+| Nebraska | 122 | 122 | `/sitemaps/nebraska.xml` |
+| Nevada | 77 | 77 | `/sitemaps/nevada.xml` |
+| New Hampshire | 58 | 58 | `/sitemaps/new-hampshire.xml` |
+| New Jersey | 335 | 335 | `/sitemaps/new-jersey.xml` |
+| New Mexico | 89 | 89 | `/sitemaps/new-mexico.xml` |
+| New York | 528 | 528 | `/sitemaps/new-york.xml` |
+| North Carolina | 395 | 395 | `/sitemaps/north-carolina.xml` |
+| North Dakota | 58 | 58 | `/sitemaps/north-dakota.xml` |
+| Ohio | 706 | 706 | `/sitemaps/ohio.xml` |
+| Oklahoma | 256 | 256 | `/sitemaps/oklahoma.xml` |
+| Oregon | 146 | 146 | `/sitemaps/oregon.xml` |
+| Pennsylvania | 553 | 553 | `/sitemaps/pennsylvania.xml` |
+| Rhode Island | 42 | 42 | `/sitemaps/rhode-island.xml` |
+| South Carolina | 209 | 209 | `/sitemaps/south-carolina.xml` |
+| South Dakota | 52 | 52 | `/sitemaps/south-dakota.xml` |
+| Tennessee | 346 | 346 | `/sitemaps/tennessee.xml` |
+| Texas | 1190 | 1190 | `/sitemaps/texas.xml` |
+| Utah | 106 | 106 | `/sitemaps/utah.xml` |
+| Vermont | 29 | 29 | `/sitemaps/vermont.xml` |
+| Virginia | 341 | 341 | `/sitemaps/virginia.xml` |
+| Washington | 289 | 289 | `/sitemaps/washington.xml` |
+| West Virginia | 110 | 110 | `/sitemaps/west-virginia.xml` |
+| Wisconsin | 355 | 355 | `/sitemaps/wisconsin.xml` |
+| Wyoming | 37 | 37 | `/sitemaps/wyoming.xml` |

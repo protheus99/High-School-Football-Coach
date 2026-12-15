@@ -98,7 +98,8 @@ export function bodiesFine(state, rules) {
 
 export const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-export const ordinal = (n) => ORD[n] ?? `${n}th`;
+/** "third", "21st" */
+export const ordinal = (n) => ORD[n] ?? `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
 /** "in 3 of 10 seasons", "1 in 9 seasons", "not once in 10,000 seasons". */
 export function chance(p, seasons = 10000) {

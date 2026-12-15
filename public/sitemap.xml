@@ -2,17 +2,16 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>https://footballcoachgame.com/sitemaps/site.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/alabama.xml</loc></sitemap>
-  <sitemap><loc>https://footballcoachgame.com/sitemaps/california.xml</loc></sitemap>
-  <sitemap><loc>https://footballcoachgame.com/sitemaps/florida.xml</loc></sitemap>
-  <sitemap><loc>https://footballcoachgame.com/sitemaps/georgia.xml</loc></sitemap>
-  <sitemap><loc>https://footballcoachgame.com/sitemaps/texas.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/alaska.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/arizona.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/arkansas.xml</loc></sitemap>
+  <sitemap><loc>https://footballcoachgame.com/sitemaps/california.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/colorado.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/connecticut.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/delaware.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/district-of-columbia.xml</loc></sitemap>
+  <sitemap><loc>https://footballcoachgame.com/sitemaps/florida.xml</loc></sitemap>
+  <sitemap><loc>https://footballcoachgame.com/sitemaps/georgia.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/hawaii.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/idaho.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/illinois.xml</loc></sitemap>
@@ -45,6 +44,7 @@
   <sitemap><loc>https://footballcoachgame.com/sitemaps/south-carolina.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/south-dakota.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/tennessee.xml</loc></sitemap>
+  <sitemap><loc>https://footballcoachgame.com/sitemaps/texas.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/utah.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/vermont.xml</loc></sitemap>
   <sitemap><loc>https://footballcoachgame.com/sitemaps/virginia.xml</loc></sitemap>

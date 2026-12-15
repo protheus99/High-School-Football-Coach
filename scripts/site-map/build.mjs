@@ -1,10 +1,10 @@
 // Writes the sitemap and the vendor list from the page list (scripts/site-map/pages.mjs):
 //   public/sitemap.xml              the sitemap index search engines read (named in robots.txt)
 //   public/sitemaps/site.xml        the site's own pages
-//   public/sitemaps/<state>.xml     one file per state with school pages (a file holds up to 50,000 addresses)
+//   public/sitemaps/<state>.xml     one file per state: its page, its classes and every school (up to 50,000 addresses a file)
 //   public/vendor-pages.json        the pages outside vendors may use, with the rules
-//   docs/SITEMAP.md                 the map for people: every page, what it allows, and what is planned
-//   docs/site-pages.csv             every page, live or planned, one per line (for a spreadsheet or a vendor)
+//   docs/SITEMAP.md                 the map for people: every page and what it allows
+//   docs/site-pages.csv             every page, one per line (for a spreadsheet or a vendor)
 // Run it after adding or removing pages: `node scripts/site-map/build.mjs` (scripts/team-pages/build.mjs runs it).
 // `--check` writes nothing and fails when a file is out of date (the test suite runs it).
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
@@ -16,22 +16,24 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const csv = (s) => (s === undefined || s === null ? '' : /[",\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s));
 const yes = (b) => (b ? 'yes' : 'no');
 
-const urlset = (pages) => `<?xml version="1.0" encoding="UTF-8"?>
+const urlset = (pages) => {
+  if (pages.length > 50000) throw new Error('A sitemap file holds 50,000 addresses at most: split it');
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((p) => `  <url><loc>${esc(p.url)}</loc></url>`).join('\n')}
 </urlset>
 `;
+};
 
 /** Every file this script writes, by path from the project folder, and its content. */
 export function outputs() {
   const pages = sitePages();
   const files = {};
 
-  // Sitemaps: only live pages open to search engines
+  // Sitemaps: only pages open to search engines
   const indexed = pages.filter((p) => p.index);
   const site = indexed.filter((p) => !p.state);
   const states = [...new Set(indexed.filter((p) => p.state).map((p) => p.state))];
-  if (indexed.length > 50000 * (states.length + 1)) throw new Error('A sitemap file holds 50,000 addresses at most: split the states');
   files['public/sitemaps/site.xml'] = urlset(site);
   for (const state of states) files[`public/sitemaps/${slugify(state)}.xml`] = urlset(indexed.filter((p) => p.state === state));
   files['public/sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -40,7 +42,7 @@ ${['site', ...states.map(slugify)].map((name) => `  <sitemap><loc>${SITE}/sitema
 </sitemapindex>
 `;
 
-  // The vendor list: what outside vendors may use, and the rules behind it
+  // The vendor list: what outside vendors may use, and the rules behind it (a page per line: there are thousands)
   const vendorPages = pages.filter((p) => p.vendors);
   files['public/vendor-pages.json'] =
     JSON.stringify(
@@ -49,26 +51,25 @@ ${['site', ...states.map(slugify)].map((name) => `  <sitemap><loc>${SITE}/sitema
         about: 'The pages of Football Coach High School Edition that outside vendors may link to, send traffic or ads to, or feature. Pages not listed here are not for vendor use.',
         rules: Object.fromEntries(Object.entries(RULES).map(([kind, r]) => [kind, { vendors: r.vendors, about: r.about }])),
         count: vendorPages.length,
-        pages: vendorPages.map((p) => ({ url: p.url, kind: p.kind, title: p.title, ...(p.state ? { state: p.state, school: p.school } : {}) }))
+        pages: []
       },
       null,
       2
-    ) + '\n';
+    ).replace(/\[\]\n\}$/, () => `[\n${vendorPages.map((p) => `    ${JSON.stringify({ url: p.url, kind: p.kind, title: p.title, ...(p.state ? { state: p.state, school: p.school } : {}) })}`).join(',\n')}\n  ]\n}`) + '\n';
 
-  // Every page, live or planned
-  const columns = ['path', 'url', 'kind', 'state', 'school', 'status', 'index', 'vendors', 'title', 'note'];
+  // Every page
+  const columns = ['path', 'url', 'kind', 'state', 'school', 'index', 'vendors', 'title', 'note'];
   files['docs/site-pages.csv'] =
     [columns.join(','), ...pages.map((p) => columns.map((c) => csv(typeof p[c] === 'boolean' ? yes(p[c]) : p[c])).join(','))].join('\n') + '\n';
 
   // The map for people
-  const live = pages.filter((p) => p.status === 'live');
+  const schools = pages.filter((p) => p.kind === 'school' && p.school);
+  const listed = pages.filter((p) => !schools.includes(p));
   const row = (p) => `| \`${p.path}\` | ${p.title.replace(/\|/g, '\\|')} | ${p.kind} | ${yes(p.index)} | ${yes(p.vendors)} |`;
   const byState = [...new Set(pages.filter((p) => p.state).map((p) => p.state))].map((state) => {
-    const schools = pages.filter((p) => p.state === state && p.kind === 'school');
-    const built = schools.filter((p) => p.status === 'live').length;
-    return `| ${state} | ${built} | ${schools.length} | ${built ? `\`/sitemaps/${slugify(state)}.xml\`` : 'none yet'} |`;
+    const mine = schools.filter((p) => p.state === state);
+    return `| ${state} | ${mine.length} | ${mine.filter((p) => p.index).length} | \`/sitemaps/${slugify(state)}.xml\` |`;
   });
-  const schoolCount = pages.filter((p) => p.kind === 'school');
   const overrides = Object.entries(OVERRIDES);
   files['docs/SITEMAP.md'] = `# Site map
 
@@ -80,7 +81,7 @@ their own, so the sitemap lists the game once. Everything else is a static page 
 ## The rules, by kind of page
 
 Index: listed in the sitemap and open to search engines. Vendors: outside vendors may link to it, send traffic or ads
-to it, or feature it. A page that isn't built yet allows neither.
+to it, or feature it.
 
 | Kind | Index | Vendors | What it is |
 | --- | --- | --- | --- |
@@ -93,21 +94,22 @@ ${overrides.map(([path, o]) => `- \`${path}\`: ${Object.entries(o).filter(([k]) 
 
 - \`${SITE}/vendor-pages.json\`: every page they may use, with the rules (${vendorPages.length} pages today).
 - \`${SITE}/sitemap.xml\`: what search engines may list, split into one file per state.
-- \`docs/site-pages.csv\` (not on the site): every page, live or planned, for a spreadsheet.
+- \`docs/site-pages.csv\` (not on the site): every page, for a spreadsheet.
 
-## Live pages (${live.length})
+## Pages (${listed.length}, without the schools)
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
-${live.map(row).join('\n')}
+${listed.map(row).join('\n')}
 
-## School pages by state (${schoolCount.filter((p) => p.status === 'live').length} of ${schoolCount.length} built)
+## School pages by state (${schools.length.toLocaleString('en-US')})
 
-Every school in the game already has its address: \`/<state>/<school>/\`, in lowercase with hyphens
-("St. Peter's Prep" → \`st-peter-s-prep\`). A page goes live, and into its state's sitemap, once
-\`scripts/team-pages/build.mjs\` builds it.
+One shared page serves every school: \`/team_page/?state=<state>&school=<school>\`, in lowercase with hyphens
+("St. Peter's Prep" → \`st-peter-s-prep\`; a name its state has twice ends with the town). The addresses are frozen in
+\`scripts/data/school-slugs.json\`. Every school is in its state's sitemap, unless its class is closed to search engines
+(\`scripts/hub-pages/closed.json\`, empty unless needed).
 
-| State | Built | Schools | Sitemap |
+| State | Schools | Open to search engines | Sitemap |
 | --- | --- | --- | --- |
 ${byState.join('\n')}
 `;

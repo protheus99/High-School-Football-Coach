@@ -30,6 +30,7 @@ interface Cls {
   cls: string;
   clsShort: string;
   clsHref: string | null;
+  closed?: 1;
   venue?: string;
   districts: { name: string; phrase: string | null }[];
   schools: School[];
@@ -161,6 +162,59 @@ describe('The shared school page, filled for every school', () => {
         if (mates.length > 1 && !linked.has(schoolPagePath(cls.state, s.id, s.name))) return 'no page links here';
       })
     ).toEqual([]);
+  });
+
+  it('class pages link every school they name, and every school is a few taps from a class page', () => {
+    const names = new Map(all.map(({ cls, s }) => [schoolPagePath(cls.state, s.id, s.name), s.name]));
+    const classes = [...new Set(all.map(({ cls }) => cls))];
+    const bad: string[] = [];
+    const reached = new Set<string>();
+    for (const cls of classes.filter((c) => c.clsHref)) {
+      const html = readFileSync(join(pub, cls.clsHref!, 'index.html'), 'utf8');
+      const here = new Set<string>();
+      for (const [, href, label] of html.matchAll(/<a href="(\/team_page\/[^"]*)">(.*?)<\/a>/g)) {
+        const to = href.replace(/&amp;/g, '&');
+        const name = names.get(to);
+        // The school the link names, with its town when the class has the name twice
+        if (!name || !(text(label) === name || text(label).startsWith(`${name} (`))) bad.push(`${cls.clsHref} "${text(label)}" -> ${to}`);
+        here.add(to);
+        reached.add(to);
+      }
+      const missing = cls.schools.filter((s) => !here.has(schoolPagePath(cls.state, s.id, s.name)));
+      if (missing.length && (cls.districts.length > 1 || cls.schools.length - missing.length < Math.min(25, cls.schools.length))) bad.push(`${cls.clsHref} doesn't link ${missing.length} schools`);
+      if (/<span><span class="dot"/.test(html)) bad.push(`${cls.clsHref} names a school without a link`);
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+    // From there the schools' own cards lead on
+    for (let more = true; more; ) {
+      more = false;
+      for (const { cls, s, html } of all) {
+        if (!reached.has(schoolPagePath(cls.state, s.id, s.name))) continue;
+        for (const [, href] of html.matchAll(/<a href="(\/team_page\/[^"]*)"/g)) {
+          const to = href.replace(/&amp;/g, '&');
+          if (!reached.has(to)) more = !!reached.add(to);
+        }
+      }
+    }
+    const lost = all.filter(({ cls, s }) => cls.clsHref && !reached.has(schoolPagePath(cls.state, s.id, s.name)));
+    expect(lost.map(({ cls, s }) => `${cls.cls}: ${s.name}`)).toEqual([]);
+    // Classes too small for a page of their own: the sitemap leads there
+    expect(all.filter(({ cls }) => !cls.clsHref).length).toBeLessThan(50);
+  });
+
+  it('the homepage and the state pages lead to class pages, never straight to a school', () => {
+    const pages = [resolve(pub, '../index.html'), ...[...new Set(all.map(({ cls }) => cls.state))].map((st) => join(pub, st.toLowerCase().replace(/ /g, '-'), 'index.html'))];
+    expect(pages.filter((file) => readFileSync(file, 'utf8').includes('/team_page/'))).toEqual([]);
+  });
+
+  it('a class closed to search engines loses its links and its place in the index (closed.json)', () => {
+    const { cls } = all.find(({ s }) => s.a === 'cypress-lakes')!;
+    const s = cls.schools.find((x) => x.a === 'cypress-lakes')!;
+    const closed = { ...cls, closed: 1 as const };
+    expect(page.schoolMeta(cls, s).noindex).toBe(false);
+    expect(page.schoolMeta(closed, s).noindex).toBe(true);
+    expect(page.schoolHtml(closed, s)).not.toContain('href="/team_page/');
+    expect(text(page.schoolHtml(closed, s))).toBe(text(page.schoolHtml(cls, s)));
   });
 
   it('reads on every school color', () => {

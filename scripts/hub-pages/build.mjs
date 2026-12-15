@@ -177,12 +177,16 @@ else {
 // Class facts: names, ranking, strength
 // ---------------------------------------------------------------------------------------------------------------
 
-const teamPageExists = (stSlug, school) => fs.existsSync(path.join(root, 'public', stSlug, slugify(school), 'index.html'));
+// Every school's address on the site, and the classes kept out of search engines in an emergency (closed.json: their
+// schools lose their links here and on the cards, and their place in the sitemap)
+const SCHOOL_SLUGS = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'data', 'school-slugs.json'), 'utf8'));
+const CLOSED = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'hub-pages', 'closed.json'), 'utf8'));
 
 for (const w of WORLD) {
   const info = new Map();
-  for (const c of w.classes) for (const d of c.districts) for (const s of d.schools) info.set(s.name, s);
+  for (const c of w.classes) for (const d of c.districts) for (const s of d.schools) info.set(s.id, s); // by id: 35 names repeat in a state
   w.info = info;
+  const folders = new Set();
   w.classes.forEach((c) => {
     const { full, alt } = className(w.state, c.key, c.rules);
     const f = FORECAST[`${w.state}|${c.key}`];
@@ -195,13 +199,21 @@ for (const w of WORLD) {
     c.dgames = f.dgames;
     c.n = f.teams.length;
     c.page = c.n >= MIN_PAGE;
+    c.folder = c.slug; // its file in public/school-data/<state>/
+    for (let n = 2; folders.has(c.folder); n++) c.folder = `${c.slug}-${n}`;
+    folders.add(c.folder);
+    c.closed = !!CLOSED[w.state]?.includes(c.folder);
+    // The school's name on the page, with its town when the class has that name twice ("West (Iowa City)")
+    const times = {};
+    for (const t of f.teams) times[t.name] = (times[t.name] ?? 0) + 1;
+    for (const t of f.teams) t.show = times[t.name] > 1 && info.get(t.id).city ? `${t.name} (${cityName(info.get(t.id).city)})` : t.name;
     c.href = c.page ? `/${w.slug}/${c.slug}/` : null;
-    c.ranked = f.teams.slice().sort((a, b) => b.title - a.title || (info.get(b.name)?.prestige ?? 0) - (info.get(a.name)?.prestige ?? 0));
+    c.ranked = f.teams.slice().sort((a, b) => b.title - a.title || (info.get(b.id)?.prestige ?? 0) - (info.get(a.id)?.prestige ?? 0));
     c.ranked.forEach((t, i) => (t.rank = i + 1));
-    const talents = f.teams.map((t) => programTalent(info.get(t.name)?.prestige ?? 50, w.state)).sort((a, b) => b - a);
+    const talents = f.teams.map((t) => programTalent(info.get(t.id)?.prestige ?? 50, w.state)).sort((a, b) => b - a);
     c.str = talents.slice(0, 10).reduce((a, b) => a + b, 0) / Math.min(10, talents.length);
-    const best = f.teams.slice().sort((a, b) => (info.get(b.name)?.prestige ?? 0) - (info.get(a.name)?.prestige ?? 0))[0];
-    c.best = best?.name;
+    const best = f.teams.slice().sort((a, b) => (info.get(b.id)?.prestige ?? 0) - (info.get(a.id)?.prestige ?? 0))[0];
+    c.best = best;
     c.max = talents[0] ?? 0;
   });
   w.publicClasses = w.classes.filter((c) => !c.private);
@@ -215,6 +227,8 @@ for (const w of WORLD) {
   w.body = bodyShort(w.state, w.rules);
   w.total = w.classes.reduce((a, c) => a + c.n, 0);
 }
+for (const [st, list] of Object.entries(CLOSED).filter(([k]) => k !== '_note'))
+  for (const folder of list) if (!WORLD.find((w) => w.state === st)?.classes.some((c) => c.folder === folder)) throw new Error(`scripts/hub-pages/closed.json: ${st} has no class "${folder}"`);
 const BY_STATE = new Map(WORLD.map((w) => [w.state, w]));
 
 // The national table: every enrollment class with at least ten schools, by the strength of its ten best programs
@@ -226,7 +240,9 @@ const NATIONAL_MAX = Math.max(...NATIONAL.map((x) => x.c.max));
 // ---------------------------------------------------------------------------------------------------------------
 
 const A = (href, text) => (href ? `<a href="${href}">${esc(text)}</a>` : `<b>${esc(text)}</b>`);
-const schoolLink = (w, name) => A(teamPageExists(w.slug, name) ? `/${w.slug}/${slugify(name)}/` : null, name);
+/** A school's page, or null while its class is closed. Only class pages link schools: homepage -> state -> class -> school. */
+const schoolHref = (w, c, t) => (c.closed ? null : `/team_page/?state=${w.slug}&amp;school=${SCHOOL_SLUGS[w.state][t.id]}`);
+const schoolLink = (w, c, t) => A(schoolHref(w, c, t), t.show);
 /** The private leagues by name (TAPPS, SPC), or none when the classes are the association's own private classes. */
 const leagues = (priv) => [...new Set(priv.map((c) => c.full.split(' ')[0]).filter((x) => !['Private', 'Class', 'Division', 'National'].includes(x)))];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -284,11 +300,11 @@ function aboutClass(w, c, i) {
   const label = (x) => `${x.w.state} ${x.c.full}`;
   if (k === 0) nat = `Across the country in Football Coach, no class has a stronger top 10 than ${c.full}, and ${label(NATIONAL[1])} is the closest.`;
   else if (k > 0 && k <= 2) nat = `Across the country in Football Coach, only ${listWords(NATIONAL.slice(0, k).map(label))} ${k === 1 ? 'has' : 'have'} a stronger top 10 than ${c.full}.`;
-  else if (k > 2) nat = `Across the country in Football Coach, ${c.full}’s top 10 ranks ${k + 1 <= 12 ? ordinal(k + 1) : `${k + 1}th`} of ${NATIONAL.length} classes.`;
+  else if (k > 2) nat = `Across the country in Football Coach, ${c.full}’s top 10 ranks ${ordinal(k + 1)} of ${NATIONAL.length} classes.`;
   else nat = `${c.full} is too small to rank against the country’s classes in Football Coach.`;
-  const elite = c.teams.filter((t) => programTalent(w.info.get(t.name)?.prestige ?? 0, w.state) === NATIONAL_MAX).map((t) => t.name);
+  const elite = c.teams.filter((t) => programTalent(w.info.get(t.id)?.prestige ?? 0, w.state) === NATIONAL_MAX).map((t) => t.show);
   if (elite.length) nat += ` ${listWords(elite.slice(0, 3))} ${elite.length === 1 ? 'rates' : 'rate'} as high as any team in the country.`;
-  else if (c.best) nat += ` ${c.best} is its highest-rated program.`;
+  else if (c.best) nat += ` ${c.best.show} is its highest-rated program.`;
   // How the title is decided
   const p = c.rules?.playoffs ?? {};
   const rounds = (p.rounds ?? []).filter(Boolean);
@@ -326,7 +342,9 @@ function compareStates(w) {
   return picks;
 }
 
-function compareProse(w, c) {
+/** links: whether the schools it names are links (class pages) or bold (state pages). */
+function compareProse(w, c, links = true) {
+  const school = (st, cls, t) => (links ? schoolLink(st, cls, t) : A(null, t.show));
   const me = `${w.state} ${c.full}`;
   const out = [];
   const seen = {};
@@ -360,10 +378,10 @@ function compareProse(w, c) {
       body = [`${a} and ${b} both rate below ${esc(me)} at the top`, `${a} and ${b} trail ${esc(me)} at the top too`, `${a} and ${b} sit a level below as well`][ww % 3];
       ww++;
       const theirMax = Math.max(...pick.map((x) => x.max));
-      if (c.max > theirMax) body += [`, and ${schoolLink(w, c.best)} would rate above any of their teams.`, `, and none of their teams rates as high as ${schoolLink(w, c.best)}.`][(seen.above = (seen.above ?? -1) + 1) % 2];
+      if (c.max > theirMax) body += [`, and ${school(w, c, c.best)} would rate above any of their teams.`, `, and none of their teams rates as high as ${school(w, c, c.best)}.`][(seen.above = (seen.above ?? -1) + 1) % 2];
       else {
         const top = pick.slice().sort((x, y) => y.max - x.max)[0];
-        body += (ww - 1) % 2 === 0 ? `, though ${schoolLink(o, top.best)} rates as high as anyone in ${esc(me)}.` : `, even if ${schoolLink(o, top.best)} can match anyone in it.`;
+        body += (ww - 1) % 2 === 0 ? `, though ${school(o, top, top.best)} rates as high as anyone in ${esc(me)}.` : `, even if ${school(o, top, top.best)} can match anyone in it.`;
       }
     }
     out.push(lead + body);
@@ -527,7 +545,7 @@ function statePage(w) {
   const classCard = (c) => {
     const top = c.ranked
       .slice(0, 3)
-      .map((t) => `<li><span class="rank cond">${t.rank}</span><div class="who">${dot(w.info.get(t.name)?.primaryColor)}${schoolLink(w, t.name)}<span class="sub">${titleWord(w, c)} ${chance(t.title)}</span></div></li>`)
+      .map((t) => `<li><span class="rank cond">${t.rank}</span><div class="who">${dot(w.info.get(t.id)?.primaryColor)}${A(null, t.show)}<span class="sub">${titleWord(w, c)} ${chance(t.title)}</span></div></li>`)
       .join('');
     return `<div class="card pad classcard">
 <div class="head"><h3 class="cond">${esc(c.full)}</h3>${c.alt ? `<span class="sub">${esc(c.alt)}</span>` : ''}<span class="sub">${c.n} schools · ${c.districts.length} ${plural(c.unit, c.districts.length)}</span></div>
@@ -541,7 +559,7 @@ ${c.href ? `<a class="cta" href="${c.href}">See all ${c.n} ${esc(c.full)} school
 <div>${priv
         .map((c) => {
           const fav = c.ranked[0];
-          const line = c.n > 2 ? `${c.n} schools · ${esc(fav.name)} wins it ${chance(fav.title)}` : `${c.n} schools`;
+          const line = c.n > 2 ? `${c.n} schools · ${esc(fav.show)} wins it ${chance(fav.title)}` : `${c.n} schools`;
           const inner = `<span class="col"><span class="name">${esc(c.full)}</span><span class="sub">${line}</span></span>`;
           return c.href ? `<a class="rowlink" href="${c.href}">${inner}<span class="go" aria-hidden="true">›</span></a>` : `<div class="rowlink">${inner}</div>`;
         })
@@ -550,7 +568,7 @@ ${c.href ? `<a class="cta" href="${c.href}">See all ${c.n} ${esc(c.full)} school
     : '';
 
   const second = w.state === 'California' ? pub[0] : pub[1] ?? pub[0];
-  const prose = second ? compareProse(w, second) : '';
+  const prose = second ? compareProse(w, second, false) : '';
   const html = `${head({ title, description, pathName, index, kind: 'state' })}
 <body>
 <div class="page" id="top">
@@ -611,13 +629,14 @@ function classPage(w, c) {
     .slice(0, 25)
     .map(
       (t) =>
-        `<li><span class="rank cond">${t.rank}</span><div class="body"><div class="line1">${dot(info.get(t.name)?.primaryColor)}<span class="school">${schoolLink(w, t.name)}</span><span class="sub">${esc(info.get(t.name)?.mascot ?? '')}</span></div><div class="sub">Typical record ${record(t)} · ${titleWord(w, c)} ${chance(t.title)}</div></div></li>`
+        `<li><span class="rank cond">${t.rank}</span><div class="body"><div class="line1">${dot(info.get(t.id)?.primaryColor)}<span class="school">${schoolLink(w, c, t)}</span><span class="sub">${esc(info.get(t.id)?.mascot ?? '')}</span></div><div class="sub">Typical record ${record(t)} · ${titleWord(w, c)} ${chance(t.title)}</div></div></li>`
     )
     .join('\n');
 
   const dists = c.districts.map((d, di) => {
     const members = c.teams.filter((t) => t.d === di).sort((a, b) => b.dt - a.dt);
-    const top4 = members.slice(0, 4).map((t) => t.name);
+    const show = new Map(members.map((t) => [t.id, t.show]));
+    const top4 = members.slice(0, 4).map((t) => t.id);
     const k = members.length <= 5 ? 2 : members.length <= 7 ? 3 : 4;
     const PRI = ['0,1', '1,2', '0,2', '2,3', '1,3', '0,3'];
     const games = c.dgames
@@ -626,16 +645,16 @@ function classPage(w, c) {
       .slice(0, k);
     const keys = games
       .map((g) => {
-        const line = g.hw >= 0.45 && g.hw <= 0.55 ? 'About even' : `${g.hw > 0.5 ? g.h : g.a} wins ${Math.min(9, Math.round(Math.max(g.hw, 1 - g.hw) * 10))} of 10`;
-        return `<li><b>${esc(g.a)} at ${esc(g.h)}</b><span class="sub">${esc(line)}</span></li>`;
+        const line = g.hw >= 0.45 && g.hw <= 0.55 ? 'About even' : `${show.get(g.hw > 0.5 ? g.h : g.a)} wins ${Math.min(9, Math.round(Math.max(g.hw, 1 - g.hw) * 10))} of 10`;
+        return `<li><b>${esc(show.get(g.a))} at ${esc(show.get(g.h))}</b><span class="sub">${esc(line)}</span></li>`;
       })
       .join('');
     const chips = members
       .slice()
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => a.show.localeCompare(b.show))
       .map((t) => {
-        const inner = `${dot(info.get(t.name)?.primaryColor)}${esc(t.name)}`;
-        return teamPageExists(w.slug, t.name) ? `<a href="/${w.slug}/${slugify(t.name)}/">${inner}</a>` : `<span>${inner}</span>`;
+        const inner = `${dot(info.get(t.id)?.primaryColor)}${esc(t.show)}`;
+        return c.closed ? `<span>${inner}</span>` : `<a href="${schoolHref(w, c, t)}">${inner}</a>`;
       })
       .join('');
     const name = unitLabel(d);
@@ -646,7 +665,7 @@ function classPage(w, c) {
       anchor,
       html: `<div class="dist" id="${anchor}">
 <h3>${esc(name)}</h3>
-<div class="fav"><b>${esc(members[0].name)}</b> wins the ${esc(c.unit)} ${chance(members[0].dt)}.</div>
+<div class="fav"><b>${esc(members[0].show)}</b> wins the ${esc(c.unit)} ${chance(members[0].dt)}.</div>
 ${keys ? `<div class="keyhead">Key ${esc(c.unit)} matchups</div><ul>${keys}</ul>` : ''}
 <div class="chips">${chips}</div>
 </div>`
@@ -679,7 +698,7 @@ ${g.map((d) => d.html).join('\n')}
     .slice()
     .sort((a, b) => b.po - a.po)
     .slice(0, 10)
-    .map((t, i) => `<li><span class="rank cond">${i + 1}</span><div class="body"><div class="line1">${dot(info.get(t.name)?.primaryColor)}<span class="school">${schoolLink(w, t.name)}</span></div><div class="sub">Makes it ${of10k(t.po)}</div></div></li>`)
+    .map((t, i) => `<li><span class="rank cond">${i + 1}</span><div class="body"><div class="line1">${dot(info.get(t.id)?.primaryColor)}<span class="school">${schoolLink(w, c, t)}</span></div><div class="sub">Makes it ${of10k(t.po)}</div></div></li>`)
     .join('\n');
 
   const prose = c.private ? '' : compareProse(w, c);
@@ -837,7 +856,7 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
     for (const c of w.classes) for (const d of c.districts) for (const s of d.schools) if (slugify(s.name) === page.school) found = { c, d, s };
     if (!found) throw new Error(`${page.path}: ${page.school} is not in the ${page.state} data`);
     const { c, d, s } = found;
-    const t = c.teams.find((x) => x.id === s.id || x.name === s.name);
+    const t = c.teams.find((x) => x.id === s.id);
     cards[`${page.state}|${page.school}`] = {
       cls: `${w.state} ${c.full}`,
       clsShort: c.full,
@@ -845,7 +864,7 @@ const districtPhrase = (c, d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}
       statePath: `/${w.slug}/`,
       unit: c.unit,
       district: districtPhrase(c, d),
-      rivals: d.schools.filter((x) => x.name !== s.name).map((x) => ({ name: x.name, href: teamPageExists(w.slug, x.name) ? `/${w.slug}/${slugify(x.name)}/` : null })),
+      rivals: d.schools.filter((x) => x.name !== s.name).map((x) => ({ name: x.name, href: null })),
       win: titleWord(w, c) === 'Title' ? 'win the title' : 'win state', // California's sections and private classes: "Title", as on the class pages
       label: label(t.rank, c.n, t.title),
       rank: `${nth(t.rank)} of ${c.n}`,
@@ -872,10 +891,8 @@ const stadium = (c) => {
 // Each school also carries its story card (h, l, p) and its title line (t, one of TITLES in public/team-pages/school.js).
 {
   const dataDir = path.join(root, 'public', 'school-data');
-  const slugLock = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'data', 'school-slugs.json'), 'utf8'));
   const legends = readLegends(root);
   const levels = readLevels(root);
-  const closed = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'hub-pages', 'closed.json'), 'utf8'));
   fs.rmSync(dataDir, { recursive: true, force: true });
   const stories = readStories(root);
   // A headline name other states use too ("Lincoln High School"): its title names the state, so no two titles match
@@ -888,8 +905,7 @@ const stadium = (c) => {
   for (const w of WORLD) {
     const stateDir = path.join(dataDir, w.slug);
     fs.mkdirSync(stateDir, { recursive: true });
-    const index = { state: w.state, classes: {}, schools: {}, clashes: {}, closed: closed[w.state] ?? [] };
-    const seenFolders = new Set();
+    const index = { state: w.state, classes: {}, schools: {}, clashes: {}, closed: w.classes.filter((c) => c.closed).map((c) => c.folder) };
     const byTown = new Map(); // town -> its schools, strongest first
     const names = new Map(); // name -> how many schools have it
     const twins = new Map(); // name slug -> the schools that have it
@@ -903,16 +919,14 @@ const stadium = (c) => {
     for (const list of byTown.values()) list.sort((a, b) => b.prestige - a.prestige || a.name.localeCompare(b.name));
     const peers = (city, name) => byTown.get(city)?.find((x) => x.name !== name)?.name;
     for (const c of w.classes) {
-      let folder = c.slug;
-      for (let n = 2; seenFolders.has(folder); n++) folder = `${c.slug}-${n}`;
-      seenFolders.add(folder);
+      const folder = c.folder;
       index.classes[folder] = c.full;
       const schools = [];
       c.districts.forEach((d, di) =>
         d.schools.forEach((s) => {
-          const address = slugLock[w.state]?.[s.id];
+          const address = SCHOOL_SLUGS[w.state]?.[s.id];
           if (!address) throw new Error(`${w.state} ${s.name} (${s.id}) has no address: run scripts/build-all-teams.mjs`);
-          const t = c.teams.find((x) => x.id === s.id || x.name === s.name);
+          const t = c.teams.find((x) => x.id === s.id);
           const legend = legends.get(`${w.state}|${s.name}`);
           const head = headlineName(s.name);
           const city = s.city ? cityName(s.city) : bracketTown(s.name);
@@ -953,6 +967,7 @@ const stadium = (c) => {
         cls: `${w.state} ${c.full}`,
         clsShort: c.full,
         clsHref: c.href,
+        ...(c.closed && { closed: 1 }), // its schools aren't links, and their pages tell search engines to leave them out
         unit: c.unit,
         win: isTitle ? 'win the title' : 'win state',
         ...(!isTitle && stadium(c) && { venue: stadium(c) }),
@@ -982,7 +997,7 @@ const stadium = (c) => {
     }
     // A plain name no school holds (state=ohio&school=north): the "not found" page lists the schools that share it
     for (const [slug, list] of twins)
-      if (!index.schools[slug]) index.clashes[slug] = list.map(({ s, cls }) => ({ a: slugLock[w.state][s.id], name: sayName(s.name), city: s.city ? cityName(s.city) : bracketTown(s.name), cls }));
+      if (!index.schools[slug]) index.clashes[slug] = list.map(({ s, cls }) => ({ a: SCHOOL_SLUGS[w.state][s.id], name: sayName(s.name), city: s.city ? cityName(s.city) : bracketTown(s.name), cls }));
     fs.writeFileSync(path.join(stateDir, 'index.json'), JSON.stringify(index) + '\n');
     files++;
   }

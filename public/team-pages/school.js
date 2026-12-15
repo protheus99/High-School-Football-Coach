@@ -108,7 +108,7 @@ export function neighbors(cls, s) {
 
 function whereHtml(cls, s) {
   const { mates, more, district, near } = neighbors(cls, s);
-  const names = mates.map((x) => link(pagePath(cls.state, x.a), listName(x)));
+  const names = mates.map((x) => link(cls.closed ? null : pagePath(cls.state, x.a), listName(x)));
   const name = esc(sayName(s));
   const inClass = link(cls.clsHref ?? cls.stateHref, cls.cls);
   const all = more ? [...names, `${more} more school${more === 1 ? '' : 's'}`] : names;
@@ -239,7 +239,7 @@ export function schoolMeta(cls, s) {
     title: TITLES[s.t].text(cls, s),
     description: long.length <= 155 ? long : describe(cls.clsShort),
     canonical,
-    noindex: !!s.noindex,
+    noindex: !!(s.noindex || cls.closed), // closed: scripts/hub-pages/closed.json
     breadcrumbs: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item })) }
   };
 }
@@ -314,7 +314,7 @@ async function fill() {
     document.body.classList.remove('start');
     return show(notFoundHtml(found.index, address));
   }
-  const { cls, index } = found;
+  const { cls } = found;
   const look = theme(s);
   document.body.setAttribute('style', look.style);
   setTag('meta[name="theme-color"]', 'meta', { name: 'theme-color', content: look.field });
@@ -325,7 +325,7 @@ async function fill() {
     document.title = meta.title;
     setTag('meta[name="description"]', 'meta', { name: 'description', content: meta.description });
     setTag('link[rel="canonical"]', 'link', { rel: 'canonical', href: meta.canonical });
-    if (meta.noindex || index.closed.includes(index.schools[address])) noindex();
+    if (meta.noindex) noindex();
     const crumbs = document.createElement('script');
     crumbs.type = 'application/ld+json';
     crumbs.textContent = JSON.stringify(meta.breadcrumbs);
