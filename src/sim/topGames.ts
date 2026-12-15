@@ -19,7 +19,7 @@ const teamState = (game: PrecomputedGame, side: 'home' | 'away') => (game.state 
 
 /** The rivalry's name when the game is one (the home team's name for it), or undefined. */
 export function gameRivalry(game: PrecomputedGame): string | undefined {
-  return rivalryName({ name: game.homeName, state: teamState(game, 'home') }, { name: game.awayName, state: teamState(game, 'away') });
+  return rivalryName({ id: game.homeId, name: game.homeName, state: teamState(game, 'home') }, { id: game.awayId, name: game.awayName, state: teamState(game, 'away') });
 }
 
 export interface TopGame {

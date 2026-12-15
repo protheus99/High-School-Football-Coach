@@ -70,6 +70,18 @@ describe('A school description', () => {
     expect(createDescriber()(legend, programs).story.startsWith(legend.legend!.legacy)).toBe(true);
   });
 
+  it('names a rival only for the right one of the schools that share a name', () => {
+    // Without a town or district, the rivalry is the only local fact left to tell
+    const storyOf = (state: string, name: string, city: string) => {
+      const p = { ...programs.find((x) => x.state === state && x.name === name && x.city === city)!, city: undefined, district: undefined };
+      return createDescriber()(p, [p]).story;
+    };
+    expect(storyOf('Ohio', 'Springfield', 'Springfield')).toContain('Centerville');
+    for (const city of ['Holland', 'Akron', 'New Middletown']) expect(storyOf('Ohio', 'Springfield', city), city).not.toMatch(/Centerville|GWOC/);
+    expect(storyOf('Florida', 'Seminole', 'Sanford')).toContain('Lake Mary');
+    expect(storyOf('Florida', 'Seminole', 'Seminole')).not.toMatch(/Lake Mary|Rinehart/);
+  });
+
   it('says who leads the district, without ranking numbers', () => {
     const district = [fake({ name: 'Top Hill', prestige: 90, district: '7-1A' }), fake({ name: 'Low Creek', prestige: 50, district: '7-1A' })];
     const t = createDescriber()(district[1], district);

@@ -643,28 +643,48 @@ export const RIVALRIES: Record<string, Record<string, Rivalry>> = {
   }
 };
 
-/** A team as these helpers need it: its school name and state (Texas when unset, like the ranking engines). */
+/**
+ * Names that several schools in a state share: the id of the one the rivalry sheet means, whether it lists a rival or
+ * is listed as one. The others have no rivalry in the game.
+ */
+export const SHARED_NAMES: Record<string, Record<string, string>> = {
+  Florida: { Seminole: 'team_seminole' }, // Sanford, not Seminole
+  Ohio: { Springfield: 'team_springfield' } // Springfield, not Holland, Akron or New Middletown
+};
+
+/**
+ * A team as these helpers need it: its id in the team data, school name and state (Texas when unset, like the ranking
+ * engines). Pass the id whenever there is one: without it, a school with a shared name has no rivalry.
+ */
 export interface RivalryTeam {
+  id?: string;
   name: string;
   state?: string;
 }
 
 const stateOf = (t: RivalryTeam) => t.state ?? 'Texas';
 
+/** True when the rivalry sheet means this school by its name, not another one in the state that shares it. */
+const isSheetSchool = (t: RivalryTeam) => {
+  const id = SHARED_NAMES[stateOf(t)]?.[t.name];
+  return id === undefined || id === t.id;
+};
+
 /** The team's own rival: the school, its state and the rivalry's name; undefined when it has none in the game. */
 export function rivalOf(team: RivalryTeam): { school: string; state: string; name: string } | undefined {
-  const r = RIVALRIES[stateOf(team)]?.[team.name];
+  const r = isSheetSchool(team) ? RIVALRIES[stateOf(team)]?.[team.name] : undefined;
   return r && { school: r.rival, state: r.rivalState ?? stateOf(team), name: r.name };
 }
 
-const lists = (a: RivalryTeam, b: RivalryTeam) => {
+/** True when the first team lists the second as its rival. */
+export function listsAsRival(a: RivalryTeam, b: RivalryTeam): boolean {
   const r = rivalOf(a);
-  return r !== undefined && r.school === b.name && r.state === stateOf(b);
-};
+  return r !== undefined && r.school === b.name && r.state === stateOf(b) && isSheetSchool(b);
+}
 
 /** True when either team lists the other as its rival (home and away in either order). */
 export function isRivalryGame(a: RivalryTeam, b: RivalryTeam): boolean {
-  return lists(a, b) || lists(b, a);
+  return listsAsRival(a, b) || listsAsRival(b, a);
 }
 
 /**
@@ -672,7 +692,7 @@ export function isRivalryGame(a: RivalryTeam, b: RivalryTeam): boolean {
  * list each other under different names, so pass the coach's team first for the coach's view.
  */
 export function rivalryName(a: RivalryTeam, b: RivalryTeam): string | undefined {
-  if (lists(a, b)) return rivalOf(a)!.name;
-  if (lists(b, a)) return rivalOf(b)!.name;
+  if (listsAsRival(a, b)) return rivalOf(a)!.name;
+  if (listsAsRival(b, a)) return rivalOf(b)!.name;
   return undefined;
 }

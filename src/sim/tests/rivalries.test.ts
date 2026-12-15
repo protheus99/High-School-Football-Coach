@@ -1,17 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { RIVALRIES, isRivalryGame, rivalOf, rivalryName } from '../../data/rivalries';
+import { RIVALRIES, SHARED_NAMES, isRivalryGame, rivalOf, rivalryName } from '../../data/rivalries';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NATIONAL_STATES } from '../../data/topClasses';
 import type { StateTeamData } from '../../data/teamData';
 
-/** Every school name in a state's team data. */
-const schoolsOf = (state: string) =>
-  new Set(
-    (JSON.parse(readFileSync(join(__dirname, '..', '..', 'data', 'teams', `${state.toLowerCase().replace(/ /g, '_')}.json`), 'utf8')) as StateTeamData).classes.flatMap((c) =>
-      c.districts.flatMap((d) => d.schools.map((s) => s.name))
-    )
+/** Every school in a state's team data. */
+const schoolListOf = (state: string) =>
+  (JSON.parse(readFileSync(join(__dirname, '..', '..', 'data', 'teams', `${state.toLowerCase().replace(/ /g, '_')}.json`), 'utf8')) as StateTeamData).classes.flatMap((c) =>
+    c.districts.flatMap((d) => d.schools)
   );
+
+/** Every school name in a state's team data. */
+const schoolsOf = (state: string) => new Set(schoolListOf(state).map((s) => s.name));
 
 describe('Rivalries data', () => {
   it('names a real school in a playable state for every school and every rival', () => {
@@ -25,6 +26,21 @@ describe('Rivalries data', () => {
       expect(e.name.trim().length, `${e.school} has a rivalry name`).toBeGreaterThan(0);
       if (e.rivalState) expect(e.rivalState).not.toBe(e.state);
     }
+  });
+
+  it('says which school it means wherever several in the state share the name', () => {
+    const listed = new Set(Object.entries(RIVALRIES).flatMap(([state, schools]) => Object.entries(schools).flatMap(([school, r]) => [`${state}|${school}`, `${r.rivalState ?? state}|${r.rival}`])));
+    const shared: string[] = [];
+    for (const state of Object.keys(RIVALRIES)) {
+      const ids = new Map<string, string[]>();
+      for (const s of schoolListOf(state)) ids.set(s.name, [...(ids.get(s.name) ?? []), s.id]);
+      for (const [name, same] of ids) {
+        if (same.length < 2 || !listed.has(`${state}|${name}`)) continue;
+        shared.push(`${state}|${name}`);
+        expect(same, `${state}: ${name}`).toContain(SHARED_NAMES[state]?.[name]);
+      }
+    }
+    expect(shared.sort()).toEqual(Object.entries(SHARED_NAMES).flatMap(([state, names]) => Object.keys(names).map((n) => `${state}|${n}`)).sort());
   });
 
   it('only lists the national states (the rivalry sheet covers them)', () => {
@@ -64,6 +80,28 @@ describe('Rivalry helpers', () => {
     const opelika = { name: 'Opelika', state: 'Alabama' };
     expect(rivalryName(auburn, opelika)).toBe('91-Year Rivalry');
     expect(rivalryName(opelika, auburn)).toBe('Lee County Rivalry');
+  });
+
+  it('gives a rivalry only to the right one of the schools that share a name', () => {
+    const named = (state: string, name: string) => new Map(schoolListOf(state).filter((s) => s.name === name).map((s) => [s.city, { id: s.id, name, state }]));
+    const springfields = named('Ohio', 'Springfield');
+    const centerville = named('Ohio', 'Centerville').values().next().value!;
+    expect([...springfields.keys()].sort()).toEqual(['Akron', 'Holland', 'New Middletown', 'Springfield']);
+    for (const [city, school] of springfields) {
+      const right = city === 'Springfield';
+      expect(rivalOf(school)?.school, city).toBe(right ? 'Centerville' : undefined);
+      expect(isRivalryGame(school, centerville), city).toBe(right);
+    }
+    // Lake Mary's rival is the Seminole in Sanford, from either side
+    const seminoles = named('Florida', 'Seminole');
+    const lakeMary = named('Florida', 'Lake Mary').values().next().value!;
+    expect([...seminoles.keys()].sort()).toEqual(['Sanford', 'Seminole']);
+    for (const [city, school] of seminoles) {
+      const right = city === 'Sanford';
+      expect(rivalOf(school)?.school, city).toBe(right ? 'Lake Mary' : undefined);
+      expect(rivalryName(school, lakeMary), city).toBe(right ? 'Battle of Rinehart Road' : undefined);
+      expect(rivalryName(lakeMary, school), city).toBe(right ? 'Battle of Rinehart Road' : undefined);
+    }
   });
 
   it('treats a team without a state as Texas and matches rivals across a state line', () => {

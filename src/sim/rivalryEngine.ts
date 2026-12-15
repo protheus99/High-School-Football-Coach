@@ -1,5 +1,5 @@
 import { Team } from '../types/game';
-import { rivalOf, rivalryName } from '../data/rivalries';
+import { listsAsRival, rivalOf, rivalryName } from '../data/rivalries';
 
 // ---------------------------------------------------------------------------
 // Rivalry games: the schedule locks each rival game in every season (the last district week for district rivals,
@@ -29,20 +29,23 @@ export function rivalryLocks(regions: Team[][][]): RivalryLocks {
   const districtOf = new Map<string, string>();
   const teams: Team[] = [];
   regions.forEach((region, r) => region.forEach((district, d) => district.forEach((t) => (districtOf.set(t.id, `${r}-${d}`), teams.push(t)))));
-  const key = (t: Team) => `${t.state ?? 'Texas'}|${t.name}`;
-  const byKey = new Map(teams.map((t) => [key(t), t]));
+  // By name: every school that has it, as schools in one state can share a name
+  const byKey = new Map<string, Team[]>();
+  for (const t of teams) {
+    const key = `${t.state ?? 'Texas'}|${t.name}`;
+    byKey.set(key, [...(byKey.get(key) ?? []), t]);
+  }
 
   const candidates: { a: Team; b: Team; mutual: boolean }[] = [];
   const seen = new Set<string>();
   for (const a of teams) {
     const rival = rivalOf(a);
-    const b = rival && byKey.get(`${rival.state}|${rival.school}`);
+    const b = rival && byKey.get(`${rival.state}|${rival.school}`)?.find((t) => listsAsRival(a, t));
     if (!b || b.id === a.id) continue;
     const pair = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
     if (seen.has(pair)) continue;
     seen.add(pair);
-    const back = rivalOf(b);
-    candidates.push({ a, b, mutual: back?.school === a.name && back.state === (a.state ?? 'Texas') });
+    candidates.push({ a, b, mutual: listsAsRival(b, a) });
   }
   candidates.sort((x, y) => Number(y.mutual) - Number(x.mutual) || x.a.name.localeCompare(y.a.name));
 
@@ -97,7 +100,5 @@ export function rivalrySeries(log: RivalryResult[], school: string, opponent: st
 export function rivalryFor(team: Team, opponent: Team, log: RivalryResult[] = []): { name: string; theirs: boolean; series: { wins: number; losses: number } } | null {
   const name = rivalryName(team, opponent);
   if (!name) return null;
-  const own = rivalOf(team);
-  const theirs = !(own?.school === opponent.name && own.state === (opponent.state ?? 'Texas'));
-  return { name, theirs, series: rivalrySeries(log, team.name, opponent.name) };
+  return { name, theirs: !listsAsRival(team, opponent), series: rivalrySeries(log, team.name, opponent.name) };
 }
