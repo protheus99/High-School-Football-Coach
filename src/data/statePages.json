@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-12",
+  "built": "2026-12-15",
   "schoolsOver": "13,400",
   "home": [
     {
@@ -54,25 +54,25 @@
       "t": ", then "
     },
     {
-      "t": "Kentucky",
-      "href": "/kentucky/",
-      "state": "Kentucky"
+      "t": "Iowa",
+      "href": "/iowa/",
+      "state": "Iowa"
     },
     {
       "t": ", "
     },
     {
-      "t": "New York",
-      "href": "/new-york/",
-      "state": "New York"
+      "t": "Kansas",
+      "href": "/kansas/",
+      "state": "Kansas"
     },
     {
       "t": " and "
     },
     {
-      "t": "South Carolina",
-      "href": "/south-carolina/",
-      "state": "South Carolina"
+      "t": "Wisconsin",
+      "href": "/wisconsin/",
+      "state": "Wisconsin"
     },
     {
       "t": ". "
