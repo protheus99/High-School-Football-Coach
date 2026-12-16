@@ -151,7 +151,7 @@ describe('Press conference', () => {
         expect({ label, wordings: wordings.length >= 2, answers: answers.length }).toEqual({ label, wordings: true, answers: 3 });
         answers.forEach((a) => expect(PRESS_TONES[a.tone as keyof typeof PRESS_TONES]).toBeDefined());
         const text = [...wordings.map((w) => w[1]), ...answers.map((a) => a.text)].join(' ');
-        expect({ label, text }).not.toMatchObject({ text: expect.stringMatching(/undefined|null|NaN|\{|\}|\bbracket/i) });
+        expect({ label, text }).not.toMatchObject({ text: expect.stringMatching(/\bundefined\b|\bnull\b|\bNaN\b|\{|\}|\b[Bb]racket/) }); // whole words: Hernandez holds "nan"
       });
     }
     expect([...PRESS_TOPICS.map((t) => t.id)].filter((id) => !fits.has(id))).toEqual([]); // every topic can come up
