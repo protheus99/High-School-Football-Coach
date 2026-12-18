@@ -59,10 +59,10 @@ export const GamePlanPicker: React.FC<{
           </span>
           <div style={{ flex: 1, minWidth: 0, fontSize: '12.5px', lineHeight: 1.35 }}>
             <div>
-              <b style={{ color: '#78350F' }}>OC {coaches?.offense ?? 'Offensive coordinator'} recommends</b> {pick.offenseLine}
+              <b style={{ color: '#78350F' }}>{withRole('OC', coaches?.offense ?? 'Offensive coordinator')} recommends</b> {pick.offenseLine}
             </div>
             <div style={{ marginTop: '4px' }}>
-              <b style={{ color: '#78350F' }}>DC {coaches?.defense ?? 'Defensive coordinator'} recommends</b> {pick.defenseLine}
+              <b style={{ color: '#78350F' }}>{withRole('DC', coaches?.defense ?? 'Defensive coordinator')} recommends</b> {pick.defenseLine}
             </div>
           </div>
           <button
@@ -226,5 +226,7 @@ const optionName: React.CSSProperties = { fontWeight: 700, fontSize: '14px' };
 const optionStyle: React.CSSProperties = { fontSize: '12px', color: '#475569', fontWeight: 600 };
 const arrowRow: React.CSSProperties = { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginTop: '3px', fontSize: '12px', fontWeight: 700, color: '#334155' };
 const note: React.CSSProperties = { fontSize: '12px', color: '#475569', marginTop: '6px', lineHeight: 1.35, minHeight: '16px' };
+/** "OC Vance": a name the program's free staff already carries the role in is not given it twice. */
+const withRole = (role: 'OC' | 'DC', name: string) => (new RegExp(`^${role}\\b`, 'i').test(name) ? name : `${role} ${name}`);
 const recBar: React.CSSProperties = { display: 'flex', gap: '8px', alignItems: 'center', background: 'linear-gradient(90deg,#FEF3C7,#FFFBEB)', border: '1px solid #F59E0B', borderRadius: '12px', padding: '7px 10px', marginBottom: '8px', color: '#334155' };
 const recButton: React.CSSProperties = { flex: 'none', minHeight: '34px', padding: '4px 12px', borderRadius: '10px', border: '1px solid #2563EB', background: '#2563EB', color: '#fff', font: 'inherit', fontWeight: 800, fontSize: '12.5px', cursor: 'pointer' };
