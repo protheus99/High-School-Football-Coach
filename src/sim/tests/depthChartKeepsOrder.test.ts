@@ -62,8 +62,16 @@ describe('A coach\'s depth chart survives a player leaving', () => {
     const team = coachedTeam();
     const [first, second, third] = depthGroup(team.roster, 'QB');
     third.improperlyRecruited = true;
-    expect(removeImproperRecruits(team).map((p) => p.id)).toEqual([third.id]);
+    expect(removeImproperRecruits(team, true).map((p) => p.id)).toEqual([third.id]);
     expect(ids(team.roster, 'QB')).toEqual([first.id, second.id]);
+  });
+
+  it('an AI program (no coach order) is still re-sorted by rating when its improper recruits are removed', () => {
+    const team = coachedTeam();
+    const [first, second, third] = depthGroup(team.roster, 'QB');
+    third.improperlyRecruited = true;
+    removeImproperRecruits(team);
+    expect(ids(team.roster, 'QB')).toEqual([second.id, first.id]); // best rating first again
   });
 });
 
