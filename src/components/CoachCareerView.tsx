@@ -199,6 +199,11 @@ const ContractCard: React.FC<{ contract: Career; current: boolean; seasons: Seas
       </div>
     </section>
     {open && seasons.map((s) => <SeasonRow key={s.y} season={s} />)}
+    {open && seasons.length < c.seasons.length && (
+      <div style={{ ...historyMuted, margin: '0 2px 10px' }}>
+        {c.seasons.length - seasons.length === 1 ? '1 earlier season was' : `${c.seasons.length - seasons.length} earlier seasons were`} played before the history book started, so {c.seasons.length - seasons.length === 1 ? 'it has' : 'they have'} no games or bracket here.
+      </div>
+    )}
     </>
   );
 };
