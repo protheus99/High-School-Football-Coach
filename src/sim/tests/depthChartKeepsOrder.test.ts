@@ -28,8 +28,9 @@ const ids = (roster: Parameters<typeof depthGroup>[0], pos: Position) => depthGr
 function coachedTeam() {
   const [team] = generateDistrictTeams();
   (['QB', 'RB'] as Position[]).forEach((pos) => {
-    const [, backup] = depthGroup(team.roster, pos);
-    moveInDepthChart(team.roster, backup.id, -1);
+    const group = depthGroup(team.roster, pos);
+    group.forEach((p, i) => (p.overallRating = 80 - i * 10)); // strictly descending: no ties, so the coach's move is a real change
+    moveInDepthChart(team.roster, group[1].id, -1);
   });
   return team;
 }
