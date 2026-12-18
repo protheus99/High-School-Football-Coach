@@ -13,17 +13,21 @@ import { careerFromRows } from './almanacWriter';
  * career records, wait for Phase 4: they need every game of every league and the other states' players have no career.)
  */
 
-export const RECORD_STATS: { key: keyof PlayerStats; label: string }[] = [
-  { key: 'rushYards', label: 'Rushing yards' },
-  { key: 'rushTDs', label: 'Rushing touchdowns' },
-  { key: 'passYards', label: 'Passing yards' },
-  { key: 'passTDs', label: 'Passing touchdowns' },
-  { key: 'receivingYards', label: 'Receiving yards' },
-  { key: 'receptions', label: 'Receptions' },
-  { key: 'receivingTDs', label: 'Receiving touchdowns' },
-  { key: 'tackles', label: 'Tackles' },
-  { key: 'sacks', label: 'Sacks' },
-  { key: 'interceptionsCaught', label: 'Interceptions' }
+export const RECORD_STATS: { key: keyof PlayerStats; label: string; group: 'Rushing' | 'Passing' | 'Receiving' | 'Defense' | 'Kicking' }[] = [
+  { key: 'rushYards', label: 'Rushing yards', group: 'Rushing' },
+  { key: 'rushAttempts', label: 'Carries', group: 'Rushing' },
+  { key: 'rushTDs', label: 'Rushing TDs', group: 'Rushing' },
+  { key: 'passYards', label: 'Passing yards', group: 'Passing' },
+  { key: 'passCompletions', label: 'Completions', group: 'Passing' },
+  { key: 'passTDs', label: 'Passing TDs', group: 'Passing' },
+  { key: 'receivingYards', label: 'Receiving yards', group: 'Receiving' },
+  { key: 'receptions', label: 'Catches', group: 'Receiving' },
+  { key: 'receivingTDs', label: 'Receiving TDs', group: 'Receiving' },
+  { key: 'tackles', label: 'Tackles', group: 'Defense' },
+  { key: 'tacklesForLoss', label: 'Tackles for loss', group: 'Defense' },
+  { key: 'sacks', label: 'Sacks', group: 'Defense' },
+  { key: 'interceptionsCaught', label: 'Interceptions', group: 'Defense' },
+  { key: 'fieldGoalsMade', label: 'Field goals', group: 'Kicking' }
 ];
 
 export const TOP_PER_RECORD = 3;

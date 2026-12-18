@@ -1,11 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { coachTitle, useGameStore } from '../store/gameStore';
 import { Career, careerNationalTitles, careerPoints, careerTitles } from '../sim/careerScore';
 import { ordinal } from '../utils/format';
 import { useHallOfFame } from '../utils/useHallOfFame';
 import { topClassSchool } from '../data/topClasses';
 import { TitleCounts } from './HallOfFameBoard';
-import { StatePennant, UsFlag } from './ui/TitleMarks';
+import type { SeasonEntry } from '../sim/almanac';
+import { RegionFlag, StatePennant, UsFlag } from './ui/TitleMarks';
+import { trophiesFor } from '../sim/trophies';
+import { HallOfFameBoard } from './HallOfFameBoard';
+import { SeasonRow } from './SeasonDetail';
+import { historyCard, historyMuted, historyRow, historyTitle } from './historyStyles';
 
 const record = (c: Career) => {
   const wins = c.seasons.reduce((n, s) => n + s.wins + s.playoffWins, 0);
@@ -18,14 +23,36 @@ const record = (c: Career) => {
  * starting prestige, score and Hall of Fame place), newest first, with lifetime totals on top.
  */
 export const CoachCareerView: React.FC = () => {
-  const { career, careerHistory } = useGameStore();
-  if (!career) {
+  const { career, careerHistory, almanac, rivalryLog } = useGameStore();
+  const [board, setBoard] = useState(false);
+  if (board) {
     return (
-      <div className="ui-screen">
-        <p className="ui-muted">Classic games don&apos;t keep a coaching career. Start a career from New Game to track every school you coach.</p>
+      <div>
+        <div className="ui-screen" style={{ paddingBottom: 0 }}>
+          <button type="button" onClick={() => setBoard(false)} style={{ minHeight: '40px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: 800, padding: '0 14px', cursor: 'pointer' }}>
+            ‹ Back to Career
+          </button>
+        </div>
+        <HallOfFameBoard />
       </div>
     );
   }
+  const seasons = [...almanac.seasons].sort((a, b) => b.y - a.y);
+  const trophies = <TrophyCards />;
+  if (!career) {
+    return (
+      <div className="ui-screen" style={{ maxWidth: '640px' }}>
+        {trophies}
+        <div style={{ ...historyTitle, fontSize: '18px', margin: '4px 0 8px' }}>Seasons</div>
+        {seasons.length === 0 && <div style={historyCard}>Nothing yet: your first season goes into the book at the banquet.</div>}
+        {seasons.map((s) => (
+          <SeasonRow key={s.y} season={s} />
+        ))}
+        <div style={historyMuted}>Classic games don&apos;t keep a coaching career. Start a career from New Game to track every school you coach.</div>
+      </div>
+    );
+  }
+  void rivalryLog;
   const contracts = [...careerHistory, career];
   const totals = contracts.reduce(
     (t, c) => {
@@ -75,14 +102,66 @@ export const CoachCareerView: React.FC = () => {
           <Tile label="SIGNED" value={String(totals.signed)} />
         </div>
       </section>
+      {trophies}
+      <div style={{ ...historyTitle, fontSize: '18px', margin: '4px 0 8px' }}>Teams Coached</div>
       {[...contracts].reverse().map((c) => (
-        <ContractCard key={c.id} contract={c} current={c.id === career.id} />
+        <ContractCard key={c.id} contract={c} current={c.id === career.id} seasons={seasons.filter((s) => (c.id === career.id ? s.y >= c.startedYear : c.seasons.some((cs) => cs.year === s.y)))} />
       ))}
+      <button type="button" onClick={() => setBoard(true)} style={{ display: 'block', width: '100%', minHeight: '44px', border: 0, borderRadius: '10px', background: '#0F172A', color: '#fff', fontWeight: 900, fontSize: '14px', cursor: 'pointer', marginTop: '4px' }}>
+        🏆 Full Hall of Fame
+      </button>
     </div>
   );
 };
 
-const ContractCard: React.FC<{ contract: Career; current: boolean }> = ({ contract: c, current }) => {
+/** The school's titles, every one counted (a national year is a state year too), then the rivalry wins. National and state always show. */
+const TrophyCards: React.FC = () => {
+  const almanac = useGameStore((s) => s.almanac);
+  const rivalryLog = useGameStore((s) => s.rivalryLog);
+  const league = useGameStore((s) => s.league);
+  const t = trophiesFor(almanac.seasons, rivalryLog);
+  const years = (ys: number[]) => (ys.length ? ys.join(' · ') : 'None yet');
+  const Line: React.FC<{ icon: React.ReactNode; label: string; ys: number[] }> = ({ icon, label, ys }) => (
+    <div style={{ ...historyCard, opacity: ys.length ? 1 : 0.75 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+        <span style={{ ...historyTitle, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          {icon} {label}
+        </span>
+        <span style={{ background: '#FEF3C7', color: '#92400E', borderRadius: '999px', fontSize: '11px', fontWeight: 800, padding: '2px 8px' }}>{ys.length}x</span>
+      </div>
+      <div style={historyMuted}>{years(ys)}</div>
+    </div>
+  );
+  const stateLines = t.state.length ? t.state : [{ label: `${league?.state ?? ''} State champion`.trim(), years: [], state: league?.state ?? '' }];
+  return (
+    <div>
+      <div style={{ ...historyTitle, fontSize: '18px', margin: '4px 0 8px' }}>Trophies</div>
+      <Line icon={<UsFlag />} label="National champion" ys={t.national} />
+      {stateLines.map((l) => (
+        <Line key={l.label} icon={<StatePennant state={l.state} />} label={l.label} ys={l.years} />
+      ))}
+      {t.region.map((l) => (
+        <Line key={l.label} icon={<RegionFlag region={l.region ?? ''} />} label={l.label} ys={l.years} />
+      ))}
+      {t.rivalries.length > 0 && (
+        <div style={historyCard}>
+          <div style={historyTitle}>Rivalry</div>
+          {t.rivalries.map((r, i) => (
+            <div key={`${r.name}-${r.opponent}`} style={{ ...historyRow, ...(i === 0 ? { borderTop: 'none' } : {}) }}>
+              <span>
+                🔔 {r.name} - vs {r.opponent}
+              </span>
+              <strong>{r.wins}x</strong>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ContractCard: React.FC<{ contract: Career; current: boolean; seasons: SeasonEntry[] }> = ({ contract: c, current, seasons }) => {
+  const [open, setOpen] = useState(current);
   const board = useHallOfFame(c.length || 3, c); // an unlimited career is on no board
   const place = board.findIndex((e) => e.careerId === c.id) + 1;
   const { wins, losses } = record(c);
@@ -90,14 +169,19 @@ const ContractCard: React.FC<{ contract: Career; current: boolean }> = ({ contra
   const last = c.seasons[c.seasons.length - 1]?.year;
   const years = `${c.startedYear}${last && last > c.startedYear ? `–${last}` : ''}`;
   return (
-    <section aria-label={c.startingProgram} style={{ ...card, borderLeft: `6px solid ${color}`, ...(current ? { background: '#F8FAFF' } : {}) }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
-        <div style={{ fontWeight: 900, fontSize: '15px', minWidth: 0 }}>{c.startingProgram}</div>
-        <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', whiteSpace: 'nowrap' }}>Start prestige {c.startingPrestige ?? '—'}</div>
-      </div>
-      <div style={{ fontSize: '12.5px', color: '#475569' }}>
-        {years} · {c.length ? `${c.length}-year contract` : 'No time limit'}{current ? ' · coaching now' : ''}
-      </div>
+    <>
+    <section aria-label={c.startingProgram} style={{ ...card, borderLeft: `6px solid ${color}`, ...(current ? { background: '#F8FAFF' } : {}), marginBottom: open && seasons.length ? '6px' : card.marginBottom }}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={{ all: 'unset', cursor: 'pointer', display: 'block', width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+          <div style={{ fontWeight: 900, fontSize: '15px', minWidth: 0 }}>{c.startingProgram}</div>
+          <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', whiteSpace: 'nowrap' }}>
+            Start prestige {c.startingPrestige ?? '—'} {open ? '▾' : '▸'}
+          </div>
+        </div>
+        <div style={{ fontSize: '12.5px', color: '#475569' }}>
+          {years} · {c.length ? `${c.length}-year contract` : 'No time limit'}{current ? ' · coaching now' : ''}
+        </div>
+      </button>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap' }}>
         <span style={{ fontSize: '20px', fontWeight: 900 }}>{c.seasons.length ? `${wins}-${losses}` : 'First season'}</span>
         <TitleCounts state={c.state} titles={careerTitles(c)} nationalTitles={careerNationalTitles(c)} />
@@ -114,6 +198,8 @@ const ContractCard: React.FC<{ contract: Career; current: boolean }> = ({ contra
         </span>
       </div>
     </section>
+    {open && seasons.map((s) => <SeasonRow key={s.y} season={s} />)}
+    </>
   );
 };
 

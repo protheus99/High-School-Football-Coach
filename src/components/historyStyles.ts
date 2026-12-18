@@ -1,0 +1,52 @@
+import type React from 'react';
+import type { Almanac, BoxScore } from '../sim/almanac';
+import { RECORD_STATS } from '../sim/recordBook';
+
+export const historyCard: React.CSSProperties = {
+  background: '#fff',
+  border: '1px solid #E2E8F0',
+  borderRadius: '12px',
+  boxShadow: '0 1px 2px rgba(15,23,42,.08), 0 2px 8px rgba(15,23,42,.06)',
+  padding: '12px',
+  marginBottom: '10px'
+};
+export const historyTitle: React.CSSProperties = { fontSize: '16px', fontWeight: 900, color: '#0F172A' };
+export const historyMuted: React.CSSProperties = { fontSize: '12.5px', color: '#64748B' };
+export const historyRow: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', fontSize: '13.5px', padding: '5px 0', borderTop: '1px solid #F1F5F9' };
+
+/** The name of a saved award key. */
+export const awardLabel = (key: string) =>
+  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? key.replace(/_/g, ' ');
+
+/** A short text for one stat line ("19/27, 251 yds, 3 TD"). */
+export const lineText = (s: BoxScore['lines'][number][5]) =>
+  [
+    s.passAttempts ? `${s.passCompletions ?? 0}/${s.passAttempts}, ${s.passYards ?? 0} yds, ${s.passTDs ?? 0} TD` : '',
+    s.rushAttempts ? `${s.rushAttempts} car, ${s.rushYards ?? 0} yds${s.rushTDs ? `, ${s.rushTDs} TD` : ''}` : '',
+    s.receptions ? `${s.receptions} rec, ${s.receivingYards ?? 0} yds${s.receivingTDs ? `, ${s.receivingTDs} TD` : ''}` : '',
+    s.tackles ? `${s.tackles} tkl` : '',
+    s.sacks ? `${s.sacks} sack` : '',
+    s.interceptionsCaught ? `${s.interceptionsCaught} INT` : '',
+    s.fieldGoalsMade ? `${s.fieldGoalsMade} FG` : ''
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+/** The records a player holds: the state's and the country's are named, the school's are counted. */
+export function recordsHeldBy(almanac: Almanac, id: string): { named: string[]; school: number } {
+  const named: string[] = [];
+  let school = 0;
+  (['state', 'national'] as const).forEach((scope) =>
+    RECORD_STATS.forEach(({ key, label }) => {
+      const top = almanac.records[scope]?.[key]?.season?.[0];
+      if (top?.pid === id) named.push(`${scope === 'state' ? 'State' : 'National'} record: ${label.toLowerCase()}, season (${top.v.toLocaleString()})`);
+    })
+  );
+  RECORD_STATS.forEach(({ key }) =>
+    (['game', 'season', 'career'] as const).forEach((span) => {
+      if (almanac.records.school?.[key]?.[span]?.[0]?.pid === id) school++;
+    })
+  );
+  return { named, school };
+}
+

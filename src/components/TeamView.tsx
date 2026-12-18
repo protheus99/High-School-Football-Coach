@@ -5,15 +5,14 @@ import { CollegeRecruitingView } from './CollegeRecruitingView';
 import { PageHeader } from './ui/PageHeader';
 import { StaffView } from './StaffView';
 import { ScheduleView } from './ScheduleView';
-import { HallOfFameView } from './HallOfFameView';
 import { InjuryReportView } from './InjuryReportView';
 import { GradesView } from './GradesView';
 import { CoachCareerView } from './CoachCareerView';
 import { ComplianceView } from './ComplianceView';
-import { HistoryView } from './HistoryView';
+import { RecordsView } from './RecordsView';
 import { useGameStore } from '../store/gameStore';
 
-export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'HALL_OF_FAME' | 'CAREER' | 'HISTORY';
+export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'RECORDS' | 'CAREER';
 
 const SECTIONS: { id: TeamSection; label: string; short: string }[] = [
   { id: 'ROSTER', label: '📋 Roster', short: 'Roster' },
@@ -24,9 +23,8 @@ const SECTIONS: { id: TeamSection; label: string; short: string }[] = [
   { id: 'STAFF', label: '🧑‍🏫 Staff', short: 'Staff' },
   { id: 'SCHEDULE', label: '🗓️ Schedule', short: 'Schedule' },
   { id: 'COMPLIANCE', label: '⚖️ Compliance', short: 'Compliance' },
-  { id: 'HALL_OF_FAME', label: '🏆 Hall of Fame', short: 'Hall of Fame' },
-  { id: 'CAREER', label: '📇 Career', short: 'Career' },
-  { id: 'HISTORY', label: '📜 History', short: 'History' }
+  { id: 'RECORDS', label: '📊 Records', short: 'Records' },
+  { id: 'CAREER', label: '📇 Career', short: 'Career' }
 ];
 
 const SUBTITLES: Record<TeamSection, string> = {
@@ -38,12 +36,11 @@ const SUBTITLES: Record<TeamSection, string> = {
   STAFF: 'Your coaching staff: assistants who give the program an edge',
   SCHEDULE: 'The season week by week',
   COMPLIANCE: "Booster offers and the state's attention",
-  HALL_OF_FAME: 'Trophies, titles and your career in the Hall of Fame',
-  CAREER: 'Every school you have coached',
-  HISTORY: 'Your seasons, games and players, kept at the banquet'
+  RECORDS: 'Team and player records for this school',
+  CAREER: 'Your trophies, every school you coached and every season'
 };
 
-/** Team: roster and depth chart, health (fatigue and injuries), grades, practice, college recruiting, the coaching staff, the schedule, the Hall of Fame and the coach's career. */
+/** Team: roster and depth chart, health (fatigue and injuries), grades, practice, college recruiting, the coaching staff, the schedule, the school's records and the coach's career (trophies, teams coached, seasons). */
 export const TeamView: React.FC<{ section: TeamSection; onSection: (section: TeamSection) => void; collegeFocusId?: string | null }> = ({
   section,
   onSection,
@@ -71,9 +68,8 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
       </div>
     )}
     {section === 'COMPLIANCE' && <ComplianceView />}
-    {section === 'HALL_OF_FAME' && <HallOfFameView />}
+    {section === 'RECORDS' && <RecordsView />}
     {section === 'CAREER' && <CoachCareerView />}
-    {section === 'HISTORY' && <HistoryView />}
   </div>
   );
 };
