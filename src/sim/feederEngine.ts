@@ -5,6 +5,7 @@ import { NameProfile, randomPlayerName } from '../generators/names';
 import { RecruitingContext, assignSuitors, choiceShares, pickHomeRival, rollPriorities } from './feederCompetition';
 import { clamp, randomInt } from './math/variance';
 import { activeBoosterOffers, BOOSTER_OFFERS } from './compliance';
+import { normalizeDepthChart } from './depthChart';
 
 // ============================================================================
 // FEEDER PIPELINE (design spec 14, expanded)
@@ -635,6 +636,7 @@ export function enforceVarsityRosterLimit(team: Team, newcomers: Player[], outco
   if (excess <= 0) return [];
   const toJV = [...newcomers].sort((a, b) => a.overallRating - b.overallRating).slice(0, excess);
   team.roster = team.roster.filter((p) => !toJV.includes(p));
+  normalizeDepthChart(team.roster); // close the gaps the sent-down players leave
   toJV.forEach((player) => {
     const outcome = outcomes.find((o) => o.playerId === player.id);
     if (outcome) outcome.outcome = 'JV_TEAM';

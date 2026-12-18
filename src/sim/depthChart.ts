@@ -69,13 +69,18 @@ function applyOrder(group: Player[], position: Position): void {
 
 /**
  * Re-applies each position's strings from its current order (keeps the coach's order). Saves from before a
- * position's starter count changed (the third receiver) get strings that match the new shape.
+ * position's starter count changed (the third receiver) get strings that match the new shape. Also what to call
+ * after a player leaves mid-season: his slot is filled by the next player in that position's order.
  */
 export function normalizeDepthChart(roster: Player[]): void {
   (Object.keys(DEPTH_TEMPLATE) as Position[]).forEach((pos) => applyOrder(depthGroup(roster, pos), pos));
 }
 
-/** Best players at each position start; the rest fill the second and third strings by rating. */
+/**
+ * Best players at each position start; the rest fill the second and third strings by rating. This throws away the
+ * coach's own order, so it is only for a new roster or a new season; mid-season joins and leaves use addToDepthChart
+ * and normalizeDepthChart.
+ */
 export function rebuildDepthChart(roster: Player[]): void {
   (Object.keys(DEPTH_TEMPLATE) as Position[]).forEach((pos) => {
     applyOrder(
@@ -83,6 +88,23 @@ export function rebuildDepthChart(roster: Player[]): void {
       pos
     );
   });
+}
+
+/**
+ * A player joins mid-season (a transfer, a returning player): he goes in at his spot in his position's order and
+ * nobody else moves. If the coach has not touched the position (it is still in rating order) he slots in by rating,
+ * the way a full re-sort would put him. If the coach has set his own order, the newcomer goes in below the starters
+ * (by rating among the backups), so no starter the coach chose is bumped; an open starting spot is still his.
+ * The caller adds him to the roster; his own old order and string are ignored.
+ */
+export function addToDepthChart(roster: Player[], player: Player): void {
+  const pos = player.position;
+  const group = depthGroup(roster, pos).filter((p) => p !== player);
+  const ratingOrder = group.every((p, i) => i === 0 || group[i - 1].overallRating >= p.overallRating);
+  let i = ratingOrder ? 0 : Math.min(DEPTH_TEMPLATE[pos].starters, group.length);
+  while (i < group.length && group[i].overallRating >= player.overallRating) i++;
+  group.splice(i, 0, player);
+  applyOrder(group, pos);
 }
 
 /** Moves a player up (-1) or down (+1) one string in his slot column, swapping with that player. */
