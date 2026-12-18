@@ -1,9 +1,11 @@
 import React from 'react';
 import { OffensiveScheme, Team, WeatherType } from '../types/game';
 import { Chevrons } from './ui/Chevrons';
+import { coachPick } from '../sim/coachPick';
 import {
   ArrowLevel,
   DEFENSE_FOCUS_NOTES,
+  DEFENSE_NAMES,
   DefensiveFocus,
   FOCUS_NAMES,
   OFFENSE_NAMES,
@@ -38,18 +40,49 @@ export const GamePlanPicker: React.FC<{
   showBench?: boolean; // the strategy room shows the bench line in its own section
   /** The strategy room's one-screen version: all eight boxes the same size (the offense style on the name line) and no offense note. */
   compact?: boolean;
-}> = ({ offense, onOffense, focus, onFocus, opponent, usualOffense, weather, bench, onBench, showBench = true, compact = false }) => {
+  /** The strategy room's "Coach recommends" bar with a Use button */
+  recommend?: boolean;
+  /** Who makes the recommendation: the offensive and defensive coordinators' names */
+  coaches?: { offense: string; defense: string };
+}> = ({ offense, onOffense, focus, onFocus, opponent, usualOffense, weather, bench, onBench, showBench = true, compact = false, recommend = false, coaches }) => {
   const theirDefense = opponent.schemeDefense;
   const best = bestOffense(theirDefense, weather);
   const fits = fitsTheirOffense(opponent.schemeOffense);
+  const pick = recommend ? coachPick(opponent, weather) : null;
+  const usingPick = !!pick && (pick.offense === null || pick.offense === offense) && pick.focus === focus;
   return (
     <>
-      <GroupLabel title="Offense" keyText="★ best vs. their defense" compact={compact} />
+      {pick && (
+        <div style={recBar} data-testid="coach-pick">
+          <span aria-hidden="true" style={{ fontSize: '20px' }}>
+            🧠
+          </span>
+          <div style={{ flex: 1, minWidth: 0, fontSize: '12.5px', lineHeight: 1.35 }}>
+            <div>
+              <b style={{ color: '#78350F' }}>OC {coaches?.offense ?? 'Offensive coordinator'} recommends</b> {pick.offenseLine}
+            </div>
+            <div style={{ marginTop: '4px' }}>
+              <b style={{ color: '#78350F' }}>DC {coaches?.defense ?? 'Defensive coordinator'} recommends</b> {pick.defenseLine}
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              if (pick.offense) onOffense(pick.offense);
+              onFocus(pick.focus);
+            }}
+            disabled={usingPick}
+            style={{ ...recButton, opacity: usingPick ? 0.55 : 1 }}
+          >
+            {usingPick ? '✓ Set' : 'Use'}
+          </button>
+        </div>
+      )}
+      <GroupLabel title="Offense" keyText={recommend ? `arrows: how it fares vs. their ${DEFENSE_NAMES[theirDefense]}` : '★ best vs. their defense'} compact={compact} />
       <div style={grid}>
         {OFFENSES.map((scheme) => {
           const m = offenseMatchup(scheme, theirDefense, weather);
           return (
-            <OptionBox key={scheme} selected={offense === scheme} tone="offense" star={best === scheme} onClick={() => onOffense(scheme)} compact={compact}>
+            <OptionBox key={scheme} selected={offense === scheme} tone="offense" star={best === scheme} onClick={() => onOffense(scheme)} compact={compact} tagged={recommend}>
               {compact ? (
                 <div style={{ ...optionName, fontSize: '13px', whiteSpace: 'nowrap' }}>
                   {OFFENSE_NAMES[scheme]} <span style={{ ...optionStyle, fontSize: '11px' }}>· {OFFENSE_STYLES[scheme]}</span>
@@ -67,12 +100,12 @@ export const GamePlanPicker: React.FC<{
       </div>
       {!compact && <div style={note}>{offenseNote(offense, usualOffense, theirDefense, weather)}</div>}
 
-      <GroupLabel title="Defense" keyText="★ fits their offense" compact={compact} />
+      <GroupLabel title="Defense" keyText={recommend ? 'arrows: how well it slows them' : '★ fits their offense'} compact={compact} />
       <div style={grid}>
         {FOCUSES.map((f) => {
           const a = defenseFocusArrows(f);
           return (
-            <OptionBox key={f} selected={focus === f} tone="defense" star={fits === f} onClick={() => onFocus(f)} compact={compact}>
+            <OptionBox key={f} selected={focus === f} tone="defense" star={fits === f} onClick={() => onFocus(f)} compact={compact} tagged={recommend}>
               <div style={optionName}>{FOCUS_NAMES[f]}</div>
               {a ? <ArrowRow items={[['Run', a.run], [a.passLabel, a.pass]]} /> : <div style={{ ...arrowRow, fontWeight: 600 }}>Adjusts each snap</div>}
             </OptionBox>
@@ -131,12 +164,13 @@ const GroupLabel: React.FC<{ title: string; keyText?: string; compact?: boolean 
   </div>
 );
 
-const OptionBox: React.FC<{ selected: boolean; tone: 'offense' | 'defense'; star: boolean; onClick: () => void; compact?: boolean; children: React.ReactNode }> = ({
+const OptionBox: React.FC<{ selected: boolean; tone: 'offense' | 'defense'; star: boolean; onClick: () => void; compact?: boolean; tagged?: boolean; children: React.ReactNode }> = ({
   selected,
   tone,
   star,
   onClick,
   compact,
+  tagged,
   children
 }) => (
   <button
@@ -164,10 +198,12 @@ const OptionBox: React.FC<{ selected: boolean; tone: 'offense' | 'defense'; star
           compact
             ? // A badge on the corner, clear of the name line
               { position: 'absolute', top: '-7px', right: '-4px', width: '18px', height: '18px', borderRadius: '50%', background: '#1E40AF', color: '#fff', fontSize: '11px', lineHeight: '18px', textAlign: 'center', boxShadow: '0 1px 2px rgba(0,0,0,.25)' }
-            : { position: 'absolute', top: '4px', right: '7px', fontSize: '12px', fontWeight: 700, color: '#1E40AF' }
+            : tagged
+              ? { position: 'absolute', top: '-8px', right: '8px', fontSize: '10px', fontWeight: 800, color: '#92400E', background: '#FEF3C7', border: '1px solid #F59E0B', borderRadius: '6px', padding: '0 6px', lineHeight: '15px' }
+              : { position: 'absolute', top: '4px', right: '7px', fontSize: '12px', fontWeight: 700, color: '#1E40AF' }
         }
       >
-        ★
+        {tagged ? '★ Coach pick' : '★'}
       </span>
     )}
     {children}
@@ -190,3 +226,5 @@ const optionName: React.CSSProperties = { fontWeight: 700, fontSize: '14px' };
 const optionStyle: React.CSSProperties = { fontSize: '12px', color: '#475569', fontWeight: 600 };
 const arrowRow: React.CSSProperties = { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginTop: '3px', fontSize: '12px', fontWeight: 700, color: '#334155' };
 const note: React.CSSProperties = { fontSize: '12px', color: '#475569', marginTop: '6px', lineHeight: 1.35, minHeight: '16px' };
+const recBar: React.CSSProperties = { display: 'flex', gap: '8px', alignItems: 'center', background: 'linear-gradient(90deg,#FEF3C7,#FFFBEB)', border: '1px solid #F59E0B', borderRadius: '12px', padding: '7px 10px', marginBottom: '8px', color: '#334155' };
+const recButton: React.CSSProperties = { flex: 'none', minHeight: '34px', padding: '4px 12px', borderRadius: '10px', border: '1px solid #2563EB', background: '#2563EB', color: '#fff', font: 'inherit', fontWeight: 800, fontSize: '12.5px', cursor: 'pointer' };

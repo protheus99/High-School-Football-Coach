@@ -52,6 +52,14 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
     const situation = pregameSituation(s, found, forecast.weather);
     return { stakes: found, options: pickTalks(situation, { seed: `${found.gameId}:PRE`, count: talkCount('PRE', s.coachingStaff), recent: s.recentTalks }) };
   });
+  // The coordinators who make the recommendation: the hired ones, or the free staff the program starts with
+  const [coaches] = useState(() => {
+    const hired = useGameStore.getState().coachingStaff;
+    return {
+      offense: hired.find((c) => c.role === 'OFFENSIVE_COORDINATOR')?.name ?? userTeam.staff.offensiveCoordinator.name,
+      defense: hired.find((c) => c.role === 'DEFENSIVE_COORDINATOR')?.name ?? userTeam.staff.defensiveCoordinator.name
+    };
+  });
   const [speech, setSpeech] = useState<string | null>(null);
   const hasSpeeches = options.length > 0;
   // 0 preview, 1 speech, 2 game plan
@@ -215,7 +223,8 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
               bench={bench}
               onBench={setBench}
               showBench={false}
-              compact
+              recommend
+              coaches={coaches}
             />
             <SecondStringPicker bench={bench} onBench={setBench} compact />
           </SheetSection>
