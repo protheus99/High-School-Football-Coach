@@ -82,7 +82,7 @@ export const DashboardView: React.FC<{
   }
   const handleSimGame = () => (activeDilemma ? goToDecision() : gradesBlocked ? onNavigate('GRADES') : advanceWeek());
   // What the coach does with this week's game: play it, sim it, resume it, or not yet
-  const gameChoice = (choice: 'play' | 'sim' | 'resume' | 'cancel', from: 'hub' | 'warning') => track('game_choice', { choice, from, ...moment(useGameStore.getState()) });
+  const gameChoice = (choice: 'play' | 'sim' | 'resume' | 'cancel', from: 'hub' | 'warning' | 'preview') => track('game_choice', { choice, from, ...moment(useGameStore.getState()) });
 
   return (
     <div className="ui-screen" style={{ maxWidth: '1000px' }}>
@@ -172,6 +172,12 @@ export const DashboardView: React.FC<{
           userTeam={userTeam}
           opponentTeam={opponent}
           forecast={{ weather: 'CLEAR', temp: 68, wind: 8 }}
+          isHome={isHome}
+          onSim={() => {
+            gameChoice('sim', 'preview');
+            setShowPreGameModal(false);
+            handleSimGame();
+          }}
           onKickoff={(strategy) => {
             setShowPreGameModal(false);
             onLaunchGame(strategy.focusTarget, strategy.selectedOffScheme, strategy.speech);

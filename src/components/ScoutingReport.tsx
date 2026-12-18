@@ -2,6 +2,7 @@ import React from 'react';
 import { Player, Team } from '../types/game';
 import { getPlayerPrimaryStatLine } from '../sim/playerRankingEngine';
 import { DEFENSE_NAMES } from '../sim/gamePlan';
+import { scoutProfile } from '../sim/scoutTendencies';
 import { CLASS_SHORT, playerMention, starsLabel } from '../utils/playerFormat';
 
 /**
@@ -13,13 +14,13 @@ export const ScoutingReport: React.FC<{ opponent: Team }> = ({ opponent }) => {
   const passThreat = starter(['QB']) ?? opponent.roster[0];
   const groundThreat = starter(['RB']) ?? opponent.roster[1];
   const disruptor = starter(['LB', 'DE']) ?? opponent.roster[2];
-  const passHeavy = opponent.schemeOffense === 'AIR_RAID' || opponent.schemeOffense === 'SPREAD';
+  const { passHeavy, blitzes } = scoutProfile(opponent);
 
   const tendencies = [
     passHeavy ? 'Pass 68% · Run 32%' : 'Run 74% · Pass 26%',
     `3rd and short: ${passHeavy ? 'quick slant / RPO' : 'power run'}`,
     `${DEFENSE_NAMES[opponent.schemeDefense]} defense`,
-    opponent.staff.defensiveCoordinator.schemeDiscipline > 75 ? 'Blitzes on 3rd down' : 'Plays it safe in coverage'
+    blitzes ? 'Blitzes on 3rd down' : 'Plays it safe in coverage'
   ];
   const watch = (label: string, color: string, p: Player | undefined) =>
     p && (

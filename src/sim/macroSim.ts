@@ -117,7 +117,7 @@ function distributeMacroStats(
 export const isAvailable = (p: Player) => p.academics.isEligible && p.condition.injuryStatus === 'HEALTHY';
 
 // A first-string slot nobody can fill is played by a walk-on
-const EMPTY_SLOT_RATING = 40;
+export const EMPTY_SLOT_RATING = 40;
 
 /**
  * The team that actually takes the field: each first-stringer who is injured or ineligible is replaced
