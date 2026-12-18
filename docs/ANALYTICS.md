@@ -35,7 +35,7 @@ screens' buttons. Tests: `src/sim/tests/analyticsEvents.test.ts` and `src/servic
 | `load_game` / `save_game` | A save is loaded / a manual save | where the career is |
 | `save_deleted` | A save deleted on the Load screen | `saves` (how many there were) |
 | `main_menu` | Settings › Main menu | where the career is: where players leave |
-| `open_screen` | A tab or section opens | `screen`, `section` |
+| `open_screen` | A tab or section opens | `screen`, `section` (Team: `ROSTER`, `INJURIES`, `GRADES`, `PRACTICE`, `COLLEGE`, `STAFF`, `SCHEDULE`, `COMPLIANCE` (only once boosters are involved), `RECORDS`, `CAREER`; sent from `App.tsx`, `track('open_screen', { screen: tab, section })`, so a new Team tab is tracked with its id automatically). `HALL_OF_FAME` no longer appears: the Hall of Fame left the Team tabs and opens from Career's Full Hall of Fame button (not tracked as a section) and the title screen (`menu_choice`). `HISTORY` was built during Phase 1 but never released |
 | `hub_card` | A button on a Hub card, or a headline | `card` (the card's id, or `headline`), `action` (the button, e.g. `review_grades`; a headline's category) |
 | `week_advance` | The week advances | where the career is (the new week) |
 | `advance_blocked` | The top bar's Advance with something in the way | `blocker` (DECISION, GRADES, GAME, LIVE) |

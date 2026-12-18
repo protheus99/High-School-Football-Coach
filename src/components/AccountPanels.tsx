@@ -153,8 +153,8 @@ export const AccountCard: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
         {user.email && user.name ? ` · ${user.email}` : ''} · {via}
       </p>
       {options.cloudSaves && (
-        <p style={{ color: sync.status === 'error' ? '#B91C1C' : '#15803D' }}>
-          ☁️ Cloud saves {sync.status === 'syncing' ? 'syncing…' : sync.status === 'error' ? "couldn't sync: they'll retry on your next save" : sync.at ? `synced ${new Date(sync.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'on'}
+        <p style={{ color: sync.status === 'error' || sync.status === 'toolarge' ? '#B91C1C' : '#15803D' }}>
+          ☁️ Cloud saves {sync.status === 'syncing' ? 'syncing…' : sync.status === 'error' ? "couldn't sync: they'll retry on your next save" : sync.status === 'toolarge' ? 'paused: this save is too big for the cloud and stays on this device' : sync.at ? `synced ${new Date(sync.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'on'}
         </p>
       )}
       <label style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px', color: '#334155', margin: '8px 0' }}>

@@ -17,6 +17,13 @@ export const LockedTile: React.FC = () => (
   </span>
 );
 
+/** The jersey number in a tile (his number never changes; the rating tile next to it does). */
+export const NumTile: React.FC<{ num: number }> = ({ num }) => (
+  <span className="pl-num" aria-label={`Number ${num}`}>
+    {num}
+  </span>
+);
+
 export const PosChip: React.FC<{ pos: string }> = ({ pos }) => <span className="pl-pos">{pos}</span>;
 
 /** The potential grade: a bold letter. */
@@ -42,6 +49,8 @@ export const FatigueNote: React.FC<{ fatigue: number }> = ({ fatigue }) => {
 
 export interface PlayerRowProps {
   name: string;
+  /** His jersey number, in a tile before everything else on the row. */
+  num?: number;
   pos?: string;
   /** His rating when he is yours; other teams' ratings are private (no tile). */
   ovr?: number;
@@ -69,11 +78,12 @@ export interface PlayerRowProps {
  * A player in a list: [rating] [POS] Full Name (3★) NEW, then one line: the trouble chip and gray details. Never more
  * than two lines. The left edge turns red when he can't play and amber for a warning.
  */
-export const PlayerRow: React.FC<PlayerRowProps> = ({ name, pos, ovr, rank, stars = 0, isNew, trouble, chips, details = [], right, onClick, pressed, ariaLabel, tone, className }) => {
+export const PlayerRow: React.FC<PlayerRowProps> = ({ name, num, pos, ovr, rank, stars = 0, isNew, trouble, chips, details = [], right, onClick, pressed, ariaLabel, tone, className }) => {
   const shown = details.filter((d) => d !== null && d !== undefined && d !== false && d !== '');
   const main = (
     <>
       {rank !== undefined && <span className={`pl-rank${rank <= 3 ? ' pl-rank-top' : ''}`}>#{rank}</span>}
+      {num !== undefined && <NumTile num={num} />}
       {ovr !== undefined && <OvrTile ovr={ovr} />}
       <span className="pl-text">
         <span className="pl-line1">
