@@ -26,7 +26,6 @@ interface PreGameStrategyModalProps {
   forecast: { weather: WeatherType; temp: number; wind: number };
   onKickoff: (strategy: { selectedOffScheme: OffensiveScheme; selectedDefScheme: DefensiveScheme; focusTarget: DefensiveFocus; speech?: PregameSpeech }) => void;
   onCancel: () => void;
-  isHome?: boolean; // the coach's team is at home (the preview says Home / Away)
   onSim?: () => void; // the preview's Sim button: skip the game and let it be simulated
 }
 
@@ -40,7 +39,7 @@ const WEATHER_ICONS: Record<WeatherType, string> = { CLEAR: '☀️', HEAVY_RAIN
  * already set to the coach's usual. Take the Field is on the last step. A game with no speeches to give goes from the
  * preview to the game plan.
  */
-export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ userTeam, opponentTeam, forecast, onKickoff, onCancel, isHome, onSim }) => {
+export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ userTeam, opponentTeam, forecast, onKickoff, onCancel, onSim }) => {
   const [offScheme, setOffScheme] = useState<OffensiveScheme>(userTeam.schemeOffense);
   const [focus, setFocus] = useState<DefensiveFocus>('BALANCED');
   // The bench line is the coach's standing choice: it carries over from game to game
@@ -176,7 +175,7 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
 
       {(step === 1 || (step === 2 && !hasSpeeches)) && pressCard}
       {step === 0 ? (
-        <MatchPreview userTeam={userTeam} opponentTeam={opponentTeam} isHome={isHome} />
+        <MatchPreview userTeam={userTeam} opponentTeam={opponentTeam} />
       ) : step === 1 ? (
         <>
           {bannerTitle && (

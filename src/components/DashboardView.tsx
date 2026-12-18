@@ -172,7 +172,6 @@ export const DashboardView: React.FC<{
           userTeam={userTeam}
           opponentTeam={opponent}
           forecast={{ weather: 'CLEAR', temp: 68, wind: 8 }}
-          isHome={isHome}
           onSim={() => {
             gameChoice('sim', 'preview');
             setShowPreGameModal(false);

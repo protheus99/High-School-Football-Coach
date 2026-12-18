@@ -4,11 +4,10 @@ import { useGameStore } from '../store/gameStore';
 import { recordText } from '../sim/seasonRecord';
 import { DEFENSE_NAMES } from '../sim/gamePlan';
 import { scoutProfile } from '../sim/scoutTendencies';
-import { OutRow, PreviewPlayer, WatchSlot, playersOut, unitRatings, watchRows } from '../sim/previewData';
+import { OutRow, PreviewPlayer, playersOut, unitRatings, watchRows } from '../sim/previewData';
 import { ratingColor } from '../utils/playerFormat';
 import { shortName } from '../utils/shortName';
 
-const SLOT_LABEL: Record<WatchSlot, string> = { QB: 'QB', RUSH: 'RUSH', REC: 'REC', DEF: 'DEF' };
 const MAX_OUT_LINES = 5; // keeps the preview on one phone screen: the rest are counted
 
 /** A school color mixed with white: pct of the color (8 = a pale wash). Falls back to slate for a color it can't read. */
@@ -18,26 +17,25 @@ function wash(hex: string, pct: number): string {
   return `rgb(${rgb.map((c) => Math.round(255 + (c - 255) * (pct / 100))).join(', ')})`;
 }
 
-const fullTeamName = (t: Team) => (t.mascot && !t.name.endsWith(t.mascot) ? `${shortName(t)} ${t.mascot}` : shortName(t));
-
 /**
  * The match preview, the first step of the pre-game room: both teams side by side (rank, record, OVR / OFF / DEF as
  * they will play), the best players who will take the field, who is out with who replaces them, and what the film
  * says about the opponent. Built to fit one phone screen. The opponent is on the left, the coach's team on the right.
  */
-export const MatchPreview: React.FC<{ userTeam: Team; opponentTeam: Team; isHome?: boolean }> = ({ userTeam, opponentTeam, isHome }) => {
+export const MatchPreview: React.FC<{ userTeam: Team; opponentTeam: Team }> = ({ userTeam, opponentTeam }) => {
   const polls = useGameStore((s) => s.polls);
   const playoffs = useGameStore((s) => s.playoffBracket);
   const rankOf = (t: Team) => polls?.nationalTop25?.find((e) => e.teamId === t.id)?.rank;
 
-  const tile = (team: Team, extra?: string) => {
+  const tile = (team: Team) => {
     const rank = rankOf(team);
     const units = unitRatings(team);
-    const label = [rank !== undefined ? `#${rank}` : null, extra].filter(Boolean).join(' · ');
     return (
       <div style={{ ...tileBox, background: wash(team.primaryColor, 8), borderTop: `6px solid ${team.primaryColor}` }} data-testid="preview-team">
-        <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', minHeight: '14px' }}>{label}</div>
-        <div style={{ fontSize: '14px', fontWeight: 900, lineHeight: 1.2, overflowWrap: 'anywhere', color: '#0F172A' }}>{fullTeamName(team)}</div>
+        <div style={{ fontSize: '15px', fontWeight: 900, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: '#0F172A' }}>
+          {rank !== undefined && <span style={{ color: '#64748B', fontWeight: 800, marginRight: '4px' }}>#{rank}</span>}
+          {shortName(team)}
+        </div>
         <div style={{ fontSize: '12.5px', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>{recordText(team, playoffs)}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginTop: '6px' }}>
           {([['OVR', units.overall], ['OFF', units.offense], ['DEF', units.defense]] as const).map(([name, value]) => (
@@ -51,16 +49,15 @@ export const MatchPreview: React.FC<{ userTeam: Team; opponentTeam: Team; isHome
     );
   };
 
-  const player = (p: PreviewPlayer | null, align: 'left' | 'right') => (
-    <span style={{ minWidth: 0, textAlign: align }}>
+  // [position] [short name] [OVR] [year], all on one line (the same row as everywhere else)
+  const player = (p: PreviewPlayer | null) => (
+    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0, padding: '6px 8px', whiteSpace: 'nowrap' }}>
       {p ? (
         <>
-          <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700 }}>
-            {p.position} {p.name}
-          </span>
-          <small style={{ display: 'block', color: '#64748B', fontSize: '11.5px' }}>
-            {p.overall} · {p.classShort}
-          </small>
+          <b style={{ flex: 'none', width: '20px', fontSize: '11px', color: '#64748B' }}>{p.position}</b>
+          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700 }}>{p.name}</span>
+          <span style={{ flex: 'none', width: '24px', textAlign: 'center', borderRadius: '6px', background: ratingColor(p.overall), color: '#fff', fontWeight: 800, fontSize: '12px', lineHeight: '22px' }}>{p.overall}</span>
+          <em style={{ flex: 'none', width: '18px', fontStyle: 'normal', color: '#64748B', fontSize: '11.5px' }}>{p.classShort}</em>
         </>
       ) : (
         <span style={{ color: '#94A3B8' }}>-</span>
@@ -78,19 +75,18 @@ export const MatchPreview: React.FC<{ userTeam: Team; opponentTeam: Team; isHome
   return (
     <div data-testid="match-preview">
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px' }}>
-        {tile(opponentTeam, isHome === undefined ? undefined : isHome ? 'Away' : 'Home')}
-        {tile(userTeam, isHome === undefined ? undefined : isHome ? 'Home' : 'Away')}
+        {tile(opponentTeam)}
+        {tile(userTeam)}
       </div>
 
       <div style={card}>
         <div style={cardHead}>
-          Starters to watch <small style={{ fontWeight: 600, color: '#64748B' }}>OVR · class</small>
+          Starters to watch <small style={{ fontWeight: 600, color: '#64748B' }}>{shortName(opponentTeam)} · {shortName(userTeam)}</small>
         </div>
         {rows.map((row) => (
-          <div key={row.slot} style={{ display: 'grid', gridTemplateColumns: '1fr 44px 1fr', gap: '4px', alignItems: 'center', padding: '5px 10px', borderTop: '1px solid #E2E8F0', fontSize: '13px' }}>
-            {player(row.us, 'left')}
-            <span style={{ textAlign: 'center', fontSize: '10.5px', fontWeight: 900, color: '#94A3B8' }}>{SLOT_LABEL[row.slot]}</span>
-            {player(row.them, 'right')}
+          <div key={row.slot} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1px solid #E2E8F0', fontSize: '12.5px' }} data-testid="preview-watch">
+            {player(row.us)}
+            <div style={{ borderLeft: '1px solid #E2E8F0', minWidth: 0 }}>{player(row.them)}</div>
           </div>
         ))}
       </div>

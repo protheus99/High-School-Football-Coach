@@ -6,7 +6,7 @@ import { generateDistrictTeams } from '../generators/rosterGenerator';
 vi.mock('../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
 const { MatchPreview } = await import('./MatchPreview');
 
-const html = (isHome?: boolean) => {
+const html = () => {
   const [us, them] = generateDistrictTeams();
   return { us, them, markup: (hurt = false) => {
     if (hurt) {
@@ -14,21 +14,23 @@ const html = (isHome?: boolean) => {
       qb.condition.injuryStatus = 'MODERATE';
       qb.condition.injuryWeeksRemaining = 2;
     }
-    return renderToStaticMarkup(React.createElement(MatchPreview, { userTeam: us, opponentTeam: them, isHome }));
+    return renderToStaticMarkup(React.createElement(MatchPreview, { userTeam: us, opponentTeam: them }));
   } };
 };
 
 describe('Match preview screen', () => {
   it('shows both teams with OVR, OFF and DEF, the watch list and the film', () => {
-    const { markup } = html(true);
+    const { them, markup } = html();
     const out = markup();
     expect(out).toContain('OVR');
     expect(out).toContain('OFF');
     expect(out).toContain('DEF');
     expect(out).toContain('Starters to watch');
     expect(out).toContain('Players out');
-    expect(out).toContain('Home');
-    expect(out).toContain('Away');
+    expect(out).not.toContain('Home');
+    expect(out).not.toContain('Away');
+    expect(out.split('data-testid="preview-watch"').length - 1).toBe(4); // QB, RB, WR, defender: one line each
+    expect(out).not.toContain(them.mascot); // school names only, no mascot
     expect(out).toContain('Everyone is healthy and eligible');
     expect(out).toContain('On film');
     expect(out).not.toMatch(/\bALL\b/); // the tile says OVR
