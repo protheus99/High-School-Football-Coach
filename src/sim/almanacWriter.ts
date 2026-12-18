@@ -84,7 +84,9 @@ export interface BanquetInput {
 export function seasonEntryFor(input: BanquetInput): SeasonEntry {
   const { userTeam, year, schedule, bracket, awards } = input;
   const byId = new Map(input.allTeams.map((t) => [t.id, t]));
+  const seen = new Set<string>(); // out-of-state games can sit in both lists
   const results: SeasonEntry['results'] = schedule
+    .filter((g) => !seen.has(g.gameId) && !!seen.add(g.gameId))
     .filter((g) => g.homeScore !== undefined && g.awayScore !== undefined && (g.homeTeamId === userTeam.id || g.awayTeamId === userTeam.id))
     .map((g) => {
       const home = g.homeTeamId === userTeam.id;
