@@ -7,13 +7,13 @@ const game = (log = 0): GameSimulationState =>
   ({ homeTeam: { id: 'A' }, awayTeam: { id: 'B' }, currentQuarter: 1, eventLog: new Array(log).fill({}) }) as unknown as GameSimulationState;
 
 describe('Shout', () => {
-  it('each call helps and costs, and stays well under a speech (3.5 a side)', () => {
+  it('each call helps and costs, and stays under a speech (the strongest numbers are 8, a speech goes to 10)', () => {
     SHOUTS.forEach((a) => {
       expect(a.gains.length).toBeGreaterThan(0);
       expect(a.costs.length).toBeGreaterThan(0);
       (Object.keys(NO_EFFECT) as (keyof typeof NO_EFFECT)[]).forEach((k) => {
-        if (k === 'preSnapFouls' || k === 'liveFouls' || k === 'tempo') expect(Math.abs(a.effect[k] - 1)).toBeLessThanOrEqual(0.5);
-        else expect(Math.abs(a.effect[k])).toBeLessThanOrEqual(4);
+        if (k === 'preSnapFouls' || k === 'liveFouls' || k === 'tempo') expect(Math.abs(a.effect[k] - 1)).toBeLessThanOrEqual(1);
+        else expect(Math.abs(a.effect[k])).toBeLessThanOrEqual(8);
       });
     });
   });
@@ -32,7 +32,7 @@ describe('Shout', () => {
   it('talkEffect is the speech alone when no call runs, and is per team', () => {
     expect(talkEffect(game(), 'A')).toEqual(NO_EFFECT);
     const s = startShout(game(), 'A', 'DEEP_SHOT');
-    expect(talkEffect(s, 'A').explosive).toBe(4);
+    expect(talkEffect(s, 'A').explosive).toBe(8);
     expect(talkEffect(s, 'B')).toEqual(NO_EFFECT);
   });
   it('combines: numbers add inside the cap, multipliers multiply', () => {

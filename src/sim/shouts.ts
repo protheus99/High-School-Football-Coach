@@ -3,7 +3,8 @@ import { NO_EFFECT, TalkEffect, talkEffect as speechEffect } from './talks';
 
 // ---------------------------------------------------------------------------
 // Shout (#90): two quick sideline calls a game, free, each with a good and a bad side. About a third to a half of a
-// speech, and only for SHOUT_SNAPS snaps (both teams' snaps counted, so about six of the coach's own plays).
+// speech, except the two strong ones (Take a shot downfield, Hit somebody), doubled after a 1,200-game test: two calls
+// then add about two points and five win-rate points a game. Only for SHOUT_SNAPS snaps (both teams' snaps counted, so about six of the coach's own plays).
 // The computer coach never calls one: only startShout, run from the coach's button, ever sets state.shout.
 // The engine already asks talkEffect(state, teamId); this file wraps it so the engine needs one changed import.
 // ---------------------------------------------------------------------------
@@ -24,10 +25,10 @@ const fx = (e: Partial<TalkEffect>): TalkEffect => ({ ...NO_EFFECT, ...e });
 
 export const SHOUTS: Shout[] = [
   { id: 'CONSERVATIVE', label: 'Go conservative', gains: ['▲ Fewer giveaways', '▲ Clock runs'], costs: ['▼ Fewer big plays'], effect: fx({ ballSecurity: -2, tempo: 1.15, explosive: -2 }) },
-  { id: 'DEEP_SHOT', label: 'Take a shot downfield', gains: ['▲ More big plays'], costs: ['▼ More giveaways'], effect: fx({ explosive: 4, pass: 1, ballSecurity: 1.5 }) },
+  { id: 'DEEP_SHOT', label: 'Take a shot downfield', gains: ['▲ More big plays'], costs: ['▼ More giveaways'], effect: fx({ explosive: 8, pass: 2, ballSecurity: 3 }) },
   { id: 'SWARM', label: 'Wrap up and swarm', gains: ['▲ Fewer big plays against'], costs: ['▼ Softer defense'], effect: fx({ giveUpBig: -3, defense: -1 }) },
   { id: 'COMPOSURE', label: 'Keep your heads', gains: ['▲ Fewer penalties'], costs: ['▼ Less spark'], effect: fx({ preSnapFouls: 0.7, liveFouls: 0.7, offense: -1 }) },
-  { id: 'HIT', label: 'Hit somebody', gains: ['▲ More takeaways'], costs: ['▼ More penalties'], effect: fx({ takeaways: 2.5, defense: 1, liveFouls: 1.5 }) },
+  { id: 'HIT', label: 'Hit somebody', gains: ['▲ More takeaways'], costs: ['▼ More penalties'], effect: fx({ takeaways: 5, defense: 2, liveFouls: 2 }) },
   { id: 'DIG_IN', label: 'Dig in', gains: ['▲ Goal line and 3rd and short'], costs: ['▼ More big plays against'], effect: fx({ redZoneDefense: 3, shortYardage: 2, giveUpBig: 1.5 }) }
 ];
 
