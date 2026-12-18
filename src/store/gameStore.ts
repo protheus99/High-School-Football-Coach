@@ -721,7 +721,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     meters.complianceScore = Math.max(0, meters.complianceScore - 35);
     meters.boosterApproval = Math.max(0, meters.boosterApproval - 15);
     team.prestige = Math.max(40, team.prestige - 6);
-    const ineligible = removeImproperRecruits(team);
+    const ineligible = removeImproperRecruits(team, true);
     const probationUntil = Math.max(get().userProbationUntil ?? 0, probationEnd(currentYear, week, probationSeasons));
     const banNow = playoffBan && week <= LAST_REGULAR_SEASON_WEEK;
     const report = (p: FeederProspect) => (activeBoosterOffers(p) ? { ...p, boosterReported: true } : p);
@@ -755,7 +755,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     let updated = career;
     if (found) {
       updated = { ...career, seasons: career.seasons.map((s) => (compliance.offerSeasons.includes(s.year) ? vacateSeason(s) : s)) };
-      removeImproperRecruits(team);
+      removeImproperRecruits(team, true);
       recordCareer(updated);
     }
     const vacatedWins = updated.seasons.reduce((n, s) => n + (s.vacated ? s.vacated.wins + s.vacated.playoffWins : 0), 0);
@@ -2327,7 +2327,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     track('compliance_action', { action: 'self_report', stage: compliance.stage, ...moment(get()) });
     const paid = team.roster.filter((p) => p.improperlyRecruited);
     let ineligible: Player[] = [];
-    if (terms.ineligible) ineligible = removeImproperRecruits(team);
+    if (terms.ineligible) ineligible = removeImproperRecruits(team, true);
     else
       paid.forEach((p) => {
         Object.assign(p.condition, { injuryStatus: 'DINGED', injuryWeeksRemaining: terms.gamesOut, injuredInWeek: currentWeek, isSuspended: true });
