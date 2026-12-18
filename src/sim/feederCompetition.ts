@@ -1,5 +1,5 @@
 import { FeederProfile, FeederProspect, FeederStrategy, Player, Position, ProspectSource, ProspectSuitor, RecruitingFactor, Team } from '../types/game';
-import { DEPTH_TEMPLATE, rebuildDepthChart } from './depthChart';
+import { DEPTH_TEMPLATE, normalizeDepthChart } from './depthChart';
 import { clamp, randomInt } from './math/variance';
 import type { LeagueStructure } from './league';
 
@@ -411,6 +411,6 @@ export function removeImproperRecruits(team: Team): Player[] {
   const ineligible = team.roster.filter((p) => p.improperlyRecruited);
   if (ineligible.length === 0) return [];
   team.roster = team.roster.filter((p) => !p.improperlyRecruited);
-  rebuildDepthChart(team.roster);
+  normalizeDepthChart(team.roster); // the next player in the order fills each slot; nobody else moves
   return ineligible;
 }

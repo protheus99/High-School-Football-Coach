@@ -1,6 +1,6 @@
 import { NarrativeDilemma, Team, DilemmaChoice, Player } from '../types/game';
 import { generateProceduralPlayer } from '../generators/rosterGenerator';
-import { promoteToStarter, rebuildDepthChart } from './depthChart';
+import { addToDepthChart, normalizeDepthChart, promoteToStarter } from './depthChart';
 import { fillRosterBios } from './playerBio';
 import { TEMPLATES, pick, starters } from './dilemmaTemplates';
 import { rulesForState } from './stateRules';
@@ -145,7 +145,7 @@ export function executeDilemmaDecision(userTeam: Team, choice: DilemmaChoice, re
     transfer.lastName = rest.join(' ');
     userTeam.roster.push(transfer);
     fillRosterBios(userTeam.roster, retiredNumbers); // his number: unique on the roster, never a retired one
-    rebuildDepthChart(userTeam.roster);
+    addToDepthChart(userTeam.roster, transfer); // joins without reshuffling the coach's order
   }
 
   // The coach talks a player up (college exposure), or credits young players' growth (+1 to a key skill)
@@ -162,7 +162,7 @@ export function executeDilemmaDecision(userTeam: Team, choice: DilemmaChoice, re
 
   if (removePlayerId && userTeam.roster.some((p) => p.id === removePlayerId)) {
     userTeam.roster = userTeam.roster.filter((p) => p.id !== removePlayerId);
-    rebuildDepthChart(userTeam.roster);
+    normalizeDepthChart(userTeam.roster); // the next player in the coach's order fills his slot
   }
 
   if (injuryRisk && Math.random() < injuryRisk.chance) {
