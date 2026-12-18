@@ -151,6 +151,9 @@ import { finalRecord, liveRecord, lockKey, newCareerKey, PlayedGame, snapshotSta
 import { loadPlayedGames, storeFinal, storeLive } from '../services/playedGames';
 import { getUserMatchup } from '../sim/userMatchup';
 import type { GameSaveRecord } from '../services/db';
+import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
+import { fillRosterBios } from '../sim/playerBio';
+import { archiveSeason } from '../sim/almanacWriter';
 import { addPlayerStats } from '../sim/playerStats';
 import { addIncomingClass, graduateAndProgress } from '../sim/offseasonEngine';
 import { NOTABLE_CLASS_WAVE, rollClassWave } from '../generators/rosterGenerator';
@@ -395,6 +398,8 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     coachBench: state.coachBench,
     coachReckonings: state.coachReckonings,
     rivalryLog: state.rivalryLog,
+    schemaV: SAVE_SCHEMA_V,
+    almanac: state.almanac,
     ...(state.gradesReviewed && { gradesReviewed: state.gradesReviewed }),
     bookedGradeFixes: state.bookedGradeFixes,
     pressLog: state.pressLog,
@@ -516,6 +521,7 @@ interface GameStoreState {
   dilemmaLog: DilemmaRecord[];
   misconductThreads: MisconductThread[]; // shady calls that can still come back (the Billy Martin rule, sim/billyMartin.ts)
   coachBench: CoachBench; // games and seasons the coach sits out (his coordinator coaches them)
+  almanac: Almanac; // what the game remembers about the past (sim/almanac.ts); empty until the writers land
   rivalryLog: RivalryResult[]; // the coach's rivalry games: series records and the Trophy Case (sim/rivalryEngine.ts)
   coachReckonings: number; // reckonings in this coach's career: each one's penalty is bigger
   firedForMisconduct: boolean; // fired at the 3rd reckoning, not by the board's review
@@ -799,6 +805,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   dilemmaLog: [],
   misconductThreads: [],
   coachBench: NO_BENCH,
+  almanac: emptyAlmanac(2026, ''),
   rivalryLog: [],
   coachReckonings: 0,
   firedForMisconduct: false,
@@ -908,6 +915,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       dilemmaLog: [],
       misconductThreads: [],
       coachBench: NO_BENCH,
+      almanac: emptyAlmanac(get().currentYear, schoolKeyOf(league.state, userTeamId)),
       rivalryLog: [],
       coachReckonings: 0,
       firedForMisconduct: false,
@@ -990,6 +998,11 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     world.teams.forEach((t) => {
       if (t.historicalPrestige === undefined) t.historicalPrestige = topClassSchool(world.league.state ?? 'Texas', t.name)?.prestige ?? t.prestige;
     });
+    // Saves from before jersey numbers, heights and weights: every league player gets his from his id (the coach's
+    // school keeps its retired numbers free); a save with them is untouched
+    const retired = retiredNumbers(save.almanac);
+    world.teams.forEach((t) => fillRosterBios(t.roster, t.id === userTeam.id ? retired : undefined));
+    if (isNewerSave(save.schemaV)) console.warn('This save was written by a newer version of the game; reload to update before playing on.');
     // Saves from before the third receiver: strings follow today's depth chart shape (the off-season fills the room)
     world.teams.forEach((t) => normalizeDepthChart(t.roster));
     // Saves from before star quotas get today's star ratings
@@ -1021,6 +1034,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       dilemmaLog: save.dilemmaLog ?? [],
       misconductThreads: save.misconductThreads ?? pendingExposureThreads(save.dilemmaLog ?? [], year, save.currentWeek, userTeam),
       coachBench: save.coachBench ?? NO_BENCH,
+      almanac: almanacForLoad(save.almanac, year, schoolKeyOf(world.league.state, userTeam.id)),
       rivalryLog: save.rivalryLog ?? [],
       // Older saves: the reckonings their careers recorded (each one made the career invalid, and still does)
       coachReckonings: save.coachReckonings ?? [...(save.careerHistory ?? []), ...(save.career ? [save.career] : [])].reduce((n, c) => n + (c.reckonings?.length ?? 0), 0),
@@ -1384,9 +1398,25 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       // The state's honors: every All-State player and award winner gets a little more college exposure
       const seasonAwards = calculateSeasonAwards(get().currentYear, leagueTeams, get().playoffBracket);
       honoredPlayers(seasonAwards).forEach((p) => (p.recruiting.exposure = (p.recruiting.exposure ?? 0) + 1));
+      // The season goes into the almanac before the seniors leave and the awards, bracket and polls are replaced
+      const almanac = archiveSeason(get().almanac, {
+        year: get().currentYear,
+        userTeam,
+        leagueTeams,
+        schedule: [...get().seasonSchedule, ...get().interstateGames],
+        bracket: get().playoffBracket,
+        otherBrackets: get().nationalLeagues.map((l) => l.bracket),
+        awards: seasonAwards,
+        nationalTop25: finalPolls.nationalTop25,
+        stateTop: finalPolls.stateRankings[league?.state ?? 'Texas']?.find((e) => e.teamId === userTeamId)?.rank,
+        coachName: get().career?.coachName ?? 'Coach',
+        schoolState: league?.state ?? 'Texas',
+        allTeams: everyone
+      });
       set({
         career: scored,
         seasonAwards,
+        almanac,
         currentWeek: nextWeek,
         graduatingSeniors: seniors,
         isBanquetActive: true,
@@ -1898,7 +1928,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // Named before the decision runs: a player who leaves the program is still the one the story is about
     const involved = userTeam.roster.find((p) => p.id === activeDilemma?.involvedPlayerId);
     const before = new Set(userTeam.roster.map((p) => p.id));
-    executeDilemmaDecision(userTeam, choice);
+    executeDilemmaDecision(userTeam, choice, retiredNumbers(get().almanac));
     // A transfer who joins is a newcomer this season
     userTeam.roster.filter((p) => !before.has(p.id)).forEach((p) => (p.joinedYear = currentYear));
 
@@ -2422,7 +2452,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // Every program's walk-on class rides its own talent wave this year
     const userWave = rollClassWave();
     leagueTeams.forEach((team) => {
-      if (team.id === userTeamId) addIncomingClass(team, feederClass.joined, userWave - probationPenalty(get().userProbationUntil));
+      if (team.id === userTeamId) addIncomingClass(team, feederClass.joined, userWave - probationPenalty(get().userProbationUntil), false, retiredNumbers(get().almanac));
       else
         addIncomingClass(
           team,

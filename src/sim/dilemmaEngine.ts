@@ -1,6 +1,7 @@
 import { NarrativeDilemma, Team, DilemmaChoice, Player } from '../types/game';
 import { generateProceduralPlayer } from '../generators/rosterGenerator';
 import { promoteToStarter, rebuildDepthChart } from './depthChart';
+import { fillRosterBios } from './playerBio';
 import { TEMPLATES, pick, starters } from './dilemmaTemplates';
 import { rulesForState } from './stateRules';
 import { gameBallSkill } from './postGame';
@@ -95,7 +96,7 @@ export function dilemmaChoiceEffects(choice: DilemmaChoice, userTeam: Team): Cho
   return { rating, ratingLevel: chevronLevel(rating), coachPoints: impact.coachPointsDelta ?? 0, fridayEdge: impact.fridayEdgeDelta ?? 0, gains, losses, investigationRisk };
 }
 
-export function executeDilemmaDecision(userTeam: Team, choice: DilemmaChoice): void {
+export function executeDilemmaDecision(userTeam: Team, choice: DilemmaChoice, retiredNumbers: ReadonlySet<number> = new Set()): void {
   const meters = userTeam.programMeters;
   meters.schoolBoardTrust = clampMeter(meters.schoolBoardTrust + choice.impact.schoolBoardTrustDelta);
   meters.boosterApproval = clampMeter(meters.boosterApproval + choice.impact.boosterApprovalDelta);
@@ -143,6 +144,7 @@ export function executeDilemmaDecision(userTeam: Team, choice: DilemmaChoice): v
     transfer.firstName = firstName;
     transfer.lastName = rest.join(' ');
     userTeam.roster.push(transfer);
+    fillRosterBios(userTeam.roster, retiredNumbers); // his number: unique on the roster, never a retired one
     rebuildDepthChart(userTeam.roster);
   }
 

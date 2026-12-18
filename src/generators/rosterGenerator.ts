@@ -13,6 +13,7 @@ import { NameProfile, randomPlayerName, randomSurname } from './names';
 import { stateTalent } from '../sim/stateRules';
 import { processOffSeasonProgression } from '../sim/playerEngine';
 import { applySeasonOfTraining, defaultSeasonGrowth } from '../sim/training';
+import { fillRosterBios } from '../sim/playerBio';
 
 // Player and coach names come from ./names (realistic, region-aware pools)
 
@@ -314,6 +315,7 @@ export function generateCompleteTeamRoster(talentAdjustment = 0, nameProfile: Na
       roster.push(player);
     }
   });
+  fillRosterBios(roster);
   rebuildDepthChart(roster);
   return roster;
 }

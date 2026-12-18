@@ -33,7 +33,7 @@ interface AccountState {
   user: Account | null;
   options: SignInOptions;
   result: SignInResult | null; // how the last sign-in went (from the page address after the provider sent the player back)
-  sync: { status: 'idle' | 'syncing' | 'synced' | 'error'; at: number | null };
+  sync: { status: 'idle' | 'syncing' | 'synced' | 'error' | 'toolarge'; at: number | null };
 }
 
 const NO_OPTIONS: SignInOptions = { google: false, facebook: false, email: false, cloudSaves: false, ducats: false };
@@ -199,8 +199,19 @@ async function uploadNext(): Promise<void> {
   }
 }
 
+/**
+ * The most the game uploads: a little under the server's cap (MAX_SAVE_BYTES, 8 MB, in auth-worker), so a save that
+ * has outgrown it says so instead of failing with a 413 on every autosave. It stays on this device.
+ */
+export const CLOUD_SAVE_LIMIT_BYTES = 7.5 * 1024 * 1024;
+
 function queueUpload(summary: SaveSummary, payload: Uint8Array): void {
   if (!cloudOn()) return;
+  if (payload.byteLength > CLOUD_SAVE_LIMIT_BYTES) {
+    pending.delete(summary.id);
+    update({ sync: { status: 'toolarge', at: state.sync.at } });
+    return;
+  }
   pending.set(summary.id, { summary, payload });
   void uploadNext();
 }

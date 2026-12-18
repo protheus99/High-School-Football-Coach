@@ -165,6 +165,10 @@ export interface Player {
   gameBallsThisSeason?: number;
   gameBallYear?: number; // the season gameBallsThisSeason counts
   training?: { progress: number; points: number }; // weekly practice: progress to the next skill point, points earned (sim/training)
+  // Cosmetic (sim/playerBio): league players store them, the other states' light players derive them from the id
+  num?: number; // jersey number: fixed for his whole career, unique on a roster, never a retired one
+  heightIn?: number; // inches; grows with his class year
+  weightLb?: number; // pounds; grows with his class year
 }
 
 export interface ProgramMeters {

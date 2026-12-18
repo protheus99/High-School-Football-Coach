@@ -7,7 +7,8 @@ import { rulesForState } from '../sim/stateRules';
 import { formatPercent } from '../utils/format';
 import { scroller } from '../utils/pageScroll';
 import { CLASS_SHORT, fullName, playerTrouble, ratingColor, showNewTag, starsLabel } from '../utils/playerFormat';
-import { FatigueNote, PlayerRow, PotentialGrade, TroubleChip } from './ui/PlayerRow';
+import { FatigueNote, NumTile, PlayerRow, PotentialGrade, TroubleChip } from './ui/PlayerRow';
+import { formatHeight, playerBio } from '../sim/playerBio';
 import { playerRowProps } from './ui/playerRowProps';
 
 /** A slot on the depth chart: a position and which starter column it is (e.g. OT column 0 = LT). */
@@ -122,6 +123,7 @@ export const DepthChartBoard: React.FC<{
     const trouble = playerTrouble(p, atRiskGpa);
     return (
       <span className="depth-name">
+        <NumTile num={playerBio(p).num} />
         <button onClick={() => onSelect?.(p)} title={`${fullName(p)} · ${p.classYear}`} style={{ fontWeight: starter ? 'bold' : 'normal' }}>
           {fullName(p)}
         </button>
@@ -130,6 +132,11 @@ export const DepthChartBoard: React.FC<{
         {trouble && <TroubleChip trouble={trouble} />}
       </span>
     );
+  };
+
+  const sizeText = (p: Player) => {
+    const { heightIn, weightLb } = playerBio(p);
+    return `${formatHeight(heightIn)} · ${weightLb} lb`;
   };
 
   const offersText = (p: Player) => {
@@ -157,6 +164,7 @@ export const DepthChartBoard: React.FC<{
           <col />
           <col style={{ width: '82px' }} />
           <col style={{ width: '52px' }} />
+          <col style={{ width: '92px' }} />
           <col style={{ width: '112px' }} />
           <col style={{ width: '88px' }} />
           <col style={{ width: '48px' }} />
@@ -170,6 +178,7 @@ export const DepthChartBoard: React.FC<{
             </th>
             <th scope="col">Potential</th>
             <th scope="col">Year</th>
+            <th scope="col">Size</th>
             <th scope="col">Fatigue</th>
             <th scope="col">Offers</th>
             <th scope="col">Down</th>
@@ -189,6 +198,7 @@ export const DepthChartBoard: React.FC<{
                 <PotentialGrade grade={p.potential} />
               </td>
               <td>{CLASS_SHORT[p.classYear]}</td>
+              <td className="pl-muted">{sizeText(p)}</td>
               <td>
                 <FatigueNote fatigue={p.condition.seasonWear} />
               </td>
@@ -217,6 +227,7 @@ export const DepthChartBoard: React.FC<{
                 isNew: isNew(p),
                 noPos: true,
                 noString: true,
+                bio: true,
                 extra: [worn(p) ? `Worn ${formatPercent(p.condition.seasonWear)}` : null, offersText(p)]
               })}
               chips={tired(p) ? <FatigueNote fatigue={p.condition.seasonWear} /> : undefined}

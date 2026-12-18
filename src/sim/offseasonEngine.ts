@@ -5,6 +5,7 @@ import { STAFF_DEVELOPMENT_CAP } from './coachingStaff';
 import { processOffSeasonProgression } from './playerEngine';
 import { defaultSeasonGrowth } from './training';
 import { addPlayerStats, createEmptyPlayerStats } from './playerStats';
+import { fillRosterBios, growPlayer } from './playerBio';
 
 // Freshmen carry the program's talent (prestige and state), as a rebuilt program would: dynasties reload
 const newFreshman = (pos: Position, team: Team, takenNames: Set<string>, adjustment: number, starterOdds = 1) =>
@@ -52,6 +53,7 @@ export function graduateAndProgress(
     }
     p.classYear = NEXT_CLASS[p.classYear as keyof typeof NEXT_CLASS];
     p.age += 1;
+    growPlayer(p);
     // The season goes into the career totals before the new season's line starts
     p.careerStats = p.careerStats ?? createEmptyPlayerStats();
     addPlayerStats(p.careerStats, p.stats);
@@ -71,7 +73,8 @@ export function addIncomingClass(
   team: Team,
   incomingPlayers: Player[] = [],
   freshmanAdjustment = 0,
-  newcomersReplaceStarters = false // an AI program: its feeder signings take the place of starter-material freshmen
+  newcomersReplaceStarters = false, // an AI program: its feeder signings take the place of starter-material freshmen
+  retiredNumbers: ReadonlySet<number> = new Set() // the coach's retired jerseys: no newcomer wears one
 ): Player[] {
   const freshmen: Player[] = [];
   const takenNames = new Set(team.roster.map((p) => `${p.firstName} ${p.lastName}`));
@@ -96,6 +99,7 @@ export function addIncomingClass(
     }
   });
 
+  fillRosterBios(team.roster, retiredNumbers);
   rebuildDepthChart(team.roster);
   return freshmen;
 }
