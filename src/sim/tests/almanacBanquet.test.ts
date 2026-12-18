@@ -30,6 +30,15 @@ describe('the banquet archive', () => {
     expect(season.schoolId).toBe(user.id);
     expect([season.w, season.l]).toEqual([user.record.wins, user.record.losses]);
     expect(season.results.length).toBeGreaterThan(5);
+    // the coach's simmed games are in the almanac with names, numbers, totals and a line score that adds up
+    expect(a.games.length).toBeGreaterThan(5);
+    a.games.forEach((g) => {
+      expect(g.sim).toBe(1);
+      expect(g.quarters[0].reduce((x, y) => x + y, 0)).toBe(g.score[0]);
+      expect(g.quarters[1].reduce((x, y) => x + y, 0)).toBe(g.score[1]);
+      g.lines.forEach((l) => expect(l[1].length).toBeGreaterThan(2));
+      expect(g.totals[0].yds).toBe(g.totals[0].pass + g.totals[0].rush);
+    });
     expect(season.results.every((r) => r.length >= 7)).toBe(true);
     expect(season.top25.length).toBeGreaterThan(0);
     expect(season.awards.length).toBeGreaterThan(0);

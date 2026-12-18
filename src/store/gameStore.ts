@@ -154,6 +154,7 @@ import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
 import { fillRosterBios } from '../sim/playerBio';
 import { archiveSeason } from '../sim/almanacWriter';
+import { buildBoxScore, withBoxScore } from '../sim/boxScoreWriter';
 import { addPlayerStats } from '../sim/playerStats';
 import { addIncomingClass, graduateAndProgress } from '../sim/offseasonEngine';
 import { NOTABLE_CLASS_WAVE, rollClassWave } from '../generators/rosterGenerator';
@@ -1553,6 +1554,19 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         track('game_played', { mode: 'sim', ...gameOutcome(userTeamId, result), ...simmedContext, playoff: !!simmed.isPlayoff, ...moment({ currentYear: get().currentYear, currentWeek }) });
         set({ playedGames: { ...get().playedGames, [game.key]: game } });
         void storeFinal(game);
+        // ...and in the almanac with names, numbers and totals (a simmed game has no plays: its line score is an even split)
+        const box = buildBoxScore({
+          year: get().currentYear,
+          week: currentWeek,
+          kind: simmed.isPlayoff ? 'P' : seasonSchedule.find((g) => g.gameId === simmed.gameId)?.isDistrictGame ? 'D' : 'N',
+          round: simmed.isPlayoff ? simmed.label : undefined,
+          home: simmed.home,
+          away: simmed.away,
+          homeScore: result.homeScore,
+          awayScore: result.awayScore,
+          lines: game.lines ?? {}
+        });
+        set({ almanac: { ...get().almanac, games: withBoxScore(get().almanac.games, box) } });
       }
     }
     // Next week's game, if this career already played it (an older save): its final stands
@@ -2144,6 +2158,23 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     });
     set({ playedGames: { ...get().playedGames, [game.key]: game } });
     void storeFinal(game);
+    // The box score, with the play log's line score and flags
+    const matchup = getUserMatchup(get());
+    const box = buildBoxScore({
+      year: currentYear,
+      week: currentWeek,
+      kind: matchup?.isPlayoff ? 'P' : get().seasonSchedule.find((g) => g.gameId === finalState.gameId)?.isDistrictGame ? 'D' : 'N',
+      round: matchup?.isPlayoff ? matchup.label : undefined,
+      home: finalState.homeTeam,
+      away: finalState.awayTeam,
+      homeScore: finalState.homeScore,
+      awayScore: finalState.awayScore,
+      lines: finalState.playerGameStats ?? {},
+      events: finalState.eventLog,
+      weather: finalState.weather,
+      overtime: finalState.overtime?.period
+    });
+    set({ almanac: { ...get().almanac, games: withBoxScore(get().almanac.games, box) } });
   },
 
   applyLockedGame: () => {

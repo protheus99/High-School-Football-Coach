@@ -10,9 +10,10 @@ import { InjuryReportView } from './InjuryReportView';
 import { GradesView } from './GradesView';
 import { CoachCareerView } from './CoachCareerView';
 import { ComplianceView } from './ComplianceView';
+import { HistoryView } from './HistoryView';
 import { useGameStore } from '../store/gameStore';
 
-export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'HALL_OF_FAME' | 'CAREER';
+export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'HALL_OF_FAME' | 'CAREER' | 'HISTORY';
 
 const SECTIONS: { id: TeamSection; label: string; short: string }[] = [
   { id: 'ROSTER', label: '📋 Roster', short: 'Roster' },
@@ -24,7 +25,8 @@ const SECTIONS: { id: TeamSection; label: string; short: string }[] = [
   { id: 'SCHEDULE', label: '🗓️ Schedule', short: 'Schedule' },
   { id: 'COMPLIANCE', label: '⚖️ Compliance', short: 'Compliance' },
   { id: 'HALL_OF_FAME', label: '🏆 Hall of Fame', short: 'Hall of Fame' },
-  { id: 'CAREER', label: '📇 Career', short: 'Career' }
+  { id: 'CAREER', label: '📇 Career', short: 'Career' },
+  { id: 'HISTORY', label: '📜 History', short: 'History' }
 ];
 
 const SUBTITLES: Record<TeamSection, string> = {
@@ -37,7 +39,8 @@ const SUBTITLES: Record<TeamSection, string> = {
   SCHEDULE: 'The season week by week',
   COMPLIANCE: "Booster offers and the state's attention",
   HALL_OF_FAME: 'Trophies, titles and your career in the Hall of Fame',
-  CAREER: 'Every school you have coached'
+  CAREER: 'Every school you have coached',
+  HISTORY: 'Your seasons, games and players, kept at the banquet'
 };
 
 /** Team: roster and depth chart, health (fatigue and injuries), grades, practice, college recruiting, the coaching staff, the schedule, the Hall of Fame and the coach's career. */
@@ -70,6 +73,7 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
     {section === 'COMPLIANCE' && <ComplianceView />}
     {section === 'HALL_OF_FAME' && <HallOfFameView />}
     {section === 'CAREER' && <CoachCareerView />}
+    {section === 'HISTORY' && <HistoryView />}
   </div>
   );
 };
