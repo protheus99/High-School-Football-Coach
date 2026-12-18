@@ -172,6 +172,7 @@ import {
   weeklyCpIncome,
   winBonus
 } from '../sim/coachPoints';
+import type { GoalHistoryEntry, PreseasonState, SeasonGoals } from '../sim/seasonGoals';
 import { BOARD_RESULT_DELTA, boardReview, pickSuspension, prestigeReversion } from '../sim/programMeters';
 import { rulesForState } from '../sim/stateRules';
 
@@ -381,6 +382,10 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     recentTalks: state.recentTalks,
     feederClassYear: state.feederClassYear,
     seasonRecap: state.seasonRecap,
+    preseason: state.preseason,
+    seasonGoals: state.seasonGoals,
+    goalHistory: state.goalHistory,
+    bigYearLockedSeason: state.bigYearLockedSeason,
     districtTeams: state.districtTeams,
     activeDilemma: state.activeDilemma,
     scoutingPool: state.scoutingPool,
@@ -562,6 +567,11 @@ interface GameStoreState {
   setSecondStringLead: (lead: number | null) => void;
   feederClassYear: number; // the season the current pipeline's class arrives (signing day is week 2 of that season)
   seasonRecap: SeasonRecap | null; // last season in brief, for the Hub's new-season headline
+  // Phase 5 (pre-season and expectations): saved, not used by any screen yet; older saves have none
+  preseason: PreseasonState | null; // the pre-season steps done this season
+  seasonGoals: SeasonGoals | null; // this season's administration goals and booster pledge
+  goalHistory: GoalHistoryEntry[]; // one small entry per finished season
+  bigYearLockedSeason?: number; // the season with no Big year pledge (after a missed one)
   viewedTeamId: string | null; // the team page that is open (not saved)
   openTeamProfile: (teamId: string | null) => void;
   viewedPlayerId: string | null; // the player card that is open (not saved): the same card from every screen
@@ -839,6 +849,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   recentTalks: NO_RECENT_TALKS,
   feederClassYear: 2027,
   seasonRecap: null,
+  preseason: null,
+  seasonGoals: null,
+  goalHistory: [],
   viewedTeamId: null,
   openTeamProfile: (teamId) => set({ viewedTeamId: teamId }),
   viewedPlayerId: null,
@@ -887,6 +900,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       practiceSeason: null,
       feederClassYear: get().currentYear + 1,
       seasonRecap: null,
+      preseason: null,
+      seasonGoals: null,
+      goalHistory: [],
+      bigYearLockedSeason: undefined,
       compliance: initialCompliance(),
       pendingUserBan: false,
       onHotSeat: false,
@@ -1041,6 +1058,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       // Older saves: the pipeline was always next season's class
       feederClassYear: save.feederClassYear ?? year + 1,
       seasonRecap: save.seasonRecap ?? null,
+      preseason: save.preseason ?? null,
+      seasonGoals: save.seasonGoals ?? null,
+      goalHistory: save.goalHistory ?? [],
+      bigYearLockedSeason: save.bigYearLockedSeason,
       lastTrainingReport: null,
       activeDilemma: save.activeDilemma,
       activeGame: null,
@@ -1172,9 +1193,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({
       coachPoints:
         get().coachPoints +
-        Math.round(weeklyCpIncome(nextWeek, coachTalents, meters.schoolBoardTrust) * staffBonuses(get().coachingStaff).coachPointMultiplier) +
-        staffBonuses(get().coachingStaff).weeklyCoachPoints +
-        (userWon ? winBonus(false, coachTalents) : 0),
+        weeklyCpIncome(nextWeek, coachTalents, meters.schoolBoardTrust, { staff: staffBonuses(get().coachingStaff), win: userWon ? 'regular' : undefined }),
       feederEventsThisWeek: [],
       programCooldowns: tickCooldowns(get().programCooldowns)
     });

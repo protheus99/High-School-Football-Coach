@@ -97,9 +97,47 @@ export function talentBlocker(id: TalentId, owned: TalentId[], coachPoints: numb
 export const formatCP = (amount: number) => `₡${amount.toLocaleString('en-US')}`;
 /** Bonus CP for a win (doubled by Deep Pockets). */
 export const winBonus = (playoff: boolean, owned: TalentId[]) => (playoff ? PLAYOFF_WIN_CP_BONUS : WIN_CP_BONUS) * (owned.includes('DEEP_POCKETS') ? 2 : 1);
-/** Weekly CP: the allowance, Bigger Budget, and the school board's support (see programMeters). */
-export const weeklyCpIncome = (week: number, owned: TalentId[], boardTrust = 70) =>
-  Math.max(0, weeklyCoachPoints(week) + (owned.includes('BIGGER_BUDGET') ? 10 : 0) + boardCpModifier(boardTrust));
+/** Where a week's Coach Points come from, for the income sheet. `total` is what is paid. */
+export interface CpIncomeBreakdown {
+  /** The weekly allowance plus Bigger Budget. */
+  base: number;
+  /** The win bonus (₡10, ₡20 for a playoff win, doubled by Deep Pockets). */
+  wins: number;
+  /** The playoff part of `wins` (zero for a regular-season win), so a sheet can show it on its own line. */
+  playoffs: number;
+  /** The school board's support: -10 to +10 a week. */
+  board: number;
+  /** Staff: the Fundraiser and coaches' weekly CP, and the staff multiplier's share of the allowance. */
+  staff: number;
+  total: number;
+}
+
+export interface CpIncomeOptions {
+  /** The coaching staff's bonuses (`staffBonuses`): the weekly CP and the multiplier applied to the allowance. */
+  staff?: { weeklyCoachPoints: number; coachPointMultiplier: number };
+  /** Add a win bonus for this week: 'regular' (₡10) or 'playoff' (₡20). */
+  win?: 'regular' | 'playoff';
+}
+
+/**
+ * The one place Coach Point income is worked out (the store, the banquet, the new-year step and the screens all call it).
+ * Allowance and Bigger Budget plus the board's support (never below 0), times the staff multiplier, plus the staff's weekly CP,
+ * plus the win bonus when a win is passed in.
+ */
+export function weeklyCpBreakdown(week: number, owned: TalentId[], boardTrust = 70, opts: CpIncomeOptions = {}): CpIncomeBreakdown {
+  const base = weeklyCoachPoints(week) + (owned.includes('BIGGER_BUDGET') ? 10 : 0);
+  const board = boardCpModifier(boardTrust);
+  const allowance = Math.max(0, base + board);
+  const multiplier = opts.staff?.coachPointMultiplier ?? 1;
+  const staff = Math.round(allowance * multiplier) - allowance + (opts.staff?.weeklyCoachPoints ?? 0);
+  const wins = opts.win ? winBonus(opts.win === 'playoff', owned) : 0;
+  const playoffs = opts.win === 'playoff' ? wins : 0;
+  return { base, wins, playoffs, board: allowance - base, staff, total: allowance + staff + wins };
+}
+
+/** Weekly CP: the allowance, Bigger Budget, and the school board's support (see programMeters); see `weeklyCpBreakdown` for options. */
+export const weeklyCpIncome = (week: number, owned: TalentId[], boardTrust = 70, opts: CpIncomeOptions = {}) =>
+  weeklyCpBreakdown(week, owned, boardTrust, opts).total;
 /** A program's price: the Recruiting Network talent takes 20% off, the staff's Camp Directors their share. */
 export const feederEventCost = (base: number, owned: TalentId[], staffDiscount = 0) =>
   Math.round(base * (owned.includes('RECRUITING_NETWORK') ? 0.8 : 1) * (1 - staffDiscount));
