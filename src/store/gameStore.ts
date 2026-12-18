@@ -1352,6 +1352,31 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       if (isUser && PHASE_TRAINING[phase] > 0) set({ lastTrainingReport: report, practiceSeason: addPracticeWeek(get().practiceSeason, get().currentYear, report, team.roster) });
     });
 
+    // The coach's simmed game counts like a played one: its final and lines are written down. This runs before the
+    // postseason and banquet hand-offs below, which return early (the last regular-season game and the state final)
+    if (simmed && simmedBefore && get().careerKey) {
+      const result = matchupResult(get(), simmed.gameId);
+      if (result) {
+        const game = finalRecord(get().careerKey!, get().currentYear, currentWeek, userTeamId, { ...result, lines: statLines([simmed.home, simmed.away], simmedBefore) });
+        track('game_played', { mode: 'sim', ...gameOutcome(userTeamId, result), ...simmedContext, playoff: !!simmed.isPlayoff, ...moment({ currentYear: get().currentYear, currentWeek }) });
+        set({ playedGames: { ...get().playedGames, [game.key]: game } });
+        void storeFinal(game);
+        // ...and in the almanac with names, numbers and totals (a simmed game has no plays: its line score is an even split)
+        const box = buildBoxScore({
+          year: get().currentYear,
+          week: currentWeek,
+          kind: simmed.isPlayoff ? 'P' : seasonSchedule.find((g) => g.gameId === simmed.gameId)?.isDistrictGame ? 'D' : 'N',
+          round: simmed.isPlayoff ? simmed.label : undefined,
+          home: simmed.home,
+          away: simmed.away,
+          homeScore: result.homeScore,
+          awayScore: result.awayScore,
+          lines: game.lines ?? {}
+        });
+        set({ almanac: { ...get().almanac, games: withBoxScore(get().almanac.games, box) } });
+      }
+    }
+
     // Postseason starts the week after the regular season
     if (nextWeek === LAST_REGULAR_SEASON_WEEK + 1) {
       get().startPostseason();
@@ -1549,29 +1574,6 @@ export const useGameStore = create<GameStoreState>((set, get) => {
 
     set({ ...updatedState, weekResults: null });
 
-    // The coach's simmed game counts like a played one: its final and lines are written down
-    if (simmed && simmedBefore && get().careerKey) {
-      const result = matchupResult(get(), simmed.gameId);
-      if (result) {
-        const game = finalRecord(get().careerKey!, get().currentYear, currentWeek, userTeamId, { ...result, lines: statLines([simmed.home, simmed.away], simmedBefore) });
-        track('game_played', { mode: 'sim', ...gameOutcome(userTeamId, result), ...simmedContext, playoff: !!simmed.isPlayoff, ...moment({ currentYear: get().currentYear, currentWeek }) });
-        set({ playedGames: { ...get().playedGames, [game.key]: game } });
-        void storeFinal(game);
-        // ...and in the almanac with names, numbers and totals (a simmed game has no plays: its line score is an even split)
-        const box = buildBoxScore({
-          year: get().currentYear,
-          week: currentWeek,
-          kind: simmed.isPlayoff ? 'P' : seasonSchedule.find((g) => g.gameId === simmed.gameId)?.isDistrictGame ? 'D' : 'N',
-          round: simmed.isPlayoff ? simmed.label : undefined,
-          home: simmed.home,
-          away: simmed.away,
-          homeScore: result.homeScore,
-          awayScore: result.awayScore,
-          lines: game.lines ?? {}
-        });
-        set({ almanac: { ...get().almanac, games: withBoxScore(get().almanac.games, box) } });
-      }
-    }
     // Next week's game, if this career already played it (an older save): its final stands
     get().applyLockedGame();
 
