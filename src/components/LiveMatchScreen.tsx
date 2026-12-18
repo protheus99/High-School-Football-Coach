@@ -28,6 +28,7 @@ import { leaguePlayoffRace, rulesForLeague } from '../sim/leagueRules';
 import { bracketRoundLabel, findUserNode } from '../sim/playoffEngine';
 import { DefensiveFocus, FOCUS_CALL, FOCUS_NAMES, OFFENSE_NAMES, OFFENSE_STYLES, SECOND_STRING_LEADS, focusFromCall, secondStringLabel } from '../sim/gamePlan';
 import { secondStringLead } from '../sim/matchEngine';
+import { SHOUTS, SHOUT_SNAPS, activeShout, shoutSnapsLeft, shoutsLeft, startShout } from '../sim/shouts';
 import { recordAfter } from '../sim/lineScore';
 import { fullRecord } from '../sim/seasonRecord';
 import { OffensiveScheme } from '../types/game';
@@ -77,7 +78,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   replayOptsRef.current = replayOpts;
   const setReplayOpts = useContext(ReplayOptionsSetContext);
   // The match page: a plan choice or a timeout open over the field, a sheet slid up, a timeout banner, halftime's pick
-  const [choice, setChoice] = useState<'offense' | 'defense' | 'bench' | 'timeout' | null>(null);
+  const [choice, setChoice] = useState<'offense' | 'defense' | 'bench' | 'timeout' | 'shout' | null>(null);
   const [sheet, setSheet] = useState<'stats' | 'opts' | 'pbp' | null>(null);
   const [toBanner, setToBanner] = useState<{ teamId: string; line: string } | null>(null);
   const toTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -564,6 +565,20 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       setChoice(null);
       if (!leveragePrompt) resumeAutoSim();
     };
+    // A sideline shout (sim/shouts.ts): two a game, one at a time, a few plays each
+    const myShoutsLeft = shoutsLeft(gameState, userTeamId);
+    const runningShout = activeShout(gameState, userTeamId);
+    const canShout = !!last && myShoutsLeft > 0 && !runningShout && !gameState.isGameOver && !halftimeUp;
+    const callShout = (id: string) => {
+      const next = startShout(gameState, userTeamId, id);
+      if (!next.shout) return;
+      simWorkerBridge.setShout(next.shout);
+      track('shout', { id, quarter: String(gameState.currentQuarter), score_diff: scoreBand(scoreDiff()), left: myShoutsLeft - 1 });
+      setGameState((s) => ({ ...s, shout: next.shout }));
+      useGameStore.getState().markGameLive({ ...gameState, shout: next.shout }, true);
+      setChoice(null);
+      if (!leveragePrompt) resumeAutoSim();
+    };
     const toTeam = toBanner && (toBanner.teamId === gameState.homeTeam.id ? gameState.homeTeam : gameState.awayTeam);
 
     // A decision that's due opens over the field, in the plan choices' format
@@ -609,6 +624,16 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         <Chooser title="2nd string" onClose={closeChoice}>
           {SECOND_STRING_LEADS.map((lead) => (
             <Opt key={String(lead)} name={secondStringLabel(lead)} note={lead === null ? 'Starters all game' : `Backups at a ${lead}-point lead`} picked={planBench === lead} onClick={() => pick(undefined, undefined, lead)} />
+          ))}
+        </Chooser>
+      ) : choice === 'shout' ? (
+        <Chooser
+          title={`📣 Shout · ${myShoutsLeft} left`}
+          onClose={closeChoice}
+          sub={runningShout ? `${runningShout.label} is running: ${shoutSnapsLeft(gameState, userTeamId)} plays to go.` : myShoutsLeft === 0 ? 'No shouts left this game.' : !last ? 'The game has not started yet.' : `Each one helps and costs, for about ${SHOUT_SNAPS / 2} plays. Free.`}
+        >
+          {SHOUTS.map((sh) => (
+            <Opt key={sh.id} name={sh.label} note={`${sh.gains[0]} · ${sh.costs[0]}`} picked={runningShout?.id === sh.id} disabled={!canShout} onClick={() => callShout(sh.id)} />
           ))}
         </Chooser>
       ) : choice === 'timeout' ? (
@@ -690,6 +715,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
               { key: 'offense', label: 'Offense', value: OFFENSE_NAMES[planOffense] },
               { key: 'defense', label: 'Defense', value: FOCUS_NAMES[planFocus] },
               { key: 'bench', label: '2nd String', value: secondStringLabel(planBench) },
+              { key: 'shout', label: 'Shout', value: runningShout ? `${shoutSnapsLeft(gameState, userTeamId)} plays` : `${myShoutsLeft} left`, disabled: halftimeUp || (myShoutsLeft === 0 && !runningShout) },
               { key: 'timeout', label: 'Timeout', value: `${myTimeouts} left`, disabled: halftimeUp }
             ]}
           />

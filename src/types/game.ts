@@ -363,6 +363,7 @@ export interface GameSimulationState {
   offensiveGamePlan?: Record<string, OffensiveScheme>; // teamId -> scheme chosen for this game (defaults to the team's)
   playerGameStats?: Record<string, PlayerStats>; // playerId -> this game's stat line
   gameDayForm?: Record<string, number>; // teamId -> 'Any Given Friday' play-quality offset for this game
+  shout?: import('../sim/shouts').ShoutState; // the sideline shouts left and the one running (sim/shouts.ts)
   pregameTalks?: Record<string, HalftimeTalk>; // teamId -> the pre-game speech, for the first half
   halftimeTalks?: Record<string, HalftimeTalk>; // teamId -> the halftime speech, for the second half and overtime
   secondStringLead?: Record<string, number | null>; // teamId -> the lead that sends in the backups (null: never; default 35)

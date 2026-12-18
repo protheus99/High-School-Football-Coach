@@ -35,7 +35,7 @@ const PLAY_SECONDS = 6; // the play itself: what a timeout can't give back
 // Per player in the middle of a contact play (the runner or receiver, the tackler, the sacker...): about 55 of those a
 // team a game, so about one injury a team a game (measured over 200 games: 1.28 at 0.017)
 const SNAP_INJURY_ODDS = 0.014;
-import { talkEffect } from './talks';
+import { talkEffect } from './shouts'; // the speech plus the sideline shout that is running
 import { rulesForState } from './stateRules';
 import { shortName } from '../utils/shortName';
 

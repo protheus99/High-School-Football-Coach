@@ -20,12 +20,14 @@ export const MP_CSS = `
 .mp-page *, .mp-page *::before, .mp-page *::after { box-sizing: border-box }
 .mp-page button { font-family: inherit; cursor: pointer }
 .mp-field { position: relative; flex: 1 1 auto; min-height: 190px; border-radius: 10px; overflow: hidden; background: #2B7630; box-shadow: 0 4px 14px rgba(15,23,42,.25) }
-.mp-plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none }
+.mp-plan { display: grid; grid-template-columns: repeat(var(--mp-cols, 4), minmax(0, 1fr)); gap: 6px; flex: none }
 .mp-pb { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 3px 7px; text-align: center; box-shadow: 0 1px 3px rgba(15,23,42,.08); min-width: 0; display: flex; flex-direction: column; justify-content: center }
 .mp-pb small { display: block; font: 700 10.5px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748B }
 .mp-pb b { display: block; font: 800 12px/1.15 system-ui, sans-serif; letter-spacing: -.01em; color: #1D4ED8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .mp-pb[aria-expanded="true"] { border: 2px solid #1D4ED8; padding: 5px 2px 6px }
 .mp-pb:disabled { opacity: .55; cursor: default }
+.mp-plan[style*="--mp-cols: 5"] .mp-pb b { font-size: 11px; letter-spacing: -.02em }
+.mp-plan[style*="--mp-cols: 5"] .mp-pb { padding-left: 2px; padding-right: 2px }
 .mp-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: none }
 .mp-ctl > div { display: contents }
 .mp-ret { grid-column: 1 / -1; font: 900 15px system-ui, sans-serif; border: none; border-radius: 9px; padding: 12px; min-height: 48px; color: #fff; background: #047857; box-shadow: 0 3px 0 rgba(0,0,0,.18) }
@@ -100,7 +102,7 @@ export interface PlanItem {
 
 /** Offense | Defense | 2nd String | Timeout: two lines each at most (the choice is cut with "..." before it wraps) */
 export const PlanBar: React.FC<{ items: PlanItem[]; open: string | null; onToggle: (key: string) => void }> = ({ items, open, onToggle }) => (
-  <div className="mp-plan">
+  <div className="mp-plan" style={{ ["--mp-cols" as string]: items.length }}>
     {items.map((it) => (
       <button key={it.key} type="button" className="mp-pb" aria-expanded={open === it.key} disabled={it.disabled} onClick={() => onToggle(it.key)}>
         <small>{it.label}</small>

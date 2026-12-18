@@ -1,4 +1,5 @@
 import { GameSimulationState, PlayConcept, DefensiveCall, OffensiveScheme, HalftimeTalk } from '../types/game';
+import type { ShoutState } from '../sim/shouts';
 import { simulateSnap, evaluateLeverageTrigger, testRates, timeoutStaff, callTimeout, staffTimeout } from '../sim/matchEngine';
 
 let activeGameState: GameSimulationState | null = null;
@@ -55,6 +56,13 @@ self.onmessage = (e: MessageEvent) => {
       if (!activeGameState) return;
       const { teamId, talk } = payload as { teamId: string; talk: HalftimeTalk };
       activeGameState.halftimeTalks = { ...activeGameState.halftimeTalks, [teamId]: talk };
+      break;
+    }
+
+    // A sideline shout: how many are left and which one runs, worked out by the screen from sim/shouts.ts
+    case 'SET_SHOUT': {
+      if (!activeGameState) return;
+      activeGameState.shout = (payload as { shout: ShoutState }).shout;
       break;
     }
 

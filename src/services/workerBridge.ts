@@ -1,4 +1,5 @@
 import { GameSimulationState, PlayConcept, PlayEvent, LeverageType, DefensiveCall, OffensiveScheme, HalftimeTalk } from '../types/game';
+import type { ShoutState } from '../sim/shouts';
 
 export type WorkerEventCallback = (data: {
   state: GameSimulationState;
@@ -57,6 +58,11 @@ class WorkerBridge {
 
   public setHalftimeTalk(teamId: string, talk: HalftimeTalk): void {
     this.worker?.postMessage({ type: 'SET_HALFTIME_TALK', payload: { teamId, talk } });
+  }
+
+  /** A sideline shout (sim/shouts.ts): the screen works out the new state, the worker takes it as is */
+  public setShout(shout: ShoutState): void {
+    this.worker?.postMessage({ type: 'SET_SHOUT', payload: { shout } });
   }
 
   public simQuarter(): void {
