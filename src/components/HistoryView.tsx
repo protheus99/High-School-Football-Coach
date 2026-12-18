@@ -3,6 +3,7 @@ import { useGameStore } from '../store/gameStore';
 import type { BoxScore, PlayerHistory, SeasonEntry } from '../sim/almanac';
 import { careerFromRows } from '../sim/almanacWriter';
 import { formatHeight } from '../sim/playerBio';
+import { RECORD_STATS, recordOf } from '../sim/recordBook';
 
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px', marginBottom: '10px', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)' };
 const title: React.CSSProperties = { fontSize: '16px', fontWeight: 'bold', color: '#0F172A', marginBottom: '4px' };
@@ -111,6 +112,36 @@ const SeasonCard: React.FC<{ season: SeasonEntry; games: BoxScore[] }> = ({ seas
   );
 };
 
+const RECORD_ROWS: { label: string; scope: 'school' | 'state' | 'national'; span: 'game' | 'season' | 'career' }[] = [
+  { label: 'School, one game', scope: 'school', span: 'game' },
+  { label: 'School, one season', scope: 'school', span: 'season' },
+  { label: 'School, career', scope: 'school', span: 'career' },
+  { label: 'State, one season', scope: 'state', span: 'season' },
+  { label: 'National, one season', scope: 'national', span: 'season' }
+];
+
+const RecordsTab: React.FC = () => {
+  const book = useGameStore((s) => s.almanac.records);
+  return (
+    <div>
+      {RECORD_STATS.map(({ key, label }) => (
+        <div key={key} style={card}>
+          <div style={title}>{label}</div>
+          {RECORD_ROWS.map((rw) => {
+            const best = recordOf(book, rw.scope, key, rw.span)[0];
+            return (
+              <div key={rw.label} style={row}>
+                <span>{rw.label}</span>
+                <span style={best ? undefined : muted}>{best ? `${best.v.toLocaleString()} · ${best.name}, ${best.team} (${best.y})` : 'none yet'}</span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const PlayerCard: React.FC<{ id: string; p: PlayerHistory }> = ({ id, p }) => {
   const career = careerFromRows(p.rows);
   const last = p.rows[p.rows.length - 1];
@@ -145,21 +176,22 @@ const PlayerCard: React.FC<{ id: string; p: PlayerHistory }> = ({ id, p }) => {
 /** Team › History: the seasons and players the game has kept (Phase 1). Phases 3 and 4 add the finished screens on the same data. */
 export const HistoryView: React.FC = () => {
   const almanac = useGameStore((s) => s.almanac);
-  const [tab, setTab] = useState<'SEASONS' | 'PLAYERS'>('SEASONS');
+  const [tab, setTab] = useState<'SEASONS' | 'PLAYERS' | 'RECORDS'>('SEASONS');
   const seasons = [...almanac.seasons].sort((a, b) => b.y - a.y);
   const players = Object.entries(almanac.players).sort((a, b) => (b[1].rows[b[1].rows.length - 1]?.y ?? 0) - (a[1].rows[a[1].rows.length - 1]?.y ?? 0) || b[1].rows[b[1].rows.length - 1].ovr - a[1].rows[a[1].rows.length - 1].ovr);
   return (
     <div className="ui-screen">
       <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
-        {(['SEASONS', 'PLAYERS'] as const).map((t) => (
+        {(['SEASONS', 'PLAYERS', 'RECORDS'] as const).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t} style={{ fontWeight: tab === t ? 'bold' : 'normal', borderColor: tab === t ? '#F59E0B' : undefined }}>
-            {t === 'SEASONS' ? 'Seasons' : 'Players'}
+            {t === 'SEASONS' ? 'Seasons' : t === 'PLAYERS' ? 'Players' : 'Records'}
           </button>
         ))}
       </div>
       <div style={{ ...muted, marginBottom: '8px' }}>History starts {almanac.since}. Each season is written down at the banquet.</div>
       {tab === 'SEASONS' && seasons.length === 0 && <div style={card}>Nothing yet: your first season goes into the book at the banquet.</div>}
       {tab === 'SEASONS' && seasons.map((s) => <SeasonCard key={s.y} season={s} games={almanac.games.filter((g) => g.y === s.y)} />)}
+      {tab === 'RECORDS' && <RecordsTab />}
       {tab === 'PLAYERS' && players.length === 0 && <div style={card}>Players are added at the banquet.</div>}
       {tab === 'PLAYERS' && players.slice(0, 80).map(([id, p]) => <PlayerCard key={id} id={id} p={p} />)}
     </div>

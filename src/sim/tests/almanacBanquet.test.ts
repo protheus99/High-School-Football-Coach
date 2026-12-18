@@ -43,6 +43,11 @@ describe('the banquet archive', () => {
     expect(season.top25.length).toBeGreaterThan(0);
     expect(season.awards.length).toBeGreaterThan(0);
     expect(season.champions.length).toBeGreaterThan(0);
+    // the record book has the season's best, and the school's own career and game records
+    expect(a.records.national?.rushYards?.season?.length).toBeGreaterThan(0);
+    expect(a.records.state?.passYards?.season?.[0].v).toBeGreaterThan(0);
+    expect(a.records.school?.rushYards?.game?.length).toBeGreaterThan(0);
+    expect(a.records.school?.tackles?.career?.length).toBeGreaterThan(0);
     // every bracket is kept, ids only, with a name table that names every team in them
     expect(season.bracket).toBeTruthy();
     const ids = [season.bracket!, ...(season.otherBrackets ?? [])].flatMap((b) => b.divisions.flatMap((d) => d.rounds.flat().flatMap((n) => [n.team1.id, n.team2.id])));

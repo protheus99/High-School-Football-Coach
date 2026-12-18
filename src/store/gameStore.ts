@@ -155,6 +155,8 @@ import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, reti
 import { fillRosterBios } from '../sim/playerBio';
 import { archiveSeason } from '../sim/almanacWriter';
 import { buildBoxScore, withBoxScore } from '../sim/boxScoreWriter';
+import { updateRecordBook } from '../sim/recordBook';
+import { fatLightLeagues, slimLightLeagues } from '../sim/lightSlim';
 import { addPlayerStats } from '../sim/playerStats';
 import { addIncomingClass, graduateAndProgress } from '../sim/offseasonEngine';
 import { NOTABLE_CLASS_WAVE, rollClassWave } from '../generators/rosterGenerator';
@@ -393,7 +395,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     league: state.league ?? undefined,
     leagueTeams: state.leagueTeams,
     seasonSchedule: state.seasonSchedule,
-    nationalLeagues: state.nationalLeagues.map((l) => ({ ...l, bracket: l.bracket && compactBracket(l.bracket) })),
+    nationalLeagues: slimLightLeagues(state.nationalLeagues).map((l) => ({ ...l, bracket: l.bracket && compactBracket(l.bracket) })) as unknown as LightLeague[],
     dilemmaLog: state.dilemmaLog,
     misconductThreads: state.misconductThreads,
     coachBench: state.coachBench,
@@ -987,7 +989,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     if (save.career) userTeam.staff.headCoachName = coachTitle(save.career.coachName);
     // The other states: from the save, or (older saves) built and played up to this week
     const loadedWeek = save.league ? save.currentWeek : Math.min(save.currentWeek, LAST_REGULAR_SEASON_WEEK);
-    let nationalLeagues = save.nationalLeagues ? relinkNationalWorld(save.nationalLeagues) : null;
+    let nationalLeagues = save.nationalLeagues ? relinkNationalWorld(fatLightLeagues(save.nationalLeagues)) : null;
     if (nationalLeagues) adoptLightLeagues(nationalLeagues);
     if (!nationalLeagues) {
       nationalLeagues = buildNationalWorld(leagueRef(world.league), year, [], world.teams.map((t) => t.id));
@@ -1414,6 +1416,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         schoolState: league?.state ?? 'Texas',
         allTeams: everyone
       });
+      almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams: leagueTeams, everyone });
       set({
         career: scored,
         seasonAwards,
