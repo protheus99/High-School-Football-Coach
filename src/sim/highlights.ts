@@ -13,6 +13,7 @@ export interface Highlight {
   kind: HighlightKind;
   homeScore: number; // before the snap
   awayScore: number;
+  clip?: string; // the library play the live field showed for it (absent: never shown live, matched when replayed)
 }
 
 /** The coach's reel for this week's game, saved until the next one. */
@@ -35,7 +36,7 @@ export function highlightKind(e: PlayEvent): HighlightKind | null {
 // Which to keep when more than six qualify: picks, then sacks, then touchdowns, then the longest plays
 const rank = (h: Highlight) => (h.kind === 'INTERCEPTION' ? 0 : h.kind === 'SACK' ? 1 : h.event.scoreType === 'TOUCHDOWN' ? 2 : 3);
 
-export function pickHighlights(events: PlayEvent[]): Highlight[] {
+export function pickHighlights(events: PlayEvent[], shown: Record<string, string> = {}): Highlight[] {
   let homeScore = 0;
   let awayScore = 0;
   const found: (Highlight & { at: number })[] = [];
@@ -49,5 +50,5 @@ export function pickHighlights(events: PlayEvent[]): Highlight[] {
     .sort((a, b) => rank(a) - rank(b) || b.event.yardsGained - a.event.yardsGained || a.at - b.at)
     .slice(0, HIGHLIGHT_CAP)
     .sort((a, b) => a.at - b.at)
-    .map(({ event, kind, homeScore, awayScore }) => ({ event, kind, homeScore, awayScore }));
+    .map(({ event, kind, homeScore, awayScore }) => ({ event, kind, homeScore, awayScore, ...(shown[event.playId] && { clip: shown[event.playId] }) }));
 }

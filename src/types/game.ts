@@ -379,6 +379,8 @@ export interface GameSimulationState {
   eventLog: PlayEvent[];
   /** The coach's players hurt in this game, once the injuries are rolled at the final whistle (absent: not rolled yet) */
   hurt?: HurtPlayer[];
+  /** The real play the live field acted out for a snap (playId -> library play id), so a replay shows the same one */
+  clips?: Record<string, string>;
   openingPossessionTeamId?: string; // receives the opening kickoff; kicks off the second half
   overtime?: OvertimeState;
   defensiveGamePlan?: Record<string, DefensiveCall>; // teamId -> default call when none is chosen

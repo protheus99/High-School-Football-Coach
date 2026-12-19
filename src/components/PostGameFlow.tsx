@@ -23,11 +23,12 @@ interface PostGameFlowProps {
   viewOnly?: boolean; // the recap alone, reopened from the Hub
   box?: BoxScore; // a saved box score (the reopened recap has no plays to build one from)
   clips?: Highlight[]; // the saved highlights, for a recap with no plays
+  shown?: Record<string, string>; // the plays the live field showed, read as the reel plays
   onDone: () => void;
 }
 
 /** After a game, played or simmed: the recap, the game ball, then the press conference. */
-export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, sim = false, changedPlanAtHalftime = false, viewOnly = false, box: saved, clips: savedClips, onDone }) => {
+export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, sim = false, changedPlanAtHalftime = false, viewOnly = false, box: saved, clips: savedClips, shown, onDone }) => {
   const [step, setStep] = useState<'RECAP' | 'GAME_BALL' | 'PRESS'>('RECAP');
   const [showBoxScore, setShowBoxScore] = useState(false);
   const [question, setQuestion] = useState<PressQuestion | null>(null);
@@ -53,7 +54,7 @@ export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, si
   const [candidates] = useState<GameBallCandidate[]>(() => (userTeam ? gameBallCandidates(game, userTeam) : []));
 
   // The reel stays put over all three steps and keeps playing
-  const [clips] = useState<Highlight[]>(() => savedClips ?? (sim ? [] : pickHighlights(game.eventLog)));
+  const [clips] = useState<Highlight[]>(() => savedClips ?? (sim ? [] : pickHighlights(game.eventLog, game.clips)));
   const reel = clips.length > 0;
   useEffect(() => {
     if (!reel) return;
@@ -147,7 +148,7 @@ export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, si
     <>
       {reel && (
         <div className="post-reel">
-          <HighlightReel clips={clips} home={game.homeTeam} away={game.awayTeam} height={150} loop />
+          <HighlightReel clips={clips} home={game.homeTeam} away={game.awayTeam} height={150} shown={shown} loop />
         </div>
       )}
       {body()}

@@ -501,6 +501,10 @@ interface Props {
   onDone: () => void;
   /** Act out this exact plan instead of matching one */
   clip?: ReplayPlan;
+  /** The library play already shown for this snap: act it out again */
+  playAs?: string;
+  /** Told which library play was matched to the snap */
+  onClip?: (playId: string, clipId: string) => void;
   /** Video recording: hand frame control to window.__clip instead of animating */
   manual?: boolean;
   /** Test: after the whistle the pile stays down a beat, then everyone walks back toward the next snap */
@@ -548,7 +552,7 @@ interface Props {
   onTurn?: (turning: boolean) => void;
 }
 
-export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, clip, manual, walkBack, holdMs = 0, overlay, next, paused, onWhistle, onStart, look = FIELD_NOW, oTeamId, kickoffPreview, bare, afterWhistleMs, showMode, officials, foul: foulProp, walkOff: walkOffProp, onFlag, injury: injuryProp, onInjury, fill, possessionTurn, onTurn }) => {
+export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, clip, manual, walkBack, holdMs = 0, overlay, next, paused, onWhistle, onStart, playAs, onClip, look = FIELD_NOW, oTeamId, kickoffPreview, bare, afterWhistleMs, showMode, officials, foul: foulProp, walkOff: walkOffProp, onFlag, injury: injuryProp, onInjury, fill, possessionTurn, onTurn }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const layers = useRef<Record<string, SVGElement>>({});
   const libRef = useRef<LibPlay[] | null>(null);
@@ -772,7 +776,8 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
     const lib = libRef.current ?? [];
     // No plays yet (the library didn't load when the field opened): ask again, for the snaps after this one
     if (!lib.length && !clip) loadReplayLibrary().then((l) => { if (l.length) libRef.current = l; });
-    let plan = clip ?? planReplay(lib, event, board.homeTeam, board.awayTeam, usedRef.current);
+    let plan = clip ?? planReplay(lib, event, board.homeTeam, board.awayTeam, usedRef.current, playAs);
+    if (!clip && plan && !event.penalty) onClip?.(event.playId, plan.play.id);
     let extra: DrawExtra = {};
     const offenseOf = (id?: string) => (id === board.awayTeam.id ? board.awayTeam : board.homeTeam);
     // A flag in the game: the foul acted out on a real play that fits it, the ball walked off to where the game put it

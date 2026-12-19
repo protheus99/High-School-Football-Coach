@@ -82,7 +82,8 @@ export const outOfField = (p: LibPlay, los: number, delta: number) => {
 export const isSack = (e: PlayEvent) => !!e.sackerPlayerId || /^SACKED!/.test(e.textCommentary ?? '');
 
 /** The closest real play to a simulated snap: same kind of play and result, closest yards and room to the goal line. */
-export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: Team, used: Set<string>): ReplayPlan | null {
+/** `prefer`: the play already shown for this snap, acted out again when the library still has it. */
+export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: Team, used: Set<string>, prefer?: string): ReplayPlan | null {
   if (!lib.length || event.penalty) return null;
   const offense = event.snapTeamId === home.id ? home : away;
   const defense = offense === home ? away : home;
@@ -151,7 +152,7 @@ export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: T
   const fresh = pool.filter((p) => !used.has(p.id));
   const ranked = (fresh.length ? fresh : pool).map((p) => ({ p, c: cost(p) })).sort((a, b) => a.c - b.c);
   const best = ranked.filter((r) => r.c <= ranked[0].c + 1.5).slice(0, 6); // a little variety among near-equal matches
-  const play = best[hash(`${event.playId}`) % best.length].p;
+  const play = (prefer ? lib.find((p) => p.id === prefer) : undefined) ?? best[hash(`${event.playId}`) % best.length].p;
   used.add(play.id);
   const { from: stretchFrom, delta } = stretchOf(play);
   // The simulator's named players come from its play-by-play line ("QB Rogers complete to WR Hill ... Tackled by CB Reed")

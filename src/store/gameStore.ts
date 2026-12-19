@@ -2236,7 +2236,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams], seasonSchedule: [...seasonSchedule] });
     // The week's highlights, from the final's play log (a game finished after a reload still has all of it; a result
     // put back from the lock record has none and keeps what's there)
-    if (finalState.eventLog?.length) set({ weekReel: { year: get().currentYear, week: currentWeek, clips: pickHighlights(finalState.eventLog) } });
+    if (finalState.eventLog?.length) set({ weekReel: { year: get().currentYear, week: currentWeek, clips: pickHighlights(finalState.eventLog, finalState.clips) } });
   },
 
   markGameLive: (state, now = false) => {

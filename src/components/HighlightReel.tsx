@@ -13,7 +13,14 @@ const PAUSE_MS = 900; // between one highlight's whistle and the next one
  * holds the reel there); Next moves on. `loop` starts over after the last (the post-game steps); otherwise it stops there.
  * Without the play library (offline, or it failed to load) the plays are listed in words.
  */
-export const HighlightReel: React.FC<{ clips: Highlight[]; home: Team; away: Team; height: number; loop?: boolean }> = ({ clips, home, away, height, loop = false }) => {
+export const HighlightReel: React.FC<{
+  clips: Highlight[];
+  home: Team;
+  away: Team;
+  height: number;
+  loop?: boolean;
+  shown?: Record<string, string>; // the live field's choices, for a play recorded after the reel was picked
+}> = ({ clips, home, away, height, loop = false, shown }) => {
   const [index, setIndex] = useState(0);
   const [take, setTake] = useState(0);
   const [held, setHeld] = useState(false);
@@ -88,6 +95,7 @@ export const HighlightReel: React.FC<{ clips: Highlight[]; home: Team; away: Tea
           <ReplayField
             key={`${clip.event.playId}-${take}`}
             event={clip.event}
+            playAs={clip.clip ?? shown?.[clip.event.playId]}
             board={board}
             caption={null}
             bare

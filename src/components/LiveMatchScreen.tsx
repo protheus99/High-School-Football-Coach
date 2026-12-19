@@ -61,6 +61,15 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   // PLAYTEST: each snap is acted out by a real play first; the scoreboard, sounds and banners wait for the whistle
   const gameStateRef = useRef(gameState);
   gameStateRef.current = gameState;
+  // The real play the field showed for each snap: the highlight reel plays the same one. Kept here (the engine's
+  // states don't carry it) and written with every save of the live game, so it survives a resume
+  const clipsRef = useRef<Record<string, string>>({ ...initialState.clips });
+  const withClips = useCallback((state: GameSimulationState): GameSimulationState => ({ ...state, clips: { ...clipsRef.current } }), []);
+  const noteClip = (playId: string, clipId: string) => {
+    if (clipsRef.current[playId]) return;
+    clipsRef.current[playId] = clipId;
+    useGameStore.getState().markGameLive(withClips(gameStateRef.current));
+  };
   const [replay, setReplay] = useState<{ event: PlayEvent; pre: GameSimulationState } | null>(null);
   const pendingRef = useRef<(() => void) | null>(null);
   // The replay test: the snap that waits while the kickoff before it plays out, and the last snap seen
@@ -234,7 +243,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       const sounds = soundsForPlay(event, moments, userTeamId, clockBeforeRef.current, state, decision);
       const afterWhistle = () => soundFx.playAll(sounds);
       clockBeforeRef.current = { quarter: state.currentQuarter, seconds: state.clockSecondsRemaining };
-      useGameStore.getState().markGameLive(state); // a game counts once it kicks off: where it stands is written down
+      useGameStore.getState().markGameLive(withClips(state)); // a game counts once it kicks off: where it stands is written down
       if (event?.penalty && !simmingToEndRef.current && !replayOptsRef.current) {
         setAlertQueue([]);
         runFlag(event);
@@ -286,7 +295,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       },
       onGameOver: ({ state }) => {
         setGameState({ ...state });
-        useGameStore.getState().markGameLive(state, true);
+        useGameStore.getState().markGameLive(withClips(state), true);
         setAutoPlay(false);
         // The final whistle, then the band: a victory tune or a loss tune (a tie gets the whistle alone)
         soundFx.playWhistle();
@@ -296,7 +305,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         setShowPostGame(true);
       }
     });
-  }, [initialState, userTeamId, showTimeout]);
+  }, [initialState, userTeamId, showTimeout, withClips]);
 
   // PLAYTEST: a staff's timeout shows once its play is over (the kicker iced: before the kick)
   useEffect(() => {
@@ -447,7 +456,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     simWorkerBridge.setHalftimeTalk(userTeamId, talk);
     track('halftime_talk', { ...talkParams(given, offered), score_diff: scoreDiff(), ...gameContext(store), ...moment(store) });
     setGameState((s) => ({ ...s, halftimeTalks: { ...s.halftimeTalks, [userTeamId]: talk } }));
-    useGameStore.getState().markGameLive({ ...gameState, halftimeTalks: { ...gameState.halftimeTalks, [userTeamId]: talk } }, true);
+    useGameStore.getState().markGameLive(withClips({ ...gameState, halftimeTalks: { ...gameState.halftimeTalks, [userTeamId]: talk } }), true);
     setShowHalftimeModal(false);
     setHalftimeTalk(null);
     setHalftimePick(null);
@@ -464,10 +473,10 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     if (!showPostGame || !gameState.isGameOver || gameState.hurt) return;
     const next = useGameStore.getState().rollLiveInjuries(gameState);
     setGameState(next);
-    useGameStore.getState().markGameLive(next, true);
-  }, [showPostGame, gameState]);
+    useGameStore.getState().markGameLive(withClips(next), true);
+  }, [showPostGame, gameState, withClips]);
   const postGameFlow = showPostGame && gameState.isGameOver && gameState.hurt && (
-    <PostGameFlow game={gameState} userTeamId={userTeamId} changedPlanAtHalftime={changedPlanAtHalftimeRef.current} onDone={() => onExit(gameState)} />
+    <PostGameFlow game={withClips(gameState)} shown={clipsRef.current} userTeamId={userTeamId} changedPlanAtHalftime={changedPlanAtHalftimeRef.current} onDone={() => onExit(withClips(gameState))} />
   );
 
   // Each team's season (playoffs included): coming into the game, then with this game once it's over
@@ -520,7 +529,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       simWorkerBridge.setShout(next.shout);
       track('shout', { id, quarter: String(gameState.currentQuarter), score_diff: scoreBand(scoreDiff()), left: myShoutsLeft - 1 });
       setGameState((s) => ({ ...s, shout: next.shout }));
-      useGameStore.getState().markGameLive({ ...gameState, shout: next.shout }, true);
+      useGameStore.getState().markGameLive(withClips({ ...gameState, shout: next.shout }), true);
       setChoice(null);
       if (!leveragePrompt) resumeAutoSim();
     };
@@ -601,6 +610,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         <div className="mp-field">
           <ReplayField
             event={replay?.event ?? null}
+            playAs={replay ? clipsRef.current[replay.event.playId] : undefined}
+            onClip={noteClip}
             board={replay ? replay.pre : board}
             onDone={finishReplay}
             caption={null}
@@ -863,6 +874,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       <div style={replayOpts ? { borderRadius: 10, overflow: 'hidden', marginBottom: 12 } : undefined}>
       <ReplayField
         event={replay?.event ?? null}
+        playAs={replay ? clipsRef.current[replay.event.playId] : undefined}
+        onClip={noteClip}
         board={replayOpts && replay ? replay.pre : board}
         onDone={finishReplay}
         caption={
