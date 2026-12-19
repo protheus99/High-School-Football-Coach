@@ -25,7 +25,7 @@ import { PRACTICE_OPTIONS } from '../sim/training';
 import { isAcademicallyAtRisk } from '../sim/playerEngine';
 import { dilemmaChoiceEffects } from '../sim/dilemmaEngine';
 import { ChoiceEffects } from './ui/ChoiceEffects';
-import { ScoutingReport } from './ScoutingReport';
+import { HubOutList } from './HubOutList';
 import { gameStakes, specialNightLabel } from '../sim/talkPicker';
 import { calculateDistrictStandings } from '../sim/districtEngine';
 import { seasonLength, districtNameOf } from '../sim/league';
@@ -98,6 +98,7 @@ interface AgendaItem {
   kicker?: string; // a small label over the title ("NEEDS YOUR REVIEW")
   kickerDone?: boolean; // the label reads as settled (green): "REVIEWED"
   note?: string; // a line under the buttons
+  below?: React.ReactNode; // under the buttons and the note (who is out, under Play and Sim)
   accent?: string; // the card's color (defaults by tone)
   counted?: boolean; // a task for the "to do" count: done when `tone` is 'done'
 }
@@ -534,8 +535,6 @@ export const WeeklyAgenda: React.FC<{
       detail: [[night, note].filter(Boolean).join(' · '), rivalryLine].filter(Boolean).join('. ') || undefined,
       tone: 'todo',
       counted: true,
-      // The film study, right here: no extra tap before choosing to play or sim
-      content: <ScoutingReport opponent={opp} />,
       // A suspended coach watches: his coordinator coaches it, so it can only be simulated
       actions: game.benched
         ? [{ label: '⏩ Sim Game', primary: true, onClick: onAutoSim }]
@@ -543,7 +542,9 @@ export const WeeklyAgenda: React.FC<{
             { label: '🏈 Play Game', primary: true, onClick: onPlayGame },
             { label: '⏩ Sim Game', onClick: onAutoSim }
           ],
-      note: game.benched ?? 'Play: you set the game plan next. Sim: your staff picks it.'
+      // (the film study is in the match preview, after Play)
+      note: game.benched,
+      below: <HubOutList team={team} onDepthChart={() => onNavigate('ROSTER')} />
     };
   } else if (game?.isPlayed && game.result) {
     // A rivalry final: who has it now, what the win was worth, and the series with this game in it (counted once,
@@ -769,7 +770,7 @@ export const WeeklyAgenda: React.FC<{
   }
 
   // ---------------------------------------------------------------- needs you
-  const needs = [dilemmaCard(), complianceCard(), isGamePhase || currentWeek === LAST_TRAINING_CAMP_WEEK ? (game || !isGamePhase ? unavailableCard() : null) : null, warningsCard()].filter(
+  const needs = [dilemmaCard(), complianceCard(), isGamePhase || currentWeek === LAST_TRAINING_CAMP_WEEK ? (headline?.below ? null : game || !isGamePhase ? unavailableCard() : null) : null, warningsCard()].filter(
     (c): c is AgendaItem => c !== null
   );
 
@@ -839,6 +840,7 @@ export const WeeklyAgenda: React.FC<{
           </div>
         )}
         {item.note && <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '5px' }}>{item.note}</div>}
+        {item.below}
       </div>
     );
   };

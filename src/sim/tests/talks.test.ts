@@ -42,8 +42,8 @@ const situation = (over: Partial<TalkSituation> = {}): TalkSituation => ({
 const ids = (s: TalkSituation, seed = 'g1', recent = NO_RECENT_TALKS) => pickTalks(s, { seed, count: talkCount(s.phase, []), recent }).map((o) => o.talk.id);
 
 describe('Speeches: the catalog', () => {
-  it('has 18 pre-game and 31 halftime speeches, each with lines, a gain and a cost', () => {
-    expect(TALKS.filter((t) => t.phase === 'PRE')).toHaveLength(18);
+  it('has 19 pre-game and 31 halftime speeches, each with lines, a gain and a cost', () => {
+    expect(TALKS.filter((t) => t.phase === 'PRE')).toHaveLength(19);
     expect(TALKS.filter((t) => t.phase === 'HALF')).toHaveLength(31);
     expect(new Set(TALKS.map((t) => t.id)).size).toBe(TALKS.length);
     for (const t of TALKS) {
@@ -68,10 +68,10 @@ describe('Speeches: the catalog', () => {
 });
 
 describe('Speeches: what each screen offers', () => {
-  it('offers 4 before kickoff and 4 at halftime (5 with a Halftime Adjuster), each a different kind of plan', () => {
+  it('offers 5 before kickoff and at halftime (6 with a Halftime Adjuster), each a different kind of plan', () => {
     const pre = pickTalks(situation({ phase: 'PRE' }), { seed: 'g', count: talkCount('PRE', []) });
     const half = pickTalks(situation(), { seed: 'g', count: talkCount('HALF', []) });
-    expect(pre).toHaveLength(4);
+    expect(pre).toHaveLength(5);
     expect(half).toHaveLength(5);
     const adjuster = [{ role: 'OFFENSIVE_COORDINATOR', name: 'X', rating: 80, effectIds: ['oc_halftime'] }] as HiredCoach[];
     expect(talkCount('HALF', adjuster)).toBe(6);

@@ -6,7 +6,7 @@ import { DefensiveFocus } from '../sim/gamePlan';
 import { useGameStore } from '../store/gameStore';
 import { GameStakes, TalkOption, gameStakes, pickTalks, pregameSituation, talkCount } from '../sim/talkPicker';
 import { FAMILY_COLORS } from '../sim/talks';
-import { SheetSection, SpeechList } from './SpeechPicker';
+import { SectionNote, SheetSection, SpeechList } from './SpeechPicker';
 import { isTrophyName, rivalryFor } from '../sim/rivalryEngine';
 import { shortName } from '../utils/shortName';
 import { MatchPreview } from './MatchPreview';
@@ -201,10 +201,11 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
               {rivalryNote && <div style={{ fontWeight: 600, fontSize: '12.5px', color: '#92400E', marginTop: '2px' }}>{rivalryNote}</div>}
             </div>
           )}
-          <SheetSection title="Pre-game speech" keyText="It lasts until halftime" first={!bannerTitle}>
+          <SheetSection title="Pre-game speech" first={!bannerTitle}>
             <div ref={speechList} style={{ borderRadius: '10px' }}>
               <SpeechList options={options} selected={speech} onSelect={setSpeech} />
             </div>
+            <SectionNote>Effect lasts until halftime</SectionNote>
           </SheetSection>
         </>
       ) : (
