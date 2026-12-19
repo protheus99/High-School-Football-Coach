@@ -240,6 +240,7 @@ export const DashboardView: React.FC<{
           userTeam={userTeam}
           opponentTeam={opponent}
           forecast={{ weather: 'CLEAR', temp: 68, wind: 8 }}
+          simBlocked={activeDilemma ? 'Answer the decision on the Hub first, then sim.' : gradesBlocked ? 'Review grades on Team › Grades first, then sim.' : undefined}
           onSim={() => {
             gameChoice('sim', 'preview');
             setShowPreGameModal(false);

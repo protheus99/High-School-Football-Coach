@@ -27,6 +27,7 @@ interface PreGameStrategyModalProps {
   onKickoff: (strategy: { selectedOffScheme: OffensiveScheme; selectedDefScheme: DefensiveScheme; focusTarget: DefensiveFocus; speech?: PregameSpeech }) => void;
   onCancel: () => void;
   onSim?: () => void; // the preview's Sim button: skip the game and let it be simulated
+  simBlocked?: string; // why it can't be simmed yet: Sim says so instead of closing
 }
 
 const WEATHER_NAMES: Record<WeatherType, string> = { CLEAR: 'Clear', HEAVY_RAIN: 'Heavy rain', HIGH_WIND: 'High wind', EXTREME_HEAT: 'Extreme heat', FREEZING_SNOW: 'Snow' };
@@ -39,7 +40,8 @@ const WEATHER_ICONS: Record<WeatherType, string> = { CLEAR: '☀️', HEAVY_RAIN
  * already set to the coach's usual. Take the Field is on the last step. A game with no speeches to give goes from the
  * preview to the game plan.
  */
-export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ userTeam, opponentTeam, forecast, onKickoff, onCancel, onSim }) => {
+export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ userTeam, opponentTeam, forecast, onKickoff, onCancel, onSim, simBlocked }) => {
+  const [saidBlocked, setSaidBlocked] = useState(false);
   const [offScheme, setOffScheme] = useState<OffensiveScheme>(userTeam.schemeOffense);
   const [focus, setFocus] = useState<DefensiveFocus>('BALANCED');
   // The bench line is the coach's standing choice: it carries over from game to game
@@ -107,15 +109,22 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
 
   const footer =
     step === 0 ? (
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <button className="ui-btn ui-btn-block" onClick={() => goTo(hasSpeeches ? 1 : 2)} style={{ ...bigButton, flex: 1, background: '#1D4ED8', borderColor: '#1D4ED8', color: '#fff' }}>
-          To the Strategy Room ›
-        </button>
-        {onSim && (
-          <button className="ui-btn" onClick={onSim} style={{ ...bigButton, flex: '0 0 76px' }}>
-            Sim
-          </button>
+      <div>
+        {saidBlocked && simBlocked && (
+          <div role="status" style={{ marginBottom: '6px', fontSize: '13px', fontWeight: 700, color: '#92400E', background: '#FEF3C7', borderRadius: '8px', padding: '6px 10px', textAlign: 'center' }}>
+            {simBlocked}
+          </div>
         )}
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <button className="ui-btn ui-btn-block" onClick={() => goTo(hasSpeeches ? 1 : 2)} style={{ ...bigButton, flex: 1, background: '#1D4ED8', borderColor: '#1D4ED8', color: '#fff' }}>
+            To the Strategy Room ›
+          </button>
+          {onSim && (
+            <button className="ui-btn" onClick={() => (simBlocked ? setSaidBlocked(true) : onSim())} style={{ ...bigButton, flex: '0 0 76px' }}>
+              Sim
+            </button>
+          )}
+        </div>
       </div>
     ) : step === 1 ? (
       <>
