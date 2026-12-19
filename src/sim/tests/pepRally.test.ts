@@ -13,7 +13,7 @@ describe('Pep rally', () => {
     expect(RALLIES).toHaveLength(3);
     RALLIES.forEach((r) => expect(r.edge).toBeGreaterThan(0));
     expect(RALLIES.filter((r) => r.cost > 0).map((r) => [r.id, r.cost])).toEqual([['BOOSTERS', 15]]);
-    expect(Math.max(...RALLIES.map((r) => r.edge))).toBeLessThanOrEqual(1);
+    expect(Math.max(...RALLIES.map((r) => r.edge))).toBeLessThanOrEqual(0.5);
   });
   it('sets a one-week edge, charges the breakfast, and clears at Advance Week', () => {
     generateDistrictTeams();
@@ -21,7 +21,7 @@ describe('Pep rally', () => {
     const cp = store.getState().coachPoints;
     const rating = me().programMeters.boosterApproval;
     store.getState().holdPepRally('BOOSTERS');
-    expect(me().rallyEdge).toBe(0.5);
+    expect(me().rallyEdge).toBe(0.25);
     expect(store.getState().coachPoints).toBe(cp - 15);
     expect(me().programMeters.boosterApproval).toBe(Math.min(100, rating + 4));
     expect(store.getState().pepRally).toMatchObject({ choice: 'BOOSTERS', week: store.getState().currentWeek });
