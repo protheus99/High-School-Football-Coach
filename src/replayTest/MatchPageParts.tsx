@@ -72,7 +72,7 @@ export const MP_CSS = `
 .mp-mo .mp-s button { flex: 1; font: 800 12px system-ui, sans-serif; padding: 7px 4px; border-radius: 8px; border: 2px solid #CBD5E1; background: #F8FAFC; color: #334155; min-width: 0 }
 .mp-mo .mp-s button[aria-pressed="true"] { background: #16A34A; border-color: #15803D; color: #fff }
 .mp-mo .mp-s button:disabled { opacity: .45; cursor: default }
-.mp-half { position: absolute; inset: 0; z-index: 5; background: #fff; padding: 9px 10px 8px; display: flex; flex-direction: column; gap: 7px; overflow: hidden }
+.mp-half { position: absolute; inset: 0; z-index: 5; background: #fff; padding: 9px 10px 8px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto }
 .mp-half .mp-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
 .mp-half .mp-hd b { font: 900 15.5px system-ui, sans-serif; white-space: nowrap; color: #0F172A }
 .mp-half .mp-hd span { font: 700 12px system-ui, sans-serif; white-space: nowrap }
@@ -337,20 +337,26 @@ const halfLine = (line: string) =>
     line
   );
 
-export const HalftimePanel: React.FC<{ score: string; lines: string[]; options: TalkOption[]; picked: string | null; onPick: (id: string) => void }> = ({ score, lines, options, picked, onPick }) => (
+export const HalftimePanel: React.FC<{
+  score: string;
+  stats: ((facts: React.ReactNode[]) => React.ReactNode) | null; // the stats step, before the speech (null: the speech step)
+  lines: string[];
+  options: TalkOption[];
+  picked: string | null;
+  onPick: (id: string) => void;
+  onStats: () => void;
+}> = ({ score, stats, lines, options, picked, onPick, onStats }) => (
   <div className="mp-half" role="region" aria-label="Halftime">
     <div className="mp-hd">
       <b>⏱️ Halftime</b>
       <span style={{ color: score.includes('Trailing') ? '#B91C1C' : score.includes('Leading') ? '#15803D' : '#475569' }}>{score}</span>
     </div>
-    {lines.length > 0 && (
-      <div className="mp-fh">
-        {lines.slice(0, 4).map((l) => (
-          <span key={l}>{halfLine(l)}</span>
-        ))}
-      </div>
-    )}
+    {stats ? (
+      stats(lines.slice(0, 4).map((l) => <span key={l}>{halfLine(l)}</span>))
+    ) : (
+      <>
     <div className="mp-tt">
+      <button type="button" onClick={onStats} style={{ background: 'none', border: 'none', padding: 0, color: '#1D4ED8', font: '800 12px system-ui, sans-serif', cursor: 'pointer' }}>‹ Stats</button>
       Halftime speech <small>★ Assistant recommends</small>
     </div>
     {options.map(({ talk, line }, i) => {
@@ -369,6 +375,8 @@ export const HalftimePanel: React.FC<{ score: string; lines: string[]; options: 
       );
     })}
     <div style={{ font: '600 11.5px system-ui, sans-serif', color: '#64748B' }}>{picked ? 'The plan below is for the second half.' : 'Select one to continue'}</div>
+      </>
+    )}
   </div>
 );
 

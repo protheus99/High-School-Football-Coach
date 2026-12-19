@@ -72,9 +72,9 @@ describe('Speeches: what each screen offers', () => {
     const pre = pickTalks(situation({ phase: 'PRE' }), { seed: 'g', count: talkCount('PRE', []) });
     const half = pickTalks(situation(), { seed: 'g', count: talkCount('HALF', []) });
     expect(pre).toHaveLength(4);
-    expect(half).toHaveLength(4);
+    expect(half).toHaveLength(5);
     const adjuster = [{ role: 'OFFENSIVE_COORDINATOR', name: 'X', rating: 80, effectIds: ['oc_halftime'] }] as HiredCoach[];
-    expect(talkCount('HALF', adjuster)).toBe(5);
+    expect(talkCount('HALF', adjuster)).toBe(6);
     expect(pickTalks(situation(), { seed: 'g', count: 5 })).toHaveLength(5);
     for (const offer of [pre, half]) {
       expect(new Set(offer.map((o) => o.talk.family)).size).toBe(offer.length);

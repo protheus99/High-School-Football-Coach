@@ -20,6 +20,8 @@ import { AroundTheState } from './AroundTheState';
 import { GamePlanBar, GamePlanSheet } from './GamePlanSheet';
 import { useGameStore } from '../store/gameStore';
 import { PostGameFlow } from './PostGameFlow';
+import { HalftimeStats } from './HalftimeStats';
+import { buildBoxScore } from '../sim/boxScoreWriter';
 import { DefensiveFocus, FOCUS_CALL, FOCUS_NAMES, OFFENSE_NAMES, OFFENSE_STYLES, SECOND_STRING_LEADS, focusFromCall, secondStringLabel } from '../sim/gamePlan';
 import { secondStringLead } from '../sim/matchEngine';
 import { SHOUTS, SHOUT_SNAPS, activeShout, shoutSnapsLeft, shoutsLeft, startShout } from '../sim/shouts';
@@ -78,6 +80,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   const toTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shownTimeoutRef = useRef<string | null>(null);
   const [halftimeTalk, setHalftimeTalk] = useState<{ options: TalkOption[]; lines: string[] } | null>(null);
+  const [halftimeStep, setHalftimeStep] = useState<'stats' | 'speech'>('stats');
   const [halftimePick, setHalftimePick] = useState<string | null>(null);
   /** A timeout's banner, in the calling school's colors, for a moment (the next snap waits for it) */
   const showTimeout = useCallback((teamId: string, line: string) => {
@@ -628,6 +631,19 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
                 const theirs = gameState.homeTeam.id === userTeamId ? gameState.awayScore : gameState.homeScore;
                 return `${ours}-${theirs} · ${ours > theirs ? `Leading by ${ours - theirs}` : ours < theirs ? `Trailing by ${theirs - ours}` : 'Tied'}`;
               })()}
+              stats={
+                halftimeStep === 'stats'
+                  ? (facts) => (
+                      <HalftimeStats
+                        box={buildBoxScore({ year: 0, week: 0, kind: 'N', home: gameState.homeTeam, away: gameState.awayTeam, homeScore: gameState.homeScore, awayScore: gameState.awayScore, lines: gameState.playerGameStats ?? {}, events: gameState.eventLog })}
+                        userSide={gameState.homeTeam.id === userTeamId ? 'home' : 'away'}
+                        colors={{ away: gameState.awayTeam.primaryColor, home: gameState.homeTeam.primaryColor }}
+                        facts={facts}
+                      />
+                    )
+                  : null
+              }
+              onStats={() => setHalftimeStep('stats')}
               lines={halftimeTalk.lines}
               options={halftimeTalk.options}
               picked={halftimePick}
@@ -654,6 +670,11 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
 
         {halftimeUp ? (
           <div className="mp-ctl">
+            {halftimeStep === 'stats' ? (
+              <button type="button" className="mp-ret" onClick={() => setHalftimeStep('speech')}>
+                To the locker room ›
+              </button>
+            ) : (
             <button
               type="button"
               className="mp-ret"
@@ -665,6 +686,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             >
               🏈 Return to the Field
             </button>
+            )}
           </div>
         ) : (
           <div style={{ flex: 'none' }}>{simButtons}</div>
