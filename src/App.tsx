@@ -7,6 +7,7 @@ import { getUserMatchup } from './sim/userMatchup';
 import { FeederSection, FeedersScoutingView } from './components/FeedersScoutingView';
 import { NewsMediaView } from './components/NewsMediaView';
 import { TeamView, TeamSection } from './components/TeamView';
+import type { SeatsView } from './components/RosterSeats';
 import { RankingsHub, RankingsSection } from './components/RankingsHub';
 import { CareerCompleteView } from './components/CareerCompleteView';
 import { ComplianceDecisionSheet } from './components/ComplianceSheets';
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   const [tab, setTab] = useState<AppTab>('DASHBOARD');
   const [teamSection, setTeamSection] = useState<TeamSection>('ROSTER');
   const [feederSection, setFeederSection] = useState<FeederSection>('STUDENTS');
+  const [seatsView, setSeatsView] = useState<SeatsView>('NEXT');
   const [rankingsSection, setRankingsSection] = useState<RankingsSection>('DISTRICT');
   const [activeMatch, setActiveMatch] = useState<GameSimulationState | null>(null);
   const [showSaveLoadModal, setShowSaveLoadModal] = useState(false);
@@ -447,7 +449,13 @@ export const App: React.FC = () => {
         {tab === 'LEADERS' && playerRankings && (
           <PlayerLeaderboardView rankingsState={playerRankings} userTeamId={userTeamId} onSelectPlayer={(entry) => openPlayerCard(entry.player.id)} />
         )}
-        {tab === 'FEEDERS' && <FeedersScoutingView section={feederSection} onSection={setFeederSection} onOpenPlayer={(p) => openPlayerCard(p.id)} />}
+        {tab === 'FEEDERS' && <FeedersScoutingView
+            section={feederSection}
+            onSection={setFeederSection}
+            onOpenPlayer={(p) => openPlayerCard(p.id)}
+            seatsView={seatsView}
+            onSeatsView={setSeatsView}
+          />}
         {tab === 'NEWS' && <NewsMediaView articles={newsArticles} />}
       </div>
 

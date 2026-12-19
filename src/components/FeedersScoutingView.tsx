@@ -38,6 +38,7 @@ import { pageScrollTop, scrollPageTo } from '../utils/pageScroll';
 import { OFFENSE_GROUPS, POSITION_GROUPS } from '../data/positionGroups';
 import { CLASS_SHORT } from '../utils/playerFormat';
 import { PosChip, PotentialGrade } from './ui/PlayerRow';
+import { PositionSeatsSheet, SeatStrip, SeatsData, SeatsPanel, SeatsView } from './RosterSeats';
 
 function outlook(chance: number): { label: string; color: string; background: string } {
   if (chance >= 0.65) return { label: 'Likely', color: '#166534', background: '#DCFCE7' };
@@ -64,11 +65,13 @@ const SECTIONS: { id: FeederSection; label: string; short: string }[] = [
 ];
 
 /** Prospects (the feeder pipeline): next year's students, the off-season programs that find and win them, and the roster's needs. */
-export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: (section: FeederSection) => void; onOpenPlayer: (player: Player) => void }> = ({
-  section,
-  onSection,
-  onOpenPlayer
-}) => {
+export const FeedersScoutingView: React.FC<{
+  section: FeederSection;
+  onSection: (section: FeederSection) => void;
+  onOpenPlayer: (player: Player) => void;
+  seatsView: SeatsView; // Needs: this season's seats or next season's
+  onSeatsView: (view: SeatsView) => void;
+}> = ({ section, onSection, onOpenPlayer, seatsView, onSeatsView }) => {
   const {
     scoutingPool,
     coachPoints,
@@ -132,6 +135,7 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
     showListTop();
   };
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [seatPosition, setSeatPosition] = useState<Position | null>(null);
   const [programResult, setProgramResult] = useState<ProgramResult | null>(null);
   const userTeam = districtTeams.find((t) => t.id === userTeamId);
   if (!userTeam) return null;
@@ -141,7 +145,17 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
   const eventsOpen = feederEventsOpen({ currentWeek, league });
   const pipelineCount = scoutingPool.filter((p) => !p.homeTeamId).length;
   const pipelineFull = pipelineCount >= MAX_POOL_SIZE;
-  const needs = teamNeeds(userTeam, scoutingPool, seniorsStillHere(currentYear, feederClassYear, currentWeek), widePool);
+  const seniorsLeave = seniorsStillHere(currentYear, feederClassYear, currentWeek);
+  const needs = teamNeeds(userTeam, scoutingPool, seniorsLeave, widePool);
+  const seats: SeatsData = {
+    team: userTeam,
+    needs,
+    prospects: [...scoutingPool, ...widePool],
+    pool: scoutingPool,
+    seniorsLeave,
+    year: currentYear,
+    outcomes: lastFeederResults
+  };
   const topNeeds = priorityNeeds(needs).slice(0, 4);
   // The pool is shared by every program in the region: views by district, region, the top 10s and commitments
   const userDistrict = ctx?.districtOf.get(userTeamId);
@@ -279,16 +293,7 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
         )}
       </div>
 
-      {section === 'NEEDS' && (
-        <TeamNeedsPanel
-          needs={needs}
-          onPrograms={() => onSection('PROGRAMS')}
-          onPick={(position) => {
-            setPositionGroup(groupOf(position));
-            onSection('STUDENTS');
-          }}
-        />
-      )}
+      {section === 'NEEDS' && <SeatsPanel data={seats} view={seatsView} onView={onSeatsView} onPick={setSeatPosition} />}
 
       {section === 'PROGRAMS' && (
         <>
@@ -337,15 +342,25 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
 
       {section === 'STUDENTS' && (
         <>
-          <NeedsStrip
-            needs={needs}
-            group={POSITION_GROUPS.find((g) => g.id === positionGroup)}
-            onPick={(position) => setPositionGroup(groupOf(position))}
-          />
+          {groupPositions ? (
+            <SeatStrip data={seats} positions={groupPositions} onPick={setSeatPosition} />
+          ) : (
+            <NeedsStrip needs={needs} onPick={(position) => setPositionGroup(groupOf(position))} />
+          )}
 
           {/* The last signing day: who joined, who went to rivals */}
           {lastFeederResults && lastFeederResults.length > 0 && (
-            <SigningDayBoard year={feederClassYear - 1} results={lastFeederResults} roster={userTeam.roster} onOpenPlayer={onOpenPlayer} />
+            <SigningDayBoard
+              year={feederClassYear - 1}
+              results={lastFeederResults}
+              roster={userTeam.roster}
+              onOpenPlayer={onOpenPlayer}
+              onSeeSeats={() => {
+                onSeatsView('NOW');
+                onSection('NEEDS');
+                scrollPageTo(0);
+              }}
+            />
           )}
 
           {probation && (
@@ -424,6 +439,26 @@ export const FeedersScoutingView: React.FC<{ section: FeederSection; onSection: 
         </>
       )}
     </div>
+      {seatPosition && (
+        <PositionSeatsSheet
+          data={seats}
+          position={seatPosition}
+          onClose={() => setSeatPosition(null)}
+          onOpenPlayer={(p) => {
+            setSeatPosition(null);
+            onOpenPlayer(p);
+          }}
+          onSeeProspects={(position) => {
+            setSeatPosition(null);
+            setPositionGroup(groupOf(position));
+            onSection('STUDENTS');
+          }}
+          onPrograms={() => {
+            setSeatPosition(null);
+            onSection('PROGRAMS');
+          }}
+        />
+      )}
     </>
   );
 };
@@ -453,14 +488,14 @@ const FIT_COLORS = { good: '#15803D', fair: '#B45309', poor: '#64748B' } as cons
 const barMark: React.CSSProperties = { position: 'absolute', top: '-3px', width: '2px', height: '14px', borderRadius: '1px', transform: 'translateX(-1px)' };
 const legendMark: React.CSSProperties = { display: 'inline-block', width: '2px', height: '12px', verticalAlign: 'middle', marginRight: '5px', borderRadius: '1px' };
 
-/** Students: the needs of the position group in view (or the biggest needs on All), each a tap away. */
-const NeedsStrip: React.FC<{ needs: PositionNeed[]; group?: { id: string; label: string; positions?: Position[] }; onPick: (position: Position) => void }> = ({ needs, group, onPick }) => {
-  const rows = group?.positions ? needs.filter((n) => group.positions!.includes(n.position)) : priorityNeeds(needs).slice(0, 4);
+/** Students, all positions: the biggest needs, each a tap away (a picked group shows its seats instead). */
+const NeedsStrip: React.FC<{ needs: PositionNeed[]; onPick: (position: Position) => void }> = ({ needs, onPick }) => {
+  const rows = priorityNeeds(needs).slice(0, 4);
   if (rows.length === 0) return null;
   return (
     <div style={{ background: '#fff', border: '1px solid #FCD34D', borderLeft: '5px solid #F59E0B', borderRadius: '10px', padding: '7px 10px', margin: '0 0 10px 0', display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '12.5px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: '#92400E' }}>
-        <span>{group?.positions ? `${group.label} NEEDS` : 'YOUR TOP NEEDS'}</span>
+        <span>YOUR TOP NEEDS</span>
         <span>NEXT SEASON</span>
       </div>
       {rows.map((n) => (
@@ -726,87 +761,6 @@ const actionBtn = (color: string, disabled: boolean): React.CSSProperties => ({
   fontWeight: 'bold'
 });
 
-const playerLink: React.CSSProperties = {
-  background: 'none',
-  border: 'none',
-  padding: 0,
-  color: '#166534',
-  fontWeight: 'bold',
-  textDecoration: 'underline',
-  cursor: 'pointer',
-  fontSize: 'inherit',
-  // A finger-sized tap area around the text
-  minHeight: '40px',
-  display: 'inline-flex',
-  alignItems: 'center'
-};
-
-/** Holes in the roster by position, most urgent first, with how many prospects the pipeline has there. */
-const TeamNeedsPanel: React.FC<{ needs: PositionNeed[]; onPrograms: () => void; onPick: (position: Position) => void }> = ({ needs, onPrograms, onPick }) => {
-  const priority = priorityNeeds(needs);
-  const rest = needs.filter((n) => !priority.includes(n));
-  const row = (n: PositionNeed, urgent: boolean) => (
-    <button
-      key={n.position}
-      onClick={() => onPick(n.position)}
-      aria-label={`${n.position}: see the prospects`}
-      style={{
-        width: '100%',
-        textAlign: 'left',
-        font: 'inherit',
-        color: 'inherit',
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '10px 12px',
-        background: urgent ? '#FFFBEB' : '#fff',
-        border: `1px solid ${urgent ? '#FCD34D' : '#E2E8F0'}`,
-        borderRadius: '8px'
-      }}
-    >
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 'bold', fontSize: '14px' }}>
-          {n.position}
-          {` · ${needLabel(n)}`}
-          {n.starterHoles > 0 && <span style={{ color: '#B91C1C' }}> ({n.starterHoles} starting job{n.starterHoles === 1 ? '' : 's'} open)</span>}
-        </div>
-        <div style={{ fontSize: '12px', color: '#64748B' }}>
-          {n.leaving > 0 ? `${n.leaving} senior${n.leaving === 1 ? '' : 's'} leaving${n.leavingStarters ? ` (${n.leavingStarters} starting)` : ''} · ` : ''}
-          {n.returning + n.committed} of {n.target} spots filled
-        </div>
-      </div>
-      <div style={{ textAlign: 'right', fontSize: '12px', color: n.pipeline >= n.need ? '#15803D' : '#B45309', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-        {n.pipeline} {n.pipeline === 1 ? 'prospect' : 'prospects'}
-        <span aria-hidden="true" style={{ color: '#1D4ED8', fontSize: '17px', marginLeft: '6px' }}>
-          ›
-        </span>
-      </div>
-    </button>
-  );
-  return (
-    <div>
-      <p style={{ margin: '0 0 10px 0', fontSize: '13px', color: '#64748B' }}>
-        Holes in next season&apos;s roster by position, after the seniors leave and your commitments join. Target these positions with visits and programs: each position group
-        has its own program (The Trenches for linemen, Quarterback Academy and more).{' '}
-        <button onClick={onPrograms} style={{ ...playerLink, color: '#1D4ED8' }}>
-          Programs →
-        </button>
-      </p>
-      {priority.length > 0 ? (
-        <>
-          <h3 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>Needs</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>{priority.map((n) => row(n, true))}</div>
-        </>
-      ) : (
-        <p style={{ fontSize: '13px', color: '#15803D', fontWeight: 'bold' }}>No urgent needs: your pool covers every position.</p>
-      )}
-      <h3 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>Covered</h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>{rest.map((n) => row(n, false))}</div>
-    </div>
-  );
-};
 
 const listBtn = (on: boolean): React.CSSProperties => ({
   flex: '0 0 auto',
