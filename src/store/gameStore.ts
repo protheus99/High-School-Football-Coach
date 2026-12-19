@@ -150,6 +150,7 @@ import { persistSaveGame } from '../services/db';
 import { finalRecord, liveRecord, lockKey, newCareerKey, PlayedGame, snapshotStats, statLines } from '../sim/gameLock';
 import { loadPlayedGames, storeFinal, storeLive } from '../services/playedGames';
 import { getUserMatchup, UserMatchup } from '../sim/userMatchup';
+import { PepRallyRecord, rallyById } from '../sim/pepRally';
 import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
 import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
@@ -461,6 +462,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     onHotSeat: state.onHotSeat,
     ...(state.careerKey && { careerKey: state.careerKey }),
     ...(state.postGame && { postGame: state.postGame }),
+    ...(state.pepRally && { pepRally: state.pepRally }),
     shortlist: state.shortlist,
     programCooldowns: state.programCooldowns,
     practiceSeason: state.practiceSeason,
@@ -578,6 +580,8 @@ interface GameStoreState {
   careerKey: string | null; // this playthrough, across its saves: its played games are written down (sim/gameLock.ts)
   playedGames: Record<string, PlayedGame>; // the career's games that kicked off, live or final
   postGame: PostGamePending | null;
+  pepRally: PepRallyRecord | null;
+  holdPepRally: (choice: PepRallyRecord['choice']) => void;
   lockNotice: { year: number; week: number; opponentName: string; userScore: number; opponentScore: number; seen: boolean } | null; // a final put back after loading a save
   sanctionLevel: 0 | 1 | 2 | 3; // state association sanctions this season (design spec 12.2)
   scoutingPool: FeederProspect[]; // next season's feeder pipeline (15-40 prospects)
@@ -865,6 +869,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   careerKey: null,
   playedGames: {},
   postGame: null,
+  pepRally: null,
   lockNotice: null,
   sanctionLevel: 0,
   scoutingPool: [],
@@ -985,7 +990,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const data = cls === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
     if (!data || !cls) throw new Error(`${state} teams are not loaded`);
     const target = pickClassSchool(data, cls, difficulty);
-    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, lockNotice: null });
+    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, lockNotice: null });
     get().startNewSeason(buildClassWorld(data, cls, target.id));
     track('new_game', { mode: 'quick', state, difficulty, ...startedAt(get()) });
     return target.name;
@@ -1014,7 +1019,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachId: `coach_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       seasons: []
     };
-    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, lockNotice: null });
+    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, lockNotice: null });
     get().startNewSeason(buildClassWorld(classData, className, schoolId ?? school, { userPrestige: scenario.startingPrestige }));
     // The coach's own name, on his team (profile, awards, news); the contract's starting prestige sets its Hall of Fame bonus
     const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
@@ -1102,6 +1107,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       practiceIntensity: migrateIntensity(save.practiceIntensity),
       secondStringLead: save.secondStringLead === undefined ? REST_STARTERS_LEAD : save.secondStringLead,
       postGame: save.postGame && save.postGame.year === save.currentYear && save.postGame.week === save.currentWeek ? save.postGame : null,
+      pepRally: save.pepRally ?? null,
       recentTalks: save.recentTalks ?? NO_RECENT_TALKS,
       // Older saves: the pipeline was always next season's class
       feederClassYear: save.feederClassYear ?? year + 1,
@@ -1156,6 +1162,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const { currentWeek, districtTeams, leagueTeams, seasonSchedule, userTeamId, practiceIntensity, polls, league } = get();
     // Everything reported from here on is next week's news (the Hub's headlines)
     set({ newsMark: get().newsArticles.length, postGame: null });
+    // The pep rally was for this week's game
+    const rallied = get().leagueTeams.find((t) => t.id === get().userTeamId);
     // Fixes booked for players who have since left the program come back
     get().settleGradeFixes();
     // A week closer to each open warning (they carry across seasons)
@@ -1403,6 +1411,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // The coach's simmed game counts like a played one: its final and lines are written down. This runs before the
     // postseason and banquet hand-offs below, which return early (the last regular-season game and the state final)
     if (simmed && simmedBefore && get().careerKey) writeSimFinal(get, set, currentWeek, simmed, simmedBefore, simmedContext);
+
+    if (rallied) delete rallied.rallyEdge;
 
     // Postseason starts the week after the regular season
     if (nextWeek === LAST_REGULAR_SEASON_WEEK + 1) {
@@ -2164,6 +2174,26 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const user = teams.find((t) => t.id === userTeamId);
     set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams] });
     return { ...finalState, hurt: user ? hurtOf(user, rolled) : [] };
+  },
+
+  holdPepRally: (choice) => {
+    const { currentYear, currentWeek, userTeamId, coachPoints, leagueTeams, districtTeams } = get();
+    const team = leagueTeams.find((t) => t.id === userTeamId);
+    if (!team) return;
+    const rally = choice === 'SKIP' ? undefined : rallyById(choice);
+    if (rally && rally.cost > coachPoints) return;
+    if (rally) {
+      team.rallyEdge = rally.edge;
+      if (rally.boosters) team.programMeters.boosterApproval = Math.max(0, Math.min(100, team.programMeters.boosterApproval + rally.boosters));
+      if (rally.seniorExposure) {
+        team.roster
+          .filter((p) => p.classYear === 'Senior' && p.depthChartTier === 1)
+          .forEach((p) => (p.recruiting.exposure = (p.recruiting.exposure ?? 0) + rally.seniorExposure));
+      }
+      track('pep_rally', { id: rally.id, ...moment(get()) });
+    }
+    set({ pepRally: { year: currentYear, week: currentWeek, choice }, coachPoints: coachPoints - (rally?.cost ?? 0), leagueTeams: [...leagueTeams], districtTeams: [...districtTeams] });
+    void get().autosave();
   },
 
   finishPostGame: () => {

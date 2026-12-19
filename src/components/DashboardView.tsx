@@ -15,6 +15,8 @@ import { getSeasonPhase, SEASON_PHASE_LABELS } from '../sim/scheduleEngine';
 import { getUserMatchup } from '../sim/userMatchup';
 import { finalGameState } from '../sim/finalGameState';
 import { PostGameFlow } from './PostGameFlow';
+import { PepRallyCard } from './PepRallyCard';
+import { rivalryFor } from '../sim/rivalryEngine';
 import { liveClockLabel, lockKey } from '../sim/gameLock';
 import { gradesNeedReview } from '../sim/advanceGate';
 import { benchNote, isCoachBenched } from '../sim/billyMartin';
@@ -37,6 +39,8 @@ export const DashboardView: React.FC<{
   const simUserGame = useGameStore((s) => s.simUserGame);
   const finishPostGame = useGameStore((s) => s.finishPostGame);
   const boxScores = useGameStore((s) => s.almanac.games);
+  const pepRally = useGameStore((s) => s.pepRally);
+  const holdPepRally = useGameStore((s) => s.holdPepRally);
   const pendingPost = !!postGame && postGame.year === currentYear && postGame.week === currentWeek;
   const [recapOpen, setRecapOpen] = useState(pendingPost);
   // A suspended coach's games are coached by his coordinator: simulated only
@@ -228,6 +232,16 @@ export const DashboardView: React.FC<{
 
       {/* Staff contracts waiting on the coach come first; otherwise the staff's status follows the week's to-do list */}
       {staffDue && <StaffWindowCard onOpenStaff={() => onNavigate('STAFF')} />}
+
+      {/* Rivalry week: the pep rally, before the game */}
+      {game && opponent && !isPlayed && !inProgress && rivalryFor(userTeam, opponent) && (
+        <PepRallyCard
+          rivalryName={rivalryFor(userTeam, opponent)!.name}
+          done={pepRally?.year === currentYear && pepRally.week === currentWeek ? pepRally.choice : undefined}
+          coachPoints={useGameStore.getState().coachPoints}
+          onHold={holdPepRally}
+        />
+      )}
 
       {/* This week's to-do list: quick decisions and links */}
       <WeeklyAgenda

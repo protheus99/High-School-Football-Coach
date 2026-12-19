@@ -250,6 +250,7 @@ export interface Team {
   lightRating?: number; // a light team (another state's league): its fixed game-day rating; the roster holds only its stat leaders
   gameDayEdge?: number; // the coach's paid staff: team-rating points added on game day (capped at +2)
   fridayEdge?: number; // a dilemma decision's edge (or handicap) for the coach's next game, in team-rating points
+  rallyEdge?: number; // the rivalry-week pep rally: this game only, cleared at Advance Week
   pendingFridayEdge?: number; // from the post-game press: becomes the Friday edge once this week's game is in the books
   opponentEdge?: number; // the press fired up the coach's next opponent: their edge in that game, in team-rating points
   pendingOpponentEdge?: number; // from the post-game press: becomes the opponent's edge once this week's game is in the books
