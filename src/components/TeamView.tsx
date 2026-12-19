@@ -11,20 +11,48 @@ import { CoachCareerView } from './CoachCareerView';
 import { ComplianceView } from './ComplianceView';
 import { RecordsView } from './RecordsView';
 import { useGameStore } from '../store/gameStore';
+import { gradeList } from '../sim/grades';
+import { rulesForLeague } from '../sim/leagueRules';
 
 export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'RECORDS' | 'CAREER';
 
-const SECTIONS: { id: TeamSection; label: string; short: string }[] = [
-  { id: 'ROSTER', label: '📋 Roster', short: 'Roster' },
-  { id: 'INJURIES', label: '🩹 Health', short: 'Health' },
-  { id: 'GRADES', label: '📚 Grades', short: 'Grades' },
-  { id: 'PRACTICE', label: '🏋️ Practice', short: 'Practice' },
-  { id: 'COLLEGE', label: '🎓 College', short: 'College' },
-  { id: 'STAFF', label: '🧑‍🏫 Staff', short: 'Staff' },
-  { id: 'SCHEDULE', label: '🗓️ Schedule', short: 'Schedule' },
-  { id: 'COMPLIANCE', label: '⚖️ Compliance', short: 'Compliance' },
-  { id: 'RECORDS', label: '📊 Records', short: 'Records' },
-  { id: 'CAREER', label: '📇 Career', short: 'Career' }
+type TeamGroup = 'PLAYERS' | 'SEASON' | 'PROGRAM' | 'COACH';
+
+const GROUPS: { id: TeamGroup; label: string; sections: { id: TeamSection; label: string }[] }[] = [
+  {
+    id: 'PLAYERS',
+    label: 'Players',
+    sections: [
+      { id: 'ROSTER', label: 'Roster' },
+      { id: 'INJURIES', label: 'Health' },
+      { id: 'GRADES', label: 'Grades' }
+    ]
+  },
+  {
+    id: 'SEASON',
+    label: 'Season',
+    sections: [
+      { id: 'PRACTICE', label: 'Practice' },
+      { id: 'SCHEDULE', label: 'Schedule' }
+    ]
+  },
+  {
+    id: 'PROGRAM',
+    label: 'Program',
+    sections: [
+      { id: 'STAFF', label: 'Staff' },
+      { id: 'COLLEGE', label: 'College' },
+      { id: 'COMPLIANCE', label: 'Compliance' }
+    ]
+  },
+  {
+    id: 'COACH',
+    label: 'Coach',
+    sections: [
+      { id: 'CAREER', label: 'Career' },
+      { id: 'RECORDS', label: 'Records' }
+    ]
+  }
 ];
 
 const SUBTITLES: Record<TeamSection, string> = {
@@ -40,7 +68,7 @@ const SUBTITLES: Record<TeamSection, string> = {
   CAREER: 'Your trophies, every school you coached and every season'
 };
 
-/** Team: roster and depth chart, health (fatigue and injuries), grades, practice, college recruiting, the coaching staff, the schedule, the school's records and the coach's career (trophies, teams coached, seasons). */
+/** Team, in four groups: Players (roster and depth chart, health, grades), Season (practice, schedule), Program (staff, college recruiting, compliance) and Coach (career, the school's records). */
 export const TeamView: React.FC<{ section: TeamSection; onSection: (section: TeamSection) => void; collegeFocusId?: string | null }> = ({
   section,
   onSection,
@@ -48,10 +76,29 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
 }) => {
   // Compliance shows once the coach's boosters have been involved (a clean program never sees it)
   const showCompliance = useGameStore((s) => s.compliance.offers.length > 0 || s.compliance.stage !== 'QUIET' || s.compliance.evidence > 0 || !!s.compliance.pendingDecision);
-  const tabs = showCompliance ? SECTIONS : SECTIONS.filter((t) => t.id !== 'COMPLIANCE');
+  const { districtTeams, userTeamId, league } = useGameStore();
+  const team = districtTeams.find((t) => t.id === userTeamId);
+  // A red dot where something needs the coach: a starter hurt, or someone ineligible or close to it
+  const needs: Partial<Record<TeamSection, boolean>> = {
+    INJURIES: !!team?.roster.some((p) => p.depthChartTier === 1 && p.condition.injuryStatus !== 'HEALTHY'),
+    GRADES: !!team && gradeList(team, rulesForLeague(league)).length > 0
+  };
+  const group = GROUPS.find((g) => g.sections.some((t) => t.id === section)) ?? GROUPS[0];
+  const sections = group.sections.filter((t) => showCompliance || t.id !== 'COMPLIANCE').map((t) => ({ ...t, dot: needs[t.id] }));
+  const tabs = GROUPS.map((g) => ({ id: g.id, label: g.label, dot: g.sections.some((t) => needs[t.id]) }));
   return (
   <div>
-    <PageHeader title="Team" subtitle={SUBTITLES[section]} tabs={tabs} active={section} onTab={onSection} />
+    <PageHeader
+      title="Team"
+      subtitle={SUBTITLES[section]}
+      even
+      tabs={tabs}
+      active={group.id}
+      onTab={(id) => {
+        if (id !== group.id) onSection(GROUPS.find((g) => g.id === id)!.sections[0].id);
+      }}
+      sub={{ label: `${group.label} sections`, tabs: sections, active: section, onTab: onSection }}
+    />
     {section === 'ROSTER' && <RosterDepthChartView />}
     {section === 'INJURIES' && <InjuryReportView />}
     {section === 'GRADES' && <GradesView />}

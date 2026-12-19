@@ -207,6 +207,21 @@ h3 {
   overflow: hidden;
 }
 
+/* The navigation groups on an even row, and the red dot for a section that needs the coach */
+.ui-chip-row-even .ui-chip {
+  padding: 8px 4px;
+}
+
+.ui-chip-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dc2626;
+  margin-left: 4px;
+  vertical-align: top;
+}
+
 /* A page's navigation that stays at the top of the screen while its content scrolls */
 /* Compact chips with their counts inline, and labelled dropdowns, in a sticky bar */
 .ui-sticky-nav .ui-chip {

@@ -1,4 +1,4 @@
-import { rulesForLeague, leaguePlayoffSpots, leagueQualifyText } from '../sim/leagueRules';
+import { leaguePlayoffSpots, leagueQualifyText } from '../sim/leagueRules';
 import React, { useMemo, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { calculateDistrictStandings } from '../sim/districtEngine';
@@ -7,7 +7,7 @@ import { leagueRegionTeams } from '../sim/league';
 import { scrollPageTo } from '../utils/pageScroll';
 
 /** Standings for every district in the league, grouped by region. */
-export const AllDistrictsStandingsView: React.FC<{ onBack: () => void; hideBackButton?: boolean }> = ({ onBack, hideBackButton }) => {
+export const AllDistrictsStandingsView: React.FC = () => {
   const { league, leagueTeams, userTeamId } = useGameStore();
   const [regionIndex, setRegionIndex] = useState<number | 'ALL'>('ALL');
   // Picking a region from far down the list starts it from the top
@@ -46,12 +46,6 @@ export const AllDistrictsStandingsView: React.FC<{ onBack: () => void; hideBackB
 
   return (
     <div className="ui-screen">
-      {!hideBackButton && (
-        <button onClick={onBack} className="ui-btn" style={{ marginBottom: '10px' }}>
-          ← My {rulesForLeague(league).districtLabel.toLowerCase()}
-        </button>
-      )}
-      {!hideBackButton && <h2 className="ui-section-title">All {rulesForLeague(league).districtLabel} Standings</h2>}
       <p className="ui-muted" style={{ margin: '0 0 12px 0' }}>
         {league.name}. {leagueQualifyText(league)}
       </p>
