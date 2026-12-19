@@ -4,34 +4,44 @@ import type { BoxScore, SeasonEntry } from '../sim/almanac';
 import { regionTitle } from '../sim/trophies';
 import { BracketTree } from './BracketTree';
 import { PlayerHistorySheet, PlayerLink } from './PlayerHistoryCard';
-import { awardLabel, historyCard, historyMuted, historyRow, historyTitle, lineText } from './historyStyles';
+import { awardShort, historyCard, historyMuted, historyRow, historyTitle, lineText } from './historyStyles';
+import { HistoryRow } from './HistoryRow';
+import { boxSides } from '../sim/boxScoreView';
+import { seasonFinish } from '../sim/roundNames';
 import { RegionFlag, StatePennant, UsFlag } from './ui/TitleMarks';
 
 const BoxScoreCard: React.FC<{ box: BoxScore; onPlayer: (id: string) => void }> = ({ box, onPlayer }) => (
   <div style={{ background: '#F8FAFC', borderRadius: '8px', padding: '8px', margin: '2px 0 6px' }}>
     <div style={{ ...historyMuted, marginBottom: '4px' }}>{box.sim ? 'Simulated game: the scoring by quarter is an even split of the final.' : 'Scoring by quarter'}</div>
     {([box.away, box.home] as const).map((t, k) => (
-      <div key={t.id} style={{ ...historyRow, borderTop: k ? undefined : 'none' }}>
-        <span>{t.short}</span>
-        <span>
-          {box.quarters[k === 0 ? 1 : 0].join(' · ')} · <strong>{box.score[k === 0 ? 1 : 0]}</strong>
-        </span>
-      </div>
+      <HistoryRow key={t.id} first={k === 0} left={t.short} right={<>{box.quarters[k === 0 ? 1 : 0].join(' · ')} · <strong>{box.score[k === 0 ? 1 : 0]}</strong></>} />
     ))}
+    <div style={{ ...historyMuted, margin: '6px 0 0' }}>Yards: total (pass / rush) · turnovers</div>
     {([0, 1] as const).map((i) => (
-      <div key={i} style={historyRow}>
-        <span>{(i === 0 ? box.home : box.away).short} yards (pass / rush)</span>
-        <span>
-          {box.totals[i].yds} ({box.totals[i].pass} / {box.totals[i].rush}) · {box.totals[i].to} TO
-        </span>
-      </div>
+      <HistoryRow key={i} first left={(i === 0 ? box.home : box.away).short} right={`${box.totals[i].yds} (${box.totals[i].pass} / ${box.totals[i].rush}) · ${box.totals[i].to} TO`} />
     ))}
-    {box.lines.map((l) => (
-      <div key={l[0]} style={historyRow}>
-        <span>
-          #{l[3]} <PlayerLink id={l[0]} name={l[1]} onOpen={onPlayer} /> <span style={historyMuted}>{l[2]}</span>
-        </span>
-        <span style={historyMuted}>{lineText(l[5])}</span>
+    {boxSides(box).map((side) => (
+      <div key={side.side}>
+        <div style={{ fontSize: '11.5px', fontWeight: 800, letterSpacing: '0.04em', color: '#475569', margin: '10px 0 2px', textTransform: 'uppercase' }}>
+          {side.team.name} · {side.score}
+        </div>
+        {side.lines.map((l, i) => (
+          <HistoryRow
+            key={l[0]}
+            first={i === 0}
+            left={
+              <>
+                <span style={{ display: 'inline-block', maxWidth: '100%' }}>
+                  <PlayerLink id={l[0]} name={l[1]} onOpen={onPlayer} />
+                </span>{' '}
+                <span style={{ ...historyMuted, fontSize: '12px', whiteSpace: 'nowrap' }}>
+                  #{l[3]} {l[2]}
+                </span>
+              </>
+            }
+            right={<span style={{ ...historyMuted, fontSize: '11.5px' }}>{lineText(l[5])}</span>}
+          />
+        ))}
       </div>
     ))}
   </div>
@@ -98,17 +108,25 @@ const AwardsList: React.FC<{ season: SeasonEntry; onPlayer: (id: string) => void
   <div>
     {season.awards.length === 0 && <div style={historyMuted}>No awards were recorded this season.</div>}
     {season.awards.map((a, i) => (
-      <div key={`${a.award}-${a.playerId}`} style={{ ...historyRow, ...(i === 0 ? { borderTop: 'none' } : {}) }}>
-        <span style={{ minWidth: 0 }}>{awardLabel(a.award)}</span>
-        <span style={{ textAlign: 'right' }}>
-          <PlayerLink id={a.playerId} name={a.name} onOpen={onPlayer} /> <span style={historyMuted}>{a.pos} · {a.teamName}</span>
-        </span>
-      </div>
+      <HistoryRow
+        key={`${a.award}-${a.playerId}`}
+        first={i === 0}
+        fixedLeft
+        wrapRight
+        left={awardShort(a.award)}
+        right={
+          <>
+            <PlayerLink id={a.playerId} name={a.name} onOpen={onPlayer} />{' '}
+            <span style={historyMuted}>
+              {a.pos}
+              {a.teamId === season.schoolId ? '' : ` · ${a.teamName}`}
+            </span>
+          </>
+        }
+      />
     ))}
   </div>
 );
-
-const finish = (s: SeasonEntry) => (s.po.champion ? 'State champions' : s.po.roundReached ? `Lost in the ${s.po.roundReached.replace(/_/g, ' ').toLowerCase()}` : 'No playoffs');
 
 type Part = 'GAMES' | 'BRACKET' | 'AWARDS';
 
@@ -135,7 +153,7 @@ export const SeasonRow: React.FC<{ season: SeasonEntry }> = ({ season }) => {
           <span style={historyMuted}>{open ? '▾' : '▸'}</span>
         </div>
         <div style={historyMuted}>
-          {season.rank.national === 1 ? 'National champions' : finish(season)}
+          {season.rank.national === 1 ? 'National champions' : seasonFinish(season)}
           {season.rank.state ? ` · #${season.rank.state} in the state` : ''}
         </div>
       </button>
@@ -157,7 +175,7 @@ export const SeasonRow: React.FC<{ season: SeasonEntry }> = ({ season }) => {
           {part === 'GAMES' && <GamesList season={season} boxes={boxes} onPlayer={setCard} />}
           {part === 'BRACKET' &&
             (season.bracket ? (
-              <BracketTree bracket={season.bracket} names={season.names ?? {}} schoolId={season.schoolId} />
+              <BracketTree bracket={season.bracket} names={season.names ?? {}} schoolId={season.schoolId} state={season.state} />
             ) : (
               <div style={historyMuted}>No bracket was saved for this season.</div>
             ))}

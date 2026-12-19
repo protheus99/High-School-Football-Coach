@@ -10,7 +10,8 @@ import { RegionFlag, StatePennant, UsFlag } from './ui/TitleMarks';
 import { trophiesFor } from '../sim/trophies';
 import { HallOfFameBoard } from './HallOfFameBoard';
 import { SeasonRow } from './SeasonDetail';
-import { historyCard, historyMuted, historyRow, historyTitle } from './historyStyles';
+import { historyCard, historyMuted, historyTitle } from './historyStyles';
+import { HistoryRow } from './HistoryRow';
 
 const record = (c: Career) => {
   const wins = c.seasons.reduce((n, s) => n + s.wins + s.playoffWins, 0);
@@ -147,12 +148,7 @@ const TrophyCards: React.FC = () => {
         <div style={historyCard}>
           <div style={historyTitle}>Rivalry</div>
           {t.rivalries.map((r, i) => (
-            <div key={`${r.name}-${r.opponent}`} style={{ ...historyRow, ...(i === 0 ? { borderTop: 'none' } : {}) }}>
-              <span>
-                🔔 {r.name} - vs {r.opponent}
-              </span>
-              <strong>{r.wins}x</strong>
-            </div>
+            <HistoryRow key={`${r.name}-${r.opponent}`} first={i === 0} left={`🔔 ${r.name} - vs ${r.opponent}`} right={<strong>{r.wins}x</strong>} />
           ))}
         </div>
       )}

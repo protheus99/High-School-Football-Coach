@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import type { BracketNode, PlayoffBracketState } from '../sim/playoffEngine';
 import { historyMuted } from './historyStyles';
+import { shortLabels } from '../sim/bracketLabels';
+import { roundLabelFor } from '../sim/roundNames';
 
 const BW = 82;
 const GAP = 22;
@@ -9,8 +11,6 @@ const SLOT = 58;
 const TOP = 22;
 const MAX_FIRST = 8; // the first column shows at most eight games (a sixteen-team field)
 
-const firstWord = (name: string) => name.replace(/^(St\.|Saint|Mt\.|Mount)\s+/i, '').split(/\s+/)[0].slice(0, 3).toUpperCase();
-const initials = (name: string) => name.replace(/[()]/g, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
 const ordered = (round: BracketNode[]) => [...round].sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
 
 /**
@@ -18,22 +18,21 @@ const ordered = (round: BracketNode[]) => [...round].sort((a, b) => (a.slot ?? 0
  * the score, lines to the next round, and the final in the semifinals' column between the two semis so it fits a phone.
  * Earlier rounds are in the path list. A bracket that does not halve cleanly (byes, odd fields) falls back to a plain list.
  */
-export const BracketTree: React.FC<{ bracket: PlayoffBracketState; names: Record<string, string>; schoolId: string }> = ({ bracket, names, schoolId }) => {
+export const BracketTree: React.FC<{ bracket: PlayoffBracketState; names: Record<string, string>; schoolId: string; state: string }> = ({ bracket, names, schoolId, state }) => {
   const [sel, setSel] = useState<[number, number] | null>(null);
   const division = bracket.divisions.find((d) => d.rounds.some((r) => r.some((n) => n.team1.id === schoolId || n.team2.id === schoolId))) ?? bracket.divisions[0];
   if (!division) return null;
   const name = (id: string) => names[id] ?? id;
-  // Short names for the boxes: the first word, or the initials when two teams in the field would share one (St. Joseph Regional and St. Joseph (Metuchen))
+  // Short names for the boxes: the shortest label that is unique in this field
   const ids = [...new Set(division.rounds.flat().flatMap((n) => [n.team1.id, n.team2.id]))];
-  const counts = new Map<string, number>();
-  ids.forEach((id) => counts.set(firstWord(name(id)), (counts.get(firstWord(name(id))) ?? 0) + 1));
-  const abbr = (n: string) => (counts.get(firstWord(n)) ?? 0) > 1 ? initials(n) : firstWord(n);
+  const labels = shortLabels(Object.fromEntries(ids.map((id) => [id, name(id)])));
+  const abbr = (id: string) => labels[id] ?? name(id).slice(0, 3).toUpperCase();
   const all = division.rounds.map(ordered);
   // The last rounds that halve cleanly, from the final back
   let from = all.length - 1;
   while (from > 0 && all[from - 1].length === all[from].length * 2 && all[from - 1].length <= MAX_FIRST && all.length - from < 4) from--;
   const shown = all.slice(from);
-  const labelOf = (i: number) => bracket.roundLabels?.[i] ?? String(bracket.roundNames[i] ?? '').replace(/_/g, ' ').toLowerCase();
+  const labelOf = (i: number) => roundLabelFor(bracket, i, state);
 
   // The coach's way through every round
   const path = all.flatMap((round, i) => round.filter((n) => !n.isBye && n.winnerTeamId && (n.team1.id === schoolId || n.team2.id === schoolId)).map((n) => ({ i, n })));
@@ -61,7 +60,7 @@ export const BracketTree: React.FC<{ bracket: PlayoffBracketState; names: Record
           const won = n.winnerTeamId === t.id;
           return (
             <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: '3px', height: n.isBye ? BH : BH / 2, padding: '0 4px 0 5px', fontSize: '12px', fontWeight: won ? 800 : 600, color: won ? '#0F172A' : '#94A3B8', borderLeft: `4px solid ${t.id === schoolId ? '#2563EB' : '#CBD5E1'}` }}>
-              <span>{abbr(name(t.id))}</span>
+              <span>{abbr(t.id)}</span>
               <span style={{ marginLeft: 'auto' }}>{n.isBye ? 'BYE' : (score ?? '')}</span>
             </div>
           );

@@ -13,10 +13,14 @@ export const historyCard: React.CSSProperties = {
 export const historyTitle: React.CSSProperties = { fontSize: '16px', fontWeight: 900, color: '#0F172A' };
 export const historyMuted: React.CSSProperties = { fontSize: '12.5px', color: '#64748B' };
 export const historyRow: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', fontSize: '13.5px', padding: '5px 0', borderTop: '1px solid #F1F5F9' };
+// Inside a row the value is `flex: 0 0 auto; white-space: nowrap` (see HistoryRow): data stays on the line, a long name or tag may wrap
 
 /** The name of a saved award key. */
 export const awardLabel = (key: string) =>
   ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? key.replace(/_/g, ' ');
+
+/** The award's short name for a list row (the long name stays on the player card). */
+export const awardShort = (key: string) => ({ MVP: 'Mr. Football', OPOY: 'Offensive POY', DPOY: 'Defensive POY', ALL_STATE_1: 'All-State 1st' })[key] ?? key.replace(/_/g, ' ');
 
 /** A short text for one stat line ("19/27, 251 yds, 3 TD"). */
 export const lineText = (s: BoxScore['lines'][number][5]) =>

@@ -22,8 +22,8 @@ export const PlayerHistoryCard: React.FC<{ id: string }> = ({ id }) => {
         <div style={historyMuted}>
           {p.rows[0].y}-{last.y} · {last.h ? formatHeight(last.h) : ''} {last.w ? `${last.w} lb` : ''} · rating {p.rows[0].ovr} to {last.ovr}
           {p.grad ? ` · class of ${p.grad}` : ''}
-          {p.college ? ` · ${p.college}` : ''}
         </div>
+        {p.college && <div style={historyMuted}>College: {p.college}</div>}
         {(held.named.length > 0 || held.school > 0) && (
           <div style={{ marginTop: '8px', fontSize: '12.5px', fontWeight: 700, background: '#FEF3C7', color: '#92400E', borderRadius: '8px', padding: '6px 8px' }}>
             {held.named.map((n) => (
