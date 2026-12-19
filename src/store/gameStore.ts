@@ -153,6 +153,7 @@ import { getUserMatchup } from '../sim/userMatchup';
 import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
 import { fillRosterBios, planNumberChange } from '../sim/playerBio';
+import { DevelopmentReport, buildDevelopmentReport } from '../sim/developmentReport';
 import { archiveSeason } from '../sim/almanacWriter';
 import { buildBoxScore, withBoxScore } from '../sim/boxScoreWriter';
 import { updateRecordBook } from '../sim/recordBook';
@@ -424,6 +425,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     shortlist: state.shortlist,
     programCooldowns: state.programCooldowns,
     practiceSeason: state.practiceSeason,
+    developmentReport: state.developmentReport,
     ...(state.difficulty && { difficulty: state.difficulty })
   };
 }
@@ -577,6 +579,7 @@ interface GameStoreState {
   openPlayerCard: (playerId: string | null) => void;
   lastTrainingReport: TrainingReport | null; // what last week's practice did
   practiceSeason: PracticeSeason | null; // what practice has added up to this year
+  developmentReport: DevelopmentReport | null; // how the returning players grew over the last year (saved)
 
   // Postseason & Offseason state
   playoffBracket: PlayoffBracketState | null;
@@ -633,6 +636,7 @@ interface GameStoreState {
   advancePlayoffGame: (userScore?: { homeScore: number; awayScore: number }) => void;
   finishBanquet: () => void; // banquet done: on to the off-season week
   transitionToNextYear: () => void;
+  showDevelopmentReport: (show: boolean) => void;
 }
 
 /** Feeder program events (clinics, 7-on-7, tryouts) run only in the off season. */
@@ -856,6 +860,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   openPlayerCard: (playerId) => set({ viewedPlayerId: playerId }),
   lastTrainingReport: null,
   practiceSeason: null,
+  developmentReport: null,
   playoffBracket: null,
   graduatingSeniors: [],
   seasonAwards: null,
@@ -896,6 +901,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       shortlist: [],
       programCooldowns: {},
       practiceSeason: null,
+      developmentReport: null,
       feederClassYear: get().currentYear + 1,
       seasonRecap: null,
       compliance: initialCompliance(),
@@ -1049,6 +1055,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       shortlist: save.shortlist ?? [],
       programCooldowns: save.programCooldowns ?? {},
       practiceSeason: save.practiceSeason ?? null,
+      developmentReport: save.developmentReport ?? null,
       currentWeek: save.league ? save.currentWeek : Math.min(save.currentWeek, LAST_REGULAR_SEASON_WEEK),
       userTeamId: userTeam.id,
       coachPoints: save.coachPoints ?? save.coachingAP ?? STARTING_COACH_POINTS,
@@ -1739,6 +1746,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       newsArticles: [article, ...get().newsArticles]
     });
     get().transitionToNextYear();
+    set({ developmentReport: null }); // the new school's players: last year's gains weren't this coach's
+  },
+
+  showDevelopmentReport: (show) => {
+    const report = get().developmentReport;
+    if (report) set({ developmentReport: { ...report, seen: !show } });
   },
 
   transitionToNextYear: () => {
@@ -1803,11 +1816,14 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       returningStarters: userTeam.roster.filter((p) => p.depthChartTier === 1 && p.classYear !== 'Senior').length
     };
     const staff = staffBonuses(get().coachingStaff);
+    // Where the coach's players stood at the last whistle, for the development report
+    const ratingsBefore = new Map(userTeam.roster.map((p) => [p.id, p.overallRating]));
     leagueTeams.forEach((team) =>
       team.id === userTeamId
         ? graduateAndProgress(team, offseasonConditioningBonus(get().coachTalents), { byPosition: staff.developmentByPosition, allPlayers: staff.allPlayersDevelopment, young: staff.freshmanDevelopment })
         : graduateAndProgress(team, 0)
     );
+    const developmentReport = buildDevelopmentReport(ratingsBefore, userTeam.roster, get().practiceSeason, currentYear);
     // New recruiting cycle: offers carry over, exposure and calls reset, stars re-evaluated after progression
     resetSeasonRecruiting(leagueTeams);
     updateStarRatings(leagueTeams, false);
@@ -1866,6 +1882,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       sanctionLevel: pendingUserBan ? 3 : 0,
       graduatingSeniors: [],
       seasonAwards: null,
+      developmentReport,
       nationalLeagues,
       polls: newPolls,
       playerRankings: newPlayerRankings,

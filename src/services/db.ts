@@ -60,6 +60,7 @@ export interface GameSaveRecord {
   shortlist?: string[]; // the coach's recruiting list (prospect ids)
   programCooldowns?: Partial<Record<import('../sim/feederEngine').FeederEventType, number>>; // weeks before each program runs again
   practiceSeason?: import('../sim/training').PracticeSeason | null; // what practice has added up to this year
+  developmentReport?: import('../sim/developmentReport').DevelopmentReport | null; // last year's growth, your players only
   careerKey?: string; // the playthrough, across its saves (its played games are written down outside the saves)
   schemaV?: number; // sim/almanac SAVE_SCHEMA_V: absent = before the almanac
   almanac?: import('../sim/almanac').Almanac; // what the game remembers about the past (older saves: none, history starts when they are loaded)

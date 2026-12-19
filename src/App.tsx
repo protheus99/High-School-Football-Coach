@@ -26,6 +26,7 @@ import { CoachRPGSkillTreeModal } from './components/CoachRPGSkillTreeModal';
 import { programRating } from './sim/programMeters';
 import { SplashScreen } from './components/SplashScreen';
 import { OffSeasonBanquetView } from './components/OffSeasonBanquetView';
+import { DevelopmentReportScreen } from './components/DevelopmentReportScreen';
 import { AllStateHonorsPage } from './components/AllStateHonorsPage';
 import { calculateSeasonAwards, SeasonAwardsRecord, topPerformers } from './sim/awardsEngine';
 import { GameSimulationState, OffensiveScheme } from './types/game';
@@ -85,6 +86,7 @@ export const App: React.FC = () => {
     playerRankings,
     playoffBracket,
     isBanquetActive,
+    developmentReport,
     firedFrom,
     firedForMisconduct,
     careerComplete,
@@ -300,6 +302,11 @@ export const App: React.FC = () => {
         }}
       />
     );
+  }
+
+  // The new season opens on the development report (and Team › Practice brings it back)
+  if (developmentReport && !developmentReport.seen && userTeam) {
+    return <DevelopmentReportScreen report={developmentReport} team={userTeam} />;
   }
 
   // Render Active Match Screen

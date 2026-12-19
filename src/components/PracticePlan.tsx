@@ -49,8 +49,9 @@ export const PracticePlan: React.FC = () => {
         <div className="ui-muted">No practice report yet. It comes in when the week advances.</div>
       )}
 
-      <h3 style={sectionTitle}>This season</h3>
-      <PracticeSeasonCard />
+      <div style={{ marginTop: '18px' }}>
+        <PracticeSeasonCard />
+      </div>
 
       <h3 style={sectionTitle}>Time of year</h3>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', color: '#334155' }}>
