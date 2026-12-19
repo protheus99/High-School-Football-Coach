@@ -1,158 +1,205 @@
-import React, { useState } from 'react';
-import { useScrollTopOnScreenChange } from '../utils/pageScroll';
-import { formatPercent } from '../utils/format';
+import React, { useMemo, useState } from 'react';
+import type { Player, Position, Team } from '../types/game';
 import { useGameStore } from '../store/gameStore';
-import { DepthChartBoard } from './DepthChartBoard';
-import { DataList } from './ui/DataList';
-import { DEFENSE_POSITIONS, OFFENSE_POSITIONS, starterRatings } from '../sim/depthChart';
-import type { Player } from '../types/game';
-import { DESKTOP_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
-import { CLASS_SHORT, STRING_LABELS, fullName, isNewcomer, playerTrouble, showNewTag } from '../utils/playerFormat';
-import { rulesForState } from '../sim/stateRules';
-import { FatigueNote, PlayerRow, PosChip, PotentialGrade, TroubleChip } from './ui/PlayerRow';
-import { playerRowProps } from './ui/playerRowProps';
-import { DEFENSE_GROUPS, OFFENSE_GROUPS, POSITION_GROUPS } from '../data/positionGroups';
+import { DEPTH_TEMPLATE, depthGroup, starterAverages } from '../sim/depthChart';
+import { gameDayLineup } from '../sim/macroSim';
+import { teamClassLabel } from '../sim/classLeague';
+import { ratingColor } from '../utils/playerFormat';
+import { PositionTable } from './squad/PositionTable';
+import { FORMATIONS, UNIT_POSITIONS, UnitId } from './squad/formation';
 
-export const RosterDepthChartView: React.FC = () => {
-  const { districtTeams, userTeamId, moveDepthChartPlayer, openPlayerCard, currentYear, currentWeek } = useGameStore();
-  const [view, setView] = useState<'CHART' | 'ROSTER'>('CHART');
-  useScrollTopOnScreenChange(view);
-  const [filter, setFilterState] = useState<'ALL' | 'OFF' | 'DEF' | 'NEW'>('ALL');
-  const [positionGroup, setPositionGroup] = useState('ALL');
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  // Offense and Defense keep only their own position chips (a group from the other side goes back to All)
-  const groupsFor = (f: typeof filter) => POSITION_GROUPS.filter((g) => (f === 'OFF' ? OFFENSE_GROUPS : f === 'DEF' ? DEFENSE_GROUPS : [g.id]).includes(g.id));
-  const setFilter = (f: typeof filter) => {
-    setFilterState(f);
-    if (!groupsFor(f).some((g) => g.id === positionGroup)) setPositionGroup('ALL');
-  };
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+type Side = keyof ReturnType<typeof starterAverages>;
+const TILES: { id: Side; label: string; unit?: UnitId }[] = [
+  { id: 'team', label: 'TEAM' },
+  { id: 'offense', label: 'OFF', unit: 'offense' },
+  { id: 'defense', label: 'DEF', unit: 'defense' },
+  { id: 'special', label: 'ST', unit: 'special' }
+];
+
+/** Where the starters' average ranks among the teams of the coach's class (1 = best). */
+function classRanks(teams: Team[], userTeamId: string): { of: number; rank: Record<Side, number> } {
+  const all = teams.map((t) => ({ id: t.id, avg: starterAverages(t.roster) }));
+  const mine = all.find((t) => t.id === userTeamId)?.avg;
+  const rank = (side: Side) => 1 + all.filter((t) => mine && t.avg[side] > mine[side]).length;
+  return { of: all.length, rank: { team: rank('team'), offense: rank('offense'), defense: rank('defense'), special: rank('special') } };
+}
+
+/**
+ * Team › Players › Roster: the starters' ratings with the school's rank in its class (the Off, Def and ST tiles
+ * switch the unit), then the unit on a field or as a list of positions. A spot on the field, or a row in the list,
+ * opens that position's depth table.
+ */
+export const RosterDepthChartView: React.FC<{ onSection: (section: 'INJURIES' | 'GRADES') => void }> = ({ onSection }) => {
+  const { districtTeams, leagueTeams, userTeamId, moveDepthChartPlayer, openPlayerCard, currentYear, currentWeek, league } = useGameStore();
+  const [unit, setUnit] = useState<UnitId>('offense');
+  const [view, setView] = useState<'FIELD' | 'ROSTER'>('FIELD');
+  const [selected, setSelected] = useState<Position>('QB');
+  const [open, setOpen] = useState<Position[]>([]);
 
   const userTeam = districtTeams.find((t) => t.id === userTeamId);
+  // The league array is replaced after each week and each depth change, so the ranks follow
+  const ranks = useMemo(() => classRanks(leagueTeams, userTeamId), [leagueTeams, userTeamId]);
   if (!userTeam) return null;
 
-  // Newcomers: players who joined the program this year (signing day or a transfer)
-  const isNew = (p: Player) => isNewcomer(p, currentYear);
-  const newTag = (p: Player) => showNewTag(p, currentYear, currentWeek);
-  const newcomers = userTeam.roster.filter(isNew).length;
-  const bySide = userTeam.roster.filter((p) => {
-    if (filter === 'OFF') return OFFENSE_POSITIONS.includes(p.position);
-    if (filter === 'DEF') return DEFENSE_POSITIONS.includes(p.position);
-    if (filter === 'NEW') return isNew(p);
-    return true;
-  });
-  const inGroup = (p: Player, positions?: Player['position'][]) => !positions || positions.includes(p.position);
-  const groupPositions = POSITION_GROUPS.find((g) => g.id === positionGroup)?.positions;
-  const filtered = bySide.filter((p) => inGroup(p, groupPositions));
-  const ratings = starterRatings(userTeam.roster);
+  const averages = starterAverages(userTeam.roster);
+  const classLabel = teamClassLabel(userTeam);
+  const injured = userTeam.roster.filter((p) => p.condition.injuryStatus !== 'HEALTHY').length;
+  const ineligible = userTeam.roster.filter((p) => !p.academics.isEligible).length;
+  const tableProps = { team: userTeam, currentYear, currentWeek, onMove: moveDepthChartPlayer, onOpen: openPlayerCard };
 
-  const atRiskGpa = rulesForState(userTeam.state).academics.atRiskGpa;
+  const pickUnit = (u: UnitId) => {
+    setUnit(u);
+    setSelected(UNIT_POSITIONS[u][0]);
+  };
 
   return (
-    <div className="ui-screen">
-      {/* The starters' ratings */}
-      <div aria-label="Starter ratings" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginBottom: '12px' }}>
-        <RatingTile label="Team" value={ratings.team.rating} strong />
-        <RatingTile label="Offense" value={ratings.offense.rating} />
-        <RatingTile label="Defense" value={ratings.defense.rating} />
-      </div>
+    <div className="ui-screen squad">
+      {(injured > 0 || ineligible > 0) && (
+        <div className="squad-alerts">
+          {injured > 0 && (
+            <button type="button" onClick={() => onSection('INJURIES')}>
+              ✚ {injured} injured
+            </button>
+          )}
+          {ineligible > 0 && (
+            <button type="button" onClick={() => onSection('GRADES')}>
+              📚 {ineligible} ineligible
+            </button>
+          )}
+        </div>
+      )}
 
-      <div className="ui-chips" aria-label="Roster view" style={{ marginBottom: view === 'CHART' ? '4px' : '14px' }}>
-        <button className="ui-chip" aria-pressed={view === 'CHART'} onClick={() => setView('CHART')}>
-          Depth Chart
+      <div className="squad-tiles" aria-label="Starter ratings">
+        {TILES.map((t) => {
+          const inner = (
+            <>
+              <span>{t.label}</span>
+              <b>{Math.round(averages[t.id])}</b>
+              <small>
+                {ordinal(ranks.rank[t.id])} in {classLabel}
+              </small>
+            </>
+          );
+          return t.unit ? (
+            <button key={t.id} type="button" aria-pressed={unit === t.unit} onClick={() => pickUnit(t.unit!)}>
+              {inner}
+            </button>
+          ) : (
+            <div key={t.id}>{inner}</div>
+          );
+        })}
+      </div>
+      <p className="squad-note">
+        Rank among {league?.state ?? userTeam.state ?? 'the state'}&apos;s {ranks.of} {classLabel} teams, by starters&apos; ratings.
+      </p>
+
+      <div className="ui-chips squad-view" role="group" aria-label="Roster view">
+        <button className="ui-chip" aria-pressed={view === 'FIELD'} onClick={() => setView('FIELD')}>
+          Field
         </button>
         <button className="ui-chip" aria-pressed={view === 'ROSTER'} onClick={() => setView('ROSTER')}>
-          Full Roster
+          Roster
         </button>
       </div>
 
-      {view === 'CHART' && <DepthChartBoard team={userTeam} onMove={moveDepthChartPlayer} onSelect={(p) => openPlayerCard(p.id)} currentYear={currentYear} currentWeek={currentWeek} />}
-
-      {view === 'ROSTER' && (
-        <>
-          <div className="ui-chips" role="group" aria-label="Filter" style={{ marginBottom: '10px' }}>
-            <button className="ui-chip" aria-pressed={filter === 'ALL'} onClick={() => setFilter('ALL')}>
-              All ({userTeam.roster.length})
-            </button>
-            <button className="ui-chip" aria-pressed={filter === 'OFF'} onClick={() => setFilter('OFF')}>
-              Offense
-            </button>
-            <button className="ui-chip" aria-pressed={filter === 'DEF'} onClick={() => setFilter('DEF')}>
-              Defense
-            </button>
-            <button className="ui-chip" aria-pressed={filter === 'NEW'} onClick={() => setFilter('NEW')}>
-              New ({newcomers})
-            </button>
+      {view === 'FIELD' ? (
+        <div className="squad-split">
+          <div>
+            <Field team={userTeam} unit={unit} selected={selected} onSelect={setSelected} />
           </div>
-          <div className="ui-chips" role="group" aria-label="Position" style={{ marginBottom: '10px' }}>
-            {groupsFor(filter).map((g) => (
-              <button key={g.id} className="ui-chip" aria-pressed={positionGroup === g.id} onClick={() => setPositionGroup(g.id)}>
-                {g.label}
-                <span className="ui-chip-count">{bySide.filter((p) => inGroup(p, g.positions)).length}</span>
-              </button>
-            ))}
-          </div>
-          <p className="ui-muted" style={{ margin: '0 0 10px 0' }}>
-            Tap a player for his card: stats, grades, recruiting and his depth chart string.
-          </p>
-          {isDesktop ? (
-            <DataList
-              rows={filtered}
-              rowKey={(p) => p.id}
-              onRowClick={(p) => openPlayerCard(p.id)}
-              rowTone={(p) => (playerTrouble(p)?.tone === 'out' ? '#FFF7F7' : undefined)}
-              columns={[
-                { key: 'ovr', label: 'OVR', render: (p) => <strong>{p.overallRating}</strong> },
-                {
-                  key: 'name',
-                  label: 'Player',
-                  render: (p) => (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <PosChip pos={p.position} />
-                      <strong>{fullName(p)}</strong>
-                      {p.recruiting.starRating > 0 && <span className="pl-stars">({p.recruiting.starRating}★)</span>}
-                      {newTag(p) && <span className="pl-new">NEW</span>}
-                    </span>
-                  )
-                },
-                { key: 'pot', label: 'Pot', render: (p) => <PotentialGrade grade={p.potential} /> },
-                { key: 'class', label: 'Class', render: (p) => CLASS_SHORT[p.classYear] },
-                { key: 'string', label: 'String', render: (p) => STRING_LABELS[p.depthChartTier] },
-                { key: 'stamina', label: 'Stamina', render: (p) => formatPercent(p.condition.inGameStamina) },
-                {
-                  key: 'status',
-                  label: 'Status',
-                  render: (p) => {
-                    const trouble = playerTrouble(p, atRiskGpa);
-                    return trouble ? <TroubleChip trouble={trouble} /> : <FatigueNote fatigue={p.condition.seasonWear} />;
-                  }
-                },
-                { key: 'gpa', label: 'GPA', render: (p) => p.academics.gpa.toFixed(2) },
-                { key: 'offers', label: 'Offers', render: (p) => p.recruiting.offers.length }
-              ]}
-            />
-          ) : filtered.length === 0 ? (
-            <div className="ui-muted">Nothing to show.</div>
-          ) : (
-            <div className="pl-list">
-              {filtered.map((p) => (
-                <PlayerRow
-                  key={p.id}
-                  {...playerRowProps(p, { atRiskGpa, isNew: newTag(p) })}
-                  onClick={() => openPlayerCard(p.id)}
-                  right={<FatigueNote fatigue={p.condition.seasonWear} />}
-                />
-              ))}
+          <div className="squad-card">
+            <div className="squad-card-head">
+              {selected}
+              <small>
+                {DEPTH_TEMPLATE[selected].starters} {DEPTH_TEMPLATE[selected].starters === 1 ? 'starter' : 'starters'} · {depthGroup(userTeam.roster, selected).length} listed
+              </small>
             </div>
-          )}
-        </>
+            <PositionTable {...tableProps} position={selected} />
+          </div>
+        </div>
+      ) : (
+        <div className="squad-card">
+          <div className="squad-card-head">
+            Starters <small>tap a position for the full list</small>
+          </div>
+          {UNIT_POSITIONS[unit].map((position) => {
+            const isOpen = open.includes(position);
+            const starters = depthGroup(userTeam.roster, position).slice(0, DEPTH_TEMPLATE[position].starters);
+            return (
+              <React.Fragment key={position}>
+                <button
+                  type="button"
+                  className={`squad-row${isOpen ? ' open' : ''}`}
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? open.filter((p) => p !== position) : [...open, position])}
+                >
+                  <span className="squad-pos">{position}</span>
+                  <span className="squad-starters">
+                    {starters.map((p) => (
+                      <Starter key={p.id} p={p} />
+                    ))}
+                  </span>
+                  <span className="squad-chev" aria-hidden="true">
+                    {isOpen ? '⌃' : '›'}
+                  </span>
+                </button>
+                {isOpen && <PositionTable {...tableProps} position={position} />}
+              </React.Fragment>
+            );
+          })}
+        </div>
       )}
     </div>
   );
 };
 
-const RatingTile: React.FC<{ label: string; value: number; strong?: boolean }> = ({ label, value, strong }) => (
-  <div style={{ background: strong ? '#0F172A' : '#fff', color: strong ? '#fff' : '#0F172A', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '8px', textAlign: 'center' }}>
-    <div style={{ fontSize: '12px', fontWeight: 'bold', color: strong ? '#CBD5E1' : '#64748B' }}>{label} OVR</div>
-    <div style={{ fontSize: '24px', fontWeight: 900, lineHeight: 1.2 }}>{value}</div>
-  </div>
-);
+const Starter: React.FC<{ p: Player }> = ({ p }) => {
+  const out = p.condition.injuryStatus !== 'HEALTHY' || !p.academics.isEligible;
+  return (
+    <span className="squad-starter">
+      <span className="depth-ovr sq-box" style={{ background: ratingColor(p.overallRating) }}>
+        {p.overallRating}
+      </span>
+      <small className={out ? 'out' : undefined}>{out ? 'OUT' : p.lastName}</small>
+    </span>
+  );
+};
+
+/** The unit on the field: rating markers only. A red ring and "+" marks a backup playing for a starter who can't. */
+const Field: React.FC<{ team: Team; unit: UnitId; selected: Position; onSelect: (p: Position) => void }> = ({ team, unit, selected, onSelect }) => {
+  // Who really plays: the engine's lineup, keyed by the starter it stands in for
+  const starters = team.roster.filter((p) => p.depthChartTier === 1);
+  const playing = new Map(gameDayLineup(team).map((p, i) => [starters[i].id, p]));
+  const filling: string[] = [];
+  const markers = FORMATIONS[unit].map((spot) => {
+    const starter = depthGroup(team.roster, spot.position)[spot.index] as Player | undefined;
+    const actual = starter ? playing.get(starter.id) : undefined;
+    const sub = !!starter && actual?.id !== starter.id;
+    const shown = actual ?? starter;
+    if (sub && starter) filling.push(actual ? `${starter.lastName} is out, ${actual.lastName} fills in` : `${starter.lastName} is out with nobody to fill in`);
+    return (
+      <button
+        key={`${spot.position}-${spot.index}`}
+        type="button"
+        className={`field-spot${selected === spot.position ? ' sel' : ''}${sub ? ' sub' : ''}`}
+        style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+        aria-label={`${spot.position} ${shown ? `${shown.firstName} ${shown.lastName}, ${shown.overallRating}` : 'open'}`}
+        aria-pressed={selected === spot.position}
+        onClick={() => onSelect(spot.position)}
+      >
+        <span className="depth-ovr" style={{ background: shown ? ratingColor(shown.overallRating) : '#94a3b8' }}>
+          {shown?.overallRating ?? '–'}
+        </span>
+        <i>{spot.position}</i>
+      </button>
+    );
+  });
+  return (
+    <>
+      <div className="squad-field">{markers}</div>
+      <p className="squad-fill">{filling.length > 0 ? filling.join('. ') + '.' : ''}</p>
+    </>
+  );
+};

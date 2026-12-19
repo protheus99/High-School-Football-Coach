@@ -99,7 +99,7 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
       }}
       sub={{ label: `${group.label} sections`, tabs: sections, active: section, onTab: onSection }}
     />
-    {section === 'ROSTER' && <RosterDepthChartView />}
+    {section === 'ROSTER' && <RosterDepthChartView onSection={onSection} />}
     {section === 'INJURIES' && <InjuryReportView />}
     {section === 'GRADES' && <GradesView />}
     {section === 'PRACTICE' && (

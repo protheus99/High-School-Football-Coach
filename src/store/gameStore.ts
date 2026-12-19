@@ -162,7 +162,7 @@ import { addIncomingClass, graduateAndProgress } from '../sim/offseasonEngine';
 import { NOTABLE_CLASS_WAVE, rollClassWave } from '../generators/rosterGenerator';
 import { randomSurname } from '../generators/names';
 import { calculateDistrictStandings } from '../sim/districtEngine';
-import { moveInDepthChart, normalizeDepthChart, setDepthTier } from '../sim/depthChart';
+import { normalizeDepthChart, nudgeInDepthChart, setDepthTier } from '../sim/depthChart';
 import { REST_STARTERS_LEAD } from '../sim/matchEngine';
 import { fullRecord, recordText } from '../sim/seasonRecord';
 import { NO_BOOSTS, PHASE_TRAINING, PracticeIntensity, PracticeSeason, TrainingBoosts, TrainingReport, addPracticeWeek, aiIntensity, migrateIntensity, runTrainingWeek, trainingBoosts } from '../sim/training';
@@ -627,7 +627,7 @@ interface GameStoreState {
   collegeRecruitAction: (playerId: string, action: CollegeAction) => CollegeActionResult; // promote a player to colleges
   updatePlayerTier: (playerId: string, tier: DepthChartTier) => void;
   changePlayerNumber: (playerId: string, num: number) => void; // your own player: a teammate who wore it swaps
-  moveDepthChartPlayer: (playerId: string, direction: -1 | 1) => void; // up/down one string in his slot
+  moveDepthChartPlayer: (playerId: string, direction: -1 | 1) => void; // up/down one place in the position's order
   runFeederSigningDay: () => void; // end of pre season week 2: prospects pick a school, newcomers join every roster
   startPostseason: () => void;
   advancePlayoffGame: (userScore?: { homeScore: number; awayScore: number }) => void;
@@ -2479,7 +2479,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   moveDepthChartPlayer: (playerId, direction) => {
     const { districtTeams, leagueTeams, userTeamId } = get();
     const userTeam = leagueTeams.find((t) => t.id === userTeamId);
-    if (!userTeam || !moveInDepthChart(userTeam.roster, playerId, direction)) return;
+    if (!userTeam || !nudgeInDepthChart(userTeam.roster, playerId, direction)) return;
     const player = userTeam.roster.find((p) => p.id === playerId);
     if (player) track('depth_change', { how: 'move', position: player.position, direction: direction < 0 ? 'up' : 'down', ...moment(get()) });
     set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams] });

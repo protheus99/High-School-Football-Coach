@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
 import { generateProceduralPlayer } from '../../generators/rosterGenerator';
-import { DEFENSE_POSITIONS, OFFENSE_POSITIONS, depthGroup, moveInDepthChart, normalizeDepthChart, promoteToStarter, rebuildDepthChart, setDepthTier } from '../depthChart';
+import { DEFENSE_POSITIONS, OFFENSE_POSITIONS, depthGroup, moveInDepthChart, normalizeDepthChart, nudgeInDepthChart, promoteToStarter, rebuildDepthChart, setDepthTier, starterAverages, starterRatings } from '../depthChart';
 import { getPositionGroup } from '../matchEngine';
 
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
@@ -95,5 +95,22 @@ describe('Starting lineup', () => {
     normalizeDepthChart(team.roster);
     expect(depthGroup(team.roster, 'WR').map((p) => p.id)).toEqual(old.map((p) => p.id));
     expect(old.map((p) => p.depthChartTier)).toEqual([1, 1, 1, 2, 2, 2]);
+  });
+});
+
+describe('the squad arrows and class ranks', () => {
+  it('moves a player one place, so a third receiver swaps with the second', () => {
+    const [team] = generateDistrictTeams();
+    const [first, second, third] = depthGroup(team.roster, 'WR');
+    expect(nudgeInDepthChart(team.roster, third.id, -1)).toBe(true);
+    expect(depthGroup(team.roster, 'WR').slice(0, 3).map((p) => p.id)).toEqual([first.id, third.id, second.id]);
+    expect(nudgeInDepthChart(team.roster, first.id, -1)).toBe(false);
+  });
+
+  it('averages the starters unrounded, matching the rounded ratings', () => {
+    const [team] = generateDistrictTeams();
+    const averages = starterAverages(team.roster);
+    const ratings = starterRatings(team.roster);
+    (['team', 'offense', 'defense', 'special'] as const).forEach((side) => expect(Math.round(averages[side])).toBe(ratings[side].rating));
   });
 });

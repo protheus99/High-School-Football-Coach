@@ -69,3 +69,11 @@ export const isNewcomer = (p: Player, currentYear?: number) => currentYear !== u
  */
 export const showNewTag = (p: Player, currentYear?: number, currentWeek?: number) =>
   isNewcomer(p, currentYear) && currentWeek !== undefined && currentWeek <= LAST_TRAINING_CAMP_WEEK;
+
+/** The short tag on a player who sits: OUT with the weeks, or ineligible. Null when he can play. */
+export const outTag = (p: Player): string | null => {
+  if (!p.academics.isEligible) return 'INELIGIBLE';
+  if (p.condition.injuryStatus === 'HEALTHY') return null;
+  if (p.condition.injuryStatus === 'SEASON_ENDING') return 'OUT';
+  return `OUT ${p.condition.injuryWeeksRemaining}w`;
+};

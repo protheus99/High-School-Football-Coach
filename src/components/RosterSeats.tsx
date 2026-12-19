@@ -326,7 +326,7 @@ export const PositionSeatsSheet: React.FC<{
           <SquadTable label={`${position} seniors leaving`} rows={leaving.map((p) => playerRow(p, false, 'gone'))} columns={columns} />
         </>
       )}
-      <p className="sq-key">{keys.map(([label, attr]) => `${label} ${attr.replace(/([A-Z])/g, ' $1').toLowerCase()}`).join(' · ')}</p>
+      <p className="sq-key">{keys.map(([label, , meaning]) => `${label} ${meaning}`).join(' · ')}</p>
 
       <h3 className="seat-section">
         {position} prospects ({prospects.length})
