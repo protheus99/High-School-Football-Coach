@@ -316,6 +316,8 @@ export const App: React.FC = () => {
           if (playoffBracket) {
             advancePlayoffGame({ homeScore: finalState.homeScore, awayScore: finalState.awayScore });
           }
+          // Saved at once, with the recap's highlights: the Hub offers them again after a closed browser
+          void useGameStore.getState().autosave();
           setActiveMatch(null);
         }}
       />

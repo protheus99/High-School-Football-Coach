@@ -18,6 +18,7 @@ export interface GameSaveRecord {
   coachingAP?: number; // legacy action points
   coachTalents?: TalentId[];
   practiceIntensity: string; // sim/training PracticeIntensity (older saves: WALKTHROUGH / STANDARD / CONTACT)
+  weekReel?: import('../sim/highlights').WeekReel; // this week's highlights, for the Hub
   pepRally?: import('../sim/pepRally').PepRallyRecord; // the rivalry week's rally (or skip)
   postGame?: import('../types/game').PostGamePending; // the coach's game whose post-game steps are still to do
   secondStringLead?: number | null; // the coach's bench line (null: never); older saves: 35

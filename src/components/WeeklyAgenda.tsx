@@ -67,6 +67,7 @@ export type AgendaTab =
 export interface HubGame {
   /** Reopens the recap of the game just played or simmed */
   onRecap?: () => void;
+  onHighlights?: () => void;
   opponent: Team;
   isHome: boolean;
   isPlayed: boolean;
@@ -557,7 +558,7 @@ export const WeeklyAgenda: React.FC<{
       detail: game.resultStands ? 'Played before this save was loaded. The result stands.' : "The final is in. Advance when you're ready.",
       tone: 'done',
       counted: true,
-      ...(game.onRecap && { actions: [{ label: '📊 Game recap', onClick: game.onRecap }] }),
+      ...(game.onRecap && { actions: [{ label: '📊 Game recap', onClick: game.onRecap }, ...(game.onHighlights ? [{ label: '🎬 Highlights', onClick: game.onHighlights }] : [])] }),
       ...(rivalry && { content: <RivalryReward name={rivalry.name} won={won} wins={rivalry.series.wins + (won ? 1 : 0)} losses={rivalry.series.losses + (won ? 0 : 1)} /> })
     };
   } else if (phase === 'SPRING_EVALUATION') {

@@ -15,6 +15,7 @@ import { getSeasonPhase, SEASON_PHASE_LABELS } from '../sim/scheduleEngine';
 import { getUserMatchup } from '../sim/userMatchup';
 import { finalGameState } from '../sim/finalGameState';
 import { PostGameFlow } from './PostGameFlow';
+import { HighlightReel } from './HighlightReel';
 import { PepRallyCard } from './PepRallyCard';
 import { rivalryFor } from '../sim/rivalryEngine';
 import { liveClockLabel, lockKey } from '../sim/gameLock';
@@ -39,6 +40,8 @@ export const DashboardView: React.FC<{
   const simUserGame = useGameStore((s) => s.simUserGame);
   const finishPostGame = useGameStore((s) => s.finishPostGame);
   const boxScores = useGameStore((s) => s.almanac.games);
+  const weekReel = useGameStore((s) => s.weekReel);
+  const [reelOpen, setReelOpen] = useState(false);
   const pepRally = useGameStore((s) => s.pepRally);
   const holdPepRally = useGameStore((s) => s.holdPepRally);
   const pendingPost = !!postGame && postGame.year === currentYear && postGame.week === currentWeek;
@@ -62,6 +65,7 @@ export const DashboardView: React.FC<{
   const resultStands = isPlayed && lockNotice?.year === currentYear && lockNotice.week === currentWeek;
 
   const myBox = boxScores.find((g) => g.y === currentYear && g.w === currentWeek && (g.home.id === userTeamId || g.away.id === userTeamId));
+  const clips = weekReel?.year === currentYear && weekReel.week === currentWeek ? weekReel.clips : [];
   const simGame = () => {
     if (simUserGame()) setRecapOpen(true);
   };
@@ -199,6 +203,7 @@ export const DashboardView: React.FC<{
             pendingPost ? postGame.hurt : []
           )}
           box={myBox}
+          clips={myBox.sim === 1 ? [] : clips}
           userTeamId={userTeamId}
           sim={myBox.sim === 1}
           viewOnly={!pendingPost}
@@ -207,6 +212,27 @@ export const DashboardView: React.FC<{
             setRecapOpen(false);
           }}
         />
+      )}
+
+      {reelOpen && game && clips.length > 0 && (
+        <Sheet
+          title="🎬 Highlights"
+          onClose={() => setReelOpen(false)}
+          footer={
+            <button className="ui-btn ui-btn-primary ui-btn-block" style={{ minHeight: '50px' }} onClick={() => setReelOpen(false)}>
+              Return
+            </button>
+          }
+        >
+          <HighlightReel clips={clips} home={game.home} away={game.away} height={300} />
+          <div style={{ marginTop: '8px' }}>
+            {clips.map((c, i) => (
+              <div key={c.event.playId} style={{ padding: '4px 0', borderTop: '1px solid #E2E8F0', fontSize: '12.5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {i + 1}. {c.event.textCommentary}
+              </div>
+            ))}
+          </div>
+        </Sheet>
       )}
 
       {showPreGameModal && opponent && !benched && (
@@ -256,6 +282,7 @@ export const DashboardView: React.FC<{
                 result: isPlayed ? `${userScore! > opponentScore! ? 'Won' : 'Lost'} ${userScore}-${opponentScore} ${isHome ? 'vs' : 'at'} ${opponent.name}` : undefined,
                 resultStands,
                 onRecap: isPlayed && myBox ? () => setRecapOpen(true) : undefined,
+                onHighlights: isPlayed && clips.length > 0 ? () => setReelOpen(true) : undefined,
                 benched,
                 inProgress: inProgress && {
                   userScore: isHome ? inProgress.homeScore : inProgress.awayScore,

@@ -2213,3 +2213,17 @@ button.pl-main:hover .pl-name {
   margin-right: 6px;
   vertical-align: 1px;
 }
+
+/* The highlight reel stays pinned over the post-game sheets, which give it the room */
+.post-reel {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  z-index: 1400;
+  max-width: 560px;
+  margin: 0 auto;
+}
+body.has-post-reel .ui-sheet {
+  max-height: calc(100% - 184px - env(safe-area-inset-top));
+}

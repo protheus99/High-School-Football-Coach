@@ -151,6 +151,7 @@ import { finalRecord, liveRecord, lockKey, newCareerKey, PlayedGame, snapshotSta
 import { loadPlayedGames, storeFinal, storeLive } from '../services/playedGames';
 import { getUserMatchup, UserMatchup } from '../sim/userMatchup';
 import { PepRallyRecord, rallyById } from '../sim/pepRally';
+import { pickHighlights, WeekReel } from '../sim/highlights';
 import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
 import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
@@ -463,6 +464,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     ...(state.careerKey && { careerKey: state.careerKey }),
     ...(state.postGame && { postGame: state.postGame }),
     ...(state.pepRally && { pepRally: state.pepRally }),
+    ...(state.weekReel && { weekReel: state.weekReel }),
     shortlist: state.shortlist,
     programCooldowns: state.programCooldowns,
     practiceSeason: state.practiceSeason,
@@ -581,6 +583,7 @@ interface GameStoreState {
   playedGames: Record<string, PlayedGame>; // the career's games that kicked off, live or final
   postGame: PostGamePending | null;
   pepRally: PepRallyRecord | null;
+  weekReel: WeekReel | null; // this week's highlights of a played game
   holdPepRally: (choice: PepRallyRecord['choice']) => void;
   lockNotice: { year: number; week: number; opponentName: string; userScore: number; opponentScore: number; seen: boolean } | null; // a final put back after loading a save
   sanctionLevel: 0 | 1 | 2 | 3; // state association sanctions this season (design spec 12.2)
@@ -870,6 +873,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   playedGames: {},
   postGame: null,
   pepRally: null,
+  weekReel: null,
   lockNotice: null,
   sanctionLevel: 0,
   scoutingPool: [],
@@ -990,7 +994,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const data = cls === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
     if (!data || !cls) throw new Error(`${state} teams are not loaded`);
     const target = pickClassSchool(data, cls, difficulty);
-    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, lockNotice: null });
+    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, weekReel: null, lockNotice: null });
     get().startNewSeason(buildClassWorld(data, cls, target.id));
     track('new_game', { mode: 'quick', state, difficulty, ...startedAt(get()) });
     return target.name;
@@ -1019,7 +1023,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachId: `coach_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       seasons: []
     };
-    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, lockNotice: null });
+    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, weekReel: null, lockNotice: null });
     get().startNewSeason(buildClassWorld(classData, className, schoolId ?? school, { userPrestige: scenario.startingPrestige }));
     // The coach's own name, on his team (profile, awards, news); the contract's starting prestige sets its Hall of Fame bonus
     const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
@@ -1108,6 +1112,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       secondStringLead: save.secondStringLead === undefined ? REST_STARTERS_LEAD : save.secondStringLead,
       postGame: save.postGame && save.postGame.year === save.currentYear && save.postGame.week === save.currentWeek ? save.postGame : null,
       pepRally: save.pepRally ?? null,
+      weekReel: save.weekReel ?? null,
       recentTalks: save.recentTalks ?? NO_RECENT_TALKS,
       // Older saves: the pipeline was always next season's class
       feederClassYear: save.feederClassYear ?? year + 1,
@@ -2172,7 +2177,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const teams = [finalState.homeTeam, finalState.awayTeam].map((t) => everyTeam.find((e) => e.id === t.id)).filter((t): t is Team => !!t);
     const rolled = teams.flatMap((t) => rollGameInjuries(t, currentWeek));
     const user = teams.find((t) => t.id === userTeamId);
-    set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams] });
+    set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams], weekReel: { year: get().currentYear, week: currentWeek, clips: pickHighlights(finalState.eventLog) } });
     return { ...finalState, hurt: user ? hurtOf(user, rolled) : [] };
   },
 
