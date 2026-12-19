@@ -47,7 +47,7 @@ export const OffSeasonBanquetView: React.FC<BanquetProps> = ({
 
   return (
     <div className="ui-screen" style={{ maxWidth: '800px', paddingBottom: '96px' }}>
-      {viewed && <PlayerDetailModal player={viewed} isOwnPlayer teamName={userTeam.name} onClose={() => setViewed(null)} />}
+      {viewed && <PlayerDetailModal player={viewed} isOwnPlayer team={userTeam} onClose={() => setViewed(null)} />}
       {/* Banquet Header */}
       <div style={{ background: '#0F172A', color: '#fff', padding: '20px 16px', borderRadius: '12px', textAlign: 'center', marginBottom: '16px' }}>
         <h1 className="ui-page-title" style={{ color: '#F59E0B' }}>🎓 Football Banquet</h1>

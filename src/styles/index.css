@@ -2228,3 +2228,339 @@ button.pl-main:hover .pl-name {
   margin-right: 6px;
   vertical-align: 1px;
 }
+
+/* ---- potential letter box (tables, player card) ---- */
+.pot-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 3px;
+  border-radius: 7px;
+  border: 2px solid #94a3b8;
+  background: #f8fafc;
+  color: #475569;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1;
+}
+.pot-chip.pot-A { color: #15803d; border-color: #16a34a; background: #f0fdf4; }
+.pot-chip.pot-B { color: #1d4ed8; border-color: #2563eb; background: #eff6ff; }
+.pot-chip.pot-C { color: #92400e; border-color: #d97706; background: #fffbeb; }
+
+/* ---- the player card ---- */
+.ui-sheet.pc-sheet .ui-sheet-header {
+  background: var(--pc-hero, #1e3a8a);
+  color: #fff;
+  border-bottom: 0;
+  align-items: center;
+}
+.ui-sheet.pc-sheet .ui-sheet-title,
+.ui-sheet.pc-sheet .ui-sheet-close {
+  color: #fff;
+}
+.ui-sheet.pc-sheet .ui-sheet-close {
+  align-self: flex-start;
+}
+.ui-sheet.pc-sheet .ui-sheet-body {
+  background: #f8fafc;
+}
+.pc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pc-num {
+  position: relative;
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--pc-trim, #f59e0b);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: inherit;
+  font-weight: 900;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pc-num i {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1e3a8a;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 24px;
+  text-align: center;
+}
+.pc-who {
+  min-width: 0;
+  font-weight: normal;
+}
+.pc-first {
+  display: block;
+  font-size: 13px;
+  opacity: 0.85;
+  line-height: 1.2;
+}
+.pc-last {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.pc-meta {
+  display: block;
+  font-size: 12.5px;
+  opacity: 0.92;
+  margin-top: 2px;
+}
+.pc-facts {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid #e2e8f0;
+}
+.pc-facts div {
+  padding: 6px 4px;
+  text-align: center;
+  border-left: 1px solid #e2e8f0;
+}
+.pc-facts div:first-child {
+  border-left: 0;
+}
+.pc-facts span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+.pc-facts b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.pc-tabs {
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 8px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.pc-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: start;
+}
+@media (min-width: 721px) {
+  .pc-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.pc-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
+}
+.pc-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 800;
+  font-size: 14px;
+}
+.pc-card-head small {
+  font-weight: 600;
+  color: #475569;
+  font-size: 12px;
+}
+.pc-card-body {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.pc-years {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px 8px 8px;
+  text-align: center;
+}
+.pc-gain {
+  display: block;
+  height: 17px;
+  line-height: 17px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.pc-gain span {
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 5px;
+  padding: 0 5px;
+}
+.pc-gain span.down {
+  color: #991b1b;
+  background: #fee2e2;
+}
+.pc-ovr {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  margin: 2px 0;
+}
+.pc-cls {
+  display: block;
+  border-top: 2px solid #cbd5e1;
+  font-size: 12px;
+  font-weight: 900;
+  padding-top: 3px;
+}
+.pc-size {
+  display: block;
+  font-size: 11px;
+  color: #475569;
+  white-space: nowrap;
+}
+.pc-now .pc-ovr,
+.pc-now .pc-cls {
+  color: #1e3a8a;
+  border-color: #1e3a8a;
+}
+.pc-next .pc-ovr {
+  color: #94a3b8;
+}
+.pc-mini {
+  display: grid;
+  gap: 6px;
+}
+.pc-mini div {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 6px 2px;
+  text-align: center;
+  min-width: 0;
+}
+.pc-mini span {
+  display: block;
+  font-size: 11.5px;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-mini b {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.pc-cells {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.pc-cells div {
+  text-align: center;
+  padding: 7px 2px;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+}
+.pc-cells div:nth-child(5n) {
+  border-right: 0;
+}
+.pc-cells span {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #64748b;
+  white-space: nowrap;
+}
+.pc-cells b {
+  font-size: 15px;
+}
+.pc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-table th,
+.pc-table td {
+  text-align: right;
+  padding: 7px 8px 7px 3px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+.pc-table th {
+  font-size: 10.5px;
+  color: #64748b;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.pc-table th:first-child,
+.pc-table td:first-child {
+  text-align: left;
+  padding-left: 10px;
+}
+.pc-table .sep {
+  border-left: 1px solid #cbd5e1;
+}
+.pc-table tr.total td {
+  font-weight: 900;
+  border-bottom: 0;
+}
+.pc-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13.5px;
+}
+.pc-line:last-child {
+  border-bottom: 0;
+}
+.pc-line em {
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #92400e;
+}
+.pc-empty {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #475569;
+}
+.pc-lock {
+  font-size: 12.5px;
+  color: #475569;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+/* The tabbed card keeps one height, so the tabs don't move when a shorter one is picked */
+.ui-sheet.pc-sheet.pc-tabbed {
+  height: 92vh;
+  height: 92dvh;
+}

@@ -33,6 +33,13 @@ export const PotentialGrade: React.FC<{ grade: string }> = ({ grade }) => (
   </b>
 );
 
+/** The potential grade as a colored letter box (tables and the player card). */
+export const PotChip: React.FC<{ grade: string }> = ({ grade }) => (
+  <i className={`pot-chip pot-${grade[0]}`} title={`Potential ${grade}`}>
+    {grade}
+  </i>
+);
+
 /** Trouble as a chip: red when he can't play, amber for a warning. */
 export const TroubleChip: React.FC<{ trouble: PlayerTrouble }> = ({ trouble }) => (
   <span className={`pl-chip ${trouble.tone === 'out' ? 'pl-chip-out' : 'pl-chip-warn'}`}>

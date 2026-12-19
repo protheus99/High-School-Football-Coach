@@ -91,7 +91,6 @@ export const App: React.FC = () => {
     openTeamProfile,
     viewedPlayerId,
     openPlayerCard,
-    updatePlayerTier,
     graduatingSeniors,
     finishBanquet,
     advancePlayoffGame,
@@ -339,8 +338,7 @@ export const App: React.FC = () => {
         <PlayerDetailModal
           player={viewedPlayer.player}
           isOwnPlayer={viewedPlayer.team.id === userTeamId}
-          teamName={viewedPlayer.team.name}
-          onSetString={viewedPlayer.team.id === userTeamId ? (tier) => updatePlayerTier(viewedPlayer.player.id, tier) : undefined}
+          team={viewedPlayer.team}
           onOpenRecruiting={
             viewedPlayer.team.id === userTeamId && (viewedPlayer.player.classYear === 'Junior' || viewedPlayer.player.classYear === 'Senior')
               ? () => {
