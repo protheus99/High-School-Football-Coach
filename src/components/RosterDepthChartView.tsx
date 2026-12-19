@@ -6,6 +6,8 @@ import { gameDayLineup } from '../sim/macroSim';
 import { teamClassLabel } from '../sim/classLeague';
 import { ratingColor } from '../utils/playerFormat';
 import { PositionTable } from './squad/PositionTable';
+import { ReturnManSheet } from './squad/ReturnManSheet';
+import { pickedReturner } from '../sim/returnMan';
 import { FORMATIONS, UNIT_POSITIONS, UnitId } from './squad/formation';
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
@@ -32,11 +34,12 @@ function classRanks(teams: Team[], userTeamId: string): { of: number; rank: Reco
  * opens that position's depth table.
  */
 export const RosterDepthChartView: React.FC<{ onSection: (section: 'INJURIES' | 'GRADES') => void }> = ({ onSection }) => {
-  const { districtTeams, leagueTeams, userTeamId, moveDepthChartPlayer, openPlayerCard, currentYear, currentWeek, league } = useGameStore();
+  const { districtTeams, leagueTeams, userTeamId, setReturner, moveDepthChartPlayer, openPlayerCard, currentYear, currentWeek, league } = useGameStore();
   const [unit, setUnit] = useState<UnitId>('offense');
   const [view, setView] = useState<'FIELD' | 'ROSTER'>('FIELD');
   const [selected, setSelected] = useState<Position>('QB');
   const [open, setOpen] = useState<Position[]>([]);
+  const [picking, setPicking] = useState(false);
 
   const userTeam = districtTeams.find((t) => t.id === userTeamId);
   // The league array is replaced after each week and each depth change, so the ranks follow
@@ -47,6 +50,7 @@ export const RosterDepthChartView: React.FC<{ onSection: (section: 'INJURIES' | 
   const classLabel = teamClassLabel(userTeam);
   const injured = userTeam.roster.filter((p) => p.condition.injuryStatus !== 'HEALTHY').length;
   const ineligible = userTeam.roster.filter((p) => !p.academics.isEligible).length;
+  const returner = userTeam.roster.find((p) => p.id === userTeam.returnerId);
   const tableProps = { team: userTeam, currentYear, currentWeek, onMove: moveDepthChartPlayer, onOpen: openPlayerCard };
 
   const pickUnit = (u: UnitId) => {
@@ -107,7 +111,7 @@ export const RosterDepthChartView: React.FC<{ onSection: (section: 'INJURIES' | 
       {view === 'FIELD' ? (
         <div className="squad-split">
           <div>
-            <Field team={userTeam} unit={unit} selected={selected} onSelect={setSelected} />
+            <Field team={userTeam} unit={unit} selected={selected} onSelect={setSelected} onReturn={() => setPicking(true)} />
           </div>
           <div className="squad-card">
             <div className="squad-card-head">
@@ -149,7 +153,27 @@ export const RosterDepthChartView: React.FC<{ onSection: (section: 'INJURIES' | 
               </React.Fragment>
             );
           })}
+          {unit === 'special' && (
+            <button type="button" className="squad-row" onClick={() => setPicking(true)}>
+              <span className="squad-pos">RET</span>
+              <span className="squad-starters">{returner ? <Starter p={returner} /> : <span className="squad-rule">Today&apos;s rule</span>}</span>
+              <span className="squad-chev" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          )}
         </div>
+      )}
+      {picking && (
+        <ReturnManSheet
+          team={userTeam}
+          onPick={setReturner}
+          onOpen={(id) => {
+            setPicking(false);
+            openPlayerCard(id);
+          }}
+          onClose={() => setPicking(false)}
+        />
       )}
     </div>
   );
@@ -168,7 +192,7 @@ const Starter: React.FC<{ p: Player }> = ({ p }) => {
 };
 
 /** The unit on the field: rating markers only. A red ring and "+" marks a backup playing for a starter who can't. */
-const Field: React.FC<{ team: Team; unit: UnitId; selected: Position; onSelect: (p: Position) => void }> = ({ team, unit, selected, onSelect }) => {
+const Field: React.FC<{ team: Team; unit: UnitId; selected: Position; onSelect: (p: Position) => void; onReturn: () => void }> = ({ team, unit, selected, onSelect, onReturn }) => {
   // Who really plays: the engine's lineup, keyed by the starter it stands in for
   const starters = team.roster.filter((p) => p.depthChartTier === 1);
   const playing = new Map(gameDayLineup(team).map((p, i) => [starters[i].id, p]));
@@ -196,9 +220,29 @@ const Field: React.FC<{ team: Team; unit: UnitId; selected: Position; onSelect: 
       </button>
     );
   });
+  // Special teams also has the return man's spot: dashed until the coach picks one
+  const picked = team.roster.find((p) => p.id === team.returnerId);
+  const sitting = !!picked && !pickedReturner(team);
+  if (unit === 'special' && sitting) filling.push(`${picked!.lastName} is out, the usual returner steps in`);
   return (
     <>
-      <div className="squad-field">{markers}</div>
+      <div className="squad-field">
+        {markers}
+        {unit === 'special' && (
+          <button
+            type="button"
+            className={`field-spot${sitting ? ' sub' : ''}`}
+            style={{ left: '50%', top: '24%' }}
+            aria-label={picked ? `Return man ${picked.firstName} ${picked.lastName}` : 'Return man: pick one'}
+            onClick={onReturn}
+          >
+            <span className={`depth-ovr${picked ? '' : ' field-empty'}`} style={picked ? { background: ratingColor(picked.overallRating) } : undefined}>
+              {picked ? picked.overallRating : '+'}
+            </span>
+            <i>RET</i>
+          </button>
+        )}
+      </div>
       <p className="squad-fill">{filling.length > 0 ? filling.join('. ') + '.' : ''}</p>
     </>
   );

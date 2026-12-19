@@ -3021,3 +3021,41 @@ button.sq-open {
   color: #0f172a;
   cursor: pointer;
 }
+
+/* ---- return man ---- */
+.field-spot .depth-ovr.field-empty {
+  background: rgba(255, 255, 255, 0.15);
+  border-style: dashed;
+}
+.squad-rule {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+.sq-tag-pos {
+  background: #e2e8f0;
+  color: #334155;
+}
+.sq-pick {
+  min-width: 56px;
+  min-height: 34px;
+  border-radius: 8px;
+  border: 1px solid #bfdbfe;
+  background: #fff;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sq-pick[aria-pressed='true'] {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.sq-rule {
+  margin: 6px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: #475569;
+}

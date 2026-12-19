@@ -630,6 +630,7 @@ interface GameStoreState {
   collegeRecruitAction: (playerId: string, action: CollegeAction) => CollegeActionResult; // promote a player to colleges
   updatePlayerTier: (playerId: string, tier: DepthChartTier) => void;
   changePlayerNumber: (playerId: string, num: number) => void; // your own player: a teammate who wore it swaps
+  setReturner: (playerId: string | null) => void; // your return man; null: back to the game's own rule
   moveDepthChartPlayer: (playerId: string, direction: -1 | 1) => void; // up/down one place in the position's order
   runFeederSigningDay: () => void; // end of pre season week 2: prospects pick a school, newcomers join every roster
   startPostseason: () => void;
@@ -1714,6 +1715,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     delete oldTeam.opponentEdge;
     delete oldTeam.pendingOpponentEdge;
     delete oldTeam.pressNote;
+    delete oldTeam.returnerId;
     // The new school: the coach's name, a board that gives him time, and any probation it is already serving
     const probation = team.feederProfile?.probationUntil;
     delete team.feederProfile;
@@ -2491,6 +2493,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     wear(playerId, change.num);
     if (change.mate) wear(change.mate.id, change.mate.num);
     set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams], almanac: { ...almanac, players } });
+  },
+
+  setReturner: (playerId) => {
+    const { districtTeams, leagueTeams, userTeamId } = get();
+    const userTeam = leagueTeams.find((t) => t.id === userTeamId);
+    if (!userTeam) return;
+    if (playerId) userTeam.returnerId = playerId;
+    else delete userTeam.returnerId;
+    set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams] });
   },
 
   moveDepthChartPlayer: (playerId, direction) => {
