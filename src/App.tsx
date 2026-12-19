@@ -339,6 +339,7 @@ export const App: React.FC = () => {
           player={viewedPlayer.player}
           isOwnPlayer={viewedPlayer.team.id === userTeamId}
           team={viewedPlayer.team}
+          canChangeNumber={viewedPlayer.team.id === userTeamId}
           onOpenRecruiting={
             viewedPlayer.team.id === userTeamId && (viewedPlayer.player.classYear === 'Junior' || viewedPlayer.player.classYear === 'Senior')
               ? () => {

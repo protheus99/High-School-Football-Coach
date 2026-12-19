@@ -152,7 +152,7 @@ import { loadPlayedGames, storeFinal, storeLive } from '../services/playedGames'
 import { getUserMatchup } from '../sim/userMatchup';
 import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
-import { fillRosterBios } from '../sim/playerBio';
+import { fillRosterBios, planNumberChange } from '../sim/playerBio';
 import { archiveSeason } from '../sim/almanacWriter';
 import { buildBoxScore, withBoxScore } from '../sim/boxScoreWriter';
 import { updateRecordBook } from '../sim/recordBook';
@@ -626,6 +626,7 @@ interface GameStoreState {
   dismissFinalReview: () => void; // the contract-end review has been seen
   collegeRecruitAction: (playerId: string, action: CollegeAction) => CollegeActionResult; // promote a player to colleges
   updatePlayerTier: (playerId: string, tier: DepthChartTier) => void;
+  changePlayerNumber: (playerId: string, num: number) => void; // your own player: a teammate who wore it swaps
   moveDepthChartPlayer: (playerId: string, direction: -1 | 1) => void; // up/down one string in his slot
   runFeederSigningDay: () => void; // end of pre season week 2: prospects pick a school, newcomers join every roster
   startPostseason: () => void;
@@ -2455,6 +2456,24 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     setDepthTier(userTeam.roster, playerId, tier);
     if (player && from !== tier) track('depth_change', { how: 'string', position: player.position, tier_from: from, tier_to: tier, ...moment(get()) });
     set({ districtTeams: [...districtTeams] });
+  },
+
+  changePlayerNumber: (playerId, num) => {
+    const { districtTeams, leagueTeams, userTeamId, almanac } = get();
+    const userTeam = leagueTeams.find((t) => t.id === userTeamId);
+    if (!userTeam) return;
+    const change = planNumberChange(userTeam.roster, playerId, num, retiredNumbers(almanac));
+    if (!change) return;
+    // The history book's card carries the number too
+    const players = { ...almanac.players };
+    const wear = (id: string, n: number) => {
+      const p = userTeam.roster.find((x) => x.id === id);
+      if (p) p.num = n;
+      if (players[id]) players[id] = { ...players[id], num: n };
+    };
+    wear(playerId, change.num);
+    if (change.mate) wear(change.mate.id, change.mate.num);
+    set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams], almanac: { ...almanac, players } });
   },
 
   moveDepthChartPlayer: (playerId, direction) => {

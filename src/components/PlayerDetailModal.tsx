@@ -14,12 +14,14 @@ import { heroBackground } from '../utils/teamColors';
 import { CLASS_SHORT, PlayerTrouble, playerTrouble } from '../utils/playerFormat';
 import { awardLabel, recordsHeldBy } from './historyStyles';
 import { FatigueNote, PotChip } from './ui/PlayerRow';
+import { NumberPickerSheet } from './NumberPickerSheet';
 
 interface PlayerDetailModalProps {
   player: Player;
   team: Team; // the player's school
   isOwnPlayer: boolean; // ratings, growth, condition and grades show only for your own players
   onClose: () => void;
+  canChangeNumber?: boolean; // your own player, still on the roster
   onOpenRecruiting?: () => void; // your own junior or senior: that page in College recruiting
 }
 
@@ -54,12 +56,13 @@ const TABS: { id: Tab; label: string }[] = [
  * season) and Honors (trophies, awards, records). Another school's player shows only what is public. Wide screens
  * show the three tabs' content in two columns.
  */
-export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player: p, team, isOwnPlayer, onClose, onOpenRecruiting }) => {
+export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player: p, team, isOwnPlayer, onClose, canChangeNumber, onOpenRecruiting }) => {
   const almanac = useGameStore((s) => s.almanac);
   const year = useGameStore((s) => s.currentYear);
   const userState = useGameStore((s) => s.districtTeams.find((t) => t.id === s.userTeamId)?.state);
   const wide = useMediaQuery(DESKTOP_QUERY);
   const [tab, setTab] = useState<Tab>('OVERVIEW');
+  const [picking, setPicking] = useState(false);
 
   const trouble = isOwnPlayer ? playerTrouble(p, rulesForState(userState).academics.atRiskGpa) : null;
   const bio = playerBio(p);
@@ -69,9 +72,16 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player: p,
 
   const header = (
     <span className="pc-head">
-      <span className="pc-num" aria-label={`Number ${bio.num}`}>
-        {bio.num}
-      </span>
+      {canChangeNumber ? (
+        <button type="button" className="pc-num" aria-label={`Number ${bio.num}, change number`} onClick={() => setPicking(true)}>
+          {bio.num}
+          <i aria-hidden="true">✎</i>
+        </button>
+      ) : (
+        <span className="pc-num" aria-label={`Number ${bio.num}`}>
+          {bio.num}
+        </span>
+      )}
       <span className="pc-who">
         <span className="pc-first">{p.firstName}</span>
         <span className="pc-last">{p.lastName}</span>
@@ -264,11 +274,13 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player: p,
   );
 
   return (
+    <>
     <Sheet
       title={header}
       className={isOwnPlayer && !wide ? 'pc-sheet pc-tabbed' : 'pc-sheet'}
       width={isOwnPlayer && wide ? 'wide' : 'normal'}
       onClose={onClose}
+      dismissible={!picking} // Escape closes the number picker first
       footer={
         <button className="ui-btn ui-btn-primary ui-btn-block" onClick={onClose}>
           Done
@@ -330,6 +342,8 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player: p,
         <Honors player={p} awards={awardCard} />
       )}
     </Sheet>
+    {picking && <NumberPickerSheet player={p} onClose={() => setPicking(false)} />}
+    </>
   );
 };
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { Player, PlayerClass, Position } from '../../types/game';
 import { generateCompleteTeamRoster } from '../../generators/rosterGenerator';
-import { BODY_SHAPES, bodyFor, derivedNumber, fillRosterBios, formatHeight, growPlayer, pickNumber, playerBio } from '../playerBio';
+import { BODY_SHAPES, bodyFor, derivedNumber, fillRosterBios, formatHeight, growPlayer, pickNumber, planNumberChange, playerBio } from '../playerBio';
 import { graduateAndProgress } from '../offseasonEngine';
 import { DEPTH_TEMPLATE } from '../depthChart';
 
@@ -169,5 +169,34 @@ describe('light players store nothing and still show a bio', () => {
     const p = { id: 'a', position: 'RB', classYear: 'Senior' } as Player;
     growPlayer(p);
     expect(p.heightIn).toBeUndefined();
+  });
+});
+
+describe('changing a number', () => {
+  const man = (id: string, position: Position, num: number) => ({ id, position, num, classYear: 'Senior' as const, heightIn: 72, weightLb: 200 });
+
+  it('takes a free number of the position, and nothing else', () => {
+    const roster = [man('qb', 'QB', 7)];
+    expect(planNumberChange(roster, 'qb', 12)).toEqual({ num: 12 });
+    expect(planNumberChange(roster, 'qb', 7)).toBeNull(); // already his
+    expect(planNumberChange(roster, 'qb', 55)).toBeNull(); // not a quarterback number
+    expect(planNumberChange(roster, 'qb', 10, new Set([10]))).toBeNull(); // retired
+  });
+
+  it("swaps with a teammate who can wear the old number", () => {
+    const roster = [man('qb', 'QB', 7), man('wr', 'WR', 1)];
+    expect(planNumberChange(roster, 'qb', 1)).toEqual({ num: 1, mate: { id: 'wr', num: 7, swap: true } });
+  });
+
+  it("gives the teammate the next free number when their position can't wear the old one", () => {
+    // Receivers wear 1-19 and 80-89; a corner 1-49. The corner's 30 is not a receiver number.
+    const roster = [man('cb', 'CB', 30), man('wr', 'WR', 2), man('k', 'K', 1)];
+    expect(planNumberChange(roster, 'cb', 2)).toEqual({ num: 2, mate: { id: 'wr', num: 3, swap: false } });
+    expect(planNumberChange(roster, 'cb', 2, new Set([3]))).toEqual({ num: 2, mate: { id: 'wr', num: 4, swap: false } });
+  });
+
+  it('never hands the teammate a retired old number', () => {
+    const roster = [man('qb', 'QB', 7), man('wr', 'WR', 1)];
+    expect(planNumberChange(roster, 'qb', 1, new Set([7]))?.mate).toEqual({ id: 'wr', num: 2, swap: false });
   });
 });
