@@ -86,6 +86,21 @@ export interface PlayerAcademics {
   teacherYear?: number; // the season the teacher's help was used (once a season)
 }
 
+export interface HurtPlayer {
+  name: string;
+  position: Position;
+  severity: InjurySeverity;
+  weeks: number;
+}
+
+/** The coach's game this week whose recap, game ball and press are still to do (a simmed game, or one left mid-way) */
+export interface PostGamePending {
+  year: number;
+  week: number;
+  gameId: string;
+  hurt: HurtPlayer[];
+}
+
 export interface PlayerStats {
   gamesPlayed: number;
   passAttempts: number;
@@ -361,6 +376,8 @@ export interface GameSimulationState {
   isMercyRuleActive: boolean;
   isGameOver: boolean;
   eventLog: PlayEvent[];
+  /** The coach's players hurt in this game, once the injuries are rolled at the final whistle (absent: not rolled yet) */
+  hurt?: HurtPlayer[];
   openingPossessionTeamId?: string; // receives the opening kickoff; kicks off the second half
   overtime?: OvertimeState;
   defensiveGamePlan?: Record<string, DefensiveCall>; // teamId -> default call when none is chosen

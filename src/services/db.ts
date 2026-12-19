@@ -18,6 +18,7 @@ export interface GameSaveRecord {
   coachingAP?: number; // legacy action points
   coachTalents?: TalentId[];
   practiceIntensity: string; // sim/training PracticeIntensity (older saves: WALKTHROUGH / STANDARD / CONTACT)
+  postGame?: import('../types/game').PostGamePending; // the coach's game whose post-game steps are still to do
   secondStringLead?: number | null; // the coach's bench line (null: never); older saves: 35
   recentTalks?: RecentTalks; // last game's speech offers and each speech's last line (older saves: none)
   districtTeams: Team[];

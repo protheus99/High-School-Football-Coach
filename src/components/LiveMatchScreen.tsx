@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef, useCallback, useContext } from 'rea
 import { GameSimulationState, PlayConcept, LeverageType, DefensiveCall, PlayEvent } from '../types/game';
 import { simWorkerBridge } from '../services/workerBridge';
 import { soundFx } from '../utils/soundEngine';
-import { PostGameBoxScoreModal } from './PostGameBoxScoreModal';
 import { HalftimeSpeechModal } from './HalftimeSpeechModal';
 import { halftimeOffer } from './halftimeOffer';
-import { TalkOption, gameStakes, pregameSituation, rememberTalks } from '../sim/talkPicker';
+import { TalkOption, rememberTalks } from '../sim/talkPicker';
 import { ReplayField } from '../replayTest/ReplayField';
 import { ReplayOverlay } from '../replayTest/replayGameOverlay';
 import { kickoffBefore } from '../replayTest/kickoffReplay';
@@ -19,13 +18,8 @@ import { PlayCallingPanel } from './PlayCallingPanel';
 import { AroundTheLeague } from './AroundTheLeague';
 import { AroundTheState } from './AroundTheState';
 import { GamePlanBar, GamePlanSheet } from './GamePlanSheet';
-import { GameBallSheet, PressConferenceSheet } from './PostGameSheets';
 import { useGameStore } from '../store/gameStore';
-import { GameBallCandidate, gameBallCandidates } from '../sim/postGame';
-import { PressAnswer, PressQuestion, buildPressContext, pickPressQuestion } from '../sim/pressConference';
-import { rivalryFor, isTrophyName } from '../sim/rivalryEngine';
-import { leaguePlayoffRace, rulesForLeague } from '../sim/leagueRules';
-import { bracketRoundLabel, findUserNode } from '../sim/playoffEngine';
+import { PostGameFlow } from './PostGameFlow';
 import { DefensiveFocus, FOCUS_CALL, FOCUS_NAMES, OFFENSE_NAMES, OFFENSE_STYLES, SECOND_STRING_LEADS, focusFromCall, secondStringLabel } from '../sim/gamePlan';
 import { secondStringLead } from '../sim/matchEngine';
 import { SHOUTS, SHOUT_SNAPS, activeShout, shoutSnapsLeft, shoutsLeft, startShout } from '../sim/shouts';
@@ -144,12 +138,9 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   useEffect(() => {
     autoPlayRef.current = autoPlay;
   }, [autoPlay]);
-  // A resumed game that had ended (the browser closed on the box score) opens on the box score
-  const [showBoxScore, setShowBoxScore] = useState(initialState.isGameOver);
+  // The post-game steps (recap, game ball, press). A resumed game that had ended opens on the recap
+  const [showPostGame, setShowPostGame] = useState(initialState.isGameOver);
   const [planOpen, setPlanOpen] = useState(false);
-  // After the box score: the Player of the Game, then the press conference, then back to the Hub
-  const [postStep, setPostStep] = useState<'GAME_BALL' | 'PRESS' | null>(null);
-  const [pressQuestion, setPressQuestion] = useState<PressQuestion | null>(null);
   const changedPlanAtHalftimeRef = useRef(false);
   const [showHalftimeModal, setShowHalftimeModal] = useState(false);
   // A ref (not state) so flipping it doesn't re-run the setup effect and restart the game
@@ -299,7 +290,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         const tune = finalWhistleTune(state, userTeamId);
         if (tune === 'VICTORY') soundFx.playVictory(0.5);
         else if (tune === 'DEFEAT') soundFx.playDefeat(0.5);
-        setShowBoxScore(true);
+        setShowPostGame(true);
       }
     });
   }, [initialState, userTeamId, showTimeout]);
@@ -465,65 +456,16 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       ? 'Overtime'
       : `Q${gameState.currentQuarter} ${Math.floor(gameState.clockSecondsRemaining / 60)}:${(gameState.clockSecondsRemaining % 60).toString().padStart(2, '0')}`;
 
-  // The post-game steps (the game ball and the press work on the store's copy of the coach's team)
-  const candidates: GameBallCandidate[] = gameState.isGameOver ? gameBallCandidates(gameState, userTeam) : [];
-  const finalHeadline = `Final · ${gameState.awayTeam.name} ${gameState.awayScore}, ${gameState.homeTeam.name} ${gameState.homeScore}${gameState.overtime ? ' (OT)' : ''}`;
-  const finishPostGame = () => {
-    setPostStep(null);
-    onExit(gameState);
-  };
-  const askPress = (gameBall?: GameBallCandidate) => {
-    const s = useGameStore.getState();
-    const team = s.districtTeams.find((t) => t.id === userTeamId);
-    if (!team) return finishPostGame();
-    // The season around the game: the big nights, ranks before kickoff, the rivalry, the playoff round
-    const stakes = gameStakes(s);
-    const situation = stakes ? pregameSituation(s, stakes, gameState.weather) : undefined;
-    const opponentTeam = gameState.homeTeam.id === userTeamId ? gameState.awayTeam : gameState.homeTeam;
-    const rivalry = rivalryFor(team, opponentTeam, s.rivalryLog);
-    const bracket = s.playoffBracket;
-    const node = bracket ? findUserNode(bracket, userTeamId) : undefined;
-    const roundLabels = rulesForLeague(s.league ?? undefined).playoffs.roundLabels;
-    const context = buildPressContext({
-      game: gameState,
-      team,
-      userTeamId,
-      week: s.currentWeek,
-      season: {
-        schedule: [...s.seasonSchedule, ...s.interstateGames],
-        teams: s.leagueTeams,
-        districtTeams: s.districtTeams,
-        finishSpots: leaguePlayoffRace(s.league ?? undefined).finishSpots,
-        ourRank: situation?.ourRank ?? null,
-        theirRank: situation?.theirRank ?? null,
-        favored: situation?.favored ?? 0,
-        rivalry: rivalry ? { name: rivalry.name, trophy: isTrophyName(rivalry.name) } : undefined,
-        homecoming: !!stakes?.homecoming,
-        seniorNight: !!stakes?.seniorNight,
-        firstSeasonHere: s.career?.startedYear === s.currentYear,
-        playoffRound: bracket && node ? bracketRoundLabel(bracket, bracket.currentRoundIndex, roundLabels) : undefined,
-        nextRound: bracket && node ? bracketRoundLabel(bracket, bracket.currentRoundIndex + 1, roundLabels) : undefined,
-        titleGame: !!bracket && !!node && bracket.currentRoundIndex === node.division.rounds.length - 1
-      },
-      gameBall: gameBall && team.roster.find((p) => p.id === gameBall.player.id),
-      gameBallLine: gameBall?.line,
-      changedPlanAtHalftime: changedPlanAtHalftimeRef.current
-    });
-    const question = pickPressQuestion(context, s.pressLog, s.currentYear);
-    if (!question) return finishPostGame();
-    setPressQuestion(question);
-    setPostStep('PRESS');
-  };
-  const awardBall = (c: GameBallCandidate) => {
-    const ours = gameState.homeTeam.id === userTeamId ? gameState.homeScore : gameState.awayScore;
-    const theirs = gameState.homeTeam.id === userTeamId ? gameState.awayScore : gameState.homeScore;
-    useGameStore.getState().awardGameBall(c.player.id, { opponentName: opponent.name, won: ours > theirs, score: `${ours}-${theirs}`, line: c.line });
-    askPress(c);
-  };
-  const answerPress = (answer: PressAnswer | null) => {
-    if (pressQuestion) useGameStore.getState().answerPress(pressQuestion, answer);
-    finishPostGame();
-  };
+  // The injuries are rolled at the final whistle, so the recap can list them (once: a resumed game keeps them)
+  useEffect(() => {
+    if (!showPostGame || !gameState.isGameOver || gameState.hurt) return;
+    const next = useGameStore.getState().rollLiveInjuries(gameState);
+    setGameState(next);
+    useGameStore.getState().markGameLive(next, true);
+  }, [showPostGame, gameState]);
+  const postGameFlow = showPostGame && gameState.isGameOver && gameState.hurt && (
+    <PostGameFlow game={gameState} userTeamId={userTeamId} changedPlanAtHalftime={changedPlanAtHalftimeRef.current} onDone={() => onExit(gameState)} />
+  );
 
   // Each team's season (playoffs included): coming into the game, then with this game once it's over
   const seasonSchedule = useGameStore((s) => s.seasonSchedule);
@@ -649,18 +591,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     return (
       <div className="mp-page">
         <style>{MP_CSS}</style>
-        {showBoxScore && (
-          <PostGameBoxScoreModal gameState={gameState} closeLabel="Continue" aroundTheState onClose={() => { setShowBoxScore(false); setPostStep('GAME_BALL'); }} />
-        )}
-        {postStep === 'GAME_BALL' &&
-          (candidates.length > 0 ? (
-            <GameBallSheet candidates={candidates} headline={finalHeadline} year={useGameStore.getState().currentYear} onAward={awardBall} />
-          ) : (
-            <SkipStep onReady={() => askPress()} />
-          ))}
-        {postStep === 'PRESS' && pressQuestion && (
-          <PressConferenceSheet question={pressQuestion} onAnswer={answerPress} />
-        )}
+        {postGameFlow}
 
         <ReplayScoreboard variant={opts.scoreboard} markOf={markOf} board={board} down={shownDown} distance={shownDistance} yardLine={shownYardLine} blankDown={halftimeUp} />
 
@@ -834,8 +765,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
           {firstHalf ? simButton('HALF', '⏭ Sim Half') : simButton('END', '🏁 Sim to End')}
         </>
       ) : (
-        <button onClick={() => setShowBoxScore(true)} style={{ ...controlBtnStyle, background: '#047857', color: '#fff' }}>
-          📊 Final Box Score
+        <button onClick={() => setShowPostGame(true)} style={{ ...controlBtnStyle, background: '#047857', color: '#fff' }}>
+          📊 Game recap
         </button>
       )}
     </div>
@@ -845,9 +776,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
 
   return (
     <div style={{ padding: replayOpts ? '16px 8px' : '16px', maxWidth: '840px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-      {showBoxScore && (
-        <PostGameBoxScoreModal gameState={gameState} closeLabel="Continue" aroundTheState onClose={() => { setShowBoxScore(false); setPostStep('GAME_BALL'); }} />
-      )}
+      {postGameFlow}
 
       {showHalftimeModal && (
         <HalftimeSpeechModal
@@ -857,16 +786,6 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
           onUpdatePlan={() => setPlanOpen(true)}
           onApplySpeech={applySpeech}
         />
-      )}
-
-      {postStep === 'GAME_BALL' &&
-        (candidates.length > 0 ? (
-          <GameBallSheet candidates={candidates} headline={finalHeadline} year={useGameStore.getState().currentYear} onAward={awardBall} />
-        ) : (
-          <SkipStep onReady={() => askPress()} />
-        ))}
-      {postStep === 'PRESS' && pressQuestion && (
-        <PressConferenceSheet question={pressQuestion} onAnswer={answerPress} />
       )}
 
       {planOpen && (
@@ -1163,12 +1082,3 @@ const controlBtnStyle: React.CSSProperties = {
 };
 
 /** Moves straight on when a step has nothing to show (no one recorded a stat). */
-const SkipStep: React.FC<{ onReady: () => void }> = ({ onReady }) => {
-  const done = useRef(false);
-  useEffect(() => {
-    if (done.current) return;
-    done.current = true;
-    onReady();
-  }, [onReady]);
-  return null;
-};
