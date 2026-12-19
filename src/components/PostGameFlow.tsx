@@ -147,7 +147,7 @@ export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, si
     <>
       {reel && (
         <div className="post-reel">
-          <HighlightReel clips={clips} home={game.homeTeam} away={game.awayTeam} height={130} loop />
+          <HighlightReel clips={clips} home={game.homeTeam} away={game.awayTeam} height={150} loop />
         </div>
       )}
       {body()}

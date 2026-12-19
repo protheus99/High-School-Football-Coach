@@ -66,3 +66,14 @@ describe('Sim Game plays only the coach’s game', () => {
     expect(store.getState().playoffBracket!.currentRoundIndex).toBeGreaterThanOrEqual(round);
   });
 });
+
+describe('a finished live game keeps its highlights', () => {
+  it('writes the week’s reel when the game is recorded, even if its injuries were rolled before a reload', () => {
+    store.getState().newGame('MEDIUM', 'Georgia');
+    const m = toGameWeek()!;
+    const s = finalGameState(m.gameId, m.home, m.away, 7, 0, {}, []); // hurt already rolled
+    const long = { playId: 'p1', playConcept: 'DEEP_PASS', yardsGained: 40, textCommentary: 'complete', isTurnover: false, isTry: false };
+    store.getState().recordUserGame({ ...s, eventLog: [long] as never });
+    expect(store.getState().weekReel).toMatchObject({ week: store.getState().currentWeek, clips: [{ kind: 'PASS' }] });
+  });
+});

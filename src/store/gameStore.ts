@@ -2177,7 +2177,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const teams = [finalState.homeTeam, finalState.awayTeam].map((t) => everyTeam.find((e) => e.id === t.id)).filter((t): t is Team => !!t);
     const rolled = teams.flatMap((t) => rollGameInjuries(t, currentWeek));
     const user = teams.find((t) => t.id === userTeamId);
-    set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams], weekReel: { year: get().currentYear, week: currentWeek, clips: pickHighlights(finalState.eventLog) } });
+    set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams] });
     return { ...finalState, hurt: user ? hurtOf(user, rolled) : [] };
   },
 
@@ -2234,6 +2234,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     if (!finalState.hurt) [home, away].forEach((team) => team && rollGameInjuries(team, currentWeek));
 
     set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams], seasonSchedule: [...seasonSchedule] });
+    // The week's highlights, from the final's play log (a game finished after a reload still has all of it; a result
+    // put back from the lock record has none and keeps what's there)
+    if (finalState.eventLog?.length) set({ weekReel: { year: get().currentYear, week: currentWeek, clips: pickHighlights(finalState.eventLog) } });
   },
 
   markGameLive: (state, now = false) => {

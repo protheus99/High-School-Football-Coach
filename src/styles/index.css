@@ -2225,5 +2225,5 @@ button.pl-main:hover .pl-name {
   margin: 0 auto;
 }
 body.has-post-reel .ui-sheet {
-  max-height: calc(100% - 184px - env(safe-area-inset-top));
+  max-height: calc(100% - 204px - env(safe-area-inset-top));
 }

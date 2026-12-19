@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { generateDistrictTeams } from '../../generators/rosterGenerator';
+import { LibPlay, planReplay } from '../../replayTest/replayLibrary';
+import type { PlayEvent } from '../../types/game';
+
+// A tiny made-up library: the matching only reads the ball's last spot and the marked players
+const play = (id: string, res: string, over: Partial<LibPlay> = {}): LibPlay =>
+  ({ id, kind: 'SHORT_PASS', res, yards: 0, goal: 70, td: false, fumble: false, qb: false, roles: [], key: { qb: 0 }, snap: 0, start: -1, end: 1, throw: 0, arrive: 1, p: [[0, 0], [0, 0]], ball: [[0, 0], [0, 0]], ...over });
+const lib = [
+  play('sack-nobody', 'S'),
+  play('sack', 'S', { key: { qb: 0, sacker: 11 } }),
+  play('pick-nobody', 'IN'),
+  play('pick', 'IN', { key: { qb: 0, intercepter: 20 } }),
+  play('pick-six', 'IN', { td: true, key: { qb: 0, intercepter: 20 }, ball: [[0, 0], [0, -310]] })
+];
+const event = (over: Partial<PlayEvent>): PlayEvent => ({ playId: 'x', playConcept: 'SHORT_PASS', yardsGained: -5, snapYardLine: 60, snapTeamId: 'h', textCommentary: '', isTry: false, isTurnover: false, ...over }) as PlayEvent;
+
+describe('highlight plays match what happened', () => {
+  const [home, away] = generateDistrictTeams();
+  const plan = (over: Partial<PlayEvent>, n: number) => planReplay(lib, event({ ...over, playId: `p${n}` }), home, away, new Set())!;
+  it('picks a sack with its sacker and a pick with its interceptor, never an unmarked one', () => {
+    for (let n = 0; n < 20; n++) {
+      expect(plan({ textCommentary: 'SACKED! DE Bell drags down QB Wood' }, n).play.id).toBe('sack');
+      expect(plan({ turnoverType: 'INTERCEPTION', isTurnover: true, textCommentary: 'INTERCEPTED!' }, n).play.id).toBe('pick');
+    }
+  });
+  it('runs a pick-six into the other end zone from anywhere', () => {
+    const p = plan({ turnoverType: 'INTERCEPTION', isTurnover: true, scoreType: 'TOUCHDOWN', textCommentary: 'INTERCEPTED! DEFENSIVE TOUCHDOWN!' }, 1);
+    expect(p.play.id).toBe('pick-six');
+    expect(p.los + p.play.ball[1][1] / 10 + p.delta).toBeLessThanOrEqual(0);
+  });
+});
