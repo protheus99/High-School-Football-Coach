@@ -94,7 +94,7 @@ function distributeMacroStats(
   const rb = getPositionGroup(team, 'RB');
   const wr = getPositionGroup(team, 'WR');
   const te = getPositionGroup(team, 'TE');
-  const receivers: [Player | undefined, number][] = [[wr[0], 44], [wr[1], 24], [wr[2], 14], [te[0], 10], [rb[0], 8]];
+  const receivers: [Player | undefined, number][] = [[wr[0], 36], [wr[1], 24], [wr[2], 15], [te[0], 13], [rb[0], 12]];
   const rushers: [Player | undefined, number][] = [[rb[0], 65], [rb[1], 25], [qb[0], 10]];
   const passers: [Player | undefined, number][] = [[qb[0], 97], [qb[1], 3]];
 

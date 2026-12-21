@@ -1,5 +1,6 @@
 import { Player, Position, Team } from '../types/game';
 import type { PlayoffBracketState } from './playoffEngine';
+import type { AwardEntry } from './almanac';
 import { playoffRecord, recordText } from './seasonRecord';
 
 // ---------------------------------------------------------------------------
@@ -33,6 +34,7 @@ export interface SeasonAwardsRecord {
   allStateOffense: AwardWinner[];
   allStateDefense: AwardWinner[];
   allStateFirstTeam: AwardWinner[]; // offense then defense
+  honors?: AwardEntry[]; // the class, district and national awards (honors.ts), as names
 }
 
 /** The All-State 1st Team's spots. */
@@ -49,7 +51,10 @@ const NO_STATS = new Set<Position>(['OT', 'OG', 'C', 'P']);
  * the best season wins: measured over 120 simulated state seasons (2026-10-14), Mr. Football went about 38% RB,
  * 33% QB, 15% WR and 13% defenders, and Defensive Player of the Year about 48% LB, 20% DE, 20% CB, 12% S.
  */
-export const AWARD_WEIGHT: Partial<Record<Position, number>> = { RB: 1, QB: 1.35, WR: 1.5, TE: 3.7, LB: 1.1, DE: 1.35, CB: 1.8, S: 1.8 };
+export const AWARD_WEIGHT: Partial<Record<Position, number>> = { RB: 1, QB: 1.07, WR: 1.2, TE: 2.6, LB: 1.3, DE: 1.9, CB: 2.1, S: 2.2 };
+// Re-fitted 2026-12-21: the old weights (QB 1.35, WR 1.5, LB 1.1, DE 1.35, CB and S 1.8) were fitted to the engine of October.
+// With today's stat lines Mr. Football went to a receiver 11 times in 12 seasons and Defensive Player to a corner 8 times in 12.
+// Measured over 24 seasons (2026-12-21): Mr. Football about 45% RB, 30% WR, 15% QB, 10% others; Offensive POY split QB, WR and RB; Defensive POY over S, DE and CB.
 
 interface Candidate {
   player: Player;

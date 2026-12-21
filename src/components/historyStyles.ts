@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { Almanac, BoxScore } from '../sim/almanac';
 import { RECORD_STATS } from '../sim/recordBook';
+import { honorLabel } from '../sim/honors';
 
 export const historyCard: React.CSSProperties = {
   background: '#fff',
@@ -16,7 +17,7 @@ export const historyRow: React.CSSProperties = { display: 'flex', justifyContent
 
 /** The name of a saved award key. */
 export const awardLabel = (key: string) =>
-  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? key.replace(/_/g, ' ');
+  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? honorLabel(key) ?? key.replace(/_/g, ' ');
 
 /** A short text for one stat line ("19/27, 251 yds, 3 TD"). */
 export const lineText = (s: BoxScore['lines'][number][5]) =>

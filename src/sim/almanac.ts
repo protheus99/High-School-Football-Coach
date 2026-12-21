@@ -43,8 +43,14 @@ export interface PlayerHistory {
   grad?: number; // the year he left
 }
 
+/** The level an award is given at (the state's own honors carry no level). */
+export type AwardLevel = 'national' | 'state' | 'class' | 'district';
+
 export interface AwardEntry {
   award: string;
+  level?: AwardLevel;
+  scope?: string; // the class's name, the district's id, or 'USA'
+  coach?: true; // a coach award: playerId is `coach:<team id>`, name is the head coach, pos is unused
   playerId: string;
   name: string;
   pos: Position;

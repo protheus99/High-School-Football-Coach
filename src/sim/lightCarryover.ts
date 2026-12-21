@@ -21,18 +21,18 @@ export function carryLightRoster(previous: Team, fresh: Team, onGraduates?: (tea
   const unused = [...fresh.roster];
   LIGHT_STARTERS.forEach(([pos, want]: [Position, number]) => {
     let open = want - kept.filter((p) => p.position === pos).length;
-    for (let i = 0; i < unused.length && open > 0; i++) {
-      const candidate = unused[i];
-      if (candidate.position !== pos) continue;
-      unused.splice(i--, 1);
-      const name = `${candidate.firstName} ${candidate.lastName}`;
-      if (used.has(name)) continue; // a duplicate name on one team reads as one player
-      used.add(name);
+    // Newcomers with a name nobody on the team has first; a repeated name only when no other player is left
+    const pool = unused.filter((p) => p.position === pos);
+    const take = (candidate: Player) => {
+      unused.splice(unused.indexOf(candidate), 1);
+      used.add(`${candidate.firstName} ${candidate.lastName}`);
       candidate.classYear = 'Freshman';
       candidate.age = FRESHMAN_AGE;
       kept.push(candidate);
       open--;
-    }
+    };
+    pool.filter((c) => !used.has(`${c.firstName} ${c.lastName}`)).forEach((c) => open > 0 && !used.has(`${c.firstName} ${c.lastName}`) && take(c));
+    pool.filter((c) => unused.includes(c)).forEach((c) => open > 0 && take(c));
   });
   fresh.roster = kept;
 }
