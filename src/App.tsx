@@ -7,6 +7,7 @@ import { getUserMatchup } from './sim/userMatchup';
 import { FeederSection, FeedersScoutingView } from './components/FeedersScoutingView';
 import { NewsMediaView } from './components/NewsMediaView';
 import { TeamView, TeamSection } from './components/TeamView';
+import type { SeatsView } from './components/RosterSeats';
 import { RankingsHub, RankingsSection } from './components/RankingsHub';
 import { CareerCompleteView } from './components/CareerCompleteView';
 import { ComplianceDecisionSheet } from './components/ComplianceSheets';
@@ -25,6 +26,7 @@ import { CoachRPGSkillTreeModal } from './components/CoachRPGSkillTreeModal';
 import { programRating } from './sim/programMeters';
 import { SplashScreen } from './components/SplashScreen';
 import { OffSeasonBanquetView } from './components/OffSeasonBanquetView';
+import { DevelopmentReportScreen } from './components/DevelopmentReportScreen';
 import { AllStateHonorsPage } from './components/AllStateHonorsPage';
 import { calculateSeasonAwards, SeasonAwardsRecord, topPerformers } from './sim/awardsEngine';
 import { GameSimulationState, OffensiveScheme } from './types/game';
@@ -58,6 +60,7 @@ export const App: React.FC = () => {
   const [tab, setTab] = useState<AppTab>('DASHBOARD');
   const [teamSection, setTeamSection] = useState<TeamSection>('ROSTER');
   const [feederSection, setFeederSection] = useState<FeederSection>('STUDENTS');
+  const [seatsView, setSeatsView] = useState<SeatsView>('NEXT');
   const [rankingsSection, setRankingsSection] = useState<RankingsSection>('DISTRICT');
   const [activeMatch, setActiveMatch] = useState<GameSimulationState | null>(null);
   const [showSaveLoadModal, setShowSaveLoadModal] = useState(false);
@@ -83,6 +86,7 @@ export const App: React.FC = () => {
     playerRankings,
     playoffBracket,
     isBanquetActive,
+    developmentReport,
     firedFrom,
     firedForMisconduct,
     careerComplete,
@@ -91,7 +95,6 @@ export const App: React.FC = () => {
     openTeamProfile,
     viewedPlayerId,
     openPlayerCard,
-    updatePlayerTier,
     graduatingSeniors,
     finishBanquet,
     advancePlayoffGame,
@@ -301,6 +304,11 @@ export const App: React.FC = () => {
     );
   }
 
+  // The new season opens on the development report (and Team › Practice brings it back)
+  if (developmentReport && !developmentReport.seen && userTeam) {
+    return <DevelopmentReportScreen report={developmentReport} team={userTeam} />;
+  }
+
   // Render Active Match Screen
   if (activeMatch) {
     // The match page (the stadium board, the play acted out on the field, the plan boxes, Stats (with Other scores) / Plays shown /
@@ -341,8 +349,8 @@ export const App: React.FC = () => {
         <PlayerDetailModal
           player={viewedPlayer.player}
           isOwnPlayer={viewedPlayer.team.id === userTeamId}
-          teamName={viewedPlayer.team.name}
-          onSetString={viewedPlayer.team.id === userTeamId ? (tier) => updatePlayerTier(viewedPlayer.player.id, tier) : undefined}
+          team={viewedPlayer.team}
+          canChangeNumber={viewedPlayer.team.id === userTeamId}
           onOpenRecruiting={
             viewedPlayer.team.id === userTeamId && (viewedPlayer.player.classYear === 'Junior' || viewedPlayer.player.classYear === 'Senior')
               ? () => {
@@ -450,7 +458,13 @@ export const App: React.FC = () => {
         {tab === 'LEADERS' && playerRankings && (
           <PlayerLeaderboardView rankingsState={playerRankings} userTeamId={userTeamId} onSelectPlayer={(entry) => openPlayerCard(entry.player.id)} />
         )}
-        {tab === 'FEEDERS' && <FeedersScoutingView section={feederSection} onSection={setFeederSection} onOpenPlayer={(p) => openPlayerCard(p.id)} />}
+        {tab === 'FEEDERS' && <FeedersScoutingView
+            section={feederSection}
+            onSection={setFeederSection}
+            onOpenPlayer={(p) => openPlayerCard(p.id)}
+            seatsView={seatsView}
+            onSeatsView={setSeatsView}
+          />}
         {tab === 'NEWS' && <NewsMediaView articles={newsArticles} />}
       </div>
 

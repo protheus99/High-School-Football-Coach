@@ -12,8 +12,10 @@ export const Sheet: React.FC<{
   dismissible?: boolean;
   width?: 'normal' | 'wide';
   footer?: React.ReactNode;
+  className?: string; // a sheet with its own look (the player card)
+  pinned?: React.ReactNode; // stays under the title while the body scrolls
   children: React.ReactNode;
-}> = ({ title, subtitle, onClose, dismissible = true, width = 'normal', footer, children }) => {
+}> = ({ title, subtitle, onClose, dismissible = true, width = 'normal', footer, className, pinned, children }) => {
   const titleId = useId();
   const canClose = dismissible && !!onClose;
 
@@ -27,7 +29,7 @@ export const Sheet: React.FC<{
   return (
     <div className="ui-sheet-backdrop" onClick={canClose ? onClose : undefined}>
       <div
-        className={`ui-sheet${width === 'wide' ? ' ui-sheet-wide' : ''}`}
+        className={`ui-sheet${width === 'wide' ? ' ui-sheet-wide' : ''}${className ? ` ${className}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -46,6 +48,7 @@ export const Sheet: React.FC<{
             </button>
           )}
         </div>
+        {pinned}
         <div className="ui-sheet-body">{children}</div>
         {footer && <div className="ui-sheet-footer">{footer}</div>}
       </div>

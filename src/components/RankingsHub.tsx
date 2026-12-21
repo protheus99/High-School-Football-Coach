@@ -15,15 +15,7 @@ export type RankingsSection = 'HOME' | 'DISTRICT' | 'ALL_DISTRICTS' | 'POLLS' | 
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
-const TABS: { id: Exclude<RankingsSection, 'HOME'>; label: string; short?: string }[] = [
-  { id: 'DISTRICT', label: '🏆 District', short: 'District' },
-  { id: 'POLLS', label: '🥇 Polls', short: 'Polls' },
-  { id: 'PLAYOFFS', label: '🏟️ Playoffs', short: 'Playoffs' },
-  { id: 'ALL_DISTRICTS', label: '🗺️ All Districts', short: 'All Districts' },
-  { id: 'SCORES', label: '📋 Scoreboard', short: 'Scores' }
-];
-
-/** Rankings: district standings, the polls, every district and the scoreboard, under one sub navigation. */
+/** Rankings: the district standings (yours or every one), the polls, the playoffs and the scoreboard. */
 export const RankingsHub: React.FC<{ section: RankingsSection; onSection: (section: RankingsSection) => void; onGoToGame: () => void }> = ({
   section,
   onSection,
@@ -32,9 +24,16 @@ export const RankingsHub: React.FC<{ section: RankingsSection; onSection: (secti
   const { league, districtTeams, userTeamId, polls, playoffBracket } = useGameStore();
   const active = section === 'HOME' ? 'DISTRICT' : section;
   const label = rulesForLeague(league).districtLabel;
-  const tabs = TABS.map((t) =>
-    t.id === 'DISTRICT' ? { ...t, label: `🏆 ${label}`, short: label } : t.id === 'ALL_DISTRICTS' ? { ...t, label: `🗺️ All ${label}s`, short: `All ${label}s` } : t
-  );
+  // "All districts" is the same standings, so it is a switch inside the first button
+  const tabs: { id: Exclude<RankingsSection, 'HOME' | 'ALL_DISTRICTS'>; label: string }[] = [
+    { id: 'DISTRICT', label },
+    { id: 'POLLS', label: 'Polls' },
+    { id: 'PLAYOFFS', label: 'Playoffs' },
+    { id: 'SCORES', label: 'Scores' }
+  ];
+  const inStandings = active === 'DISTRICT' || active === 'ALL_DISTRICTS';
+  // With a single district there is no other one to show
+  const manyDistricts = !!league && league.regions.some((r) => r.districts.length > 1);
   const myRow = calculateDistrictStandings(districtTeams).find((r) => r.teamId === userTeamId);
   const districtName = (league && districtNameOf(league, userTeamId)) ?? 'Your district';
   const subtitles: Record<typeof active, string> = {
@@ -46,9 +45,29 @@ export const RankingsHub: React.FC<{ section: RankingsSection; onSection: (secti
   };
   return (
     <div>
-      <PageHeader title="Rankings" subtitle={subtitles[active]} tabs={tabs} active={active} onTab={onSection} />
+      <PageHeader
+        title="Rankings"
+        subtitle={subtitles[active]}
+        even
+        tabs={tabs}
+        active={inStandings ? 'DISTRICT' : active}
+        onTab={onSection}
+        sub={
+          inStandings && manyDistricts
+            ? {
+                label: `${label} standings shown`,
+                tabs: [
+                  { id: 'DISTRICT' as const, label: `My ${label.toLowerCase()}` },
+                  { id: 'ALL_DISTRICTS' as const, label: `All ${label.toLowerCase()}s` }
+                ],
+                active: active as 'DISTRICT' | 'ALL_DISTRICTS',
+                onTab: onSection
+              }
+            : undefined
+        }
+      />
       {active === 'DISTRICT' && <DistrictStandingsView />}
-      {active === 'ALL_DISTRICTS' && <AllDistrictsStandingsView onBack={() => onSection('DISTRICT')} hideBackButton />}
+      {active === 'ALL_DISTRICTS' && <AllDistrictsStandingsView />}
       {active === 'POLLS' && polls && <RankingsView polls={polls} userTeamId={userTeamId} />}
       {active === 'PLAYOFFS' && <PlayoffsView onGoToGame={onGoToGame} onStandings={() => onSection('DISTRICT')} />}
       {active === 'SCORES' && <ScoreboardView />}

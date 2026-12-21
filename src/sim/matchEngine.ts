@@ -36,6 +36,7 @@ const PLAY_SECONDS = 6; // the play itself: what a timeout can't give back
 // team a game, so about one injury a team a game (measured over 200 games: 1.28 at 0.017)
 const SNAP_INJURY_ODDS = 0.014;
 import { talkEffect } from './shouts'; // the speech plus the sideline shout that is running
+import { pickedReturner } from './returnMan';
 import { rulesForState } from './stateRules';
 import { shortName } from '../utils/shortName';
 
@@ -419,7 +420,7 @@ export function resolveKickoff(
   kickSpot = 40
 ): { text: string; isTurnover: boolean } {
   const kicker = getActivePlayer(kicking, 'K');
-  const returner = getActivePlayer(receiving, 'RB');
+  const returner = pickedReturner(receiving) ?? getActivePlayer(receiving, 'RB');
   const headwind = state.weather === 'HIGH_WIND' ? state.windSpeedMph : 0;
   const kickDist = Math.round(35 + kicker.attributes.kickingPower * 0.35 + calculateGaussianVariance(0, 4) - headwind * 0.5);
   const landing = kickSpot + kickDist; // measured from the kicking team's goal line
@@ -667,7 +668,7 @@ export function simulateSnap(
   // Punt execution
   else if (concept === 'PUNT') {
     const punter = getActivePlayer(offense, 'P');
-    const returner = getActivePlayer(defense, 'CB');
+    const returner = pickedReturner(defense) ?? getActivePlayer(defense, 'CB');
     const canShank = punter.attributes.footballIQ < 50 || state.weather === 'HIGH_WIND';
     const gross = canShank && Math.random() < 0.04
       ? randomInt(8, 16)

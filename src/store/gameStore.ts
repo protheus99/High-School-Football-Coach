@@ -155,7 +155,8 @@ import { pickHighlights, WeekReel } from '../sim/highlights';
 import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
 import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
-import { fillRosterBios } from '../sim/playerBio';
+import { fillRosterBios, planNumberChange } from '../sim/playerBio';
+import { DevelopmentReport, buildDevelopmentReport } from '../sim/developmentReport';
 import { archiveSeason } from '../sim/almanacWriter';
 import { buildBoxScore, withBoxScore } from '../sim/boxScoreWriter';
 import { updateRecordBook } from '../sim/recordBook';
@@ -165,7 +166,7 @@ import { addIncomingClass, graduateAndProgress } from '../sim/offseasonEngine';
 import { NOTABLE_CLASS_WAVE, rollClassWave } from '../generators/rosterGenerator';
 import { randomSurname } from '../generators/names';
 import { calculateDistrictStandings } from '../sim/districtEngine';
-import { moveInDepthChart, normalizeDepthChart, setDepthTier } from '../sim/depthChart';
+import { normalizeDepthChart, nudgeInDepthChart, setDepthTier } from '../sim/depthChart';
 import { REST_STARTERS_LEAD } from '../sim/matchEngine';
 import { fullRecord, recordText } from '../sim/seasonRecord';
 import { NO_BOOSTS, PHASE_TRAINING, PracticeIntensity, PracticeSeason, TrainingBoosts, TrainingReport, addPracticeWeek, aiIntensity, migrateIntensity, runTrainingWeek, trainingBoosts } from '../sim/training';
@@ -468,6 +469,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     shortlist: state.shortlist,
     programCooldowns: state.programCooldowns,
     practiceSeason: state.practiceSeason,
+    developmentReport: state.developmentReport,
     ...(state.difficulty && { difficulty: state.difficulty })
   };
 }
@@ -625,6 +627,7 @@ interface GameStoreState {
   openPlayerCard: (playerId: string | null) => void;
   lastTrainingReport: TrainingReport | null; // what last week's practice did
   practiceSeason: PracticeSeason | null; // what practice has added up to this year
+  developmentReport: DevelopmentReport | null; // how the returning players grew over the last year (saved)
 
   // Postseason & Offseason state
   playoffBracket: PlayoffBracketState | null;
@@ -679,12 +682,15 @@ interface GameStoreState {
   dismissFinalReview: () => void; // the contract-end review has been seen
   collegeRecruitAction: (playerId: string, action: CollegeAction) => CollegeActionResult; // promote a player to colleges
   updatePlayerTier: (playerId: string, tier: DepthChartTier) => void;
-  moveDepthChartPlayer: (playerId: string, direction: -1 | 1) => void; // up/down one string in his slot
+  changePlayerNumber: (playerId: string, num: number) => void; // your own player: a teammate who wore it swaps
+  setReturner: (playerId: string | null) => void; // your return man; null: back to the game's own rule
+  moveDepthChartPlayer: (playerId: string, direction: -1 | 1) => void; // up/down one place in the position's order
   runFeederSigningDay: () => void; // end of pre season week 2: prospects pick a school, newcomers join every roster
   startPostseason: () => void;
   advancePlayoffGame: (userScore?: { homeScore: number; awayScore: number }) => void;
   finishBanquet: () => void; // banquet done: on to the off-season week
   transitionToNextYear: () => void;
+  showDevelopmentReport: (show: boolean) => void;
 }
 
 /** Feeder program events (clinics, 7-on-7, tryouts) run only in the off season. */
@@ -911,6 +917,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   openPlayerCard: (playerId) => set({ viewedPlayerId: playerId }),
   lastTrainingReport: null,
   practiceSeason: null,
+  developmentReport: null,
   playoffBracket: null,
   graduatingSeniors: [],
   seasonAwards: null,
@@ -951,6 +958,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       shortlist: [],
       programCooldowns: {},
       practiceSeason: null,
+      developmentReport: null,
       feederClassYear: get().currentYear + 1,
       seasonRecap: null,
       compliance: initialCompliance(),
@@ -1104,6 +1112,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       shortlist: save.shortlist ?? [],
       programCooldowns: save.programCooldowns ?? {},
       practiceSeason: save.practiceSeason ?? null,
+      developmentReport: save.developmentReport ?? null,
       currentWeek: save.league ? save.currentWeek : Math.min(save.currentWeek, LAST_REGULAR_SEASON_WEEK),
       userTeamId: userTeam.id,
       coachPoints: save.coachPoints ?? save.coachingAP ?? STARTING_COACH_POINTS,
@@ -1748,6 +1757,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     delete oldTeam.opponentEdge;
     delete oldTeam.pendingOpponentEdge;
     delete oldTeam.pressNote;
+    delete oldTeam.returnerId;
     // The new school: the coach's name, a board that gives him time, and any probation it is already serving
     const probation = team.feederProfile?.probationUntil;
     delete team.feederProfile;
@@ -1780,6 +1790,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       newsArticles: [article, ...get().newsArticles]
     });
     get().transitionToNextYear();
+    set({ developmentReport: null }); // the new school's players: last year's gains weren't this coach's
+  },
+
+  showDevelopmentReport: (show) => {
+    const report = get().developmentReport;
+    if (report) set({ developmentReport: { ...report, seen: !show } });
   },
 
   transitionToNextYear: () => {
@@ -1844,11 +1860,14 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       returningStarters: userTeam.roster.filter((p) => p.depthChartTier === 1 && p.classYear !== 'Senior').length
     };
     const staff = staffBonuses(get().coachingStaff);
+    // Where the coach's players stood at the last whistle, for the development report
+    const ratingsBefore = new Map(userTeam.roster.map((p) => [p.id, p.overallRating]));
     leagueTeams.forEach((team) =>
       team.id === userTeamId
         ? graduateAndProgress(team, offseasonConditioningBonus(get().coachTalents), { byPosition: staff.developmentByPosition, allPlayers: staff.allPlayersDevelopment, young: staff.freshmanDevelopment })
         : graduateAndProgress(team, 0)
     );
+    const developmentReport = buildDevelopmentReport(ratingsBefore, userTeam.roster, get().practiceSeason, currentYear);
     // New recruiting cycle: offers carry over, exposure and calls reset, stars re-evaluated after progression
     resetSeasonRecruiting(leagueTeams);
     updateStarRatings(leagueTeams, false);
@@ -1907,6 +1926,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       sanctionLevel: pendingUserBan ? 3 : 0,
       graduatingSeniors: [],
       seasonAwards: null,
+      developmentReport,
       nationalLeagues,
       polls: newPolls,
       playerRankings: newPlayerRankings,
@@ -2569,10 +2589,37 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ districtTeams: [...districtTeams] });
   },
 
+  changePlayerNumber: (playerId, num) => {
+    const { districtTeams, leagueTeams, userTeamId, almanac } = get();
+    const userTeam = leagueTeams.find((t) => t.id === userTeamId);
+    if (!userTeam) return;
+    const change = planNumberChange(userTeam.roster, playerId, num, retiredNumbers(almanac));
+    if (!change) return;
+    // The history book's card carries the number too
+    const players = { ...almanac.players };
+    const wear = (id: string, n: number) => {
+      const p = userTeam.roster.find((x) => x.id === id);
+      if (p) p.num = n;
+      if (players[id]) players[id] = { ...players[id], num: n };
+    };
+    wear(playerId, change.num);
+    if (change.mate) wear(change.mate.id, change.mate.num);
+    set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams], almanac: { ...almanac, players } });
+  },
+
+  setReturner: (playerId) => {
+    const { districtTeams, leagueTeams, userTeamId } = get();
+    const userTeam = leagueTeams.find((t) => t.id === userTeamId);
+    if (!userTeam) return;
+    if (playerId) userTeam.returnerId = playerId;
+    else delete userTeam.returnerId;
+    set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams] });
+  },
+
   moveDepthChartPlayer: (playerId, direction) => {
     const { districtTeams, leagueTeams, userTeamId } = get();
     const userTeam = leagueTeams.find((t) => t.id === userTeamId);
-    if (!userTeam || !moveInDepthChart(userTeam.roster, playerId, direction)) return;
+    if (!userTeam || !nudgeInDepthChart(userTeam.roster, playerId, direction)) return;
     const player = userTeam.roster.find((p) => p.id === playerId);
     if (player) track('depth_change', { how: 'move', position: player.position, direction: direction < 0 ? 'up' : 'down', ...moment(get()) });
     set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams] });

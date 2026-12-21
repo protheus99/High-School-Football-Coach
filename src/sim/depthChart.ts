@@ -120,6 +120,31 @@ export function moveInDepthChart(roster: Player[], playerId: string, direction: 
   return true;
 }
 
+/** Swaps a player with the one just above (-1) or below (+1) in the position's order (the squad's arrows). */
+export function nudgeInDepthChart(roster: Player[], playerId: string, direction: -1 | 1): boolean {
+  const player = roster.find((p) => p.id === playerId);
+  if (!player) return false;
+  const group = depthGroup(roster, player.position);
+  const i = group.indexOf(player);
+  const j = i + direction;
+  if (j < 0 || j >= group.length) return false;
+  [group[i], group[j]] = [group[j], group[i]];
+  applyOrder(group, player.position);
+  return true;
+}
+
+/** Each position's starters' average overall, unrounded, for the whole team and each unit (ranks compare these). */
+export function starterAverages(roster: Player[]): Record<'team' | 'offense' | 'defense' | 'special', number> {
+  const starters = roster.filter((p) => p.depthChartTier === 1);
+  const mean = (list: Player[]) => (list.length ? list.reduce((s, p) => s + p.overallRating, 0) / list.length : 0);
+  return {
+    team: mean(starters),
+    offense: mean(starters.filter((p) => OFFENSE_POSITIONS.includes(p.position))),
+    defense: mean(starters.filter((p) => DEFENSE_POSITIONS.includes(p.position))),
+    special: mean(starters.filter((p) => SPECIAL_TEAMS_POSITIONS.includes(p.position)))
+  };
+}
+
 /** Puts a player in the starting lineup in place of the weakest starter at his position. */
 export function promoteToStarter(roster: Player[], playerId: string): void {
   const player = roster.find((p) => p.id === playerId);

@@ -28,7 +28,8 @@ export const SigningDayBoard: React.FC<{
   results: FeederOutcome[];
   roster: Player[];
   onOpenPlayer: (player: Player) => void;
-}> = ({ year, results, roster, onOpenPlayer }) => {
+  onSeeSeats: () => void; // Prospects › Needs, this season's seats
+}> = ({ year, results, roster, onOpenPlayer, onSeeSeats }) => {
   const [allNewcomers, setAllNewcomers] = useState(false);
   const joined = results
     .filter((r) => r.outcome === 'JOINED' || r.outcome === 'JV_TEAM')
@@ -87,6 +88,10 @@ export const SigningDayBoard: React.FC<{
           {allNewcomers ? 'Show fewer' : `+ ${joined.length - SHOWN_NEWCOMERS} more ›`}
         </button>
       )}
+
+      <button type="button" className="ui-btn ui-btn-block" onClick={onSeeSeats}>
+        See where they landed →
+      </button>
 
       {schools.length > 0 && (
         <>

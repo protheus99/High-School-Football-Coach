@@ -230,6 +230,7 @@ export interface Team {
   className?: string; // the school's class in its state's data ('5A-D1', 'D3'); saves from before classes: set when loaded
   shortName?: string; // from the team data (12 characters at most); the original states' short names live in the state data
   city?: string;
+  returnerId?: string; // the coach's return man; absent: the running back returns kickoffs, a cornerback punts
   colorsConfirmed?: boolean; // false: the school's colors are not on file and the neutral slate/white pair stands in
   enrollment?: number; // drives the UIL 6A Division 1 / Division 2 playoff split
   historicalPrestige?: number; // the school's prestige in the data: AI programs' prestige drifts back toward it

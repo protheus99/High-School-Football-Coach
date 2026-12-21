@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { generateCompleteTeamRoster } from '../../generators/rosterGenerator';
+import type { Team } from '../../types/game';
+import { DEPTH_TEMPLATE, depthGroup, rebuildDepthChart } from '../depthChart';
+import { newcomerKinds, nextSeats, nowSeats } from '../rosterSeats';
+import { teamNeeds } from '../teamNeeds';
+
+const makeTeam = (): Team => {
+  const roster = generateCompleteTeamRoster(0);
+  rebuildDepthChart(roster);
+  return { id: 'me', roster } as unknown as Team;
+};
+const seatsOf = (team: Team, position: 'WR' | 'QB') => nextSeats(team, teamNeeds(team, [], true).find((n) => n.position === position)!, [], true);
+
+describe('roster seats', () => {
+  it('gives every spot a box: returning players in order, the rest open with the leaving ratings', () => {
+    const team = makeTeam();
+    const group = depthGroup(team.roster, 'WR');
+    group.forEach((p, i) => (p.classYear = i < 2 ? 'Senior' : 'Sophomore'));
+    const row = seatsOf(team, 'WR');
+    const all = [...row.starters, ...row.bench];
+    expect(row.starters).toHaveLength(DEPTH_TEMPLATE.WR.starters);
+    expect(all).toHaveLength(DEPTH_TEMPLATE.WR.roster);
+    expect(all.filter((s) => s.kind === 'open').map((s) => s.rating)).toEqual([group[0].overallRating, group[1].overallRating]);
+    expect(all.filter((s) => s.kind === 'back')).toHaveLength(group.length - 2);
+  });
+
+  it('puts an unfilled starting job on the tray', () => {
+    const team = makeTeam();
+    const group = depthGroup(team.roster, 'QB');
+    group.forEach((p, i) => (p.classYear = i === 0 ? 'Senior' : 'Sophomore'));
+    const row = seatsOf(team, 'QB');
+    expect(row.starters.map((s) => s.kind)).toEqual(['open']);
+    expect(row.bench.map((s) => s.kind)).toEqual(['back', 'back']);
+  });
+
+  it("marks this season's newcomers as signed or walk-on", () => {
+    const team = makeTeam();
+    const [signee, walkOn] = depthGroup(team.roster, 'QB');
+    signee.joinedYear = 2029;
+    walkOn.joinedYear = 2029;
+    const kinds = newcomerKinds(team, 2029, [{ prospectId: 'x', playerId: signee.id, prospectName: 'A', source: 'TRYOUT', position: 'QB', outcome: 'JOINED' }]);
+    expect(kinds.get(signee.id)).toBe('signed');
+    expect(kinds.get(walkOn.id)).toBe('walk');
+    const row = nowSeats(team, 'QB', kinds);
+    expect([...row.starters, ...row.bench].map((s) => s.kind).sort()).toEqual(['here', 'signed', 'walk']);
+  });
+});

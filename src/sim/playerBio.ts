@@ -128,6 +128,36 @@ export function pickNumber(id: string, position: Position, taken: ReadonlySet<nu
   return numberOrder(id, position).find((n) => !taken.has(n));
 }
 
+// --- Changing a number (the coach, own team only) --------------------------------
+
+/** The numbers a position may wear, in counting order (retired ones included: the picker shows them struck). */
+export const numbersFor = (position: Position): number[] => [...NUMBER_POOL[position]].sort((a, b) => a - b);
+
+type Numbered = Pick<Player, 'id' | 'position' | 'classYear' | 'num' | 'heightIn' | 'weightLb'>;
+
+export interface NumberChange {
+  num: number; // what the player will wear
+  mate?: { id: string; num: number; swap: boolean }; // whoever wore it: takes the old number, or the next free one
+}
+
+/**
+ * What changing a player's number does, or null when it is not allowed: only the position's numbers, never a retired
+ * one. A teammate's number swaps the two; if the teammate's position cannot wear the old one, the teammate gets the
+ * lowest free number of that position.
+ */
+export function planNumberChange(roster: Numbered[], playerId: string, num: number, reserved: ReadonlySet<number> = new Set()): NumberChange | null {
+  const player = roster.find((p) => p.id === playerId);
+  if (!player) return null;
+  const old = playerBio(player).num;
+  if (num === old || reserved.has(num) || !NUMBER_POOL[player.position].includes(num)) return null;
+  const mate = roster.find((p) => p.id !== playerId && playerBio(p).num === num);
+  if (!mate) return { num };
+  if (!reserved.has(old) && NUMBER_POOL[mate.position].includes(old)) return { num, mate: { id: mate.id, num: old, swap: true } };
+  const taken = new Set([...reserved, ...roster.filter((p) => p.id !== playerId && p.id !== mate.id).map((p) => playerBio(p).num), num]);
+  const free = numbersFor(mate.position).find((n) => !taken.has(n));
+  return free === undefined ? null : { num, mate: { id: mate.id, num: free, swap: false } };
+}
+
 // --- Rosters --------------------------------------------------------------------
 
 /**
