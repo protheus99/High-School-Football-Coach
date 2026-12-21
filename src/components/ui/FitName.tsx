@@ -35,8 +35,13 @@ export const FitName: React.FC<{ name: string; className?: string; onClick?: () 
   useLayoutEffect(() => {
     const box = outer.current;
     const text = inner.current;
-    // The text's own width is read from the inner span, so a box that clips or shrinks around it can't hide an overflow
-    if (box && text && level < 3 && text.getBoundingClientRect().width > box.clientWidth - 1) setLevel(level + 1);
+    const line = box?.parentElement;
+    if (!box || !text || !line || level >= 3) return;
+    // Room for the name: the line, less its tags and gaps (the name's own box shrinks to fit, so it can't say)
+    const gap = parseFloat(getComputedStyle(line).columnGap) || 0;
+    const others = [...line.children].filter((c) => c !== box);
+    const room = line.clientWidth - others.reduce((sum, c) => sum + (c as HTMLElement).offsetWidth + gap, 0);
+    if (text.getBoundingClientRect().width > room + 0.5) setLevel(level + 1);
   }, [level, name, width]);
   const shown = level === 0 ? name : initialName(name);
   const style = STYLES[level];

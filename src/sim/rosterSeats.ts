@@ -52,7 +52,9 @@ export function nextSeats(team: Team, need: PositionNeed, prospects: FeederProsp
 
 /** Who on the roster joined this year: the signees from the pipeline, and the walk-on freshmen who filled the rest. */
 export function newcomerKinds(team: Team, year: number, outcomes: FeederOutcome[] | null): Map<string, 'signed' | 'walk'> {
-  const signed = new Set((outcomes ?? []).filter((o) => o.outcome === 'JOINED' || o.outcome === 'JV_TEAM').map((o) => o.playerId));
+  // The results of the last Signing Day are not in a save: after a reload nobody can be told apart, so nobody is marked
+  if (!outcomes) return new Map();
+  const signed = new Set(outcomes.filter((o) => o.outcome === 'JOINED' || o.outcome === 'JV_TEAM').map((o) => o.playerId));
   return new Map(team.roster.filter((p) => p.joinedYear === year).map((p) => [p.id, signed.has(p.id) ? 'signed' : 'walk']));
 }
 

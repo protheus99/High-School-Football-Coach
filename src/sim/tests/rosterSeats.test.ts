@@ -62,3 +62,11 @@ describe('commitments and starting seats', () => {
     expect(row.starters[0]).toMatchObject({ kind: 'back', id: group[1].id });
   });
 });
+
+describe('after a reload', () => {
+  it('does not call anyone a walk-on when the Signing Day results are not known', () => {
+    const team = makeTeam();
+    depthGroup(team.roster, 'QB')[0].joinedYear = 2029;
+    expect(newcomerKinds(team, 2029, null).size).toBe(0);
+  });
+});
