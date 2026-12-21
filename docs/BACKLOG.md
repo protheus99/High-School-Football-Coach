@@ -2,6 +2,19 @@
 
 Work that's decided but parked. Newest first.
 
+## Expand the player name database (after Phase 7; owner request 2026-12-21)
+
+Two players can share a first initial and surname. The Phase 3 screens shorten long names to initial plus surname,
+and the number picker uses "C. Soto" to tell two Sotos apart, so two "C. Soto" would look identical. It is rare but
+possible, and it gets more likely as leagues grow.
+
+- **To do:** grow the first-name and surname lists (kept regional, so schools in a state sound like their state)
+  until two players on one roster sharing first initial and surname is very unlikely, and rare even across a state.
+  Measure the collision rate before and after on generated rosters.
+- Names must not change the shared random stream: draw them from a per-player hash, as `playerBio` does, so seeded
+  sims and the calibration tests stay unchanged, and existing players keep their names. Made-up combinations only.
+- **Size:** M. **When:** after Phase 7.
+
 ## A class with no state playoffs (parked 2026-12-11)
 
 Nevada's 30 Clark County public schools went independent for 2026-28: they schedule each other and play no NIAA
