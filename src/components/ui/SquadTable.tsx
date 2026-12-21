@@ -1,10 +1,12 @@
 import React from 'react';
+import { FitName } from './FitName';
 import { ratingColor } from '../../utils/playerFormat';
 
 /** A rating in its colored box; a dashed empty one when there is no rating yet. */
-export const RatingBox: React.FC<{ value?: number | string }> = ({ value }) =>
+export const RatingBox: React.FC<{ value?: number | string; caption?: string }> = ({ value, caption }) =>
   typeof value === 'number' ? (
-    <span className="depth-ovr sq-box" style={{ background: ratingColor(value) }}>
+    <span className={`depth-ovr sq-box${caption ? ' sq-cap' : ''}`} style={{ background: ratingColor(value) }}>
+      {caption && <i>{caption}</i>}
       {value}
     </span>
   ) : (
@@ -61,13 +63,7 @@ export function SquadTable<R extends SquadRow>({ rows, columns, label }: { rows:
             </td>
             <td className="sq-name">
               <div className="sq-line">
-                {r.onOpen ? (
-                  <button type="button" className="sq-open" onClick={r.onOpen}>
-                    {r.name}
-                  </button>
-                ) : (
-                  <span className="sq-open">{r.name}</span>
-                )}
+                <FitName name={r.name} className="sq-open" onClick={r.onOpen} />
                 {r.tags}
               </div>
             </td>

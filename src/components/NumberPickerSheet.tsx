@@ -20,6 +20,14 @@ export const NumberPickerSheet: React.FC<{ player: Player; onClose: () => void }
   const plan = picked === current ? null : planNumberChange(roster, p.id, picked, retired);
   const mate = plan?.mate && roster.find((x) => x.id === plan.mate!.id);
   const numbers = numbersFor(p.position);
+  // Teammates who share a surname get a first initial (then the first name, if the initial is shared too)
+  const everyone = [p, ...roster.filter((x) => x.id !== p.id)];
+  const label = (x: Player) => {
+    const sameLast = everyone.filter((y) => y.lastName === x.lastName);
+    if (sameLast.length < 2) return x.lastName;
+    const sameInitial = sameLast.filter((y) => y.firstName[0] === x.firstName[0]);
+    return sameInitial.length < 2 ? `${x.firstName[0]}. ${x.lastName}` : `${x.firstName} ${x.lastName}`;
+  };
 
   return (
     <Sheet
@@ -30,7 +38,7 @@ export const NumberPickerSheet: React.FC<{ player: Player; onClose: () => void }
         <>
           {plan?.mate && mate && (
             <p className="num-note">
-              {plan.mate.swap ? `${mate.lastName} takes #${plan.mate.num}.` : `${mate.lastName} (${mate.position}) can't wear #${current} and moves to #${plan.mate.num}.`}
+              {plan.mate.swap ? `${label(mate)} takes #${plan.mate.num}.` : `${label(mate)} (${mate.position}) can't wear #${current} and moves to #${plan.mate.num}.`}
             </p>
           )}
           <button
@@ -54,7 +62,7 @@ export const NumberPickerSheet: React.FC<{ player: Player; onClose: () => void }
           return (
             <button key={n} className={`${isRetired ? 'retired' : who ? 'mate' : ''}`} disabled={blocked} aria-pressed={picked === n} onClick={() => setPicked(n)}>
               <b>{n}</b>
-              <small>{isRetired ? 'Retired' : who ? who.lastName : n === current ? 'Now' : 'Free'}</small>
+              <small>{isRetired ? 'Retired' : who ? label(who) : n === current ? 'Now' : 'Free'}</small>
             </button>
           );
         })}

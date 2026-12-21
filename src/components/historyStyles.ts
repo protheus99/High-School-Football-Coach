@@ -32,6 +32,20 @@ export const lineText = (s: BoxScore['lines'][number][5]) =>
     .filter(Boolean)
     .join(' · ');
 
+const SPAN_NAME = { game: 'in a game', season: 'in a season', career: 'career' } as const;
+
+/** The school records a player holds, one line each: what it is and the number. */
+export function schoolRecordsHeldBy(almanac: Almanac, id: string): { label: string; value: string }[] {
+  const out: { label: string; value: string }[] = [];
+  RECORD_STATS.forEach(({ key, label }) =>
+    (['game', 'season', 'career'] as const).forEach((span) => {
+      const top = almanac.records.school?.[key]?.[span]?.[0];
+      if (top?.pid === id) out.push({ label: `${label}, ${SPAN_NAME[span]}`, value: top.v.toLocaleString() });
+    })
+  );
+  return out;
+}
+
 /** The records a player holds: the state's and the country's are named, the school's are counted. */
 export function recordsHeldBy(almanac: Almanac, id: string): { named: string[]; school: number } {
   const named: string[] = [];

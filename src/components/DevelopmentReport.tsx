@@ -52,16 +52,16 @@ export const DevelopmentList: React.FC<{ rows: DevelopmentRow[]; final: boolean;
   });
 
   const columns = (showPos: boolean): SquadColumn<Line>[] => [
-    ...(showPos ? [{ head: 'POS', width: 23, cell: (l: Line) => <span className="sq-yr">{DEVELOPMENT_GROUPS.find((g) => g.positions.includes(l.row.pos))!.short}</span> }] : []),
-    { head: 'POT', width: 28, cell: (l) => <PotChip grade={l.row.potential} /> },
+    ...(showPos ? [{ head: 'POS', width: 30, cell: (l: Line) => <span className="sq-yr">{DEVELOPMENT_GROUPS.find((g) => g.positions.includes(l.row.pos))!.short}</span> }] : []),
+    { head: 'POT', width: 30, cell: (l) => <PotChip grade={l.row.potential} /> },
     { head: 'YR', width: 22, cell: (l) => <span className="sq-yr">{CLASS_SHORT[l.row.classYear].toUpperCase()}</span> },
     ...(final
       ? [
-          { head: 'PR', width: 24, cell: (l: Line) => <b className="dev-practice">+{l.row.practice}</b> },
-          { head: 'GR', width: 24, cell: (l: Line) => <b className="dev-growth">+{growthOf(l.row)}</b> }
+          { head: 'PR', width: 25, cell: (l: Line) => <b className="dev-practice">+{l.row.practice}</b> },
+          { head: 'GR', width: 31, cell: (l: Line) => <b className="dev-growth">+{growthOf(l.row)}</b> }
         ]
       : []),
-    { head: 'GAIN', width: 34, cell: (l) => <b className={`dev-gain${gainOf(l.row) > 0 ? '' : ' zero'}`}>{gainOf(l.row) > 0 ? `+${gainOf(l.row)}` : '0'}</b> }
+    { head: 'GAIN', width: 38, cell: (l) => <b className={`dev-gain${gainOf(l.row) > 0 ? '' : ' zero'}`}>{gainOf(l.row) > 0 ? `+${gainOf(l.row)}` : '0'}</b> }
   ];
 
   const sorted = [...rows].sort(byGain);

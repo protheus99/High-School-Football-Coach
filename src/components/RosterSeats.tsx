@@ -237,6 +237,7 @@ interface DepthRow extends SquadRow {
   potential?: string;
   year: string;
   keys: (number | undefined)[];
+  scouted?: { speed?: number; strength?: number }; // a committed prospect: only what the coach has seen
 }
 
 /** A position opened: your depth, who is committed and leaving, and the prospects there. */
@@ -264,7 +265,7 @@ export const PositionSeatsSheet: React.FC<{
     potential: p.potential,
     year: yr(nextClass ? NEXT_CLASS[p.classYear] : p.classYear),
     keys: keys.map(([, attr]) => p.attributes[attr]),
-    tags: newcomers.has(p.id) ? <span className="sq-tag sq-tag-new">NEW</span> : undefined,
+    tags: !seniorsLeave && newcomers.has(p.id) ? <span className="sq-tag sq-tag-new">NEW</span> : undefined,
     tone,
     onOpen: () => onOpenPlayer(p)
   });
@@ -277,7 +278,8 @@ export const PositionSeatsSheet: React.FC<{
         name: p.name,
         potential: p.revealedPotential === 'UNKNOWN' ? undefined : p.revealedPotential,
         year: yr(p.incomingClass),
-        keys: keys.map(([, attr]) => (attr === 'speed' ? (p.scoutedSpeed ?? undefined) : undefined)),
+        keys: [],
+        scouted: { speed: p.scoutedSpeed ?? undefined, strength: p.scoutedStrength ?? undefined },
         tags: <span className="sq-tag sq-tag-commit">COMMIT</span>,
         tone: 'commit'
       })
@@ -286,7 +288,14 @@ export const PositionSeatsSheet: React.FC<{
   const columns: SquadColumn<DepthRow>[] = [
     { head: 'POT', width: 30, cell: (r) => (r.potential ? <PotChip grade={r.potential} /> : '–') },
     { head: 'YR', width: 26, cell: (r) => <span className="sq-yr">{r.year}</span> },
-    ...keys.map(([label], i): SquadColumn<DepthRow> => ({ head: label, width: 34, cell: (r) => <RatingBox value={r.keys[i]} /> }))
+    ...keys.map(
+      ([label], i): SquadColumn<DepthRow> => ({
+        head: label,
+        width: 34,
+        // A committed prospect has no ratings yet: show the speed and strength the coach has seen, named
+        cell: (r) => (r.scouted ? <RatingBox value={i === 0 ? r.scouted.speed : r.scouted.strength} caption={i === 0 ? 'SPD' : 'STR'} /> : <RatingBox value={r.keys[i]} />)
+      })
+    )
   ];
 
   const prospects = data.pool
@@ -326,7 +335,10 @@ export const PositionSeatsSheet: React.FC<{
           <SquadTable label={`${position} seniors leaving`} rows={leaving.map((p) => playerRow(p, false, 'gone'))} columns={columns} />
         </>
       )}
-      <p className="sq-key">{keys.map(([label, , meaning]) => `${label} ${meaning}`).join(' · ')}</p>
+      <p className="sq-key">
+        {keys.map(([label, , meaning]) => `${label} ${meaning}`).join(' · ')}
+        {commits.length > 0 && ' · COMMIT rows show scouted speed and strength; a dash means not scouted yet'}
+      </p>
 
       <h3 className="seat-section">
         {position} prospects ({prospects.length})

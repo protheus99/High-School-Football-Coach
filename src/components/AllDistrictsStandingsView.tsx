@@ -59,9 +59,10 @@ export const AllDistrictsStandingsView: React.FC = () => {
         aria-label="Find a school"
         style={{ marginBottom: '8px' }}
       />
-      <div className="ui-chips-scroll" role="group" aria-label="Region">
+      {regions.length > 1 && (
+      <div className="ui-chips" role="group" aria-label="Region">
         <button className="ui-chip" aria-pressed={regionIndex === 'ALL'} onClick={() => pickRegion('ALL')}>
-          All regions
+          All
         </button>
         {regions.map((region, i) => (
           <button key={region.name} className="ui-chip" aria-pressed={regionIndex === i} onClick={() => pickRegion(i)}>
@@ -69,6 +70,7 @@ export const AllDistrictsStandingsView: React.FC = () => {
           </button>
         ))}
       </div>
+      )}
       </div>
 
       {shownRegions.length === 0 && <p className="ui-muted">No school matches &quot;{search}&quot;.</p>}

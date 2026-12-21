@@ -12,7 +12,7 @@ import { useGameStore } from '../store/gameStore';
 import { DESKTOP_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { heroBackground } from '../utils/teamColors';
 import { CLASS_SHORT, PlayerTrouble, playerTrouble } from '../utils/playerFormat';
-import { awardLabel, recordsHeldBy } from './historyStyles';
+import { awardLabel, recordsHeldBy, schoolRecordsHeldBy } from './historyStyles';
 import { FatigueNote, PotChip } from './ui/PlayerRow';
 import { NumberPickerSheet } from './NumberPickerSheet';
 
@@ -364,6 +364,7 @@ const Honors: React.FC<{ player: Player; awards: React.ReactNode }> = ({ player:
     ...trophies.rivalries.map((r) => ({ icon: '⚔️', label: r.name, detail: `${r.wins} ${r.wins === 1 ? 'win' : 'wins'}` }))
   ];
   const held = recordsHeldBy(almanac, p.id);
+  const schoolRecords = schoolRecordsHeldBy(almanac, p.id);
   return (
     <>
       <Card title="Trophies" note="won with the team">
@@ -384,13 +385,13 @@ const Honors: React.FC<{ player: Player; awards: React.ReactNode }> = ({ player:
             <span>{name}</span>
           </div>
         ))}
-        {held.school > 0 && (
-          <div className="pc-line">
-            <span>School records</span>
-            <em>{held.school}</em>
+        {schoolRecords.map((r) => (
+          <div className="pc-line" key={r.label}>
+            <span>School record: {r.label.toLowerCase()}</span>
+            <em>{r.value}</em>
           </div>
-        )}
-        {held.named.length === 0 && held.school === 0 && <div className="pc-empty">None yet. Set a school or state record in a game, a season or a career.</div>}
+        ))}
+        {held.named.length === 0 && schoolRecords.length === 0 && <div className="pc-empty">None yet. Set a school or state record in a game, a season or a career.</div>}
       </Card>
     </>
   );

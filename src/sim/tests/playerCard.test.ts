@@ -68,3 +68,16 @@ describe('player card: awards', () => {
     ]);
   });
 });
+
+describe('player card: school records', () => {
+  it('names each school record the player holds, with its value', async () => {
+    const { schoolRecordsHeldBy } = await import('../../components/historyStyles');
+    const entry = (pid: string, v: number) => ({ pid, v, name: 'A', teamId: 't', team: 'T', y: 2028 });
+    const almanac = { records: { school: { rushYards: { season: [entry('p1', 1420)], career: [entry('p2', 3000)] }, tackles: { game: [entry('p1', 19)] } } } };
+    expect(schoolRecordsHeldBy(almanac as never, 'p1')).toEqual([
+      { label: 'Rushing yards, in a season', value: '1,420' },
+      { label: 'Tackles, in a game', value: '19' }
+    ]);
+    expect(schoolRecordsHeldBy(almanac as never, 'nobody')).toEqual([]);
+  });
+});

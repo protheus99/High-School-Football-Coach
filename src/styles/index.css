@@ -3059,3 +3059,29 @@ button.sq-open {
   text-align: center;
   color: #475569;
 }
+
+/* names stay whole: the number picker wraps them, the tables fit them */
+.num-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.num-grid button {
+  min-height: 56px;
+}
+.num-grid small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+  font-size: 10.5px;
+}
+.sq-box.sq-cap {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1;
+  font-size: 12px;
+}
+.sq-box.sq-cap i {
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 800;
+  opacity: 0.85;
+}
