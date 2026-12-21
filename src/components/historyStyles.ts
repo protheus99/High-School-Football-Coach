@@ -37,11 +37,14 @@ export const lineText = (s: BoxScore['lines'][number][5]) =>
 export function recordsHeldBy(almanac: Almanac, id: string): { named: string[]; school: number } {
   const named: string[] = [];
   let school = 0;
-  (['state', 'national'] as const).forEach((scope) =>
-    RECORD_STATS.forEach(({ key, label }) => {
-      const top = almanac.records[scope]?.[key]?.season?.[0];
-      if (top?.pid === id) named.push(`${scope === 'state' ? 'State' : 'National'} record: ${label.toLowerCase()}, season (${top.v.toLocaleString()})`);
-    })
+  const scopeName = { class: 'Class', state: 'State', national: 'National' } as const;
+  (['national', 'state', 'class'] as const).forEach((scope) =>
+    RECORD_STATS.forEach(({ key, label }) =>
+      (['season', 'career'] as const).forEach((span) => {
+        const top = almanac.records[scope]?.[key]?.[span]?.[0];
+        if (top?.pid === id) named.push(`${scopeName[scope]} record: ${label.toLowerCase()}, ${span} (${top.v.toLocaleString()})`);
+      })
+    )
   );
   RECORD_STATS.forEach(({ key }) =>
     (['game', 'season', 'career'] as const).forEach((span) => {

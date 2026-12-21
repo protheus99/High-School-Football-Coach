@@ -32,6 +32,29 @@ export const RECORD_STATS: { key: keyof PlayerStats; label: string; group: 'Rush
 
 export const TOP_PER_RECORD = 3;
 
+/**
+ * The least a mark must be to enter the book (game / season / career), so a young book does not fill with small numbers
+ * and the first season stays quiet. Passing, rushing and field goals are the owner-approved set (2026-12-21); the others
+ * are fitted to them (a typical state leader's season is about three times the floor).
+ */
+export const RECORD_FLOORS: Record<string, [game: number, season: number, career: number]> = {
+  passYards: [300, 2000, 5000],
+  passCompletions: [20, 130, 330],
+  passTDs: [5, 25, 55],
+  rushYards: [200, 1200, 2800],
+  rushAttempts: [30, 200, 450],
+  rushTDs: [4, 18, 40],
+  receivingYards: [150, 900, 2000],
+  receptions: [10, 60, 130],
+  receivingTDs: [3, 12, 28],
+  tackles: [15, 100, 220],
+  tacklesForLoss: [5, 20, 45],
+  sacks: [3, 12, 25],
+  interceptionsCaught: [3, 8, 16],
+  fieldGoalsMade: [5, 22, 45]
+};
+const floorOf = (stat: string, span: 'game' | 'season' | 'career') => RECORD_FLOORS[stat]?.[span === 'game' ? 0 : span === 'season' ? 1 : 2] ?? 1;
+
 type Span = 'game' | 'season' | 'career';
 
 // A career record is one per player (a later season replaces his earlier total); a season or game one per player-season-game
@@ -48,13 +71,15 @@ export function addRecord(list: RecordEntry[] | undefined, entry: RecordEntry, s
 function put(book: RecordBook, scope: RecordScope, stat: string, span: Span, entry: RecordEntry) {
   const s = (book[scope] ??= {});
   const t = (s[stat] ??= {});
+  if (entry.v < floorOf(stat, span)) return;
   t[span] = addRecord(t[span], entry, span);
 }
 
 export interface RecordInput {
   year: number;
   userTeamId: string;
-  stateTeams: Team[]; // the coach's league
+  stateTeams: Team[]; // the coach's state: his class's teams and the state's other classes
+  classTeams?: Team[]; // the coach's class (his league); unset: the state's teams
   everyone: Team[]; // every team in every league
 }
 
@@ -63,6 +88,7 @@ export function updateRecordBook(almanac: Almanac, input: RecordInput): RecordBo
   const book: RecordBook = JSON.parse(JSON.stringify(almanac.records ?? {}));
   const userTeam = input.stateTeams.find((t) => t.id === input.userTeamId);
   const stateIds = new Set(input.stateTeams.map((t) => t.id));
+  const classIds = new Set((input.classTeams ?? input.stateTeams).map((t) => t.id));
   const forTeam = (t: Team) => (p: Team['roster'][number], v: number, extra: Partial<RecordEntry> = {}): RecordEntry => ({
     v,
     pid: p.id,
@@ -77,10 +103,18 @@ export function updateRecordBook(almanac: Almanac, input: RecordInput): RecordBo
     const entry = forTeam(t);
     t.roster.forEach((p) => {
       RECORD_STATS.forEach(({ key }) => {
+        // A career so far: the seasons behind him (the other leagues keep their players now) and this one
+        const career = (p.careerStats?.[key] ?? 0) + p.stats[key];
+        if (career) {
+          put(book, 'national', key, 'career', entry(p, career));
+          if (stateIds.has(t.id)) put(book, 'state', key, 'career', entry(p, career));
+          if (classIds.has(t.id)) put(book, 'class', key, 'career', entry(p, career));
+        }
         const v = p.stats[key];
         if (!v) return;
         put(book, 'national', key, 'season', entry(p, v));
         if (stateIds.has(t.id)) put(book, 'state', key, 'season', entry(p, v));
+        if (classIds.has(t.id)) put(book, 'class', key, 'season', entry(p, v));
         if (t.id === input.userTeamId) put(book, 'school', key, 'season', entry(p, v));
       });
     });

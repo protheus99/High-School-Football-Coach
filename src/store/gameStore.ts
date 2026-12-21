@@ -1443,7 +1443,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         schoolState: league?.state ?? 'Texas',
         allTeams: everyone
       });
-      almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams: leagueTeams, everyone });
+      const myState = league?.state;
+      const stateTeams = [...leagueTeams, ...get().nationalLeagues.filter((l) => l.state === myState).flatMap((l) => l.teams)];
+      almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams, classTeams: leagueTeams, everyone });
       set({
         career: scored,
         seasonAwards,
