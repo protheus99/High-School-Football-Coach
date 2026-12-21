@@ -38,7 +38,8 @@ export function awardEntries(awards: SeasonAwardsRecord | null): AwardEntry[] {
     awardEntry(awards.mrFootballStateMVP, 'MVP'),
     awardEntry(awards.offensivePlayerOfTheYear, 'OPOY'),
     awardEntry(awards.defensivePlayerOfTheYear, 'DPOY'),
-    ...awards.allStateFirstTeam.map((a) => awardEntry(a, 'ALL_STATE_1'))
+    ...awards.allStateFirstTeam.map((a) => awardEntry(a, 'ALL_STATE_1')),
+    ...(awards.honors ?? [])
   ];
 }
 

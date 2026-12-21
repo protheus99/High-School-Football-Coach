@@ -1,4 +1,5 @@
-import { ScheduledGame, Team } from '../types/game';
+import { Player, ScheduledGame, Team } from '../types/game';
+import { carryLightRoster } from './lightCarryover';
 import type { LeagueStructure } from './league';
 import { applyGameResult, FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
 import { simulateMacroMatch, teamStarterRating } from './macroSim';
@@ -61,12 +62,15 @@ const classData = (state: string, className: string) => {
   return data;
 };
 
+/** Called with each light team's seniors as they graduate (the record book keeps their careers). */
+export type GraduatesHook = (team: Team, graduated: Player[]) => void;
+
 /**
  * One class of a state as a light league with this year's schedule (`className` unset: its top class). Programs keep
  * last year's prestige (with a nudge for how the season went) when `previous` is given. `skip`: schools not to build
  * (those already in the coach's league).
  */
-export function buildLightLeague(state: string, year: number, previous?: LightLeague, className?: string, skip?: (id: string) => boolean): LightLeague {
+export function buildLightLeague(state: string, year: number, previous?: LightLeague, className?: string, skip?: (id: string) => boolean, onGraduates?: GraduatesHook): LightLeague {
   const cls = className ?? topClassName(state)!;
   const { league, teams } = buildClassWorld(classData(state, cls), cls, undefined, { light: true, ...(skip && { skip: (s) => skip(s.id) }) });
   const before = new Map<string, Team>();
@@ -79,6 +83,7 @@ export function buildLightLeague(state: string, year: number, previous?: LightLe
   teams.forEach((t) => {
     const last = before.get(t.id);
     if (!last) return;
+    carryLightRoster(last, t, onGraduates); // the same players, a year older
     const nudge = seasonPrestigeNudge(last, previous!.schedule, before, champions.has(last.id));
     // t.prestige is the school's historical prestige (fresh from the data): seasons pull it away, history pulls it back
     const prestige = Math.max(40, Math.min(99, last.prestige + nudge + prestigeReversion(last.prestige, t.prestige)));
@@ -101,7 +106,7 @@ export type UserLeagueRef = string | { state: string; className?: string };
  * measured in scripts/measure-national.test.ts). `leagueTeamIds`: the coach's league's schools, never built twice (a save's
  * league can hold a school the latest alignment put in another class).
  */
-export function buildNationalWorld(userLeague: UserLeagueRef, year: number, previous: LightLeague[] = [], leagueTeamIds: Iterable<string> = []): LightLeague[] {
+export function buildNationalWorld(userLeague: UserLeagueRef, year: number, previous: LightLeague[] = [], leagueTeamIds: Iterable<string> = [], onGraduates?: GraduatesHook): LightLeague[] {
   const ref = typeof userLeague === 'string' ? { state: userLeague, className: undefined } : userLeague;
   const userState = ref.state;
   const userClass = ref.className ?? topClassName(userState);
@@ -109,12 +114,12 @@ export function buildNationalWorld(userLeague: UserLeagueRef, year: number, prev
   const skip = mine.size ? (id: string) => mine.has(id) : undefined;
   const find = (s: string, c: string) => previous.find((l) => l.state === s && lightClass(l) === c);
   const tops = NATIONAL_STATES.filter((s) => !(s === userState && topClassName(s) === userClass)).map((s) =>
-    buildLightLeague(s, year, find(s, topClassName(s)!), topClassName(s), s === userState ? skip : undefined)
+    buildLightLeague(s, year, find(s, topClassName(s)!), topClassName(s), s === userState ? skip : undefined, onGraduates)
   );
   const classes = (cachedStateTeams(userState)?.classes ?? [])
     .map((c) => c.className)
     .filter((c) => c !== userClass && !(NATIONAL_STATES.includes(userState) && c === topClassName(userState)) && classRulesFor(userState, c));
-  return [...tops, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c, skip))];
+  return [...tops, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c, skip, onGraduates))];
 }
 
 /** A save's light leagues from before every class came from the team data: each is its state's top class. */

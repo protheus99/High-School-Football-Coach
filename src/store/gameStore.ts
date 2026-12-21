@@ -102,6 +102,7 @@ import { gameResultNews, generateWeeklyNewsStream, NewsArticle, rankingNews, riv
 import { RivalryResult, applyRivalryWin, isTrophyName, rivalrySeries } from '../sim/rivalryEngine';
 import { rivalryName } from '../data/rivalries';
 import { calculateSeasonAwards, honoredPlayers, SeasonAwardsRecord } from '../sim/awardsEngine';
+import { computeHonors } from '../sim/honors';
 import { generateNationalAndStatePolls } from '../sim/nationalRankingEngine';
 import { collectResults } from '../sim/computerRankings';
 import { advanceWidePool, generateWidePool, resolveWidePool } from '../sim/widePool';
@@ -1476,6 +1477,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       });
       // The state's honors: every All-State player and award winner gets a little more college exposure
       const seasonAwards = calculateSeasonAwards(get().currentYear, leagueTeams, get().playoffBracket);
+      seasonAwards.honors = computeHonors({ classTeams: leagueTeams, everyone, userTeamId, className: userTeam.className ?? league?.className ?? '', bracket: get().playoffBracket });
       honoredPlayers(seasonAwards).forEach((p) => (p.recruiting.exposure = (p.recruiting.exposure ?? 0) + 1));
       // The season goes into the almanac before the seniors leave and the awards, bracket and polls are replaced
       const almanac = archiveSeason(get().almanac, {
@@ -1492,7 +1494,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         schoolState: league?.state ?? 'Texas',
         allTeams: everyone
       });
-      almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams: leagueTeams, everyone });
+      const myState = league?.state;
+      const stateTeams = [...leagueTeams, ...get().nationalLeagues.filter((l) => l.state === myState).flatMap((l) => l.teams)];
+      almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams, classTeams: leagueTeams, everyone });
       set({
         career: scored,
         seasonAwards,

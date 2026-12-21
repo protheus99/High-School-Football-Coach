@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { Almanac, BoxScore } from '../sim/almanac';
 import { RECORD_STATS } from '../sim/recordBook';
+import { honorLabel } from '../sim/honors';
 
 export const historyCard: React.CSSProperties = {
   background: '#fff',
@@ -17,7 +18,7 @@ export const historyRow: React.CSSProperties = { display: 'flex', justifyContent
 
 /** The name of a saved award key. */
 export const awardLabel = (key: string) =>
-  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? key.replace(/_/g, ' ');
+  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? honorLabel(key) ?? key.replace(/_/g, ' ');
 
 /** The award's short name for a list row (the long name stays on the player card). */
 export const awardShort = (key: string) => ({ MVP: 'Mr. Football', OPOY: 'Offensive POY', DPOY: 'Defensive POY', ALL_STATE_1: 'All-State 1st' })[key] ?? key.replace(/_/g, ' ');
@@ -54,11 +55,14 @@ export function schoolRecordsHeldBy(almanac: Almanac, id: string): { label: stri
 export function recordsHeldBy(almanac: Almanac, id: string): { named: string[]; school: number } {
   const named: string[] = [];
   let school = 0;
-  (['state', 'national'] as const).forEach((scope) =>
-    RECORD_STATS.forEach(({ key, label }) => {
-      const top = almanac.records[scope]?.[key]?.season?.[0];
-      if (top?.pid === id) named.push(`${scope === 'state' ? 'State' : 'National'} record: ${label.toLowerCase()}, season (${top.v.toLocaleString()})`);
-    })
+  const scopeName = { class: 'Class', state: 'State', national: 'National' } as const;
+  (['national', 'state', 'class'] as const).forEach((scope) =>
+    RECORD_STATS.forEach(({ key, label }) =>
+      (['season', 'career'] as const).forEach((span) => {
+        const top = almanac.records[scope]?.[key]?.[span]?.[0];
+        if (top?.pid === id) named.push(`${scopeName[scope]} record: ${label.toLowerCase()}, ${span} (${top.v.toLocaleString()})`);
+      })
+    )
   );
   RECORD_STATS.forEach(({ key }) =>
     (['game', 'season', 'career'] as const).forEach((span) => {

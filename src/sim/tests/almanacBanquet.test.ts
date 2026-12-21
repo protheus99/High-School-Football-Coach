@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
 import { useGameStore } from '../../store/gameStore';
 import { careerFromRows } from '../almanacWriter';
+import { RECORD_FLOORS } from '../recordBook';
 
 const store = useGameStore;
 
@@ -43,11 +44,13 @@ describe('the banquet archive', () => {
     expect(season.top25.length).toBeGreaterThan(0);
     expect(season.awards.length).toBeGreaterThan(0);
     expect(season.champions.length).toBeGreaterThan(0);
-    // the record book has the season's best, and the school's own career and game records
-    expect(a.records.national?.rushYards?.season?.length).toBeGreaterThan(0);
-    expect(a.records.state?.passYards?.season?.[0].v).toBeGreaterThan(0);
-    expect(a.records.school?.rushYards?.game?.length).toBeGreaterThan(0);
-    expect(a.records.school?.tackles?.career?.length).toBeGreaterThan(0);
+    // the record book only holds marks over their floors (a season may have none: a 200-yard game is rare), at every level
+    const floor = (stat: string, span: string) => RECORD_FLOORS[stat]?.[span === 'game' ? 0 : span === 'season' ? 1 : 2] ?? 1;
+    (['school', 'class', 'state', 'national'] as const).forEach((scope) =>
+      Object.entries(a.records[scope] ?? {}).forEach(([stat, spans]) => Object.entries(spans).forEach(([span, list]) => (list ?? []).forEach((e) => expect(e.v, `${scope} ${stat} ${span}`).toBeGreaterThanOrEqual(floor(stat, span)))))
+    );
+    // a first season is quiet: nobody has 220 tackles in a career yet, and no mark under its floor is in the book
+    expect(a.records.school?.tackles?.career ?? []).toEqual([]);
     // every bracket is kept, ids only, with a name table that names every team in them
     expect(season.bracket).toBeTruthy();
     const ids = [season.bracket!, ...(season.otherBrackets ?? [])].flatMap((b) => b.divisions.flatMap((d) => d.rounds.flat().flatMap((n) => [n.team1.id, n.team2.id])));
