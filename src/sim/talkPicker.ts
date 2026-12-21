@@ -278,10 +278,10 @@ function hash01(text: string): number {
   return (h >>> 0) / 4294967296;
 }
 
-/** How many speeches a screen shows: 4 before kickoff, 4 at halftime, 5 with a Halftime Adjuster on staff. */
+/** How many speeches a screen shows: 5 before kickoff and at halftime, 6 at halftime with a Halftime Adjuster on staff. */
 export function talkCount(phase: TalkPhase, staff: HiredCoach[]): number {
-  if (phase === 'PRE') return 4;
-  return staff.some((c) => c.effectIds.includes('oc_halftime') || c.effectIds.includes('dc_halftime')) ? 5 : 4;
+  if (phase === 'PRE') return 5;
+  return staff.some((c) => c.effectIds.includes('oc_halftime') || c.effectIds.includes('dc_halftime')) ? 6 : 5;
 }
 
 /**

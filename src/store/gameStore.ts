@@ -149,7 +149,10 @@ import { generatePlayerRankingsAndLeaderboards } from '../sim/playerRankingEngin
 import { persistSaveGame } from '../services/db';
 import { finalRecord, liveRecord, lockKey, newCareerKey, PlayedGame, snapshotStats, statLines } from '../sim/gameLock';
 import { loadPlayedGames, storeFinal, storeLive } from '../services/playedGames';
-import { getUserMatchup } from '../sim/userMatchup';
+import { getUserMatchup, UserMatchup } from '../sim/userMatchup';
+import { PepRallyRecord, rallyById } from '../sim/pepRally';
+import { pickHighlights, WeekReel } from '../sim/highlights';
+import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
 import type { GameSaveRecord } from '../services/db';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
 import { fillRosterBios } from '../sim/playerBio';
@@ -373,6 +376,44 @@ function matchupResult(
   return g && g.homeScore !== undefined && g.awayScore !== undefined ? { homeId: g.homeTeamId, awayId: g.awayTeamId, homeScore: g.homeScore, awayScore: g.awayScore } : null;
 }
 
+/** A simmed final of the coach's game, written down like a played one: the lock record with its lines, and the box score. */
+function writeSimFinal(
+  get: () => GameStoreState,
+  set: (partial: Partial<GameStoreState>) => void,
+  week: number,
+  simmed: UserMatchup,
+  before: ReturnType<typeof snapshotStats>,
+  context: object
+): void {
+  const { userTeamId, seasonSchedule } = get();
+  const result = matchupResult(get(), simmed.gameId);
+  if (!result) return;
+  const game = finalRecord(get().careerKey!, get().currentYear, week, userTeamId, { ...result, lines: statLines([simmed.home, simmed.away], before) });
+  track('game_played', { mode: 'sim', ...gameOutcome(userTeamId, result), ...context, playoff: !!simmed.isPlayoff, ...moment({ currentYear: get().currentYear, currentWeek: week }) });
+  set({ playedGames: { ...get().playedGames, [game.key]: game } });
+  void storeFinal(game);
+  // ...and in the almanac with names, numbers and totals (a simmed game has no plays: its line score is an even split)
+  const box = buildBoxScore({
+    year: get().currentYear,
+    week,
+    kind: simmed.isPlayoff ? 'P' : seasonSchedule.find((g) => g.gameId === simmed.gameId)?.isDistrictGame ? 'D' : 'N',
+    round: simmed.isPlayoff ? simmed.label : undefined,
+    home: simmed.home,
+    away: simmed.away,
+    homeScore: result.homeScore,
+    awayScore: result.awayScore,
+    lines: game.lines ?? {}
+  });
+  set({ almanac: { ...get().almanac, games: withBoxScore(get().almanac.games, box) } });
+}
+
+/** The coach's players among this game's injuries, as the recap lists them. */
+function hurtOf(team: Team, rolled: { player: Player; severity: InjurySeverity }[]): HurtPlayer[] {
+  return rolled
+    .filter(({ player }) => team.roster.some((p) => p.id === player.id))
+    .map(({ player, severity }) => ({ name: `${player.firstName} ${player.lastName}`, position: player.position, severity, weeks: player.condition.injuryWeeksRemaining }));
+}
+
 function buildSaveRecord(state: GameStoreState, id: string, saveName: string): GameSaveRecord {
   return {
     id,
@@ -421,6 +462,9 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     pendingUserBan: state.pendingUserBan,
     onHotSeat: state.onHotSeat,
     ...(state.careerKey && { careerKey: state.careerKey }),
+    ...(state.postGame && { postGame: state.postGame }),
+    ...(state.pepRally && { pepRally: state.pepRally }),
+    ...(state.weekReel && { weekReel: state.weekReel }),
     shortlist: state.shortlist,
     programCooldowns: state.programCooldowns,
     practiceSeason: state.practiceSeason,
@@ -537,6 +581,10 @@ interface GameStoreState {
   shortlist: string[]; // prospects the coach put on his list (Prospects › List › My List)
   careerKey: string | null; // this playthrough, across its saves: its played games are written down (sim/gameLock.ts)
   playedGames: Record<string, PlayedGame>; // the career's games that kicked off, live or final
+  postGame: PostGamePending | null;
+  pepRally: PepRallyRecord | null;
+  weekReel: WeekReel | null; // this week's highlights of a played game
+  holdPepRally: (choice: PepRallyRecord['choice']) => void;
   lockNotice: { year: number; week: number; opponentName: string; userScore: number; opponentScore: number; seen: boolean } | null; // a final put back after loading a save
   sanctionLevel: 0 | 1 | 2 | 3; // state association sanctions this season (design spec 12.2)
   scoutingPool: FeederProspect[]; // next season's feeder pipeline (15-40 prospects)
@@ -605,6 +653,11 @@ interface GameStoreState {
   answerPress: (question: PressQuestion, answer: PressAnswer | null) => void;
   setPracticeIntensity: (mode: PracticeIntensity) => void;
   setActiveGame: (game: GameSimulationState | null) => void;
+  /** Sim Game: plays only the coach's game, stays on the week; false when there's none to play */
+  simUserGame: () => boolean;
+  /** The coach's injuries for a live final, rolled at the whistle so the recap can show them */
+  rollLiveInjuries: (finalState: GameSimulationState) => GameSimulationState;
+  finishPostGame: () => void;
   recordUserGame: (finalState: GameSimulationState) => void;
   markGameLive: (state: GameSimulationState, now?: boolean) => void; // kickoff (now), then as the game is played
   markGameFinal: (finalState: GameSimulationState) => void; // a live game's final, kept outside the saves
@@ -818,6 +871,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   shortlist: [],
   careerKey: null,
   playedGames: {},
+  postGame: null,
+  pepRally: null,
+  weekReel: null,
   lockNotice: null,
   sanctionLevel: 0,
   scoutingPool: [],
@@ -938,7 +994,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const data = cls === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
     if (!data || !cls) throw new Error(`${state} teams are not loaded`);
     const target = pickClassSchool(data, cls, difficulty);
-    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, lockNotice: null });
+    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, weekReel: null, lockNotice: null });
     get().startNewSeason(buildClassWorld(data, cls, target.id));
     track('new_game', { mode: 'quick', state, difficulty, ...startedAt(get()) });
     return target.name;
@@ -967,7 +1023,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachId: `coach_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       seasons: []
     };
-    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, lockNotice: null });
+    set({ currentYear: 2026, difficulty: scenarioId === 'OPEN' ? difficultyForPrestige((schoolId ? classSchoolPrestige(classData, { className, schoolId }) : undefined) ?? 75) : scenario.difficulty, career, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, weekReel: null, lockNotice: null });
     get().startNewSeason(buildClassWorld(classData, className, schoolId ?? school, { userPrestige: scenario.startingPrestige }));
     // The coach's own name, on his team (profile, awards, news); the contract's starting prestige sets its Hall of Fame bonus
     const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
@@ -1054,6 +1110,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachTalents: save.coachTalents ?? [],
       practiceIntensity: migrateIntensity(save.practiceIntensity),
       secondStringLead: save.secondStringLead === undefined ? REST_STARTERS_LEAD : save.secondStringLead,
+      postGame: save.postGame && save.postGame.year === save.currentYear && save.postGame.week === save.currentWeek ? save.postGame : null,
+      pepRally: save.pepRally ?? null,
+      weekReel: save.weekReel ?? null,
       recentTalks: save.recentTalks ?? NO_RECENT_TALKS,
       // Older saves: the pipeline was always next season's class
       feederClassYear: save.feederClassYear ?? year + 1,
@@ -1107,7 +1166,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   advanceWeek: () => {
     const { currentWeek, districtTeams, leagueTeams, seasonSchedule, userTeamId, practiceIntensity, polls, league } = get();
     // Everything reported from here on is next week's news (the Hub's headlines)
-    set({ newsMark: get().newsArticles.length });
+    set({ newsMark: get().newsArticles.length, postGame: null });
+    // The pep rally was for this week's game
+    const rallied = get().leagueTeams.find((t) => t.id === get().userTeamId);
     // Fixes booked for players who have since left the program come back
     get().settleGradeFixes();
     // A week closer to each open warning (they carry across seasons)
@@ -1354,28 +1415,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
 
     // The coach's simmed game counts like a played one: its final and lines are written down. This runs before the
     // postseason and banquet hand-offs below, which return early (the last regular-season game and the state final)
-    if (simmed && simmedBefore && get().careerKey) {
-      const result = matchupResult(get(), simmed.gameId);
-      if (result) {
-        const game = finalRecord(get().careerKey!, get().currentYear, currentWeek, userTeamId, { ...result, lines: statLines([simmed.home, simmed.away], simmedBefore) });
-        track('game_played', { mode: 'sim', ...gameOutcome(userTeamId, result), ...simmedContext, playoff: !!simmed.isPlayoff, ...moment({ currentYear: get().currentYear, currentWeek }) });
-        set({ playedGames: { ...get().playedGames, [game.key]: game } });
-        void storeFinal(game);
-        // ...and in the almanac with names, numbers and totals (a simmed game has no plays: its line score is an even split)
-        const box = buildBoxScore({
-          year: get().currentYear,
-          week: currentWeek,
-          kind: simmed.isPlayoff ? 'P' : seasonSchedule.find((g) => g.gameId === simmed.gameId)?.isDistrictGame ? 'D' : 'N',
-          round: simmed.isPlayoff ? simmed.label : undefined,
-          home: simmed.home,
-          away: simmed.away,
-          homeScore: result.homeScore,
-          awayScore: result.awayScore,
-          lines: game.lines ?? {}
-        });
-        set({ almanac: { ...get().almanac, games: withBoxScore(get().almanac.games, box) } });
-      }
-    }
+    if (simmed && simmedBefore && get().careerKey) writeSimFinal(get, set, currentWeek, simmed, simmedBefore, simmedContext);
+
+    if (rallied) delete rallied.rallyEdge;
 
     // Postseason starts the week after the regular season
     if (nextWeek === LAST_REGULAR_SEASON_WEEK + 1) {
@@ -2097,6 +2139,73 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   setActiveGame: (game) => set({ activeGame: game }),
 
   // Applies a finished live game: the scheduled result and team records (regular season only) and player season stats
+  simUserGame: () => {
+    const state = get();
+    const matchup = getUserMatchup(state);
+    if (!matchup || matchup.isPlayed) return false;
+    const { currentWeek, currentYear, userTeamId } = state;
+    const { home, away, gameId } = matchup;
+    const before = snapshotStats([home, away]);
+    const context = { ...gameContext(state), coach_out: state.coachBench.gamesLeft > 0, second_string: secondString(state.secondStringLead) };
+    const result = simulateMacroMatch(gameId, currentWeek, home, away);
+    const userTeam = home.id === userTeamId ? home : away;
+    const hurt = hurtOf(userTeam, [...rollGameInjuries(home, currentWeek), ...rollGameInjuries(away, currentWeek)]);
+    const userHome = home.id === userTeamId;
+    if (matchup.isPlayoff) {
+      if (state.playoffBracket) set({ playoffBracket: recordPlayoffResult(state.playoffBracket, userTeamId, { homeScore: result.homeScore, awayScore: result.awayScore }) });
+    } else {
+      const scheduled = [...state.seasonSchedule, ...state.interstateGames].find((g) => g.gameId === gameId);
+      if (!scheduled) return false;
+      const sameOrientation = scheduled.homeTeamId === home.id;
+      scheduled.homeScore = sameOrientation ? result.homeScore : result.awayScore;
+      scheduled.awayScore = sameOrientation ? result.awayScore : result.homeScore;
+      applyGameResult(home, away, result.homeScore, result.awayScore, scheduled.isDistrictGame);
+    }
+    recordRivalryResult(get, set, userHome ? away : home, userHome ? result.homeScore : result.awayScore, userHome ? result.awayScore : result.homeScore);
+    set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams], seasonSchedule: [...get().seasonSchedule], interstateGames: [...get().interstateGames] });
+    if (get().careerKey) writeSimFinal(get, set, currentWeek, matchup, before, context);
+    set({ postGame: { year: currentYear, week: currentWeek, gameId, hurt } });
+    // Saved at once: the result and the steps still to do survive a closed browser
+    void get().autosave();
+    return true;
+  },
+
+  rollLiveInjuries: (finalState) => {
+    if (finalState.hurt) return finalState;
+    const { leagueTeams, currentWeek, userTeamId } = get();
+    const everyTeam = nationalTeams(leagueTeams, get().nationalLeagues);
+    const teams = [finalState.homeTeam, finalState.awayTeam].map((t) => everyTeam.find((e) => e.id === t.id)).filter((t): t is Team => !!t);
+    const rolled = teams.flatMap((t) => rollGameInjuries(t, currentWeek));
+    const user = teams.find((t) => t.id === userTeamId);
+    set({ leagueTeams: [...get().leagueTeams], districtTeams: [...get().districtTeams] });
+    return { ...finalState, hurt: user ? hurtOf(user, rolled) : [] };
+  },
+
+  holdPepRally: (choice) => {
+    const { currentYear, currentWeek, userTeamId, coachPoints, leagueTeams, districtTeams } = get();
+    const team = leagueTeams.find((t) => t.id === userTeamId);
+    if (!team) return;
+    const rally = choice === 'SKIP' ? undefined : rallyById(choice);
+    if (rally && rally.cost > coachPoints) return;
+    if (rally) {
+      team.rallyEdge = rally.edge;
+      if (rally.boosters) team.programMeters.boosterApproval = Math.max(0, Math.min(100, team.programMeters.boosterApproval + rally.boosters));
+      if (rally.seniorExposure) {
+        team.roster
+          .filter((p) => p.classYear === 'Senior' && p.depthChartTier === 1)
+          .forEach((p) => (p.recruiting.exposure = (p.recruiting.exposure ?? 0) + rally.seniorExposure));
+      }
+      track('pep_rally', { id: rally.id, ...moment(get()) });
+    }
+    set({ pepRally: { year: currentYear, week: currentWeek, choice }, coachPoints: coachPoints - (rally?.cost ?? 0), leagueTeams: [...leagueTeams], districtTeams: [...districtTeams] });
+    void get().autosave();
+  },
+
+  finishPostGame: () => {
+    set({ postGame: null });
+    void get().autosave();
+  },
+
   recordUserGame: (finalState) => {
     const { districtTeams, leagueTeams, seasonSchedule, currentWeek, userTeamId, playoffBracket } = get();
     const everyTeam = nationalTeams(leagueTeams, get().nationalLeagues);
@@ -2121,10 +2230,13 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         if (line || p.depthChartTier === 1) p.stats.gamesPlayed += 1;
       })
     );
-    // Live games cause injuries too
-    [home, away].forEach((team) => team && rollGameInjuries(team, currentWeek));
+    // Live games cause injuries too (rolled at the whistle when the recap showed them)
+    if (!finalState.hurt) [home, away].forEach((team) => team && rollGameInjuries(team, currentWeek));
 
     set({ districtTeams: [...districtTeams], leagueTeams: [...leagueTeams], seasonSchedule: [...seasonSchedule] });
+    // The week's highlights, from the final's play log (a game finished after a reload still has all of it; a result
+    // put back from the lock record has none and keeps what's there)
+    if (finalState.eventLog?.length) set({ weekReel: { year: get().currentYear, week: currentWeek, clips: pickHighlights(finalState.eventLog, finalState.clips) } });
   },
 
   markGameLive: (state, now = false) => {

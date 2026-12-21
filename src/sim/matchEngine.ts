@@ -35,7 +35,7 @@ const PLAY_SECONDS = 6; // the play itself: what a timeout can't give back
 // Per player in the middle of a contact play (the runner or receiver, the tackler, the sacker...): about 55 of those a
 // team a game, so about one injury a team a game (measured over 200 games: 1.28 at 0.017)
 const SNAP_INJURY_ODDS = 0.014;
-import { talkEffect } from './talks';
+import { talkEffect } from './shouts'; // the speech plus the sideline shout that is running
 import { rulesForState } from './stateRules';
 import { shortName } from '../utils/shortName';
 
@@ -106,7 +106,7 @@ export function calculateMatchupDelta(
   // The coach's paid staff: its game-day edge (team-rating points, capped at +2) helps every snap, on offense
   // and on defense, the same amount it adds in simulated games; so does a dilemma's Friday edge
   // (and a quote from the post-game press that fired up the other side)
-  const edgeOf = (t: Team, other: Team) => (t.gameDayEdge ?? 0) + (t.fridayEdge ?? 0) + (other.opponentEdge ?? 0);
+  const edgeOf = (t: Team, other: Team) => (t.gameDayEdge ?? 0) + (t.fridayEdge ?? 0) + (t.rallyEdge ?? 0) + (other.opponentEdge ?? 0);
   const staffEdge = LIVE_EDGE_SCALE * (edgeOf(offense, defense) - edgeOf(defense, offense));
   const withEdge = <T extends { delta: number }>(result: T): T => ({ ...result, delta: result.delta + staffEdge });
   let delta = 0;

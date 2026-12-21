@@ -122,7 +122,7 @@ function distributeMacroStats(
 export const isAvailable = (p: Player) => p.academics.isEligible && p.condition.injuryStatus === 'HEALTHY';
 
 // A first-string slot nobody can fill is played by a walk-on
-const EMPTY_SLOT_RATING = 40;
+export const EMPTY_SLOT_RATING = 40;
 
 /**
  * The team that actually takes the field: each first-stringer who is injured or ineligible is replaced
@@ -170,7 +170,7 @@ export function rollGameInjuries(team: Team, week: number): { player: Player; se
 
 /** Average overall rating of the game-day lineup (first string, with backups in for missing starters). */
 export function teamStarterRating(team: Team): number {
-  const edge = (team.gameDayEdge ?? 0) + (team.fridayEdge ?? 0); // the coach's paid staff, and this week's dilemma edge
+  const edge = (team.gameDayEdge ?? 0) + (team.fridayEdge ?? 0) + (team.rallyEdge ?? 0); // the coach's paid staff, and this week's dilemma edge
   if (team.lightRating !== undefined) return team.lightRating + edge; // another state's light team
   const lineup = gameDayLineup(team);
   return lineup.reduce((sum, p) => sum + (p?.overallRating ?? EMPTY_SLOT_RATING), 0) / (lineup.length || 1) + edge;

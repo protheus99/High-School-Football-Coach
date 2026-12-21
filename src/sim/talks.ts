@@ -173,6 +173,8 @@ const PREGAME: Omit<Talk, 'phase'>[] = [
   { id: 'FAST_START', family: 'OFFENSE', lines: ['Punch them in the mouth early.', 'First drive, first score. Set the tone.'], gains: ['▲ Offense', '▲ Tempo'], costs: ['▼ Defense'], effect: fx({ offense: 3, tempo: 0.8, defense: -3.5 }), fit: (s) => (s.favored >= 0.2 || (s.ourRank !== null && s.theirRank === null) ? 2 : 0.5) },
   // Defense
   { id: 'STAY_HUNGRY', family: 'DEFENSE', lines: ["Don't you dare get comfortable.", 'Nobody remembers a streak. Go win this one.'], gains: ['▲ Defense', '▼ Penalties'], costs: ['▼ Big plays'], effect: fx({ defense: 2, ...fouls(0.7), explosive: -6 }), fit: (s) => (s.winStreak >= 3 ? 2.6 : 0) },
+  // Always on the table, so a plain week still has five different plans
+  { id: 'EARN_IT', family: 'DEFENSE', lines: ['Nothing comes easy for them tonight.', 'Make them earn every yard.'], gains: ['▲ Defense'], costs: ['▼ Offense'], effect: fx({ defense: 2.5, offense: -1.5 }), fit: () => 0.4 },
   { id: 'NEXT_MAN_UP', family: 'DEFENSE', lines: ['Next man up.', 'One of us goes down, the rest pick him up.'], gains: ['▲▲ Defense'], costs: ['▼ Offense', '▼ Big plays'], effect: fx({ defense: 4, offense: -3, explosive: -4 }), fit: (s) => (s.starterOut ? 3 : 0) },
   // Ball control
   { id: 'ONE_WIN', family: 'CONTROL', lines: ['One game. One win. Tonight.', 'Stop the streak. Play clean and win ugly.'], gains: ['▲ Ball security', '▲ Defense'], costs: ['▼ Big plays'], effect: fx({ ballSecurity: -2.5, defense: 2, offense: -0.5, explosive: -7 }), fit: (s) => (s.lossStreak >= 2 ? 2.8 : 0.3) },

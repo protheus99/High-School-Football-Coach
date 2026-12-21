@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef, useCallback, useContext } from 'rea
 import { GameSimulationState, PlayConcept, LeverageType, DefensiveCall, PlayEvent } from '../types/game';
 import { simWorkerBridge } from '../services/workerBridge';
 import { soundFx } from '../utils/soundEngine';
-import { PostGameBoxScoreModal } from './PostGameBoxScoreModal';
 import { HalftimeSpeechModal } from './HalftimeSpeechModal';
 import { halftimeOffer } from './halftimeOffer';
-import { TalkOption, gameStakes, pregameSituation, rememberTalks } from '../sim/talkPicker';
+import { TalkOption, rememberTalks } from '../sim/talkPicker';
 import { ReplayField } from '../replayTest/ReplayField';
 import { ReplayOverlay } from '../replayTest/replayGameOverlay';
 import { kickoffBefore } from '../replayTest/kickoffReplay';
@@ -19,15 +18,13 @@ import { PlayCallingPanel } from './PlayCallingPanel';
 import { AroundTheLeague } from './AroundTheLeague';
 import { AroundTheState } from './AroundTheState';
 import { GamePlanBar, GamePlanSheet } from './GamePlanSheet';
-import { GameBallSheet, PressConferenceSheet } from './PostGameSheets';
 import { useGameStore } from '../store/gameStore';
-import { GameBallCandidate, gameBallCandidates } from '../sim/postGame';
-import { PressAnswer, PressQuestion, buildPressContext, pickPressQuestion } from '../sim/pressConference';
-import { rivalryFor, isTrophyName } from '../sim/rivalryEngine';
-import { leaguePlayoffRace, rulesForLeague } from '../sim/leagueRules';
-import { bracketRoundLabel, findUserNode } from '../sim/playoffEngine';
+import { PostGameFlow } from './PostGameFlow';
+import { HalftimeStats } from './HalftimeStats';
+import { buildBoxScore } from '../sim/boxScoreWriter';
 import { DefensiveFocus, FOCUS_CALL, FOCUS_NAMES, OFFENSE_NAMES, OFFENSE_STYLES, SECOND_STRING_LEADS, focusFromCall, secondStringLabel } from '../sim/gamePlan';
 import { secondStringLead } from '../sim/matchEngine';
+import { SHOUTS, SHOUT_SNAPS, activeShout, shoutSnapsLeft, shoutsLeft, startShout } from '../sim/shouts';
 import { recordAfter } from '../sim/lineScore';
 import { fullRecord } from '../sim/seasonRecord';
 import { OffensiveScheme } from '../types/game';
@@ -64,6 +61,15 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   // PLAYTEST: each snap is acted out by a real play first; the scoreboard, sounds and banners wait for the whistle
   const gameStateRef = useRef(gameState);
   gameStateRef.current = gameState;
+  // The real play the field showed for each snap: the highlight reel plays the same one. Kept here (the engine's
+  // states don't carry it) and written with every save of the live game, so it survives a resume
+  const clipsRef = useRef<Record<string, string>>({ ...initialState.clips });
+  const withClips = useCallback((state: GameSimulationState): GameSimulationState => ({ ...state, clips: { ...clipsRef.current } }), []);
+  const noteClip = (playId: string, clipId: string) => {
+    if (clipsRef.current[playId]) return;
+    clipsRef.current[playId] = clipId;
+    useGameStore.getState().markGameLive(withClips(gameStateRef.current));
+  };
   const [replay, setReplay] = useState<{ event: PlayEvent; pre: GameSimulationState } | null>(null);
   const pendingRef = useRef<(() => void) | null>(null);
   // The replay test: the snap that waits while the kickoff before it plays out, and the last snap seen
@@ -77,12 +83,13 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   replayOptsRef.current = replayOpts;
   const setReplayOpts = useContext(ReplayOptionsSetContext);
   // The match page: a plan choice or a timeout open over the field, a sheet slid up, a timeout banner, halftime's pick
-  const [choice, setChoice] = useState<'offense' | 'defense' | 'bench' | 'timeout' | null>(null);
+  const [choice, setChoice] = useState<'offense' | 'defense' | 'bench' | 'timeout' | 'shout' | null>(null);
   const [sheet, setSheet] = useState<'stats' | 'opts' | 'pbp' | null>(null);
   const [toBanner, setToBanner] = useState<{ teamId: string; line: string } | null>(null);
   const toTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shownTimeoutRef = useRef<string | null>(null);
   const [halftimeTalk, setHalftimeTalk] = useState<{ options: TalkOption[]; lines: string[] } | null>(null);
+  const [halftimeStep, setHalftimeStep] = useState<'stats' | 'speech'>('stats');
   const [halftimePick, setHalftimePick] = useState<string | null>(null);
   /** A timeout's banner, in the calling school's colors, for a moment (the next snap waits for it) */
   const showTimeout = useCallback((teamId: string, line: string) => {
@@ -143,12 +150,9 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
   useEffect(() => {
     autoPlayRef.current = autoPlay;
   }, [autoPlay]);
-  // A resumed game that had ended (the browser closed on the box score) opens on the box score
-  const [showBoxScore, setShowBoxScore] = useState(initialState.isGameOver);
+  // The post-game steps (recap, game ball, press). A resumed game that had ended opens on the recap
+  const [showPostGame, setShowPostGame] = useState(initialState.isGameOver);
   const [planOpen, setPlanOpen] = useState(false);
-  // After the box score: the Player of the Game, then the press conference, then back to the Hub
-  const [postStep, setPostStep] = useState<'GAME_BALL' | 'PRESS' | null>(null);
-  const [pressQuestion, setPressQuestion] = useState<PressQuestion | null>(null);
   const changedPlanAtHalftimeRef = useRef(false);
   const [showHalftimeModal, setShowHalftimeModal] = useState(false);
   // A ref (not state) so flipping it doesn't re-run the setup effect and restart the game
@@ -239,7 +243,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       const sounds = soundsForPlay(event, moments, userTeamId, clockBeforeRef.current, state, decision);
       const afterWhistle = () => soundFx.playAll(sounds);
       clockBeforeRef.current = { quarter: state.currentQuarter, seconds: state.clockSecondsRemaining };
-      useGameStore.getState().markGameLive(state); // a game counts once it kicks off: where it stands is written down
+      useGameStore.getState().markGameLive(withClips(state)); // a game counts once it kicks off: where it stands is written down
       if (event?.penalty && !simmingToEndRef.current && !replayOptsRef.current) {
         setAlertQueue([]);
         runFlag(event);
@@ -291,17 +295,17 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       },
       onGameOver: ({ state }) => {
         setGameState({ ...state });
-        useGameStore.getState().markGameLive(state, true);
+        useGameStore.getState().markGameLive(withClips(state), true);
         setAutoPlay(false);
         // The final whistle, then the band: a victory tune or a loss tune (a tie gets the whistle alone)
         soundFx.playWhistle();
         const tune = finalWhistleTune(state, userTeamId);
         if (tune === 'VICTORY') soundFx.playVictory(0.5);
         else if (tune === 'DEFEAT') soundFx.playDefeat(0.5);
-        setShowBoxScore(true);
+        setShowPostGame(true);
       }
     });
-  }, [initialState, userTeamId, showTimeout]);
+  }, [initialState, userTeamId, showTimeout, withClips]);
 
   // PLAYTEST: a staff's timeout shows once its play is over (the kicker iced: before the kick)
   useEffect(() => {
@@ -452,7 +456,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     simWorkerBridge.setHalftimeTalk(userTeamId, talk);
     track('halftime_talk', { ...talkParams(given, offered), score_diff: scoreDiff(), ...gameContext(store), ...moment(store) });
     setGameState((s) => ({ ...s, halftimeTalks: { ...s.halftimeTalks, [userTeamId]: talk } }));
-    useGameStore.getState().markGameLive({ ...gameState, halftimeTalks: { ...gameState.halftimeTalks, [userTeamId]: talk } }, true);
+    useGameStore.getState().markGameLive(withClips({ ...gameState, halftimeTalks: { ...gameState.halftimeTalks, [userTeamId]: talk } }), true);
     setShowHalftimeModal(false);
     setHalftimeTalk(null);
     setHalftimePick(null);
@@ -464,65 +468,16 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       ? 'Overtime'
       : `Q${gameState.currentQuarter} ${Math.floor(gameState.clockSecondsRemaining / 60)}:${(gameState.clockSecondsRemaining % 60).toString().padStart(2, '0')}`;
 
-  // The post-game steps (the game ball and the press work on the store's copy of the coach's team)
-  const candidates: GameBallCandidate[] = gameState.isGameOver ? gameBallCandidates(gameState, userTeam) : [];
-  const finalHeadline = `Final · ${gameState.awayTeam.name} ${gameState.awayScore}, ${gameState.homeTeam.name} ${gameState.homeScore}${gameState.overtime ? ' (OT)' : ''}`;
-  const finishPostGame = () => {
-    setPostStep(null);
-    onExit(gameState);
-  };
-  const askPress = (gameBall?: GameBallCandidate) => {
-    const s = useGameStore.getState();
-    const team = s.districtTeams.find((t) => t.id === userTeamId);
-    if (!team) return finishPostGame();
-    // The season around the game: the big nights, ranks before kickoff, the rivalry, the playoff round
-    const stakes = gameStakes(s);
-    const situation = stakes ? pregameSituation(s, stakes, gameState.weather) : undefined;
-    const opponentTeam = gameState.homeTeam.id === userTeamId ? gameState.awayTeam : gameState.homeTeam;
-    const rivalry = rivalryFor(team, opponentTeam, s.rivalryLog);
-    const bracket = s.playoffBracket;
-    const node = bracket ? findUserNode(bracket, userTeamId) : undefined;
-    const roundLabels = rulesForLeague(s.league ?? undefined).playoffs.roundLabels;
-    const context = buildPressContext({
-      game: gameState,
-      team,
-      userTeamId,
-      week: s.currentWeek,
-      season: {
-        schedule: [...s.seasonSchedule, ...s.interstateGames],
-        teams: s.leagueTeams,
-        districtTeams: s.districtTeams,
-        finishSpots: leaguePlayoffRace(s.league ?? undefined).finishSpots,
-        ourRank: situation?.ourRank ?? null,
-        theirRank: situation?.theirRank ?? null,
-        favored: situation?.favored ?? 0,
-        rivalry: rivalry ? { name: rivalry.name, trophy: isTrophyName(rivalry.name) } : undefined,
-        homecoming: !!stakes?.homecoming,
-        seniorNight: !!stakes?.seniorNight,
-        firstSeasonHere: s.career?.startedYear === s.currentYear,
-        playoffRound: bracket && node ? bracketRoundLabel(bracket, bracket.currentRoundIndex, roundLabels) : undefined,
-        nextRound: bracket && node ? bracketRoundLabel(bracket, bracket.currentRoundIndex + 1, roundLabels) : undefined,
-        titleGame: !!bracket && !!node && bracket.currentRoundIndex === node.division.rounds.length - 1
-      },
-      gameBall: gameBall && team.roster.find((p) => p.id === gameBall.player.id),
-      gameBallLine: gameBall?.line,
-      changedPlanAtHalftime: changedPlanAtHalftimeRef.current
-    });
-    const question = pickPressQuestion(context, s.pressLog, s.currentYear);
-    if (!question) return finishPostGame();
-    setPressQuestion(question);
-    setPostStep('PRESS');
-  };
-  const awardBall = (c: GameBallCandidate) => {
-    const ours = gameState.homeTeam.id === userTeamId ? gameState.homeScore : gameState.awayScore;
-    const theirs = gameState.homeTeam.id === userTeamId ? gameState.awayScore : gameState.homeScore;
-    useGameStore.getState().awardGameBall(c.player.id, { opponentName: opponent.name, won: ours > theirs, score: `${ours}-${theirs}`, line: c.line });
-    askPress(c);
-  };
-  const answerPress = (answer: PressAnswer | null) => {
-    if (pressQuestion) useGameStore.getState().answerPress(pressQuestion, answer);
-    finishPostGame();
-  };
+  // The injuries are rolled at the final whistle, so the recap can list them (once: a resumed game keeps them)
+  useEffect(() => {
+    if (!showPostGame || !gameState.isGameOver || gameState.hurt) return;
+    const next = useGameStore.getState().rollLiveInjuries(gameState);
+    setGameState(next);
+    useGameStore.getState().markGameLive(withClips(next), true);
+  }, [showPostGame, gameState, withClips]);
+  const postGameFlow = showPostGame && gameState.isGameOver && gameState.hurt && (
+    <PostGameFlow game={withClips(gameState)} shown={clipsRef.current} userTeamId={userTeamId} changedPlanAtHalftime={changedPlanAtHalftimeRef.current} onDone={() => onExit(withClips(gameState))} />
+  );
 
   // Each team's season (playoffs included): coming into the game, then with this game once it's over
   const seasonSchedule = useGameStore((s) => s.seasonSchedule);
@@ -561,6 +516,20 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     const callTimeout = () => {
       simWorkerBridge.callTimeout(userTeamId);
       track('timeout', { quarter: String(gameState.currentQuarter), clock: gameState.clockSecondsRemaining, score_diff: scoreBand(scoreDiff()), left: myTimeouts - 1 });
+      setChoice(null);
+      if (!leveragePrompt) resumeAutoSim();
+    };
+    // A sideline shout (sim/shouts.ts): two a game, one at a time, a few plays each
+    const myShoutsLeft = shoutsLeft(gameState, userTeamId);
+    const runningShout = activeShout(gameState, userTeamId);
+    const canShout = !!last && myShoutsLeft > 0 && !runningShout && !gameState.isGameOver && !halftimeUp;
+    const callShout = (id: string) => {
+      const next = startShout(gameState, userTeamId, id);
+      if (!next.shout) return;
+      simWorkerBridge.setShout(next.shout);
+      track('shout', { id, quarter: String(gameState.currentQuarter), score_diff: scoreBand(scoreDiff()), left: myShoutsLeft - 1 });
+      setGameState((s) => ({ ...s, shout: next.shout }));
+      useGameStore.getState().markGameLive(withClips({ ...gameState, shout: next.shout }), true);
       setChoice(null);
       if (!leveragePrompt) resumeAutoSim();
     };
@@ -611,6 +580,16 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             <Opt key={String(lead)} name={secondStringLabel(lead)} note={lead === null ? 'Starters all game' : `Backups at a ${lead}-point lead`} picked={planBench === lead} onClick={() => pick(undefined, undefined, lead)} />
           ))}
         </Chooser>
+      ) : choice === 'shout' ? (
+        <Chooser
+          title={`📣 Shout · ${myShoutsLeft} left`}
+          onClose={closeChoice}
+          sub={runningShout ? `${runningShout.label} is running: ${shoutSnapsLeft(gameState, userTeamId)} plays to go.` : myShoutsLeft === 0 ? 'No shouts left this game.' : !last ? 'The game has not started yet.' : `Each one helps and costs, for about ${SHOUT_SNAPS / 2} plays. Free.`}
+        >
+          {SHOUTS.map((sh) => (
+            <Opt key={sh.id} name={sh.label} note={`${sh.gains[0]} · ${sh.costs[0]}`} picked={runningShout?.id === sh.id} disabled={!canShout} onClick={() => callShout(sh.id)} />
+          ))}
+        </Chooser>
       ) : choice === 'timeout' ? (
         <Chooser title="Timeout" onClose={closeChoice}
           sub={!started ? 'The game has not started yet.' : myTimeouts === 0 ? `No timeouts left ${halfWord}.` : last?.timeout ? 'A timeout was just called. Wait for the next snap.' : `Stop the clock at the last whistle. ${myTimeouts} left ${halfWord}.`}>
@@ -624,24 +603,15 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
     return (
       <div className="mp-page">
         <style>{MP_CSS}</style>
-        {showBoxScore && (
-          <PostGameBoxScoreModal gameState={gameState} closeLabel="Continue" aroundTheState onClose={() => { setShowBoxScore(false); setPostStep('GAME_BALL'); }} />
-        )}
-        {postStep === 'GAME_BALL' &&
-          (candidates.length > 0 ? (
-            <GameBallSheet candidates={candidates} headline={finalHeadline} year={useGameStore.getState().currentYear} onAward={awardBall} />
-          ) : (
-            <SkipStep onReady={() => askPress()} />
-          ))}
-        {postStep === 'PRESS' && pressQuestion && (
-          <PressConferenceSheet question={pressQuestion} onAnswer={answerPress} />
-        )}
+        {postGameFlow}
 
         <ReplayScoreboard variant={opts.scoreboard} markOf={markOf} board={board} down={shownDown} distance={shownDistance} yardLine={shownYardLine} blankDown={halftimeUp} />
 
         <div className="mp-field">
           <ReplayField
             event={replay?.event ?? null}
+            playAs={replay ? clipsRef.current[replay.event.playId] : undefined}
+            onClip={noteClip}
             board={replay ? replay.pre : board}
             onDone={finishReplay}
             caption={null}
@@ -672,6 +642,19 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
                 const theirs = gameState.homeTeam.id === userTeamId ? gameState.awayScore : gameState.homeScore;
                 return `${ours}-${theirs} · ${ours > theirs ? `Leading by ${ours - theirs}` : ours < theirs ? `Trailing by ${theirs - ours}` : 'Tied'}`;
               })()}
+              stats={
+                halftimeStep === 'stats'
+                  ? (facts) => (
+                      <HalftimeStats
+                        box={buildBoxScore({ year: 0, week: 0, kind: 'N', home: gameState.homeTeam, away: gameState.awayTeam, homeScore: gameState.homeScore, awayScore: gameState.awayScore, lines: gameState.playerGameStats ?? {}, events: gameState.eventLog })}
+                        userSide={gameState.homeTeam.id === userTeamId ? 'home' : 'away'}
+                        colors={{ away: gameState.awayTeam.primaryColor, home: gameState.homeTeam.primaryColor }}
+                        facts={facts}
+                      />
+                    )
+                  : null
+              }
+              onStats={() => setHalftimeStep('stats')}
               lines={halftimeTalk.lines}
               options={halftimeTalk.options}
               picked={halftimePick}
@@ -690,6 +673,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
               { key: 'offense', label: 'Offense', value: OFFENSE_NAMES[planOffense] },
               { key: 'defense', label: 'Defense', value: FOCUS_NAMES[planFocus] },
               { key: 'bench', label: '2nd String', value: secondStringLabel(planBench) },
+              { key: 'shout', label: 'Shout', value: runningShout ? `${shoutSnapsLeft(gameState, userTeamId)} plays` : `${myShoutsLeft} left`, disabled: halftimeUp || (myShoutsLeft === 0 && !runningShout) },
               { key: 'timeout', label: 'Timeout', value: `${myTimeouts} left`, disabled: halftimeUp }
             ]}
           />
@@ -697,6 +681,11 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
 
         {halftimeUp ? (
           <div className="mp-ctl">
+            {halftimeStep === 'stats' ? (
+              <button type="button" className="mp-ret" onClick={() => setHalftimeStep('speech')}>
+                To the locker room ›
+              </button>
+            ) : (
             <button
               type="button"
               className="mp-ret"
@@ -708,6 +697,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             >
               🏈 Return to the Field
             </button>
+            )}
           </div>
         ) : (
           <div style={{ flex: 'none' }}>{simButtons}</div>
@@ -808,8 +798,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
           {firstHalf ? simButton('HALF', '⏭ Sim Half') : simButton('END', '🏁 Sim to End')}
         </>
       ) : (
-        <button onClick={() => setShowBoxScore(true)} style={{ ...controlBtnStyle, background: '#047857', color: '#fff' }}>
-          📊 Final Box Score
+        <button onClick={() => setShowPostGame(true)} style={{ ...controlBtnStyle, background: '#047857', color: '#fff' }}>
+          📊 Game recap
         </button>
       )}
     </div>
@@ -819,9 +809,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
 
   return (
     <div style={{ padding: replayOpts ? '16px 8px' : '16px', maxWidth: '840px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-      {showBoxScore && (
-        <PostGameBoxScoreModal gameState={gameState} closeLabel="Continue" aroundTheState onClose={() => { setShowBoxScore(false); setPostStep('GAME_BALL'); }} />
-      )}
+      {postGameFlow}
 
       {showHalftimeModal && (
         <HalftimeSpeechModal
@@ -831,16 +819,6 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
           onUpdatePlan={() => setPlanOpen(true)}
           onApplySpeech={applySpeech}
         />
-      )}
-
-      {postStep === 'GAME_BALL' &&
-        (candidates.length > 0 ? (
-          <GameBallSheet candidates={candidates} headline={finalHeadline} year={useGameStore.getState().currentYear} onAward={awardBall} />
-        ) : (
-          <SkipStep onReady={() => askPress()} />
-        ))}
-      {postStep === 'PRESS' && pressQuestion && (
-        <PressConferenceSheet question={pressQuestion} onAnswer={answerPress} />
       )}
 
       {planOpen && (
@@ -896,6 +874,8 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       <div style={replayOpts ? { borderRadius: 10, overflow: 'hidden', marginBottom: 12 } : undefined}>
       <ReplayField
         event={replay?.event ?? null}
+        playAs={replay ? clipsRef.current[replay.event.playId] : undefined}
+        onClip={noteClip}
         board={replayOpts && replay ? replay.pre : board}
         onDone={finishReplay}
         caption={
@@ -1137,12 +1117,3 @@ const controlBtnStyle: React.CSSProperties = {
 };
 
 /** Moves straight on when a step has nothing to show (no one recorded a stat). */
-const SkipStep: React.FC<{ onReady: () => void }> = ({ onReady }) => {
-  const done = useRef(false);
-  useEffect(() => {
-    if (done.current) return;
-    done.current = true;
-    onReady();
-  }, [onReady]);
-  return null;
-};

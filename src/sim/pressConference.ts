@@ -1263,9 +1263,10 @@ export function buildPressContext(args: {
   const thisGame = season.schedule.find((g) => g.gameId === game.gameId);
   const districtGame = !playoff && !!thisGame?.isDistrictGame;
   const districtPlayed = season.schedule.filter((g) => g.isDistrictGame && g.homeScore !== undefined && g.gameId !== game.gameId && (g.homeTeamId === userTeamId || g.awayTeamId === userTeamId)).length;
-  // District records with this game counted (the store records it after the post-game)
-  const dWins = (t: Team) => t.record.districtWins + (districtGame && ((t.id === userTeamId && won) || (t.id === opponent.id && !won)) ? 1 : 0);
-  const dLosses = (t: Team) => t.record.districtLosses + (districtGame && ((t.id === userTeamId && !won) || (t.id === opponent.id && won)) ? 1 : 0);
+  const counted = thisGame?.homeScore !== undefined;
+  // District records with this game counted (the store records a live game after the post-game, a simmed one before)
+  const dWins = (t: Team) => t.record.districtWins + (districtGame && !counted && ((t.id === userTeamId && won) || (t.id === opponent.id && !won)) ? 1 : 0);
+  const dLosses = (t: Team) => t.record.districtLosses + (districtGame && !counted && ((t.id === userTeamId && !won) || (t.id === opponent.id && won)) ? 1 : 0);
   const left = (id: string, afterThisGame: boolean) =>
     season.schedule.filter((g) => g.isDistrictGame && g.homeScore === undefined && (g.homeTeamId === id || g.awayTeamId === id) && !(afterThisGame && g.gameId === game.gameId)).length;
   // Clinched: fewer than `spots` other teams can still reach the coach's district wins (ties count against him)

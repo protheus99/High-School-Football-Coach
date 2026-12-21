@@ -82,7 +82,8 @@ export const outOfField = (p: LibPlay, los: number, delta: number) => {
 export const isSack = (e: PlayEvent) => !!e.sackerPlayerId || /^SACKED!/.test(e.textCommentary ?? '');
 
 /** The closest real play to a simulated snap: same kind of play and result, closest yards and room to the goal line. */
-export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: Team, used: Set<string>): ReplayPlan | null {
+/** `prefer`: the play already shown for this snap, acted out again when the library still has it. */
+export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: Team, used: Set<string>, prefer?: string): ReplayPlan | null {
   if (!lib.length || event.penalty) return null;
   const offense = event.snapTeamId === home.id ? home : away;
   const defense = offense === home ? away : home;
@@ -113,29 +114,37 @@ export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: T
     if (qb && pool.some((p) => p.qb)) pool = pool.filter((p) => p.qb);
   } else {
     const res = event.turnoverType === 'INTERCEPTION' ? 'IN' : text.includes('incomplete') || (c === 'TWO_POINT_TRY' && !td) ? 'I' : 'C';
-    pool = lib.filter((p) => (p.res === res || (c === 'TWO_POINT_TRY' && td && p.res === 'RUN')) && p.td === (res === 'C' || p.res === 'RUN' ? td : false));
+    // (a pick run back for a touchdown needs a real return that scored)
+    pool = lib.filter((p) => (p.res === res || (c === 'TWO_POINT_TRY' && td && p.res === 'RUN')) && p.td === (res === 'I' && p.res !== 'RUN' ? false : td));
     // Same pass type (short or deep) when one comes close; otherwise any pass with the right yards
     const sameKind = pool.filter((p) => p.kind === c);
     const close = sameKind.some((p) => (p.td ? Math.abs(p.goal - goal) <= 8 : Math.abs(p.yards - yards) <= 7));
     if (sameKind.length && res !== 'IN' && close) pool = sameKind;
   }
   if (!pool.length) pool = lib.filter((p) => p.res === 'RUN');
+  // A sack or a pick is told with names: the real play must have its man marked, when any does
+  const named = isSack(event) ? pool.filter((p) => p.key.sacker !== undefined) : event.turnoverType === 'INTERCEPTION' ? pool.filter((p) => p.key.intercepter !== undefined) : [];
+  if (named.length) pool = named;
   // Stretch after the hand-off or catch so the ball ends on the simulator's spot (never an incompletion or a pick). A
   // kickoff return is stretched from the kick (a shorter or longer kick and return), so even a long return or one
   // pinned deep ends where the receiving team starts; a touchback isn't stretched
   const stretchOf = (p: LibPlay) => {
     const endBall = p.ball[Math.min(p.end, p.ball.length - 1)][1] / 10;
     const kickoff = p.res === 'KICKOFF';
+    // A pick-six: the return is stretched to reach the end zone at the other end
+    if (p.res === 'IN' && td) return { from: p.arrive >= 0 ? p.arrive : p.snap, delta: Math.max(-60, Math.min(0, -los - 1 - endBall)) };
     const from = p.res === 'S' || kickoff ? p.snap : p.start;
     if (from < 0 || (kickoff && p.start < 0) || !(p.res === 'RUN' || p.res === 'C' || p.res === 'S' || kickoff)) return { from, delta: 0 };
     const target = td ? goal + Math.max(1, endBall - p.goal) : yards;
-    const cap = td ? 12 : kickoff ? 40 : 6; // a touchdown always ends in the end zone
+    // (a very long run has few real plays to choose from: it may stretch further)
+    const cap = td ? 30 : kickoff ? 40 : p.res === 'RUN' && yards >= 25 ? 16 : 6; // a touchdown always ends in the end zone
     return { from, delta: Math.max(-cap, Math.min(cap, target - endBall)) };
   };
   const cost = (p: LibPlay) => {
     const out = outOfField(p, los, stretchOf(p).delta) * 25; // every player stays between the end lines
     if ((c as string) === 'KICKOFF') return Math.abs(p.ball[Math.min(p.end, p.ball.length - 1)][1] / 10 - yards) * 2 + out;
     if (c === 'PUNT' || c === 'PAT_KICK' || c === 'FIELD_GOAL') return out;
+    if (p.res === 'IN' && p.td) return Math.abs(stretchOf(p).delta) + out;
     if (p.td) return Math.abs(p.goal - goal) * 2 + out;
     const crosses = p.yards >= goal ? 50 : 0; // a real gain that would cross our goal line can't be used
     return Math.abs(p.yards - yards) * 3 + crosses + Math.abs(p.goal - goal) * 0.05 + out;
@@ -143,7 +152,7 @@ export function planReplay(lib: LibPlay[], event: PlayEvent, home: Team, away: T
   const fresh = pool.filter((p) => !used.has(p.id));
   const ranked = (fresh.length ? fresh : pool).map((p) => ({ p, c: cost(p) })).sort((a, b) => a.c - b.c);
   const best = ranked.filter((r) => r.c <= ranked[0].c + 1.5).slice(0, 6); // a little variety among near-equal matches
-  const play = best[hash(`${event.playId}`) % best.length].p;
+  const play = (prefer ? lib.find((p) => p.id === prefer) : undefined) ?? best[hash(`${event.playId}`) % best.length].p;
   used.add(play.id);
   const { from: stretchFrom, delta } = stretchOf(play);
   // The simulator's named players come from its play-by-play line ("QB Rogers complete to WR Hill ... Tackled by CB Reed")

@@ -86,6 +86,21 @@ export interface PlayerAcademics {
   teacherYear?: number; // the season the teacher's help was used (once a season)
 }
 
+export interface HurtPlayer {
+  name: string;
+  position: Position;
+  severity: InjurySeverity;
+  weeks: number;
+}
+
+/** The coach's game this week whose recap, game ball and press are still to do (a simmed game, or one left mid-way) */
+export interface PostGamePending {
+  year: number;
+  week: number;
+  gameId: string;
+  hurt: HurtPlayer[];
+}
+
 export interface PlayerStats {
   gamesPlayed: number;
   passAttempts: number;
@@ -235,6 +250,7 @@ export interface Team {
   lightRating?: number; // a light team (another state's league): its fixed game-day rating; the roster holds only its stat leaders
   gameDayEdge?: number; // the coach's paid staff: team-rating points added on game day (capped at +2)
   fridayEdge?: number; // a dilemma decision's edge (or handicap) for the coach's next game, in team-rating points
+  rallyEdge?: number; // the rivalry-week pep rally: this game only, cleared at Advance Week
   pendingFridayEdge?: number; // from the post-game press: becomes the Friday edge once this week's game is in the books
   opponentEdge?: number; // the press fired up the coach's next opponent: their edge in that game, in team-rating points
   pendingOpponentEdge?: number; // from the post-game press: becomes the opponent's edge once this week's game is in the books
@@ -361,12 +377,17 @@ export interface GameSimulationState {
   isMercyRuleActive: boolean;
   isGameOver: boolean;
   eventLog: PlayEvent[];
+  /** The coach's players hurt in this game, once the injuries are rolled at the final whistle (absent: not rolled yet) */
+  hurt?: HurtPlayer[];
+  /** The real play the live field acted out for a snap (playId -> library play id), so a replay shows the same one */
+  clips?: Record<string, string>;
   openingPossessionTeamId?: string; // receives the opening kickoff; kicks off the second half
   overtime?: OvertimeState;
   defensiveGamePlan?: Record<string, DefensiveCall>; // teamId -> default call when none is chosen
   offensiveGamePlan?: Record<string, OffensiveScheme>; // teamId -> scheme chosen for this game (defaults to the team's)
   playerGameStats?: Record<string, PlayerStats>; // playerId -> this game's stat line
   gameDayForm?: Record<string, number>; // teamId -> 'Any Given Friday' play-quality offset for this game
+  shout?: import('../sim/shouts').ShoutState; // the sideline shouts left and the one running (sim/shouts.ts)
   pregameTalks?: Record<string, HalftimeTalk>; // teamId -> the pre-game speech, for the first half
   halftimeTalks?: Record<string, HalftimeTalk>; // teamId -> the halftime speech, for the second half and overtime
   secondStringLead?: Record<string, number | null>; // teamId -> the lead that sends in the backups (null: never; default 35)

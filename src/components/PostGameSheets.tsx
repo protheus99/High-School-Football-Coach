@@ -6,6 +6,7 @@ import { OUTLET_NAMES, OUTLET_STYLE, PRESS_TONES, PressAnswer, PressQuestion, Pr
 import { playerMention } from '../utils/playerFormat';
 import { PlayerRow } from './ui/PlayerRow';
 import { playerRowProps } from './ui/playerRowProps';
+import { PostGameSteps } from './PostGameSteps';
 
 /**
  * Post-game step 1: the Player of the Game, win or lose. The three best performances are offered first; anyone else who
@@ -24,7 +25,7 @@ export const GameBallSheet: React.FC<{
   return (
     <Sheet
       title="Player of the Game"
-      subtitle={`${headline} · step 1 of 2`}
+      subtitle={headline}
       dismissible={false}
       footer={
         <button className="ui-btn ui-btn-primary ui-btn-block" style={{ minHeight: '50px' }} disabled={!picked} onClick={() => picked && onAward(picked)}>
@@ -32,7 +33,8 @@ export const GameBallSheet: React.FC<{
         </button>
       }
     >
-      <div style={{ fontSize: '13px', color: '#475569', marginBottom: '4px' }}>Who earned the game ball?</div>
+      <PostGameSteps step={1} />
+      <h2 style={{ fontSize: '22px', lineHeight: 1.2, margin: '0 0 10px', fontWeight: 900 }}>Who earned the game ball?</h2>
       <div className="pl-list">
         {shown.map((c) => (
           <PlayerRow
@@ -103,7 +105,7 @@ export const PressConferenceSheet: React.FC<{ question: PressQuestion; onAnswer:
   return (
     <Sheet
       title="Press Conference"
-      subtitle={`${question.scene} · step 2 of 2`}
+      subtitle={question.scene}
       dismissible={false}
       footer={
         <button
@@ -116,6 +118,7 @@ export const PressConferenceSheet: React.FC<{ question: PressQuestion; onAnswer:
         </button>
       }
     >
+      <PostGameSteps step={2} />
       <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
         <span aria-hidden style={{ flex: 'none', width: '34px', height: '34px', borderRadius: '10px', display: 'grid', placeItems: 'center', fontSize: '18px', background: outlet.color, boxShadow: '0 2px 0 rgba(0,0,0,.15)' }}>
           {outlet.icon}

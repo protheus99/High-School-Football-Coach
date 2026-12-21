@@ -13,6 +13,11 @@ import { HubTeamBanner } from './HubTeamBanner';
 import { needsSettling } from '../sim/staffContracts';
 import { getSeasonPhase, SEASON_PHASE_LABELS } from '../sim/scheduleEngine';
 import { getUserMatchup } from '../sim/userMatchup';
+import { finalGameState } from '../sim/finalGameState';
+import { PostGameFlow } from './PostGameFlow';
+import { HighlightReel } from './HighlightReel';
+import { PepRallyCard } from './PepRallyCard';
+import { rivalryFor } from '../sim/rivalryEngine';
 import { liveClockLabel, lockKey } from '../sim/gameLock';
 import { gradesNeedReview } from '../sim/advanceGate';
 import { benchNote, isCoachBenched } from '../sim/billyMartin';
@@ -30,6 +35,17 @@ export const DashboardView: React.FC<{
     useGameStore();
   const [showPreGameModal, setShowPreGameModal] = useState(false);
   const [showSimWarning, setShowSimWarning] = useState(false);
+  // After a game: the recap, game ball and press of a simmed one (or the recap alone, reopened from the card)
+  const postGame = useGameStore((s) => s.postGame);
+  const simUserGame = useGameStore((s) => s.simUserGame);
+  const finishPostGame = useGameStore((s) => s.finishPostGame);
+  const boxScores = useGameStore((s) => s.almanac.games);
+  const weekReel = useGameStore((s) => s.weekReel);
+  const [reelOpen, setReelOpen] = useState(false);
+  const pepRally = useGameStore((s) => s.pepRally);
+  const holdPepRally = useGameStore((s) => s.holdPepRally);
+  const pendingPost = !!postGame && postGame.year === currentYear && postGame.week === currentWeek;
+  const [recapOpen, setRecapOpen] = useState(pendingPost);
   // A suspended coach's games are coached by his coordinator: simulated only
   const coachBench = useGameStore((s) => s.coachBench);
   const benched = isCoachBenched(coachBench, currentYear) ? benchNote(coachBench, currentYear) : undefined;
@@ -47,6 +63,12 @@ export const DashboardView: React.FC<{
   const written = careerKey && opponent ? playedGames[lockKey(careerKey, currentYear, currentWeek, opponent.id)] : undefined;
   const inProgress = !isPlayed && written?.status === 'LIVE' ? written : undefined;
   const resultStands = isPlayed && lockNotice?.year === currentYear && lockNotice.week === currentWeek;
+
+  const myBox = boxScores.find((g) => g.y === currentYear && g.w === currentWeek && (g.home.id === userTeamId || g.away.id === userTeamId));
+  const clips = weekReel?.year === currentYear && weekReel.week === currentWeek ? weekReel.clips : [];
+  const simGame = () => {
+    if (simUserGame()) setRecapOpen(true);
+  };
 
   // No moving on with a decision open: every way forward takes the coach to the dilemma instead (lit up for a moment)
   const goToDecision = () => {
@@ -78,11 +100,12 @@ export const DashboardView: React.FC<{
     if (activeDilemma) goToDecision();
     else if (gradesBlocked) onNavigate('GRADES');
     else if (game && opponent && !isPlayed) setShowSimWarning(true);
+    else if (pendingPost) setRecapOpen(true); // the game ball and press of a simmed game still count
     else advanceWeek();
   }
-  const handleSimGame = () => (activeDilemma ? goToDecision() : gradesBlocked ? onNavigate('GRADES') : advanceWeek());
+  const handleSimGame = () => (activeDilemma ? goToDecision() : gradesBlocked ? onNavigate('GRADES') : simGame());
   // What the coach does with this week's game: play it, sim it, resume it, or not yet
-  const gameChoice = (choice: 'play' | 'sim' | 'resume' | 'cancel', from: 'hub' | 'warning') => track('game_choice', { choice, from, ...moment(useGameStore.getState()) });
+  const gameChoice = (choice: 'play' | 'sim' | 'resume' | 'cancel', from: 'hub' | 'warning' | 'preview') => track('game_choice', { choice, from, ...moment(useGameStore.getState()) });
 
   return (
     <div className="ui-screen" style={{ maxWidth: '1000px' }}>
@@ -143,10 +166,10 @@ export const DashboardView: React.FC<{
                 onClick={() => {
                   gameChoice('sim', 'warning');
                   setShowSimWarning(false);
-                  advanceWeek();
+                  simGame();
                 }}
               >
-                ⏭️ Auto-Sim &amp; Advance
+                ⏩ Sim Game
               </button>
               <button
                 className="ui-btn"
@@ -161,9 +184,54 @@ export const DashboardView: React.FC<{
           }
         >
           <p style={{ margin: 0, fontSize: '15px', color: '#475569' }}>
-            You haven&apos;t played this week&apos;s game {isHome ? 'vs' : 'at'} <strong>{opponent.name}</strong>. If you advance now, the game will be
-            auto-simulated and the result will count.
+            You haven&apos;t played this week&apos;s game {isHome ? 'vs' : 'at'} <strong>{opponent.name}</strong>. Play it, or sim it: the result
+            counts, and you still pick the game ball and talk to the press.
           </p>
+        </Sheet>
+      )}
+
+      {recapOpen && isPlayed && opponent && game && myBox && (
+        <PostGameFlow
+          game={finalGameState(
+            game.gameId,
+            game.home,
+            game.away,
+            game.homeScore!,
+            game.awayScore!,
+            // from the saved box score: there as soon as the save is, unlike the games written down beside it
+            Object.fromEntries(myBox.lines.map((l) => [l[0], l[5]])),
+            pendingPost ? postGame.hurt : []
+          )}
+          box={myBox}
+          clips={myBox.sim === 1 ? [] : clips}
+          userTeamId={userTeamId}
+          sim={myBox.sim === 1}
+          viewOnly={!pendingPost}
+          onDone={() => {
+            finishPostGame();
+            setRecapOpen(false);
+          }}
+        />
+      )}
+
+      {reelOpen && game && clips.length > 0 && (
+        <Sheet
+          title="🎬 Highlights"
+          onClose={() => setReelOpen(false)}
+          footer={
+            <button className="ui-btn ui-btn-primary ui-btn-block" style={{ minHeight: '50px' }} onClick={() => setReelOpen(false)}>
+              Return
+            </button>
+          }
+        >
+          <HighlightReel clips={clips} home={game.home} away={game.away} height={300} />
+          <div style={{ marginTop: '8px' }}>
+            {clips.map((c, i) => (
+              <div key={c.event.playId} style={{ padding: '4px 0', borderTop: '1px solid #E2E8F0', fontSize: '12.5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {i + 1}. {c.event.textCommentary}
+              </div>
+            ))}
+          </div>
         </Sheet>
       )}
 
@@ -172,6 +240,12 @@ export const DashboardView: React.FC<{
           userTeam={userTeam}
           opponentTeam={opponent}
           forecast={{ weather: 'CLEAR', temp: 68, wind: 8 }}
+          simBlocked={activeDilemma ? 'Answer the decision on the Hub first, then sim.' : gradesBlocked ? 'Review grades on Team › Grades first, then sim.' : undefined}
+          onSim={() => {
+            gameChoice('sim', 'preview');
+            setShowPreGameModal(false);
+            handleSimGame();
+          }}
           onKickoff={(strategy) => {
             setShowPreGameModal(false);
             onLaunchGame(strategy.focusTarget, strategy.selectedOffScheme, strategy.speech);
@@ -186,6 +260,16 @@ export const DashboardView: React.FC<{
       {/* Staff contracts waiting on the coach come first; otherwise the staff's status follows the week's to-do list */}
       {staffDue && <StaffWindowCard onOpenStaff={() => onNavigate('STAFF')} />}
 
+      {/* Rivalry week: the pep rally, before the game */}
+      {game && opponent && !isPlayed && !inProgress && rivalryFor(userTeam, opponent) && (
+        <PepRallyCard
+          rivalryName={rivalryFor(userTeam, opponent)!.name}
+          done={pepRally?.year === currentYear && pepRally.week === currentWeek ? pepRally.choice : undefined}
+          coachPoints={useGameStore.getState().coachPoints}
+          onHold={holdPepRally}
+        />
+      )}
+
       {/* This week's to-do list: quick decisions and links */}
       <WeeklyAgenda
         game={
@@ -198,6 +282,8 @@ export const DashboardView: React.FC<{
                 label: game.isPlayoff ? game.label : undefined,
                 result: isPlayed ? `${userScore! > opponentScore! ? 'Won' : 'Lost'} ${userScore}-${opponentScore} ${isHome ? 'vs' : 'at'} ${opponent.name}` : undefined,
                 resultStands,
+                onRecap: isPlayed && myBox ? () => setRecapOpen(true) : undefined,
+                onHighlights: isPlayed && clips.length > 0 ? () => setReelOpen(true) : undefined,
                 benched,
                 inProgress: inProgress && {
                   userScore: isHome ? inProgress.homeScore : inProgress.awayScore,
