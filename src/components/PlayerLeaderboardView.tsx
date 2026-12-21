@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useScrollTopOnScreenChange } from '../utils/pageScroll';
 import { PageHeader } from './ui/PageHeader';
+import { AwardsBoard } from './AwardsBoard';
 import { DataList } from './ui/DataList';
 import {
   PlayerRankingsAndStatsState,
@@ -25,7 +26,7 @@ export const PlayerLeaderboardView: React.FC<PlayerLeaderboardProps> = ({
   userTeamId,
   onSelectPlayer
 }) => {
-  const [activeTab, setActiveTab] = useState<'PROSPECT_RANKINGS' | 'STAT_LEADERS'>('PROSPECT_RANKINGS');
+  const [activeTab, setActiveTab] = useState<'PROSPECT_RANKINGS' | 'STAT_LEADERS' | 'AWARDS'>('PROSPECT_RANKINGS');
   useScrollTopOnScreenChange(activeTab);
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [scope, setScope] = useState<'NATIONAL' | string>('NATIONAL');
@@ -73,15 +74,20 @@ export const PlayerLeaderboardView: React.FC<PlayerLeaderboardProps> = ({
     <>
     <PageHeader
       title="Leaders"
-      subtitle={`${isProspects ? 'Recruit rankings' : 'Stat leaders'} · week ${rankingsState.week} · tap a player for his profile`}
+      subtitle={activeTab === 'AWARDS' ? 'The winners from each season banquet' : `${isProspects ? 'Recruit rankings' : 'Stat leaders'} · week ${rankingsState.week} · tap a player for his profile`}
       tabs={[
         { id: 'PROSPECT_RANKINGS' as const, label: '🎓 Recruits' },
-        { id: 'STAT_LEADERS' as const, label: '📊 Stat Leaders' }
+        { id: 'STAT_LEADERS' as const, label: '📊 Stat Leaders' },
+        { id: 'AWARDS' as const, label: '🏆 Awards' }
       ]}
       active={activeTab}
       onTab={setActiveTab}
     />
     <div className="ui-screen" style={{ maxWidth: '1000px' }}>
+      {activeTab === 'AWARDS' ? (
+        <AwardsBoard />
+      ) : (
+        <>
 
       <div className="ui-chips" role="group" aria-label="Scope" style={{ marginBottom: '6px' }}>
         <button className="ui-chip" aria-pressed={scope === 'NATIONAL'} onClick={() => setScope('NATIONAL')}>
@@ -159,6 +165,8 @@ export const PlayerLeaderboardView: React.FC<PlayerLeaderboardProps> = ({
             />
           ))}
         </div>
+      )}
+        </>
       )}
     </div>
     </>
