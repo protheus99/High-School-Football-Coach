@@ -30,6 +30,8 @@ export function slimLightLeagues(leagues: LightLeague[]): SlimLightLeague[] {
         if (p.secondaryPosition) extra.secondaryPosition = p.secondaryPosition;
         if (p.depthOrder !== undefined) extra.depthOrder = p.depthOrder;
         if (p.joinedYear !== undefined) extra.joinedYear = p.joinedYear;
+        // A light player now has a career: the seasons behind him ride along (empty totals are left out)
+        if (p.careerStats && Object.values(p.careerStats).some((v) => v)) extra.careerStats = Object.fromEntries(Object.entries(p.careerStats).filter(([, v]) => v)) as unknown as Player['careerStats'];
         return [p.id, p.firstName, p.lastName, p.position, p.classYear, p.age, p.overallRating, p.potential, p.depthChartTier, p.recruiting.starRating, p.attributes.speed, p.attributes.strength, p.attributes.agility, stats, ...(Object.keys(extra).length ? [extra] : [])] as SlimPlayer;
       });
       return { ...t, roster, slim: true as const };
@@ -64,7 +66,8 @@ function fat(s: SlimPlayer): Player {
     stats: { ...createEmptyPlayerStats(), ...stats },
     recruiting: { starRating, offers: [], isNationalLetterOfIntentSigned: false },
     parent: { sentiment: 75, isBoosterDonor: false, archetype: 'SUPPORTIVE', activeComplaint: null },
-    ...extra
+    ...extra,
+    ...(extra?.careerStats && { careerStats: { ...createEmptyPlayerStats(), ...extra.careerStats } })
   };
 }
 
