@@ -2,6 +2,14 @@
 
 Work that's decided but parked. Newest first.
 
+## Player rows grow to 3 lines with an injury or suspension label (owner, 2026-12-21)
+
+- **Seen:** phone, live 1.30.0, Team depth chart. With the "Injured · 1 wk" chip, the details line wraps ("Jr · 5'10" · 178 / lb · A · 5 offers"), so that row is three lines tall and unlike its neighbors. A "Suspended" chip uses the same spot.
+- **Want:** the row stays at two lines, the same height as the others (the one-line details rule).
+- **Where:** `src/components/ui/PlayerRow.tsx` and `.pl-text .pl-line2` in `src/styles/index.css` (line 2 is inline text, so it wraps). The component's own comment says "Never more than two lines".
+- **Note:** Phase 3 replaces the depth chart list with a table, but PlayerRow is still used on other screens (injury report, Hub, post-game, team profile, Signing Day and more), so check those, and the new depth table, with both chips at 375px.
+- **Size:** S.
+
 ## Expand the player name database (after Phase 7; owner request 2026-12-21)
 
 Two players can share a first initial and surname. The Phase 3 screens shorten long names to initial plus surname,
