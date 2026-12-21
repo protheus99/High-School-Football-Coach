@@ -2922,9 +2922,13 @@ button.sq-open {
 }
 .squad-starter small {
   max-width: 56px;
+  text-align: center;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 9.5px;
   font-weight: 800;
 }
