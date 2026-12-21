@@ -387,7 +387,7 @@ const Honors: React.FC<{ player: Player; awards: React.ReactNode }> = ({ player:
         ))}
         {schoolRecords.map((r) => (
           <div className="pc-line" key={r.label}>
-            <span>School record: {r.label.toLowerCase()}</span>
+            <span>School record: {r.label}</span>
             <em>{r.value}</em>
           </div>
         ))}

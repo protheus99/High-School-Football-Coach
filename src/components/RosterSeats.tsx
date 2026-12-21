@@ -76,6 +76,7 @@ export const SeatsPanel: React.FC<{ data: SeatsData; view: SeatsView; onView: (v
   const filling = !data.seniorsLeave;
   const shown: SeatsView = filling ? 'NEXT' : view;
   const newcomers = newcomerKinds(data.team, data.year, data.outcomes);
+  const jv = (data.outcomes ?? []).filter((o) => o.outcome === 'JV_TEAM').length;
   const count = (kind: 'signed' | 'walk') => [...newcomers.values()].filter((k) => k === kind).length;
   const sum = (f: (n: PositionNeed) => number) => data.needs.reduce((total, n) => total + f(n), 0);
   const biggest = priorityNeeds(data.needs).slice(0, 4);
@@ -154,7 +155,8 @@ export const SeatsPanel: React.FC<{ data: SeatsData; view: SeatsView; onView: (v
         <div className="seat-signed-note">
           <b>✍️ Signing Day {data.year}</b>
           <br />
-          {count('signed')} of your prospects joined. Walk-on freshmen took {count('walk')} more {count('walk') === 1 ? 'seat' : 'seats'}.
+          {count('signed')} of your prospects took varsity seats
+          {jv > 0 && `, and ${jv} more went to the JV team (the Signing Day board counts them as joined)`}. Walk-on freshmen took {count('walk')} more {count('walk') === 1 ? 'seat' : 'seats'}.
         </div>
       )}
 
