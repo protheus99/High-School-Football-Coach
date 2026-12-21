@@ -11,7 +11,7 @@ import { CoachCareerView } from './CoachCareerView';
 import { ComplianceView } from './ComplianceView';
 import { RecordsView } from './RecordsView';
 import { useGameStore } from '../store/gameStore';
-import { gradeList } from '../sim/grades';
+import { gradesNeedAction } from '../sim/grades';
 import { rulesForLeague } from '../sim/leagueRules';
 
 export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'RECORDS' | 'CAREER';
@@ -78,10 +78,10 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
   const showCompliance = useGameStore((s) => s.compliance.offers.length > 0 || s.compliance.stage !== 'QUIET' || s.compliance.evidence > 0 || !!s.compliance.pendingDecision);
   const { districtTeams, userTeamId, league } = useGameStore();
   const team = districtTeams.find((t) => t.id === userTeamId);
-  // A red dot where something needs the coach: a starter hurt, or someone ineligible or close to it
+  // A red dot where something needs the coach: a starter hurt, or someone ineligible or close to it with no fix booked
   const needs: Partial<Record<TeamSection, boolean>> = {
     INJURIES: !!team?.roster.some((p) => p.depthChartTier === 1 && p.condition.injuryStatus !== 'HEALTHY'),
-    GRADES: !!team && gradeList(team, rulesForLeague(league)).length > 0
+    GRADES: !!team && gradesNeedAction(team, rulesForLeague(league))
   };
   const group = GROUPS.find((g) => g.sections.some((t) => t.id === section)) ?? GROUPS[0];
   const sections = group.sections.filter((t) => showCompliance || t.id !== 'COMPLIANCE').map((t) => ({ ...t, dot: needs[t.id] }));
