@@ -25,14 +25,13 @@ describe('roster seats', () => {
     expect(all.filter((s) => s.kind === 'back')).toHaveLength(group.length - 2);
   });
 
-  it('lets the next man in the depth chart start when the starter leaves', () => {
+  it('puts an unfilled starting job on the tray', () => {
     const team = makeTeam();
     const group = depthGroup(team.roster, 'QB');
     group.forEach((p, i) => (p.classYear = i === 0 ? 'Senior' : 'Sophomore'));
     const row = seatsOf(team, 'QB');
-    // the starter leaves: the next man in the coach's order is the starter, the open seat is on the bench
-    expect(row.starters.map((s) => s.kind)).toEqual(['back']);
-    expect(row.bench.map((s) => s.kind)).toEqual(['back', 'open']);
+    expect(row.starters.map((s) => s.kind)).toEqual(['open']);
+    expect(row.bench.map((s) => s.kind)).toEqual(['back', 'back']);
   });
 
   it("marks this season's newcomers as signed or walk-on", () => {
@@ -47,19 +46,15 @@ describe('roster seats', () => {
     expect([...row.starters, ...row.bench].map((s) => s.kind).sort()).toEqual(['here', 'signed', 'walk']);
   });
 });
-
 describe('commitments and starting seats', () => {
-  it('a commitment is a bench seat: the starting tray holds no committed prospect', () => {
+  it('a committed prospect fills an open starting spot first (the owner chose this)', () => {
     const team = makeTeam();
     const group = depthGroup(team.roster, 'QB');
     group.forEach((p, i) => (p.classYear = i === 0 ? 'Senior' : 'Sophomore')); // the starter leaves
     const prospect = { id: 'c1', projectedPosition: 'QB', revealedPotential: 'B', suitors: [], interestScore: 95 } as never;
     const need = teamNeeds(team, [prospect], true).find((n) => n.position === 'QB')!;
     const row = nextSeats(team, need, [prospect], true);
-    expect(row.starters.map((s) => s.kind)).not.toContain('commit');
-    expect([...row.starters, ...row.bench].filter((s) => s.kind === 'commit')).toHaveLength(1);
-    // the next man in the coach's order steps into the tray
-    expect(row.starters[0]).toMatchObject({ kind: 'back', id: group[1].id });
+    expect(row.starters.map((s) => s.kind)).toEqual(['commit']);
   });
 });
 
