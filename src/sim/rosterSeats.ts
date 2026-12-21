@@ -31,7 +31,7 @@ const commitsAt = (position: Position, teamId: string, prospects: FeederProspect
 /**
  * Next season's seats: who returns, who has committed, and the spots still open (with the ratings of the seniors
  * leaving them). `seniorsLeave` as in teamNeeds: false once this year's seniors are already gone. The starting tray
- * holds returning starters, then commitments, then any starting job nobody fills.
+ * is the returning players in the coach's order (commitments never take a starting seat on their own).
  */
 export function nextSeats(team: Team, need: PositionNeed, prospects: FeederProspect[], seniorsLeave: boolean): SeatRow {
   const { position } = need;
@@ -41,15 +41,13 @@ export function nextSeats(team: Team, need: PositionNeed, prospects: FeederProsp
   const back = (p: Player): Seat => ({ kind: 'back', rating: p.overallRating, id: p.id });
   const commits: Seat[] = commitsAt(position, team.id, prospects).map((p) => ({ kind: 'commit', grade: p.revealedPotential === 'UNKNOWN' ? undefined : p.revealedPotential, id: p.id }));
   const open: Seat[] = Array.from({ length: need.need }, (_, i) => ({ kind: 'open', rating: leaving[i]?.overallRating }));
-  const starting = staying.filter((p) => p.depthChartTier === 1).map(back);
-  const others = staying.filter((p) => p.depthChartTier !== 1).map(back);
   const size = DEPTH_TEMPLATE[position].starters;
-  const commitStarters = commits.slice(0, Math.max(0, size - starting.length));
-  const holes = open.slice(0, need.starterHoles);
-  const tray = [...starting, ...commitStarters, ...holes];
-  // A tray still short (nobody is a hole, but too few are marked to start) takes the next returning players
-  const fill = others.slice(0, Math.max(0, size - tray.length));
-  return seatRow(position, [...tray, ...fill, ...others.slice(fill.length), ...commits.slice(commitStarters.length), ...open.slice(holes.length)]);
+  // A commitment is a roster seat; who starts is the coach's depth chart. The starting tray is the next season's
+  // depth chart (the returning players in the coach's order); a job nobody returning can take shows as open
+  const ordered = staying.map(back);
+  const tray = ordered.slice(0, size);
+  const holes = open.slice(0, Math.max(0, size - tray.length));
+  return seatRow(position, [...tray, ...holes, ...ordered.slice(size), ...commits, ...open.slice(holes.length)]);
 }
 
 /** Who on the roster joined this year: the signees from the pipeline, and the walk-on freshmen who filled the rest. */
