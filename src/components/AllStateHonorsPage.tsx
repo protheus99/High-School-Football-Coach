@@ -6,6 +6,7 @@ import { recordText } from '../sim/seasonRecord';
 import { fullName, starsLabel } from '../utils/playerFormat';
 import { PlayerRow, PosChip } from './ui/PlayerRow';
 import { playerRowProps } from './ui/playerRowProps';
+import { AllStateField } from './AllStateField';
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
@@ -115,16 +116,7 @@ export const AllStateHonorsPage: React.FC<{
           Defense &amp; specialists ({awards.allStateDefense.length})
         </button>
       </div>
-      <div className="pl-list">
-        {list.map((w, i) => (
-          <PlayerRow
-            key={`${w.player.id}_${i}`}
-            {...playerRowProps(w.player, { own: false, extra: [w.teamName] })}
-            tone={mine(w) ? 'mine' : undefined}
-            right={<span style={{ color: '#0F172A', fontWeight: 700, fontSize: '12px', maxWidth: '130px' }}>{w.statHeadline}</span>}
-          />
-        ))}
-      </div>
+      <AllStateField winners={list} side={side} userTeamId={userTeam.id} />
 
       <div style={pinned}>
         <button className="ui-btn ui-btn-block" style={{ background: '#047857', borderColor: '#047857', color: '#fff', minHeight: '50px', fontSize: '16px', maxWidth: '800px', margin: '0 auto', display: 'block' }} onClick={onContinue}>
