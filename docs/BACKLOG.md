@@ -2,6 +2,22 @@
 
 Work that's decided but parked. Newest first.
 
+## Coach dilemmas appear with no coaches hired (owner, 2026-12-21)
+
+- **Seen:** phone, playtest build, pre-season: "Rival Tries to Poach Your Coordinator" naming "OC Jefferson" with no coaches hired.
+- **Cause:** every team carries placeholder coordinators (`team.staff`, rosterGenerator.ts). The hired assistants are `coachingStaff` in the store, and `generateWeeklyDilemma` (dilemmaEngine.ts) never sees them.
+- **Affected (dilemmaTemplates.ts):** COORDINATOR_POACHED, REF_CONNECTION (defensive coordinator), ASSISTANT_CONTACT (linebackers), ASSISTANT_DUI (special teams), ASSISTANTS_SON (offensive line), STAFF_STIPEND (your assistants), and the one naming "your strength coach".
+- **Fix:** offer each only when that coach is hired (any assistant for the generic ones), use the hired coach's name, leave choices and balance alone, and add a test for an empty staff.
+- **Size:** S.
+
+## Merge kicker and punter into one position (owner, 2026-12-21)
+
+- **Seen:** phone, playtest build, Team squad field, Special unit: separate K (54) and P (83) markers beside RET.
+- **Why:** in high school football one player usually does both; separate specialists are very rare.
+- **Want:** one kicking position, one starter, who does both the kicking and the punting.
+- **To settle when planning:** the position's name on screen; which ratings it uses for punting as well as field goals; what happens to the second specialist on rosters and in existing saves; the depth chart, squad field and Special rating; roster generation and recruiting needs; and stats, records and awards that treat K and P apart.
+- **Size:** M (touches saves and generation).
+
 ## Player rows grow to 3 lines with an injury or suspension label (owner, 2026-12-21)
 
 - **Seen:** phone, live 1.30.0, Team depth chart. With the "Injured · 1 wk" chip, the details line wraps ("Jr · 5'10" · 178 / lb · A · 5 offers"), so that row is three lines tall and unlike its neighbors. A "Suspended" chip uses the same spot.
