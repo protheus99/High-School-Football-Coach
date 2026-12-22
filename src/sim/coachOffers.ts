@@ -41,7 +41,12 @@ export interface StayInput {
 }
 
 export const STAY_THRESHOLD = 50;
-const PULL: Record<OfferType, number> = { HEAD_JOB: 40, COORDINATOR: 25, BIGGER_JOB: 10 };
+/** How hard each kind of offer pulls (the owner may retune the head-job target: change HEAD_JOB_PULL or STAY_THRESHOLD). */
+export const HEAD_JOB_PULL = 40;
+export const COORDINATOR_PULL = 25;
+export const BIGGER_JOB_PULL = 10;
+export const BIGGER_PROGRAM_PULL = 10; // extra when the offering school is the bigger program
+const PULL: Record<OfferType, number> = { HEAD_JOB: HEAD_JOB_PULL, COORDINATOR: COORDINATOR_PULL, BIGGER_JOB: BIGGER_JOB_PULL };
 
 /** The seeded roll (-10..+10) for a coach in a year. */
 export const stayRoll = (coachId: CoachId, year: number): number => Math.round((seededRng(`stay:${coachId}:${year}`)() * 2 - 1) * 10);
@@ -49,7 +54,7 @@ export const stayRoll = (coachId: CoachId, year: number): number => Math.round((
 /** stayScore = 30 x loyalty + 20 if from here + 5 x years here (cap 30) - pull of the offer + bonus / 4 + roll. He stays at 50 or more. */
 export function stayScore(i: StayInput): number {
   const bonus = Math.max(0, i.bonus);
-  return 30 * i.loyalty + (i.fromHere ? 20 : 0) + Math.min(30, 5 * i.yearsHere) - (PULL[i.offerType] + (i.biggerProgram ? 10 : 0)) + bonus / 4 + i.roll;
+  return 30 * i.loyalty + (i.fromHere ? 20 : 0) + Math.min(30, 5 * i.yearsHere) - (PULL[i.offerType] + (i.biggerProgram ? BIGGER_PROGRAM_PULL : 0)) + bonus / 4 + i.roll;
 }
 
 export const staysFor = (i: StayInput): boolean => stayScore(i) >= STAY_THRESHOLD;
