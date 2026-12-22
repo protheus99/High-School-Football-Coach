@@ -405,115 +405,62 @@ const RecruitRow: React.FC<{
         padding: "10px 12px",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "8px",
-        }}
-      >
-        <div style={{ minWidth: "220px", flex: "1 1 220px" }}>
-          {/* The button stays on the name's line; the name and its details wrap instead */}
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "nowrap",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-              gap: "8px",
-            }}
-          >
-            <PlayerRow
-              {...playerRowProps(p, {
-                atRiskGpa: rulesForState(team.state).academics.atRiskGpa,
-                noString: true,
-                extra: [`GPA ${p.academics.gpa.toFixed(2)}`],
-              })}
-              className="pl-row-bare"
-            />
-            <button
-              onClick={onToggleList}
-              aria-pressed={onList}
-              style={{
-                flex: "0 0 auto",
-                minHeight: "32px",
-                padding: "4px 9px",
-                borderRadius: "8px",
-                border: "2px solid #2563EB",
-                background: onList ? "#2563EB" : "#fff",
-                color: onList ? "#fff" : "#1D4ED8",
-                fontWeight: 800,
-                fontSize: "12px",
-                whiteSpace: "nowrap",
-                cursor: "pointer",
-              }}
-            >
-              {onList ? "✓ On List" : "+ Add to List"}
-            </button>
-          </div>
-          <div style={{ fontSize: "12px" }}>
-            <span
-              style={{
-                color: status.color,
-                fontWeight: "bold",
-              }}
-            >
-              {status.label}
-            </span>
-          </div>
-        </div>
-        <div style={{ fontSize: "12px", color: "#475569", minWidth: "140px" }}>
-          Exposure {exposure}
-          <div
-            style={{
-              height: "6px",
-              background: "#E2E8F0",
-              borderRadius: "3px",
-              marginTop: "3px",
-            }}
-          >
-            <div
-              style={{
-                width: `${exposure}%`,
-                height: "100%",
-                background: "#2563EB",
-                borderRadius: "3px",
-              }}
-            />
-          </div>
+      {/* One thing per line, so the name always has the card's full width: player, status and buttons, exposure,
+          then the actions in equal columns */}
+      <PlayerRow
+        {...playerRowProps(p, {
+          atRiskGpa: rulesForState(team.state).academics.atRiskGpa,
+          noString: true,
+          extra: [`GPA ${p.academics.gpa.toFixed(2)}`],
+        })}
+        className="pl-row-bare"
+      />
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "6px" }}>
+        <span style={{ flex: "1 1 auto", minWidth: 0, fontSize: "12px", color: status.color, fontWeight: "bold" }}>
+          {/* The Offers button beside it carries the count */}
+          {offers.length > 0 ? status.label.replace(/ \(\d+ offers?\)$/, "") : status.label}
+        </span>
+        {offers.length > 0 && (
+          <button onClick={onToggle} aria-expanded={expanded} style={listButton(false)}>
+            {expanded ? "Hide offers" : `Offers (${offers.length})`}
+          </button>
+        )}
+        <button onClick={onToggleList} aria-pressed={onList} style={listButton(onList)}>
+          {onList ? "✓ On List" : "+ Add to List"}
+        </button>
+      </div>
+      <div style={{ fontSize: "12px", color: "#475569", marginTop: "8px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
+          <span style={{ flex: "0 0 auto" }}>Exposure {exposure}</span>
           {top && !r.committedCollege && (
-            <div style={{ marginTop: "3px" }}>Top offer: {top.collegeName}</div>
+            <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              Top offer: {top.collegeName}
+            </span>
           )}
         </div>
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          {ACTIONS.map(({ action, label, color, help }) => {
-            const cost = collegeActionCost(
-              COLLEGE_ACTION_COSTS[action],
-              coachTalents,
-            );
-            const blocker =
-              collegeActionBlocker(p, action, week, year) ??
-              (coachPoints < cost ? "Not enough Coach Points" : null);
-            return (
-              <button
-                key={action}
-                onClick={() => onAction(action)}
-                disabled={!!blocker}
-                title={blocker ?? help}
-                style={btn(color, !!blocker)}
-              >
-                {label} (₡{cost})
-              </button>
-            );
-          })}
-          {offers.length > 0 && (
-            <button onClick={onToggle} style={btn("#475569", false)}>
-              {expanded ? "Hide" : "Offers"}
+        <div style={{ height: "6px", background: "#E2E8F0", borderRadius: "3px", marginTop: "3px" }}>
+          <div style={{ width: `${exposure}%`, height: "100%", background: "#2563EB", borderRadius: "3px" }} />
+        </div>
+      </div>
+      <div style={{ display: "grid", gridAutoFlow: "column", gridAutoColumns: "minmax(0, 1fr)", gap: "6px", marginTop: "8px", maxWidth: "420px" }}>
+        {ACTIONS.map(({ action, label, color, help }) => {
+          const cost = collegeActionCost(COLLEGE_ACTION_COSTS[action], coachTalents);
+          const blocker =
+            collegeActionBlocker(p, action, week, year) ??
+            (coachPoints < cost ? "Not enough Coach Points" : null);
+          return (
+            <button
+              key={action}
+              onClick={() => onAction(action)}
+              disabled={!!blocker}
+              title={blocker ?? help}
+              style={{ ...btn(color, !!blocker), padding: "6px 2px", lineHeight: 1.3 }}
+            >
+              <span style={{ display: "block", whiteSpace: "nowrap" }}>{label}</span>
+              <span style={{ display: "block" }}>₡{cost}</span>
             </button>
-          )}
-        </div>
+          );
+        })}
       </div>
       {expanded && (
         <div
@@ -556,6 +503,20 @@ const pill = (background: string, color: string): React.CSSProperties => ({
   padding: "5px 12px",
   borderRadius: "6px",
 });
+const listButton = (on: boolean): React.CSSProperties => ({
+  flex: "0 0 auto",
+  minHeight: "32px",
+  padding: "4px 9px",
+  borderRadius: "8px",
+  border: "2px solid #2563EB",
+  background: on ? "#2563EB" : "#fff",
+  color: on ? "#fff" : "#1D4ED8",
+  fontWeight: 800,
+  fontSize: "12px",
+  whiteSpace: "nowrap",
+  cursor: "pointer",
+});
+
 const btn = (color: string, disabled: boolean): React.CSSProperties => ({
   minHeight: "40px", // comfortable tap target
   padding: "8px 12px",

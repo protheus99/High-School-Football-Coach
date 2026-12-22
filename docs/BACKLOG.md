@@ -2,7 +2,23 @@
 
 Work that's decided but parked. Newest first.
 
-## Coach dilemmas appear with no coaches hired (owner, 2026-12-21)
+## Game-night badge on the match screens (owner, 2026-12-22)
+
+- **Seen:** a homecoming game gave no sign of it while playing.
+- **Today:** Homecoming, Senior Night and rivalry show on the Hub game card, the Schedule and the Strategy Room speech step. The match preview and the match screen show nothing, and Sim from the preview skips the Strategy Room.
+- **Build:** a small gold badge on the preview and the match screen for all three (specialNightLabel, talkPicker.ts). Mockup first.
+- **Size:** S.
+
+## Breakaway catches and runs (owner, 2026-12-22) — after 1.31.3, not part of it
+
+- **Seen:** long touchdowns are rare, and the longest ones cannot happen.
+- **Measured:** 1,500 play-by-play games, both teams: passing touchdowns of 40–49 yards 121, 50–59 yards 8, 60+ none (longest 59). Running touchdowns of 40–49 yards 10, 50+ one (longest run 50).
+- **Cause:** matchEngine.ts gives a completed deep pass about 9–20 yards, plus 8–30 on an exceptional snap (runs get the same bonus). Nothing lets a ball carrier break free and keep going.
+- **Build:** a small chance on a catch or run to break away and go the distance, weighted by the carrier speed. The match field already picks the closest play by distance.
+- **Check:** this raises scores and yards, so retune against the calibration tests. Check the simulated-games engine (macroSim.ts) stays in line.
+- **Size:** M.
+
+## Coach dilemmas appear with no coaches hired (owner, 2026-12-21) — fixed for 1.31.3
 
 - **Seen:** phone, playtest build, pre-season: "Rival Tries to Poach Your Coordinator" naming "OC Jefferson" with no coaches hired.
 - **Cause:** every team carries placeholder coordinators (`team.staff`, rosterGenerator.ts). The hired assistants are `coachingStaff` in the store, and `generateWeeklyDilemma` (dilemmaEngine.ts) never sees them.

@@ -2935,21 +2935,21 @@ button.sq-open {
   flex: 1;
   min-width: 0;
 }
+/* A name stays on one line: the tile widens to fit it, and only a crowded row crops it */
 .squad-starter {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 56px;
+  flex: 0 1 auto;
+  min-width: 56px;
 }
 .squad-starter small {
-  max-width: 56px;
+  max-width: 100%;
   text-align: center;
   line-height: 1.05;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 9.5px;
   font-weight: 800;
 }

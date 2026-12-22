@@ -3,6 +3,7 @@ import { generateProceduralPlayer } from '../generators/rosterGenerator';
 import { addToDepthChart, normalizeDepthChart, promoteToStarter } from './depthChart';
 import { fillRosterBios } from './playerBio';
 import { TEMPLATES, pick, starters } from './dilemmaTemplates';
+import { HiredCoach } from './coachingStaff';
 import { rulesForState } from './stateRules';
 import { gameBallSkill } from './postGame';
 import { playerMention } from '../utils/playerFormat';
@@ -15,11 +16,12 @@ export const DILEMMA_COOLDOWN_WEEKS = 28; // with dozens of scenarios, none repe
  * Picks this week's dilemma (if any): about 30% of weeks, never repeating a scenario used earlier
  * in the season. The academic check (every third week) takes priority when a starter is failing.
  */
-export function generateWeeklyDilemma(week: number, userTeam: Team, recentTemplateIds: string[] = []): NarrativeDilemma | null {
+export function generateWeeklyDilemma(week: number, userTeam: Team, recentTemplateIds: string[] = [], staff: HiredCoach[] = []): NarrativeDilemma | null {
   const eligible = TEMPLATES
     .filter((t) => !recentTemplateIds.includes(t.id))
-    .map((t) => ({ template: t, subject: t.appliesTo(userTeam, week) }))
-    .filter((c) => c.subject !== null);
+    .map((t) => ({ template: t, subject: t.appliesTo(userTeam, week), coach: t.coach?.(staff) }))
+    // A scenario about an assistant needs that assistant on the hired staff
+    .filter((c) => c.subject !== null && (!c.template.coach || c.coach !== undefined));
 
   const forced = eligible.find((c) => c.template.id === 'GRADE_CRISIS');
   if (!forced && Math.random() > DILEMMA_CHANCE) return null;
@@ -32,8 +34,18 @@ export function generateWeeklyDilemma(week: number, userTeam: Team, recentTempla
     id: `dil_${chosen.template.id.toLowerCase()}_${week}`,
     templateId: chosen.template.id,
     weekTriggered: week,
-    ...chosen.template.build(userTeam, week, player)
+    ...chosen.template.build(userTeam, week, player, chosen.coach)
   };
+}
+
+/**
+ * Whether a saved dilemma still fits the hired staff. Older saves can hold one about an assistant nobody hired: it
+ * stands only while it names one of yours (the bonuses scenario names nobody: any assistant will do).
+ */
+export function dilemmaFitsStaff(dilemma: NarrativeDilemma, staff: HiredCoach[]): boolean {
+  if (!TEMPLATES.find((t) => t.id === dilemma.templateId)?.coach) return true;
+  if (dilemma.templateId === 'STAFF_STIPEND') return staff.length > 0;
+  return staff.some((c) => dilemma.scenario.includes(c.name));
 }
 
 const clampMeter = (value: number) => Math.min(100, Math.max(0, value));

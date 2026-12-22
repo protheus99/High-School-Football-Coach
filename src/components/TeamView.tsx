@@ -11,8 +11,6 @@ import { CoachCareerView } from './CoachCareerView';
 import { ComplianceView } from './ComplianceView';
 import { RecordsView } from './RecordsView';
 import { useGameStore } from '../store/gameStore';
-import { gradesNeedAction } from '../sim/grades';
-import { rulesForLeague } from '../sim/leagueRules';
 
 export type TeamSection = 'ROSTER' | 'INJURIES' | 'GRADES' | 'PRACTICE' | 'COLLEGE' | 'STAFF' | 'SCHEDULE' | 'COMPLIANCE' | 'RECORDS' | 'CAREER';
 
@@ -76,15 +74,9 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
 }) => {
   // Compliance shows once the coach's boosters have been involved (a clean program never sees it)
   const showCompliance = useGameStore((s) => s.compliance.offers.length > 0 || s.compliance.stage !== 'QUIET' || s.compliance.evidence > 0 || !!s.compliance.pendingDecision);
-  const { districtTeams, userTeamId, league } = useGameStore();
-  const team = districtTeams.find((t) => t.id === userTeamId);
-  // A red dot only where the coach can do something about it: someone ineligible or close to it with no fix booked
-  const needs: Partial<Record<TeamSection, boolean>> = {
-    GRADES: !!team && gradesNeedAction(team, rulesForLeague(league))
-  };
   const group = GROUPS.find((g) => g.sections.some((t) => t.id === section)) ?? GROUPS[0];
-  const sections = group.sections.filter((t) => showCompliance || t.id !== 'COMPLIANCE').map((t) => ({ ...t, dot: needs[t.id] }));
-  const tabs = GROUPS.map((g) => ({ id: g.id, label: g.label, dot: g.sections.some((t) => needs[t.id]) }));
+  const sections = group.sections.filter((t) => showCompliance || t.id !== 'COMPLIANCE');
+  const tabs = GROUPS.map((g) => ({ id: g.id, label: g.label }));
   return (
   <div>
     <PageHeader

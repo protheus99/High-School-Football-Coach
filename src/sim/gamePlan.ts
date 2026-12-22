@@ -52,7 +52,7 @@ export const OFFENSE_GUIDE: Record<OffensiveScheme, { focus: string; detail: str
   AIR_RAID: { focus: 'Deep passes · 4 in 5 · Blocking focus: pass protection', detail: 'Almost half its passes go deep.' }
 };
 export const DEFENSE_FOCUS_NOTES: Record<DefensiveFocus, string> = {
-  BALANCED: 'Your coordinator mixes calls by down and distance.',
+  BALANCED: 'Calls are mixed by down and distance.',
   STOP_RUN: 'Run blitz every snap: runs stopped, passes wide open.',
   STOP_PASS: 'Coverage every snap: passes shut down, runs find room.',
   BLITZ: 'Extra rushers every snap: more sacks and turnovers, but deep passes get behind you.'

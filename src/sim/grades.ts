@@ -56,9 +56,6 @@ export function gradeList(team: Team, rules: StateRules): Player[] {
     .sort((a, b) => group(a) - group(b) || Number(a.depthChartTier !== 1) - Number(b.depthChartTier !== 1) || b.overallRating - a.overallRating);
 }
 
-/** The red dot on Team > Grades: some player is at risk with no fix booked. It clears once every one has a fix booked, and comes back if someone new drops under the line or a fix is cancelled. */
-export const gradesNeedAction = (team: Team, rules: StateRules) => team.roster.some((p) => isAcademicallyAtRisk(p, rules) && !p.academics.gradeFix);
-
 /** Starters who could be ineligible after the next report card (the Hub's card). */
 export const startersAtRisk = (team: Team, rules: StateRules) => gradeList(team, rules).filter((p) => p.depthChartTier === 1 && isAcademicallyAtRisk(p, rules));
 

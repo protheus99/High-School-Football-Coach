@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useScrollTopOnScreenChange } from './utils/pageScroll';
 import { coachTitle, useGameStore } from './store/gameStore';
 import { DashboardView } from './components/DashboardView';
@@ -107,9 +107,17 @@ export const App: React.FC = () => {
     markNewsSeen,
     careerKey
   } = useGameStore();
-  // Every new screen opens at the top (a tab, a section, the menu, a game, the wrap-up pages)
+  // Advancing the week, from any screen, lands back on the Hub. Loading a save is another career arriving, not a
+  // week going by, so it keeps the screen it asked for (the return from checkout opens Staff)
+  const lastWeek = useRef({ careerKey, currentYear, currentWeek });
+  useLayoutEffect(() => {
+    const last = lastWeek.current;
+    lastWeek.current = { careerKey, currentYear, currentWeek };
+    if (last.careerKey === careerKey && (last.currentYear !== currentYear || last.currentWeek !== currentWeek)) setTab('DASHBOARD');
+  }, [careerKey, currentYear, currentWeek]);
+  // Every new screen opens at the top (a tab, a section, the menu, a game, the wrap-up pages), and so does a new week
   useScrollTopOnScreenChange(
-    [showMenu, tab, teamSection, rankingsSection, feederSection, !!activeMatch, isBanquetActive, !!awardsRecord, careerComplete, firedFrom].join('|')
+    [showMenu, currentYear, currentWeek, tab, teamSection, rankingsSection, feederSection, !!activeMatch, isBanquetActive, !!awardsRecord, careerComplete, firedFrom].join('|')
   );
   const openNews = () => {
     markNewsSeen();

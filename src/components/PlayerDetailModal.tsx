@@ -33,11 +33,11 @@ const troubleBanner = (p: Player, t: PlayerTrouble) => {
     case 'INELIGIBLE':
       return `${t.icon} Ineligible: GPA ${p.academics.gpa.toFixed(2)}. He sits until his grades recover.`;
     case 'SUSPENDED':
-      return `${t.icon} Suspended for ${games}. The next man up plays.`;
+      return `${t.icon} Suspended for ${games}.`;
     case 'SEASON_ENDING':
       return `${t.icon} Out for the season.`;
     case 'INJURED':
-      return `${t.icon} Injured: out ${weeks} ${weeks === 1 ? 'week' : 'weeks'}. The next man up plays.`;
+      return `${t.icon} Injured: out ${weeks} ${weeks === 1 ? 'week' : 'weeks'}.`;
     case 'GPA_RISK':
       return `${t.icon} GPA ${p.academics.gpa.toFixed(2)}: close to the line. Still eligible.`;
   }

@@ -2,6 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- An update removes the old game file. A saved copy of this page still asks for it and would sit on "Loading the
+         game…" for good, so: reload once for a fresh page, and if that fails too, say so and offer a button. Must stay
+         above the game's script. -->
+    <script id="stale-load">
+      (function () {
+        var KEY = 'fc.staleReload';
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          if (!el || el.tagName !== 'SCRIPT' || String(el.src).indexOf('/assets/') < 0) return;
+          var tried = true; // storage blocked: never reload by itself, as nothing would stop it repeating
+          try {
+            tried = Date.now() - Number(sessionStorage.getItem(KEY)) < 300000;
+            if (!tried && navigator.onLine !== false) {
+              sessionStorage.setItem(KEY, String(Date.now()));
+              location.reload();
+              return;
+            }
+          } catch (e) {}
+          var show = function () {
+            var note = document.getElementById('loading-note');
+            if (!note) return;
+            note.textContent = 'The game didn’t load. Check your connection, then reload.';
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Reload';
+            button.style.cssText = 'display: block; margin: 12px auto 0; min-height: 48px; padding: 0 32px; border: 0; border-radius: 12px; background: #16a34a; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer';
+            button.onclick = function () { location.reload(); };
+            note.appendChild(button);
+          };
+          if (document.getElementById('loading-note')) show();
+          else document.addEventListener('DOMContentLoaded', show);
+        }, true);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#0F172A" />
     <title>Football Coach High School Football Sim</title>
@@ -96,7 +130,7 @@
         <!-- state links: written by scripts/hub-pages/build.mjs (the title screen's line, src/components/SplashScreen.tsx) -->
         <p style="margin: 22px auto 0; max-width: 330px; font-size: 12px; line-height: 1.6; color: #64748b">Every state plays it its own way. Explore <a href="/texas/" style="color: #94a3b8">Texas</a>, <a href="/georgia/" style="color: #94a3b8">Georgia</a>, <a href="/florida/" style="color: #94a3b8">Florida</a>, <a href="/california/" style="color: #94a3b8">California</a>, <a href="/pennsylvania/" style="color: #94a3b8">Pennsylvania</a> and <a href="/ohio/" style="color: #94a3b8">Ohio</a>, then <a href="/massachusetts/" style="color: #94a3b8">Massachusetts</a>, <a href="/nebraska/" style="color: #94a3b8">Nebraska</a> and <a href="/new-mexico/" style="color: #94a3b8">New Mexico</a>. Football Coach plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. The rest is your story: take over a program, call the plays on Friday night and build a legacy no one else will have.</p>
         <!-- /state links -->
-        <p style="margin-top: 24px; color: #94a3b8">Loading the game…</p>
+        <p id="loading-note" style="margin-top: 24px; color: #94a3b8">Loading the game…</p>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>

@@ -28,7 +28,7 @@ import {
   getTeamGameForWeek,
   LAST_REGULAR_SEASON_WEEK
 } from '../sim/scheduleEngine';
-import { generateWeeklyDilemma, executeDilemmaDecision, DILEMMA_COOLDOWN_WEEKS } from '../sim/dilemmaEngine';
+import { generateWeeklyDilemma, executeDilemmaDecision, dilemmaFitsStaff, DILEMMA_COOLDOWN_WEEKS } from '../sim/dilemmaEngine';
 import { exposureNews } from '../sim/dilemmaExposures';
 import { TEMPLATES } from '../sim/dilemmaTemplates';
 import { afterThreadChoice, buildThreadStep, CoachBench, maybeStartThread, NO_BENCH, reckoningInvalidates, threadSeverity } from '../sim/billyMartin';
@@ -1163,7 +1163,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       feederClassYear: save.feederClassYear ?? year + 1,
       seasonRecap: save.seasonRecap ?? null,
       lastTrainingReport: null,
-      activeDilemma: save.activeDilemma,
+      activeDilemma: save.activeDilemma && dilemmaFitsStaff(save.activeDilemma, save.coachingStaff ?? []) ? save.activeDilemma : null,
       activeGame: null,
       isBanquetActive: false,
       graduatingSeniors: [],
@@ -1644,7 +1644,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // A warning that's due comes before the week's dilemma (it waits for a week the Hub can show it); otherwise the dilemma
     const due = get().careerComplete ? undefined : get().misconductThreads.find((t) => t.weeksLeft <= 0);
     const warning = due && { ...buildThreadStep(due, userTeam, get().coachReckonings, gamesLeftThisSeason(nextWeek, get().playoffBracket, userTeamId)), weekTriggered: nextWeek };
-    const dilemma = warning || (seasonOver ? null : generateWeeklyDilemma(nextWeek, userTeam, recentTemplates));
+    const dilemma = warning || (seasonOver ? null : generateWeeklyDilemma(nextWeek, userTeam, recentTemplates, get().coachingStaff));
     // The second warning is the story going public: the Town Journal runs it
     if (due?.step === 2) {
       const story = exposureNews({ templateId: due.templateId, title: due.title, year: due.year, week: due.week, tier: 'RISKY', choiceLabel: due.choiceLabel, playerName: due.playerName }, userTeam.name);
@@ -2176,7 +2176,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           week: currentWeek,
           outlet: 'TOWN_JOURNAL',
           headline: headline[reckoning],
-          content: `The decision follows months of questions about "${thread.title}". ${reckoning === 'FIRED' ? 'The coordinator takes over the program.' : 'The coordinator will coach the team on game day.'}`,
+          content: `The decision follows months of questions about "${thread.title}". ${reckoning === 'FIRED' ? 'An interim coach takes over the program.' : 'A fill-in coach will run the team on game day.'}`,
           impactSentiment: 'NEGATIVE',
           featuredTeamName: team.name
         },

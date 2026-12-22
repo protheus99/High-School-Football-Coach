@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
-import { GRADE_FIXES, gpaTrend, gradeList, gradesNeedAction, isReportCardWeek, startersAtRisk, weeksToReportCard } from '../grades';
+import { GRADE_FIXES, gpaTrend, gradeList, isReportCardWeek, startersAtRisk, weeksToReportCard } from '../grades';
 import { evaluateAcademicReport } from '../playerEngine';
 import { advanceBlocker, gradesNeedReview } from '../advanceGate';
 import { TEXAS_RULES } from '../stateRules';
@@ -204,36 +204,5 @@ describe('Grades: Advance waits for the review', () => {
     // Not in the off-season
     useGameStore.setState({ currentWeek: 2 });
     expect(gradesNeedReview(useGameStore.getState())).toBe(false);
-  });
-});
-
-describe('Grades: the red dot', () => {
-  const team = () => {
-    useGameStore.getState().startNewSeason();
-    const { userTeamId, districtTeams } = useGameStore.getState();
-    const t = districtTeams.find((x) => x.id === userTeamId)!;
-    t.roster.forEach((p) => Object.assign(p.academics, { gpa: 3.4, isEligible: true, gradeFix: undefined }));
-    return t;
-  };
-
-  it('is on while someone at risk has no fix booked', () => {
-    const t = team();
-    Object.assign(t.roster[0].academics, { gpa: 1.9 });
-    expect(gradesNeedAction(t, TEXAS_RULES)).toBe(true);
-  });
-
-  it('clears once every at-risk player has a fix booked, and returns if one is cancelled', () => {
-    const t = team();
-    Object.assign(t.roster[0].academics, { gpa: 1.9, gradeFix: 'STUDY_HALL' });
-    Object.assign(t.roster[1].academics, { gpa: 2.0, gradeFix: 'TUTOR' });
-    expect(gradesNeedAction(t, TEXAS_RULES)).toBe(false);
-    t.roster[1].academics.gradeFix = undefined;
-    expect(gradesNeedAction(t, TEXAS_RULES)).toBe(true);
-  });
-
-  it('stays off for a booked fix on a player above the line', () => {
-    const t = team();
-    Object.assign(t.roster[0].academics, { gpa: 3.4, gradeFix: 'TEACHER' });
-    expect(gradesNeedAction(t, TEXAS_RULES)).toBe(false);
   });
 });

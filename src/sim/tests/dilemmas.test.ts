@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { generateDistrictTeams } from '../../generators/rosterGenerator';
-import { generateWeeklyDilemma, executeDilemmaDecision, dilemmaChoiceEffects, DILEMMA_COOLDOWN_WEEKS } from '../dilemmaEngine';
+import { generateWeeklyDilemma, executeDilemmaDecision, dilemmaChoiceEffects, dilemmaFitsStaff, DILEMMA_COOLDOWN_WEEKS } from '../dilemmaEngine';
+import { COACH_ROLES, CoachRole, HiredCoach } from '../coachingStaff';
 import { TEMPLATES } from '../dilemmaTemplates';
 import { DEPTH_TEMPLATE } from '../depthChart';
 import { teamStarterRating } from '../macroSim';
@@ -16,6 +17,48 @@ const choice = (impact: Partial<DilemmaChoice['impact']>): DilemmaChoice => ({
   description: '',
   tier: 'GOOD',
   impact: { schoolBoardTrustDelta: 0, boosterApprovalDelta: 0, lockerRoomDisciplineDelta: 0, complianceScoreDelta: 0, ...impact }
+});
+
+const coach = (role: CoachRole, name = `Pat ${role}`): HiredCoach => ({ role, name, rating: 75, effectIds: [] });
+const fullStaff = COACH_ROLES.map((r) => coach(r.role));
+
+describe('Dilemmas about assistants', () => {
+  const about = TEMPLATES.filter((t) => t.coach);
+  const [team] = generateDistrictTeams();
+  const player = team.roster.find((p) => p.depthChartTier !== 1)!;
+
+  it('are the six that mention one, and none can occur with nobody hired', () => {
+    expect(about.map((t) => t.id).sort()).toEqual(['ASSISTANTS_SON', 'ASSISTANT_CONTACT', 'ASSISTANT_DUI', 'COORDINATOR_POACHED', 'REF_CONNECTION', 'STAFF_STIPEND']);
+    about.forEach((t) => expect({ id: t.id, coach: t.coach!([]) }).toEqual({ id: t.id, coach: undefined }));
+    for (let i = 0; i < 2000; i++) {
+      const id = generateWeeklyDilemma(2 + (i % 16), team, [], [])?.templateId;
+      expect(about.map((t) => t.id)).not.toContain(id);
+    }
+  });
+
+  it('need the coach they are about, and use that coach\'s job and name', () => {
+    const line = [coach('OFFENSIVE_LINE', 'Sam Ortiz')];
+    const fits = about.filter((t) => t.coach!(line)).map((t) => t.id).sort();
+    expect(fits).toEqual(['ASSISTANTS_SON', 'ASSISTANT_CONTACT', 'ASSISTANT_DUI', 'STAFF_STIPEND']); // no coordinator hired
+    const dui = TEMPLATES.find((t) => t.id === 'ASSISTANT_DUI')!;
+    expect(dui.build(team, 3, undefined, line[0]).scenario).toContain('Your offensive line coach, Sam Ortiz, was arrested');
+    const son = TEMPLATES.find((t) => t.id === 'ASSISTANTS_SON')!;
+    expect(son.build(team, 10, player, coach('STRENGTH_CONDITIONING', 'Lee Park')).scenario).toContain('Your strength coach, Lee Park,');
+    const poached = TEMPLATES.find((t) => t.id === 'COORDINATOR_POACHED')!;
+    const oc = coach('OFFENSIVE_COORDINATOR', 'Dana Cole');
+    expect(poached.build(team, 5, undefined, oc).scenario).toContain('your offensive coordinator, Dana Cole,');
+  });
+
+  it('are dropped from a saved game when the coach they name is not hired', () => {
+    const saved = (templateId: string, scenario: string) => ({ id: 'd', templateId, weekTriggered: 2, title: 't', scenario, choices: [] });
+    const old = saved('ASSISTANT_DUI', 'Your special teams coordinator was arrested for DUI on Saturday night.');
+    expect(dilemmaFitsStaff(old, [])).toBe(false);
+    expect(dilemmaFitsStaff(old, [coach('LINEBACKERS', 'Sam Ortiz')])).toBe(false);
+    expect(dilemmaFitsStaff(saved('ASSISTANT_DUI', 'Your linebackers coach, Sam Ortiz, was arrested.'), [coach('LINEBACKERS', 'Sam Ortiz')])).toBe(true);
+    expect(dilemmaFitsStaff(saved('STAFF_STIPEND', 'Bonuses.'), [])).toBe(false);
+    expect(dilemmaFitsStaff(saved('STAFF_STIPEND', 'Bonuses.'), [coach('LINEBACKERS')])).toBe(true);
+    expect(dilemmaFitsStaff(saved('REF_CONNECTION_OTHER', 'Anything.'), [])).toBe(true);
+  });
 });
 
 describe('Weekly dilemma selection', () => {
@@ -65,7 +108,7 @@ describe('Dilemma library', () => {
           TEMPLATES.forEach((t) => {
             const subject = t.appliesTo(team, week);
             if (subject === null) return;
-            const d = t.build(team, week, subject === true ? undefined : subject);
+            const d = t.build(team, week, subject === true ? undefined : subject, t.coach?.(fullStaff));
             expect(d.title.length).toBeGreaterThan(0);
             expect(d.choices.length).toBeGreaterThanOrEqual(4);
             expect(new Set(d.choices.map((c) => c.id)).size).toBe(d.choices.length);
@@ -84,7 +127,7 @@ describe('Dilemma library', () => {
     team.roster.slice(0, 3).forEach((p) => (p.academics.gpa = 2.1)); // the team-grades scenario needs players at risk
     const subject = team.roster.find((p) => p.depthChartTier === 1)!;
     TEMPLATES.forEach((t) => {
-      const d = t.build(team, 10, subject);
+      const d = t.build(team, 10, subject, t.coach?.(fullStaff));
       expect({ id: t.id, tiers: [...new Set(d.choices.map((c) => c.tier))].sort() }).toEqual({ id: t.id, tiers: ['COMPROMISE', 'CORRUPT', 'GOOD', 'RISKY'] });
       // What the card shows: the combined Rating, Coach Points, the Friday edge, and player effects (the meters stay hidden)
       d.choices.forEach((c) => {
@@ -106,7 +149,7 @@ describe('Dilemma library', () => {
     team.roster.slice(0, 3).forEach((p) => (p.academics.gpa = 2.1));
     const subject = team.roster.find((p) => p.depthChartTier === 1)!;
     TEMPLATES.forEach((t) =>
-      t.build(team, 10, subject).choices.forEach((c) => {
+      t.build(team, 10, subject, t.coach?.(fullStaff)).choices.forEach((c) => {
         const cp = c.impact.coachPointsDelta ?? 0;
         const where = `${t.id}/${c.id}`;
         if (c.tier === 'CORRUPT') expect({ where, ok: cp >= 150 && cp <= 300 }).toEqual({ where, ok: true });
@@ -124,7 +167,7 @@ describe('Dilemma library', () => {
       for (let week = 1; week <= 20; week++) {
         const subject = t.appliesTo(team, week);
         if (subject === null) continue;
-        t.build(team, week, subject === true ? undefined : subject).choices.forEach((c) => {
+        t.build(team, week, subject === true ? undefined : subject, t.coach?.(fullStaff)).choices.forEach((c) => {
           expect(() => executeDilemmaDecision(team, c)).not.toThrow();
         });
         break;
@@ -225,7 +268,7 @@ describe('Whistleblower exposure', () => {
     TEMPLATES.forEach((t) => {
       const text = EXPOSURES[t.id];
       expect({ id: t.id, hasStory: !!text }).toEqual({ id: t.id, hasStory: true });
-      const aboutPlayer = !!t.build(team, 12, subject).involvedPlayerId;
+      const aboutPlayer = !!t.build(team, 12, subject, t.coach?.(fullStaff)).involvedPlayerId;
       const namesPlayer = `${text.headline} ${text.story}`.includes('{player}');
       expect({ id: t.id, namesPlayer: namesPlayer && !aboutPlayer }).toEqual({ id: t.id, namesPlayer: false });
     });
@@ -298,7 +341,7 @@ describe('Dilemma timing', () => {
           if (allowedBeforeCamp.includes(t.id)) continue;
           const who = t.appliesTo(team, week);
           if (!who) continue;
-          const d = t.build(team, week, who === true ? undefined : who);
+          const d = t.build(team, week, who === true ? undefined : who, t.coach?.(fullStaff));
           if (d.choices.some((c) => aboutGames(c.impact, `${c.label} ${c.description}`))) offenders.add(`${t.id} (week ${week})`);
         }
       }

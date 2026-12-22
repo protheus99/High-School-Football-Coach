@@ -238,6 +238,9 @@ export const WeeklyAgenda: React.FC<{
   const totalWeeks = league ? seasonLength(league) : 28;
   const firstOffSeasonWeek = totalWeeks - 3;
   const isGamePhase = phase === 'NON_DISTRICT' || phase === 'DISTRICT_PLAY' || phase === 'STATE_PLAYOFFS';
+  // A dilemma's game edge counts in the coach's next game: before the season and after it, that is the opener
+  const byeWeek = (phase === 'NON_DISTRICT' || phase === 'DISTRICT_PLAY') && ![...seasonSchedule, ...store.interstateGames].some((g) => g.week === currentWeek && (g.homeTeamId === userTeamId || g.awayTeamId === userTeamId));
+  const edgeLabel = !isGamePhase ? 'Opener edge' : byeWeek ? 'Next game edge' : 'Friday edge';
   const signingThisSeason = currentYear >= feederClassYear;
   const districtName = (league && districtNameOf(league, userTeamId)) ?? 'the district';
   const standings = calculateDistrictStandings(districtTeams);
@@ -298,7 +301,7 @@ export const WeeklyAgenda: React.FC<{
                   <div style={{ fontWeight: 'bold', fontSize: '13px' }}>{c.label}</div>
                   <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px' }}>{c.description}</div>
                   {/* What it does: the combined Rating change, Coach Points, the Friday edge, then gains and losses */}
-                  <ChoiceEffects fx={fx} />
+                  <ChoiceEffects fx={fx} edgeLabel={edgeLabel} />
                   {cannotAfford && <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px' }}>Needs ₡{-fx.coachPoints}</div>}
                 </button>
               );

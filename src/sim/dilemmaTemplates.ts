@@ -4,6 +4,7 @@ import { NarrativeDilemma, Team, DilemmaChoice, DilemmaSeverity, Player, Positio
 import { isAcademicallyAtRisk } from './playerEngine';
 import { FIRST_DISTRICT_WEEK, FIRST_NON_DISTRICT_WEEK, FIRST_TRAINING_CAMP_WEEK, LAST_REGULAR_SEASON_WEEK, LAST_TRAINING_CAMP_WEEK } from './scheduleEngine';
 import { randomPlayerName } from '../generators/names';
+import { COACH_ROLES, CoachRole, HiredCoach } from './coachingStaff';
 import { randomInt } from './math/variance';
 import { playerMention, shortName } from '../utils/playerFormat';
 
@@ -28,10 +29,26 @@ export interface DilemmaTemplate {
   severity: DilemmaSeverity;
   /** Returns the player the scenario is about (or true when none is needed), or null if it cannot occur. */
   appliesTo: (team: Team, week: number) => Player | true | null;
-  build: (team: Team, week: number, player?: Player) => Omit<NarrativeDilemma, 'id' | 'weekTriggered' | 'templateId'>;
+  /**
+   * For a scenario about an assistant: who on the hired staff it is about. None hired who fits: it cannot occur.
+   * The team's own `staff` names are placeholders for the simulation and never appear in a dilemma.
+   */
+  coach?: (staff: HiredCoach[]) => HiredCoach | undefined;
+  build: (team: Team, week: number, player?: Player, coach?: HiredCoach) => Omit<NarrativeDilemma, 'id' | 'weekTriggered' | 'templateId'>;
 }
 
 export const pick = <T,>(items: T[]): T | undefined => items[randomInt(0, items.length - 1)];
+/** What an assistant is called in a sentence: "offensive coordinator", "linebackers coach", "JV head coach". */
+const jobOf = (coach: HiredCoach) => {
+  if (coach.role === 'STRENGTH_CONDITIONING') return 'strength coach';
+  const title = COACH_ROLES.find((r) => r.role === coach.role)!.title.toLowerCase().replace(/^jv/, 'JV');
+  return coach.role === 'FOOTBALL_OPERATIONS' || /(coach|coordinator)$/.test(title) ? title : `${title} coach`;
+};
+const hired = (...roles: CoachRole[]) => (staff: HiredCoach[]) => pick(staff.filter((c) => roles.includes(c.role)));
+const anyAssistant = (staff: HiredCoach[]) => pick(staff);
+/** A varsity coach: not the JV staff or the operations director. */
+const varsityCoach = (staff: HiredCoach[]) => pick(staff.filter((c) => !c.role.startsWith('JV_') && c.role !== 'FOOTBALL_OPERATIONS'));
+
 export const starters = (team: Team) => team.roster.filter((p) => p.depthChartTier === 1);
 const backups = (team: Team) => team.roster.filter((p) => p.depthChartTier !== 1);
 // Real weeks of the season calendar (see scheduleEngine): pre season 1-4, training camp 5-7, regular
@@ -138,7 +155,7 @@ export const TEMPLATES: DilemmaTemplate[] = [
       choices: [
         { id: 'opt_bench', label: 'Bench Him Until Attendance Improves', description: 'Practice privileges depend on showing up to class.', tier: 'GOOD',
           impact: impact(8, -3, 8, 4, { sidelinePlayer: { playerId: player!.id, weeks: 1 }, coachPointsDelta: -10 }) },
-        { id: 'opt_wakeup', label: 'Assign an Assistant to Drive Him to School', description: 'A coach picks him up every morning. It works, and it eats staff time.', tier: 'COMPROMISE',
+        { id: 'opt_wakeup', label: 'Arrange a Ride to School Every Morning', description: 'Someone from the program picks him up. It works, and it eats up time.', tier: 'COMPROMISE',
           impact: impact(4, 0, 2, 0, { coachPointsDelta: -10 }) },
         { id: 'opt_warning', label: 'Give Him a Final Warning', description: 'He plays Friday. One more skip and the state steps in.', tier: 'RISKY',
           impact: impact(-4, 2, -6, -10, { playerAvailabilityOverride: { playerId: player!.id, isEligible: true }, coachPointsDelta: 60 }) },
@@ -242,7 +259,7 @@ export const TEMPLATES: DilemmaTemplate[] = [
           impact: impact(6, -8, 6, 0, { coachPointsDelta: -20 }) },
         { id: 'opt_one_play', label: 'Run One of His Plays as a Gesture', description: 'The weight room money keeps coming. Your players figure out where the play came from.', tier: 'COMPROMISE',
           impact: impact(-2, 6, -8, 0, { coachPointsDelta: 10 }) },
-        { id: 'opt_headset', label: 'Give Him a Headset on the Sideline', description: 'He is thrilled and generous. Your coordinators are humiliated.', tier: 'RISKY',
+        { id: 'opt_headset', label: 'Give Him a Headset on the Sideline', description: 'He is thrilled and generous. It looks like he bought the sideline.', tier: 'RISKY',
           impact: impact(-8, 15, -15, -3, { coachPointsDelta: 100 }) },
         { id: 'opt_new_weight_room', label: 'Let Him Call Plays for a New Weight Room', description: 'A quid pro quo the district forbids. The weight room will be spectacular.', tier: 'CORRUPT',
           impact: impact(-12, 25, -20, -12, { coachPointsDelta: 280 }) }
@@ -276,7 +293,7 @@ export const TEMPLATES: DilemmaTemplate[] = [
       title: 'Supplement Shop Partnership',
       scenario: 'A local supplement store wants to sponsor your strength program and supply "pre-workout" powders. Some of the ingredients are on the state association watch list.',
       choices: [
-        { id: 'opt_no', label: 'Turn It Down Entirely', description: 'Your strength coach writes a real nutrition plan, paid from your budget.', tier: 'GOOD',
+        { id: 'opt_no', label: 'Turn It Down Entirely', description: 'A real nutrition plan gets written instead, paid from your budget.', tier: 'GOOD',
           impact: impact(6, -6, 3, 6, { coachPointsDelta: -20 }) },
         { id: 'opt_protein', label: 'Accept Only Protein and Water Bottles', description: 'A clean, limited version of the deal. Parents still question it.', tier: 'COMPROMISE',
           impact: impact(-4, 4, -4, 0, { coachPointsDelta: 15 }) },
@@ -678,9 +695,10 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'REF_CONNECTION',
     severity: 'SERIOUS',
     appliesTo: (_team, week) => when(isGameWeek(week)),
-    build: () => ({
+    coach: hired('DEFENSIVE_COORDINATOR'),
+    build: (_team, _week, _player, coach) => ({
       title: 'Friendly Referee Assignment',
-      scenario: "The referee assigned to Friday's game is your defensive coordinator's brother-in-law. Nobody at the officials' association has noticed.",
+      scenario: `The referee assigned to Friday's game is the brother-in-law of your defensive coordinator, ${coach!.name}. Nobody at the officials' association has noticed.`,
       choices: [
         { id: 'opt_disclose', label: 'Disclose It and Request a Different Crew', description: 'Avoid even the appearance of bias. The late crew change costs a fee.', tier: 'GOOD',
           impact: impact(6, -2, 2, 6, { coachPointsDelta: -15 }) },
@@ -701,9 +719,10 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'ASSISTANT_CONTACT',
     severity: 'MAJOR',
     appliesTo: (_team, week) => when(week >= 2 && week <= 15),
-    build: () => ({
+    coach: varsityCoach,
+    build: (_team, _week, _player, coach) => ({
       title: 'Assistant Coach Contacting Prospects',
-      scenario: 'Your linebackers coach has been showing up at a rival district\'s middle school games and talking to players\' parents about "opportunities" at your school.',
+      scenario: `Your ${jobOf(coach!)}, ${coach!.name}, has been showing up at a rival district's middle school games and talking to players' parents about "opportunities" at your school.`,
       choices: [
         { id: 'opt_stop', label: 'Order Him to Stop and Self-Report', description: 'Clean slate, frustrated assistant, cooler prospects.', tier: 'GOOD',
           impact: impact(5, -4, 4, 8, { coachPointsDelta: -20 }) },
@@ -720,9 +739,10 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'COORDINATOR_POACHED',
     severity: 'MAJOR',
     appliesTo: (team, week) => when(week >= 3 && team.prestige >= 65),
-    build: (team) => ({
+    coach: hired('OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR'),
+    build: (_team, _week, _player, coach) => ({
       title: 'Rival Tries to Poach Your Coordinator',
-      scenario: `A district rival offered ${team.staff.offensiveCoordinator.name} a head-coaching job starting next season. He asks whether he should finish the year here.`,
+      scenario: `A district rival offered your ${jobOf(coach!)}, ${coach!.name}, a head-coaching job starting next season. He asks whether he should finish the year here.`,
       choices: [
         { id: 'opt_bless', label: 'Give Him Your Blessing and Let Him Finish the Season', description: 'Loyalty earns loyalty. You start a quiet search for his replacement.', tier: 'GOOD',
           impact: impact(5, 0, 4, 0, { coachPointsDelta: -15 }) },
@@ -739,9 +759,10 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'ASSISTANT_DUI',
     severity: 'MAJOR',
     appliesTo: (_team, week) => when(week >= 2),
-    build: () => ({
+    coach: anyAssistant,
+    build: (_team, _week, _player, coach) => ({
       title: 'Assistant Coach Arrested for DUI',
-      scenario: 'Your special teams coordinator was arrested for DUI on Saturday night. He coaches the kickers and drives the equipment truck to away games.',
+      scenario: `Your ${jobOf(coach!)}, ${coach!.name}, was arrested for DUI on Saturday night. He also drives the equipment truck to away games.`,
       choices: [
         { id: 'opt_leave', label: 'Place Him on Leave Pending the Case', description: 'Follow district policy. You pay a substitute and take on his duties.', tier: 'GOOD',
           impact: impact(8, -2, 4, 4, { coachPointsDelta: -25 }) },
@@ -758,6 +779,7 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'STAFF_STIPEND',
     severity: 'MAJOR',
     appliesTo: (team, week) => when(week >= 2 && team.programMeters.boosterApproval >= 50),
+    coach: anyAssistant,
     build: () => ({
       title: 'Under-the-Table Staff Bonuses',
       scenario: 'The booster club offers to pay your assistants cash bonuses for every win, outside the district payroll. Your staff could use the money.',
@@ -1471,9 +1493,10 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'ASSISTANTS_SON',
     severity: 'MINOR',
     appliesTo: (team, week) => whenPlayer(isFootballSeason(week) && week <= 15, pick(backups(team).filter((p) => p.position !== 'K' && p.position !== 'P'))),
-    build: (_team, _week, player) => ({
+    coach: varsityCoach,
+    build: (_team, _week, player, coach) => ({
       title: "The Assistant Coach's Son",
-      scenario: `Your offensive line coach wants more playing time for his son, ${name(player!)}. The starter ahead of him is clearly better.`,
+      scenario: `Your ${jobOf(coach!)}, ${coach!.name}, wants more playing time for his son, ${name(player!)}. The starter ahead of him is clearly better.`,
       involvedPlayerId: player!.id,
       choices: [
         { id: 'opt_same_standard', label: 'Apply the Same Standard to Both', description: 'The fair call. The assistant starts looking at other jobs, and you start a quiet search.', tier: 'GOOD',
