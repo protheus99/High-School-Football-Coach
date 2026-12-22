@@ -11,15 +11,16 @@ export interface PlayerAward extends AwardEntry {
 }
 
 /** The categories of the players' awards page, in the order shown. */
-export const AWARD_CATEGORIES = ['Top', 'All-State', 'Quarterback', 'Skill', 'Line', 'Defense', 'Special teams', 'Freshman'] as const;
+export const AWARD_CATEGORIES = ['Offense', 'Defense', 'Special', 'Freshman', 'Other'] as const;
 export type AwardCategory = (typeof AWARD_CATEGORIES)[number];
 
-const categoryOf = (award: string): AwardCategory => {
-  if (award === 'ALL_STATE_1') return 'All-State';
-  const id = award.startsWith(DISTRICT_PREFIX) ? award.slice(DISTRICT_PREFIX.length) : award;
-  // The state's own three (Mr. Football, offense, defense) are not in HONOR_DEFS: they are top awards
-  return (HONOR_DEFS.find((d) => d.id === id)?.group as AwardCategory | undefined) ?? 'Top';
-};
+const GROUP_CATEGORY: Record<string, AwardCategory> = { Quarterback: 'Offense', Skill: 'Offense', Line: 'Offense', Defense: 'Defense', 'Special teams': 'Special', Freshman: 'Freshman' };
+
+/** An award's id without its district mark: a district and a class Hammer Trophy share one row. */
+export const baseAward = (award: string) => (award.startsWith(DISTRICT_PREFIX) ? award.slice(DISTRICT_PREFIX.length) : award);
+
+/** Player of the Year awards, the state's own three and All-State are all "Other". */
+export const categoryOf = (award: string): AwardCategory => GROUP_CATEGORY[HONOR_DEFS.find((d) => d.id === baseAward(award))?.group ?? ''] ?? 'Other';
 
 const schoolAwards = (seasons: SeasonEntry[]): PlayerAward[] =>
   seasons.flatMap((s) => s.awards.filter((a) => a.teamId === s.schoolId).map((a) => ({ ...a, y: s.y })));

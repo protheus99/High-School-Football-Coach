@@ -10,6 +10,7 @@ import { isTrophyName, rivalryFor } from '../sim/rivalryEngine';
 import { findUserNode, bracketRoundLabel } from '../sim/playoffEngine';
 import { leaguePlayoffRace, rulesForLeague } from '../sim/leagueRules';
 import { GameRecap } from './GameRecap';
+import { recordFalls } from '../sim/recordFalls';
 import { GameBallSheet, PressConferenceSheet } from './PostGameSheets';
 import { PostGameBoxScoreModal } from './PostGameBoxScoreModal';
 import { HighlightReel } from './HighlightReel';
@@ -49,6 +50,23 @@ export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, si
       weather: game.weather,
       overtime: game.overtime?.period
     });
+  });
+  // Records passed in this game. A played game is not in the season totals yet; a simmed or reopened one already is
+  const [records] = useState(() => {
+    const { almanac, currentYear } = useGameStore.getState();
+    const mine = box.home.id === userTeamId ? 'home' : 'away';
+    const lines = new Map(box.lines.filter((l) => l[4] === mine).map((l) => [l[0], l[5]]));
+    return recordFalls(
+      almanac.records,
+      currentYear,
+      (userTeam?.roster ?? []).map((p) => {
+        const line = lines.get(p.id);
+        if (!line || !(sim || viewOnly)) return { player: p, now: line };
+        const stats = { ...p.stats };
+        (Object.keys(line) as (keyof typeof line)[]).forEach((k) => ((stats[k] as number) -= (line[k] as number) ?? 0));
+        return { player: { ...p, stats }, now: line };
+      })
+    );
   });
   // The candidates are read once: the game ball's own +1 must not reorder them
   const [candidates] = useState<GameBallCandidate[]>(() => (userTeam ? gameBallCandidates(game, userTeam) : []));
@@ -139,6 +157,7 @@ export const PostGameFlow: React.FC<PostGameFlowProps> = ({ game, userTeamId, si
           nextLabel={viewOnly ? 'Back to the Hub' : 'Award the game ball ›'}
           onNext={viewOnly ? onDone : toBall}
           onBoxScore={sim ? undefined : () => setShowBoxScore(true)}
+          records={records}
         />
         {showBoxScore && <PostGameBoxScoreModal gameState={game} closeLabel="Back to the recap" aroundTheState onClose={() => setShowBoxScore(false)} />}
       </>

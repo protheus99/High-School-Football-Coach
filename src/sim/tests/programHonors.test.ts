@@ -22,7 +22,7 @@ const seasons = [
 describe('players awards and trophy case counts', () => {
   it("groups the school's players by category and leaves out rivals and coaches", () => {
     const out = playersAwards(seasons);
-    expect(out.map((c) => c.category)).toEqual(['Top', 'All-State', 'Quarterback', 'Defense']);
+    expect(out.map((c) => c.category)).toEqual(['Offense', 'Defense', 'Other']);
     expect(out.flatMap((c) => c.awards.map((a) => a.playerId))).toEqual(['ann', 'bo', 'ann', 'bo']);
   });
 

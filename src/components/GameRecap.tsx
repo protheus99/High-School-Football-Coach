@@ -5,6 +5,8 @@ import { sideLeaders } from '../sim/recapLeaders';
 import { shortName } from '../utils/shortName';
 import { Sheet } from './ui/Sheet';
 import { PostGameSteps } from './PostGameSteps';
+import { RecordLines } from './RecordCallout';
+import type { RecordFall } from '../sim/recordFalls';
 
 const NO_SIM_HIGHLIGHTS = 'No highlights available for simmed game, play the game in to see highlights.';
 
@@ -18,7 +20,8 @@ export const GameRecap: React.FC<{
   onNext: () => void;
   onBoxScore?: () => void; // the full box score (a played game)
   highlights?: React.ReactNode;
-}> = ({ box, userSide, hurt, steps, nextLabel, onNext, onBoxScore, highlights }) => {
+  records?: RecordFall[]; // records the coach's players passed in this game
+}> = ({ box, userSide, hurt, steps, nextLabel, onNext, onBoxScore, highlights, records = [] }) => {
   const sim = box.sim === 1;
   const [home, away] = [box.home, box.away];
   const overtime = box.quarters[0].length > 4 || box.ot !== undefined;
@@ -94,6 +97,13 @@ export const GameRecap: React.FC<{
           </div>
         ))}
       </div>
+
+      {records.length > 0 && (
+        <div style={{ marginTop: '10px' }}>
+          <div style={{ fontSize: '13px', fontWeight: 800, margin: '0 0 2px' }}>Records broken</div>
+          <RecordLines falls={records} />
+        </div>
+      )}
 
       <div style={{ fontSize: '13px', fontWeight: 800, margin: '10px 0 2px' }}>Game leaders</div>
       {[...mine.map((l) => ({ ...l, team: '' })), ...theirs.map((l) => ({ ...l, team: theirName }))].map((l) => (

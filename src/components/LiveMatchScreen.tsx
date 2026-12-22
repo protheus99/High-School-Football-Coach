@@ -36,6 +36,9 @@ import { gameContext, liveTally, moment, scoreBand, secondString, talkParams } f
 import { finalWhistleTune, soundsForPlay } from '../utils/playSounds';
 import { shortName } from '../utils/shortName';
 
+import { RecordCallout } from './RecordCallout';
+import { RecordFall, recordFalls } from '../sim/recordFalls';
+
 interface LiveMatchProps {
   initialState: GameSimulationState;
   userTeamId: string;
@@ -58,6 +61,18 @@ const MAX_FIELD_GOAL_PROMPT_YARDS = 55;
 
 export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTeamId, onExit }) => {
   const [gameState, setGameState] = useState<GameSimulationState>(initialState);
+  // A record passed by the coach's player on the last play or sim: a strip over the field for a moment
+  const [fallen, setFallen] = useState<RecordFall[]>([]);
+  const clearFallen = useCallback(() => setFallen([]), []);
+  const noteRecords = useCallback(
+    (before: GameSimulationState, after: GameSimulationState) => {
+      const { almanac, currentYear } = useGameStore.getState();
+      const team = after.homeTeam.id === userTeamId ? after.homeTeam : after.awayTeam;
+      const falls = recordFalls(almanac.records, currentYear, team.roster.map((player) => ({ player, prev: before.playerGameStats?.[player.id], now: after.playerGameStats?.[player.id] })));
+      if (falls.length) setFallen(falls);
+    },
+    [userTeamId]
+  );
   // PLAYTEST: each snap is acted out by a real play first; the scoreboard, sounds and banners wait for the whistle
   const gameStateRef = useRef(gameState);
   gameStateRef.current = gameState;
@@ -237,6 +252,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         setPhase('done');
       }
       if (event) lastEventRef.current = event;
+      const before = gameStateRef.current;
       setGameState({ ...state });
       // The play's sounds, from the coach's side (utils/playSounds.ts)
       const moments = event ? alertsForPlay(event, preSnapRef.current, state) : [];
@@ -252,6 +268,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
       const alerts = event && !event.penalty && !simmingToEndRef.current && !replayOptsRef.current ? moments : [];
       const whistle = () => {
         afterWhistle();
+        noteRecords(before, state);
         if (alerts.length > 0) setAlertQueue(alerts);
       };
       if (animate) pendingRef.current = whistle;
@@ -294,6 +311,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         }
       },
       onGameOver: ({ state }) => {
+        noteRecords(gameStateRef.current, state);
         setGameState({ ...state });
         useGameStore.getState().markGameLive(withClips(state), true);
         setAutoPlay(false);
@@ -305,7 +323,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
         setShowPostGame(true);
       }
     });
-  }, [initialState, userTeamId, showTimeout, withClips]);
+  }, [initialState, userTeamId, showTimeout, withClips, noteRecords]);
 
   // PLAYTEST: a staff's timeout shows once its play is over (the kicker iced: before the kick)
   useEffect(() => {
@@ -663,6 +681,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
           )}
           {decision ?? chooser}
           {toBanner && toTeam && <TimeoutBanner team={toTeam} mark={markOf?.(toTeam)} line={toBanner.line} />}
+          {fallen.length > 0 && !gameState.isGameOver && <RecordCallout falls={fallen} onDone={clearFallen} />}
         </div>
 
         {!gameState.isGameOver && (

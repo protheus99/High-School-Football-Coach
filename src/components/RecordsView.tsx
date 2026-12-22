@@ -47,7 +47,7 @@ export const RecordsView: React.FC = () => {
             <div key={r.label} style={{ ...historyRow, ...(i === 0 ? { borderTop: 'none' } : {}) }}>
               <span>{r.label}</span>
               <span>
-                <strong>{r.value}</strong> <span style={historyMuted}>· {r.detail}</span>
+                <strong>{r.value}</strong> {r.detail && <span style={historyMuted}>· {r.detail}</span>}
               </span>
             </div>
           ))}

@@ -6,12 +6,12 @@ import { useHallOfFame } from '../utils/useHallOfFame';
 import { topClassSchool } from '../data/topClasses';
 import { TitleCounts } from './HallOfFameBoard';
 import type { SeasonEntry } from '../sim/almanac';
-import { RegionFlag, StatePennant, UsFlag } from './ui/TitleMarks';
-import { trophiesFor } from '../sim/trophies';
+import { StatePennant, UsFlag } from './ui/TitleMarks';
+import { CareerTrophyCase } from './CareerTrophyCase';
+import { PlayersAwardsPage } from './PlayersAwardsPage';
 import { HallOfFameBoard } from './HallOfFameBoard';
 import { SeasonRow } from './SeasonDetail';
 import { historyCard, historyMuted, historyTitle } from './historyStyles';
-import { HistoryRow } from './HistoryRow';
 
 const record = (c: Career) => {
   const wins = c.seasons.reduce((n, s) => n + s.wins + s.playoffWins, 0);
@@ -24,8 +24,10 @@ const record = (c: Career) => {
  * starting prestige, score and Hall of Fame place), newest first, with lifetime totals on top.
  */
 export const CoachCareerView: React.FC = () => {
-  const { career, careerHistory, almanac, rivalryLog } = useGameStore();
+  const { career, careerHistory, almanac } = useGameStore();
   const [board, setBoard] = useState(false);
+  const [awards, setAwards] = useState(false);
+  if (awards) return <PlayersAwardsPage onBack={() => setAwards(false)} />;
   if (board) {
     return (
       <div>
@@ -39,7 +41,7 @@ export const CoachCareerView: React.FC = () => {
     );
   }
   const seasons = [...almanac.seasons].sort((a, b) => b.y - a.y);
-  const trophies = <TrophyCards />;
+  const trophies = <CareerTrophyCase onAwards={() => setAwards(true)} />;
   if (!career) {
     return (
       <div className="ui-screen" style={{ maxWidth: '640px' }}>
@@ -53,7 +55,6 @@ export const CoachCareerView: React.FC = () => {
       </div>
     );
   }
-  void rivalryLog;
   const contracts = [...careerHistory, career];
   const totals = contracts.reduce(
     (t, c) => {
@@ -111,47 +112,6 @@ export const CoachCareerView: React.FC = () => {
       <button type="button" onClick={() => setBoard(true)} style={{ display: 'block', width: '100%', minHeight: '44px', border: 0, borderRadius: '10px', background: '#0F172A', color: '#fff', fontWeight: 900, fontSize: '14px', cursor: 'pointer', marginTop: '4px' }}>
         🏆 Full Hall of Fame
       </button>
-    </div>
-  );
-};
-
-/** The school's titles, every one counted (a national year is a state year too), then the rivalry wins. National and state always show. */
-const TrophyCards: React.FC = () => {
-  const almanac = useGameStore((s) => s.almanac);
-  const rivalryLog = useGameStore((s) => s.rivalryLog);
-  const league = useGameStore((s) => s.league);
-  const t = trophiesFor(almanac.seasons, rivalryLog);
-  const years = (ys: number[]) => (ys.length ? ys.join(' · ') : 'None yet');
-  const Line: React.FC<{ icon: React.ReactNode; label: string; ys: number[] }> = ({ icon, label, ys }) => (
-    <div style={{ ...historyCard, opacity: ys.length ? 1 : 0.75 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <span style={{ ...historyTitle, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          {icon} {label}
-        </span>
-        <span style={{ background: '#FEF3C7', color: '#92400E', borderRadius: '999px', fontSize: '11px', fontWeight: 800, padding: '2px 8px' }}>{ys.length}x</span>
-      </div>
-      <div style={historyMuted}>{years(ys)}</div>
-    </div>
-  );
-  const stateLines = t.state.length ? t.state : [{ label: `${league?.state ?? ''} State champion`.trim(), years: [], state: league?.state ?? '' }];
-  return (
-    <div>
-      <div style={{ ...historyTitle, fontSize: '18px', margin: '4px 0 8px' }}>Trophies</div>
-      <Line icon={<UsFlag />} label="National champion" ys={t.national} />
-      {stateLines.map((l) => (
-        <Line key={l.label} icon={<StatePennant state={l.state} />} label={l.label} ys={l.years} />
-      ))}
-      {t.region.map((l) => (
-        <Line key={l.label} icon={<RegionFlag region={l.region ?? ''} />} label={l.label} ys={l.years} />
-      ))}
-      {t.rivalries.length > 0 && (
-        <div style={historyCard}>
-          <div style={historyTitle}>Rivalry</div>
-          {t.rivalries.map((r, i) => (
-            <HistoryRow key={`${r.name}-${r.opponent}`} first={i === 0} left={`🔔 ${r.name} - vs ${r.opponent}`} right={<strong>{r.wins}x</strong>} />
-          ))}
-        </div>
-      )}
     </div>
   );
 };

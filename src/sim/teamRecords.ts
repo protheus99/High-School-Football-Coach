@@ -86,8 +86,60 @@ export function teamRecords(almanac: Almanac): TeamRecordGroup[] {
     { label: 'Shutouts', value: String(shutoutSeason.results.filter((r) => r[5] === 0).length), detail: String(shutoutSeason.y) },
     { label: 'Longest win streak', value: String(longest), detail: streakYears }
   ];
+  // Streaks over games in order; playoff and winning-season runs over seasons in order
+  const ordered = [...almanac.seasons]
+    .sort((a, b) => a.y - b.y)
+    .flatMap((s) => [...s.results].sort((a, b) => a[0] - b[0]).map((r) => ({ y: s.y, home: r[3], us: r[4], them: r[5], kind: r[6], rivalry: r[7] === 1 })));
+  const winRun = (list: typeof ordered) => longestRun(list.map((g) => ({ y: g.y, on: g.us > g.them })));
+  const years = [...almanac.seasons].sort((a, b) => a.y - b.y);
+  const seasonRun = (on: (s: (typeof years)[number]) => boolean) => longestRun(years.map((s) => ({ y: s.y, on: on(s) })));
+  const runRow = (label: string, r: Run, full = false): TeamRecordRow[] =>
+    r.n > 0 ? [{ label, value: String(r.n), detail: r.from === r.to ? (full ? String(r.to) : yr(r.to)) : full ? `${r.from}-${r.to}` : `${yr(r.from)}-${yr(r.to)}` }] : [];
+
+  const streakRows: TeamRecordRow[] = [
+    ...runRow('Home win streak', winRun(ordered.filter((g) => g.home))),
+    ...runRow('District win streak', winRun(ordered.filter((g) => g.kind === 'D'))),
+    ...runRow('Rivalry win streak', winRun(ordered.filter((g) => g.rivalry)))
+  ];
+  const playoffBest = bestSeason((s) => s.po.w);
+  const playoffWins = years.reduce((n, s) => n + s.po.w, 0);
+  const playoffRows: TeamRecordRow[] = [
+    ...runRow('Seasons in a row in the playoffs', seasonRun((s) => s.po.w + s.po.l > 0), true),
+    ...(playoffBest.po.w > 0 ? [{ label: 'Playoff wins, one season', value: String(playoffBest.po.w), detail: String(playoffBest.y) }] : []),
+    ...(playoffWins > 0 ? [{ label: 'Playoff wins, all time', value: String(playoffWins), detail: '' }] : [])
+  ];
+  const seasonRows: TeamRecordRow[] = [
+    ...runRow('Winning seasons in a row', seasonRun((s) => s.w + s.po.w > s.l + s.po.l), true),
+    ...runRow('District titles in a row', seasonRun((s) => s.district.finish === 1 && s.district.w + s.district.l > 0), true)
+  ];
   return [
     { title: 'Single Game', rows: single },
-    { title: 'Season Records', rows: season }
-  ];
+    { title: 'Season Records', rows: season },
+    { title: 'Streaks', rows: streakRows },
+    { title: 'Playoffs', rows: playoffRows },
+    { title: 'Seasons', rows: seasonRows }
+  ].filter((g) => g.rows.length > 0);
+}
+
+interface Run {
+  n: number;
+  from: number;
+  to: number;
+}
+
+/** The longest unbroken run of `on`, with the years it began and ended. */
+function longestRun(list: { y: number; on: boolean }[]): Run {
+  let n = 0;
+  let from = 0;
+  let out: Run = { n: 0, from: 0, to: 0 };
+  list.forEach((x) => {
+    if (!x.on) {
+      n = 0;
+      return;
+    }
+    if (n === 0) from = x.y;
+    n++;
+    if (n > out.n) out = { n, from, to: x.y };
+  });
+  return out;
 }

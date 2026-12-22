@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useScrollTopOnScreenChange } from './utils/pageScroll';
-import { useGameStore } from './store/gameStore';
+import { coachTitle, useGameStore } from './store/gameStore';
 import { DashboardView } from './components/DashboardView';
 import { DefensiveFocus, FOCUS_CALL } from './sim/gamePlan';
 import { getUserMatchup } from './sim/userMatchup';
@@ -28,6 +28,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { OffSeasonBanquetView } from './components/OffSeasonBanquetView';
 import { DevelopmentReportScreen } from './components/DevelopmentReportScreen';
 import { AllStateHonorsPage } from './components/AllStateHonorsPage';
+import { ParadeScreen } from './components/ParadeScreen';
 import { calculateSeasonAwards, SeasonAwardsRecord, topPerformers } from './sim/awardsEngine';
 import { stateField } from './sim/stateHonors';
 import { GameSimulationState, OffensiveScheme } from './types/game';
@@ -67,6 +68,7 @@ export const App: React.FC = () => {
   const [showTalents, setShowTalents] = useState(false);
   const [collegeFocusId, setCollegeFocusId] = useState<string | null>(null); // the College page opens on this player
   const [awardsRecord, setAwardsRecord] = useState<SeasonAwardsRecord | null>(null);
+  const [parade, setParade] = useState<typeof awardsRecord>(null);
   const [awardsShownForYear, setAwardsShownForYear] = useState<number | null>(null);
   const [showMenu, setShowMenu] = useState(true); // title screen until a game is started or loaded
   // Advance from the top bar while something blocks the week: the Hub takes over (the decision, or the game's choice)
@@ -285,7 +287,27 @@ export const App: React.FC = () => {
         stateName={league ? league.state ?? 'Texas' : 'The state'}
         performers={topPerformers(userTeam, stateField(leagueTeams, useGameStore.getState().nationalLeagues, league?.state ?? 'Texas').teams, awardsRecord)}
         onContinue={() => {
+          if (useGameStore.getState().playoffBracket?.divisions.some((d) => d.championTeamId === userTeam.id)) setParade(awardsRecord);
           setAwardsRecord(null);
+          document.getElementById('root')?.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
+  // A state title season: the parade, between the honors and the banquet
+  if (parade && isBanquetActive && userTeam) {
+    const { almanac } = useGameStore.getState();
+    const titles = new Set([parade.year, ...almanac.seasons.filter((x) => x.po.champion && x.schoolId === userTeam.id).map((x) => x.y)]).size;
+    return (
+      <ParadeScreen
+        awards={parade}
+        team={userTeam}
+        stateName={`${userTeam.className ?? league?.className ?? ''} ${league ? league.state ?? 'Texas' : ''}`.trim()}
+        coachName={career ? coachTitle(career.coachName) : 'Coach'}
+        stateTitles={titles}
+        onContinue={() => {
+          setParade(null);
           document.getElementById('root')?.scrollTo({ top: 0 });
         }}
       />
