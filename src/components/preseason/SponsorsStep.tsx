@@ -18,15 +18,13 @@ export const SponsorsStep: React.FC<StepProps> = ({ continueRef }) => {
   return (
     <div>
       <p style={{ ...muted, margin: '0 0 10px' }}>
-        Pick two sponsors. Each one is shown on both sides of the field, at the four corner spots near the 25-yard lines, turned to face the sideline. Each sponsor pays {formatCP(SPONSOR_WEEKLY_PER_SPOT)} a week, whichever you pick, so pick
-        the ones you like. An empty spot pays nothing.
+        Pick 2 sponsors.
       </p>
       <div style={card}>
-        <div style={muted}>All the businesses are made up. Pay never depends on views or taps. You can pick the same sponsor for both spots.</div>
         {picks.map((pick, i) => {
           const sp = sponsorById(pick);
           return (
-            <div key={i} style={{ marginTop: '12px' }}>
+            <div key={i} style={{ marginTop: i ? '12px' : 0 }}>
               <label style={{ fontWeight: 800, fontSize: '13px', display: 'block', marginBottom: '4px' }} htmlFor={`sponsor-${i}`}>
                 Sponsor {i + 1}
               </label>

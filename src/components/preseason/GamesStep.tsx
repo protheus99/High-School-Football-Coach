@@ -105,7 +105,7 @@ const Picker: React.FC<{ week: number; onClose: () => void }> = ({ week, onClose
               <span>
                 {where(c.team)} · rating {c.rating.toFixed(1)}
               </span>
-              <span>{c.fee > 0 ? `game fee ${formatCP(c.fee)}` : 'no fee'}</span>
+              <span>{c.fee > 0 ? `pays you ${formatCP(c.fee)}` : 'no pay'}</span>
             </span>
             {tooEasy && <span style={{ ...muted, color: '#B45309' }}>Too easy: your picks may add at most {EASE_LIMIT} expected wins.</span>}
           </button>
@@ -156,7 +156,7 @@ export const GamesStep: React.FC<StepProps> = () => {
 
   return (
     <div>
-      <p style={{ ...muted, margin: '0 0 8px' }}>Choose up to 3 games. A stronger school pays a game fee, win or lose, but a harder game puts your goals at risk.</p>
+      <p style={{ ...muted, margin: '0 0 8px' }}>Choose up to 3 games. A stronger school pays you to play, win or lose, but a harder game puts your goals at risk.</p>
       <div style={{ ...card, display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
         <span>
           <b style={{ ...muted, display: 'block', fontSize: '11px' }}>Expected wins</b>
@@ -167,7 +167,7 @@ export const GamesStep: React.FC<StepProps> = () => {
           <b style={{ fontSize: '19px' }}>{oppAvg.toFixed(0)}</b> <span style={muted}>you {mine.toFixed(0)}</span>
         </span>
         <span style={{ textAlign: 'right' }}>
-          <b style={{ ...muted, display: 'block', fontSize: '11px' }}>Game fees</b>
+          <b style={{ ...muted, display: 'block', fontSize: '11px' }}>Game pay</b>
           <b style={{ fontSize: '19px', color: '#15803D' }}>{formatCP(fees)}</b> <span style={muted}>win or lose</span>
         </span>
       </div>
@@ -197,7 +197,7 @@ export const GamesStep: React.FC<StepProps> = () => {
                 </b>
                 <span style={muted}>
                   {g.isDistrict ? 'District' : where(opp)} · gap {signed(teamStarterRating(opp) - mine)}
-                  {fee > 0 && <b style={{ ...pay, marginLeft: '6px' }}>fee {formatCP(fee)}</b>}
+                  {fee > 0 && <b style={{ ...pay, marginLeft: '6px' }}>+{formatCP(fee)}</b>}
                 </span>
               </span>
               <span style={{ textAlign: 'right' }}>
@@ -217,8 +217,8 @@ export const GamesStep: React.FC<StepProps> = () => {
         <summary style={{ cursor: 'pointer', fontWeight: 800 }}>How these numbers work</summary>
         <p style={muted}>Win chance compares the two teams&apos; starter ratings (a home team gets +1). A 5-point gap is about 94% for the better team.</p>
         <p style={muted}>
-          Game fees are paid by the stronger school: ₡150 if you are under 35% to win, ₡100 under 50%, ₡50 under 65%, ₡25 under 80%, nothing above. Paid win or lose, up to three games. Your season goals were set from the schedule you were
-          dealt: a tougher pick pays a fee but lowers your expected wins.
+          A stronger school pays you to play: ₡150 if you are under 35% to win, ₡100 under 50%, ₡50 under 65%, ₡25 under 80%, nothing above. Paid win or lose, up to three games. Your season goals were set from the schedule you were
+          dealt: a tougher pick pays you but lowers your expected wins.
         </p>
         <p style={muted}>Ratings update: the depth chart is set in week 7, so win chances can move a little before the first game.</p>
       </details>
