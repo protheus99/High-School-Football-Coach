@@ -39,34 +39,34 @@ export const CaptainsStep: React.FC<StepProps> = ({ continueRef }) => {
   return (
     <div>
       <p style={{ ...muted, margin: '0 0 8px' }}>
-        Pick {CAPTAIN_COUNT} juniors or seniors. Nobody is picked for you: skip this step and the team&apos;s vote is named when the season opens. {locked ? 'Your captains are named for the season.' : 'You can change them until the first game (week 8).'}
+        Pick {CAPTAIN_COUNT} juniors or seniors. {locked ? 'Your captains are named for the season.' : 'Skip and the team\u2019s vote is named.'}
       </p>
-      <div style={card}>
-        <h3 style={cardTitle}>The team&apos;s vote is the safe pick</h3>
-        <div style={muted}>
-          Team vote players have no perk. Some others offer one, with strings attached.
-        </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${CAPTAIN_COUNT}, minmax(0, 1fr))`, gap: '8px', margin: '0 0 12px' }}>
+        {Array.from({ length: CAPTAIN_COUNT }, (_, i) => {
+          const p = team.roster.find((x) => x.id === picked[i]);
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={!p || locked}
+              onClick={() => p && toggle(p.id)}
+              aria-label={p ? `Remove captain ${p.firstName} ${p.lastName}` : 'Open captain spot'}
+              style={{ font: 'inherit', color: '#0F172A', minWidth: 0, background: '#fff', border: p ? '1px solid #E2E8F0' : '1px dashed #CBD5E1', borderRadius: '12px', padding: '10px 4px', textAlign: 'center' }}
+            >
+              <span style={{ display: 'flex', width: 34, height: 34, margin: '0 auto 4px', borderRadius: '50%', background: p ? '#FACC15' : '#F1F5F9', fontWeight: 900, alignItems: 'center', justifyContent: 'center' }}>{p ? 'C' : '+'}</span>
+              <b style={{ display: 'block', fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p ? p.lastName : 'Open'}</b>
+              <span style={muted}>{p ? `${p.position} · ${p.overallRating}` : 'pick one'}</span>
+            </button>
+          );
+        })}
       </div>
-      <div style={{ ...card, background: '#F8FAFC' }}>
-        <h3 style={cardTitle}>
-          Your {currentYear} captains ({picked.length} of {CAPTAIN_COUNT})
-        </h3>
-        {picked.length === 0 ? (
-          <div style={muted}>None picked yet.</div>
-        ) : (
-          picked.map((id) => {
-            const p = team.roster.find((x) => x.id === id)!;
-            return (
-              <div key={id} style={{ fontSize: '14px', padding: '2px 0' }}>
-                <b style={{ background: '#FACC15', borderRadius: '4px', padding: '0 5px', marginRight: '6px' }}>C</b>
-                {p.position} {p.firstName} {p.lastName} · {p.classYear === 'Senior' ? 'SR' : 'JR'} · {p.overallRating}
-              </div>
-            );
-          })
-        )}
+      <div style={{ ...card, borderLeft: '5px solid #2563EB' }}>
+        <h3 style={cardTitle}>The team&apos;s vote is the safe pick</h3>
+        <div style={muted}>Team vote players have no perk. Some others offer one, with strings attached.</div>
         {picked.length > 0 && <div style={{ ...muted, marginTop: '6px' }}>{strong >= 2 ? `${strong} strong leaders: they steady a shaky locker room.` : 'Fewer than two strong leaders: the locker room gets no steadying.'}</div>}
         {weakPicks > 0 && <div style={{ fontSize: '12.5px', color: '#B45309', marginTop: '6px', fontWeight: 700 }}>A pick well under your starters (average {avg}) brings a decision, answered on the Hub.</div>}
       </div>
+      <h2 style={{ ...cardTitle, fontSize: '16px', margin: '16px 0 6px' }}>Juniors and seniors</h2>
       <div className="pl-list">
         {shown.map(({ p, perk, weak, lead }) => (
           <div key={p.id}>
@@ -90,6 +90,11 @@ export const CaptainsStep: React.FC<StepProps> = ({ continueRef }) => {
       {eligible.length > shown.length && (
         <button className="ui-btn" style={{ marginTop: '8px' }} onClick={() => setAll(true)}>
           Show all {eligible.length}
+        </button>
+      )}
+      {!locked && (
+        <button type="button" onClick={() => setPicked([...voted])} style={{ display: 'block', width: '100%', minHeight: '44px', border: 0, background: 'none', font: 'inherit', fontWeight: 800, color: '#2563EB', cursor: 'pointer' }}>
+          Use the team&apos;s vote
         </button>
       )}
     </div>

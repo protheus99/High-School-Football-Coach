@@ -27,7 +27,7 @@ export const GoalProgressList: React.FC<{ items: GoalProgress[]; showRequester?:
         </div>
         <div style={muted}>
           {g.note}
-          {showRequester && g.wishId ? ` · request from ${requestedBy(g.wishId)}` : ''}
+          {showRequester && g.wishId ? ` · request from ${requestedBy(g.wishId, items.map((x) => x.wishId))}` : ''}
           {g.reward ? ` · ${formatCP(g.reward)}` : ''}
         </div>
       </div>

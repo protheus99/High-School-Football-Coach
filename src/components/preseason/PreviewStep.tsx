@@ -24,15 +24,6 @@ const Tile: React.FC<{ label: string; value: React.ReactNode; delta?: React.Reac
   </div>
 );
 
-const UnitLine: React.FC<{ label: string; value: number; delta?: number | null }> = ({ label, value, delta }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderTop: '1px solid #E2E8F0' }}>
-    <span>{label}</span>
-    <span>
-      <b>{value}</b> {delta !== null && delta !== undefined && change(delta)}
-    </span>
-  </div>
-);
-
 /** A list that shows its first few rows and a "Show all" button. */
 function More<T>({ items, shown = 4, render, id }: { items: T[]; shown?: number; render: (item: T, i: number) => React.ReactNode; id: string }) {
   const [all, setAll] = useState(false);
@@ -74,15 +65,15 @@ export const PreviewStep: React.FC<StepProps> = () => {
         {v.rank && <Tile label="In state" value={ordinal(v.rank.state)} delta={v.rankChange ? change(v.rankChange.state) : undefined} />}
         {v.rank && <Tile label="Nationally" value={ordinal(v.rank.national)} delta={v.rankChange ? change(v.rankChange.national) : undefined} />}
       </div>
-      <div style={card}>
+      <div style={{ ...card, display: 'flex', gap: '8px' }}>
         {(['offense', 'defense', 'special'] as (keyof Units)[]).map((k) => (
-          <UnitLine key={k} label={k === 'special' ? 'Special teams' : k[0].toUpperCase() + k.slice(1)} value={v.units[k]} delta={v.unitChange?.[k]} />
+          <Tile key={k} label={k === 'special' ? 'Special teams' : k[0].toUpperCase() + k.slice(1)} value={v.units[k]} delta={v.unitChange ? change(v.unitChange[k]) : undefined} />
         ))}
-        <div style={{ marginTop: '8px', fontWeight: 800 }}>
-          {v.firstSeason
-            ? `${v.seniorStarters} of your ${v.starters} starters are seniors. This is their last season.`
-            : `${v.returningStarters} of ${v.starters} starters are back.`}
-        </div>
+      </div>
+      <div style={{ ...card, borderLeft: '5px solid #2563EB', fontWeight: 800 }}>
+        {v.firstSeason
+          ? `${v.seniorStarters} of your ${v.starters} starters are seniors. This is their last season.`
+          : `${v.returningStarters} of ${v.starters} starters are back.`}
       </div>
 
       {v.firstSeason ? (

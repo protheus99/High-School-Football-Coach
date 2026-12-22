@@ -41,7 +41,7 @@ export const GoalsReview: React.FC = () => {
       <div style={{ ...muted, fontWeight: 800 }}>School administration</div>
       {admin.map((g) => line(g.label, g.met, g.cp))}
       {r.wishes.length > 0 && <div style={{ ...muted, fontWeight: 800, marginTop: '8px' }}>Booster club</div>}
-      {r.wishes.map((g, i) => line(g.label, g.met, g.cp, `Request from ${requestedBy(seasonGoals.pledge.wishes[i]?.id ?? g.label)}`))}
+      {r.wishes.map((g, i) => line(g.label, g.met, g.cp, `Request from ${requestedBy(seasonGoals.pledge.wishes[i]?.id ?? g.label, seasonGoals.pledge.wishes.map((w) => w.id))}`))}
       <div role="status" style={{ marginTop: '10px', padding: '8px 10px', borderRadius: '10px', background: r.cp > 0 ? '#DCFCE7' : '#F1F5F9', color: r.cp > 0 ? '#166534' : '#475569', fontWeight: 800, fontSize: '14px' }}>
         {r.cp > 0 ? `✓ ${formatCP(r.cp)} was added to your Coach Points` : 'No goal payout this season'}
       </div>

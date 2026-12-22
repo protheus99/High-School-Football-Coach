@@ -3,7 +3,10 @@ import { preseasonWorld, lastYearWinsOf, useGameStore } from '../../store/gameSt
 import { buildGoals, userGoalGames, wishCandidates } from '../../sim/preseason';
 import {
   ADMIN_CP,
-  BIG_YEAR_CHANCE,
+  MAX_INELIGIBLE,
+  MAX_SUSPENSIONS,
+  STRONG_FINISH_GAMES,
+  STRONG_FINISH_WINS,
   PLEDGE_FIRST_WEEK,
   PLEDGE_LAST_WEEK,
   PLEDGE_TIERS,
@@ -15,7 +18,7 @@ import {
 import { requestedBy } from '../../sim/sponsors';
 import { formatCP } from '../../sim/coachPoints';
 import type { StepProps } from './stepTypes';
-import { card, cardTitle, choiceRow, muted, pay, totalBar } from './stepStyles';
+import { card, cardTitle, muted, pay, totalBar } from './stepStyles';
 
 const PROGRAM_TITLES: Record<ProgramGoalKind, string> = { ineligible: 'Keep them in class', gpa: 'Honor roll', clean: 'Clean program', strongFinish: 'Strong finish' };
 const TIER_TITLES: Record<PledgeTier, { name: string; blurb: string }> = {
@@ -23,6 +26,9 @@ const TIER_TITLES: Record<PledgeTier, { name: string; blurb: string }> = {
   solid: { name: 'Solid season', blurb: '2 requests · miss both, lose support' },
   big: { name: 'Big year', blurb: '3 requests · meet at least 2' }
 };
+/** Each program goal in one short line. */
+const programShort = (k: ProgramGoalKind, gpa: number) =>
+  ({ ineligible: `At most ${MAX_INELIGIBLE} ineligible player`, gpa: `Team GPA ${gpa.toFixed(2)}+ at year's end`, clean: `Max ${MAX_SUSPENSIONS} suspensions, no warning`, strongFinish: `Win ${STRONG_FINISH_WINS} of your last ${STRONG_FINISH_GAMES} games` })[k];
 const WEEKS = PLEDGE_LAST_WEEK - PLEDGE_FIRST_WEEK + 1;
 
 /** Step: the school's and the boosters' goals for the season, worked out from the schedule as dealt. */
@@ -44,7 +50,7 @@ export const GoalsStep: React.FC<StepProps> = ({ continueRef }) => {
     [kind] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const programLabels = useMemo(
-    () => Object.fromEntries(PROGRAM_GOAL_KINDS.map((k) => [k, build('stay', k).admin.find((g) => g.kind === 'program')!.label])) as Record<ProgramGoalKind, string>,
+    () => Object.fromEntries(PROGRAM_GOAL_KINDS.map((k) => [k, programShort(k, build('stay', k).admin.find((g) => g.kind === 'program')!.target)])) as Record<ProgramGoalKind, string>,
     [] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const gameCount = useMemo(() => userGoalGames(world).length, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -58,116 +64,116 @@ export const GoalsStep: React.FC<StepProps> = ({ continueRef }) => {
   const wins = chosen.admin.find((g) => g.kind === 'wins')!;
   const improvement = chosen.admin.find((g) => g.kind === 'improvement');
   const last = store.seasonRecap?.year === currentYear - 1 ? `${store.seasonRecap.wins}-${store.seasonRecap.losses}` : null;
+  const tile: React.CSSProperties = { ...card, flex: 1, textAlign: 'center', marginBottom: 0 };
+  const heading: React.CSSProperties = { ...cardTitle, fontSize: '16px', margin: '16px 0 6px' };
+  const flush: React.CSSProperties = { ...card, padding: 0, overflow: 'hidden' };
+  const line: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '10px 14px', borderTop: '1px solid #E2E8F0' };
+  const detail: React.CSSProperties = { ...muted, display: 'block' };
+  const choice = (on: boolean, disabled = false): React.CSSProperties => ({ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 14px', borderTop: '1px solid #E2E8F0', background: on ? '#EFF6FF' : '#fff', boxShadow: on ? 'inset 4px 0 0 #2563EB' : undefined, opacity: disabled ? 0.55 : 1, cursor: disabled ? 'not-allowed' : 'pointer' });
+  const row = (title: string, sub: string, value: string) => (
+    <div style={line}>
+      <span>
+        <b style={{ display: 'block' }}>{title}</b>
+        <span style={detail}>{sub}</span>
+      </span>
+      <span style={pay}>{value}</span>
+    </div>
+  );
   return (
     <div>
       <p style={{ ...muted, margin: '0 0 10px' }}>What the school and the boosters expect from the {currentYear} {team.mascot ?? team.name}. Checked at mid-season and reviewed at the banquet.</p>
-      <div style={{ ...card, display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-        <span>
-          <b style={{ fontSize: '12px', color: '#64748B', display: 'block' }}>Expected wins</b>
-          <b style={{ fontSize: '20px' }}>{chosen.expectedWins.toFixed(1)}</b> <span style={muted}>of {gameCount}</span>
-        </span>
+      <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={tile}>
+          <span style={detail}>Expected wins</span>
+          <b style={{ fontSize: '20px' }}>
+            {chosen.expectedWins.toFixed(1)} of {gameCount}
+          </b>
+        </div>
         {last && (
-          <span style={{ textAlign: 'right' }}>
-            <b style={{ fontSize: '12px', color: '#64748B', display: 'block' }}>Last season</b>
+          <div style={tile}>
+            <span style={detail}>Last season</span>
             <b style={{ fontSize: '20px' }}>{last}</b>
-          </span>
+          </div>
         )}
       </div>
 
-      <div style={card}>
-        <h3 style={cardTitle}>🏫 Administration requests</h3>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+      <h2 style={heading}>School administration</h2>
+      <div style={flush}>
+        <div style={{ ...line, borderTop: 0, justifyContent: 'flex-start' }}>
+          <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '10px', background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            🏫
+          </span>
           <span>
-            <b>{wins.label}</b>
-            <span style={{ ...muted, display: 'block' }}>Regular season</span>
+            <b style={{ display: 'block' }}>Set by the school</b>
+            <span style={detail}>Administration requests</span>
           </span>
-          <span style={pay}>+{formatCP(ADMIN_CP)}</span>
         </div>
-        <div style={{ ...muted, margin: '10px 0 0', fontWeight: 700 }}>Plus one program goal, your pick (+{formatCP(ADMIN_CP)}):</div>
+        {row(wins.label, 'Regular season', `+${formatCP(ADMIN_CP)}`)}
+        <div style={{ ...line, ...muted }}>Plus one program goal, your pick (+{formatCP(ADMIN_CP)}):</div>
         <div role="radiogroup" aria-label="Program goal">
-          {PROGRAM_GOAL_KINDS.map((k) => {
-            return (
-              <label key={k} style={choiceRow(kind === k)}>
-                <input type="radio" name="program-goal" checked={kind === k} onChange={() => setKind(k)} style={{ marginTop: '4px' }} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <b style={{ display: 'block' }}>{PROGRAM_TITLES[k]}</b>
-                  <span style={muted}>{programLabels[k]}</span>
-                </span>
-                <span style={pay}>+{formatCP(ADMIN_CP)}</span>
-              </label>
-            );
-          })}
+          {PROGRAM_GOAL_KINDS.map((k) => (
+            <label key={k} style={choice(kind === k)}>
+              <input type="radio" name="program-goal" checked={kind === k} onChange={() => setKind(k)} style={{ marginTop: '4px' }} />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ display: 'block' }}>{PROGRAM_TITLES[k]}</b>
+                <span style={detail}>{programLabels[k]}</span>
+              </span>
+              <span style={pay}>+{formatCP(ADMIN_CP)}</span>
+            </label>
+          ))}
         </div>
-        {improvement && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '10px', paddingTop: '10px', borderTop: '1px dashed #CBD5E1' }}>
-            <span>
-              <b>Bonus: show improvement</b>
-              <span style={{ ...muted, display: 'block' }}>Win {improvement.target}+ (2 more than last year)</span>
-            </span>
-            <span style={pay}>+{formatCP(ADMIN_CP)}</span>
-          </div>
-        )}
-        <div style={{ ...muted, marginTop: '8px' }}>Met goals raise board support. Misses cut it. The improvement bonus never costs anything.</div>
+        {improvement && row('Bonus: show improvement', `Win ${improvement.target}+ (2 more than last year)`, `+${formatCP(ADMIN_CP)}`)}
+        <div style={{ ...line, ...muted }}>Met goals raise board support. Misses cut it.</div>
       </div>
 
-      <div style={card}>
-        <h3 style={cardTitle}>🤝 Booster club pledge</h3>
-        <div style={muted}>Pick one. The weekly money is paid from week {PLEDGE_FIRST_WEEK} to week {PLEDGE_LAST_WEEK}.</div>
-        <div role="radiogroup" aria-label="Booster pledge">
-          {(['stay', 'solid', 'big'] as PledgeTier[]).map((t) => {
-            const disabled = t === 'big' && !bigOpen;
-            const g = previews[t];
-            return (
-              <label key={t} style={choiceRow(tier === t, disabled)}>
-                <input type="radio" name="pledge" checked={tier === t} disabled={disabled} onChange={() => setTier(t)} style={{ marginTop: '4px' }} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                    <b>{TIER_TITLES[t].name}</b>
-                    <span style={pay}>+{formatCP(PLEDGE_TIERS[t].weekly)} a week</span>
-                  </span>
-                  <span style={{ ...muted, display: 'block' }}>{disabled ? 'Not offered this year: last year\u2019s Big year fell short' : TIER_TITLES[t].blurb}</span>
-                  {g.pledge.wishes.map((w) => (
-                    <span key={w.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '13px', marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #E2E8F0' }}>
-                      <span style={{ minWidth: 0 }}>
-                        <b style={{ display: 'block', fontSize: '14px' }}>{w.label}</b>
-                        <span style={muted}>Request from {requestedBy(w.id)}</span>
-                      </span>
-                      <span style={pay}>+{formatCP(w.reward)}</span>
-                    </span>
-                  ))}
-                  {t === 'big' && g.pledge.wishes.length === 0 && <span style={muted}>No requests fit your team this year.</span>}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      <div style={card}>
-        <h3 style={cardTitle}>Extra coach points</h3>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-          <span>Every week <span style={muted}>Weeks {PLEDGE_FIRST_WEEK} to {PLEDGE_LAST_WEEK}</span></span>
-          <b style={pay}>+{formatCP(PLEDGE_TIERS[tier].weekly)}</b>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginTop: '6px' }}>
-          <span>School goals met <span style={muted}>paid at the banquet</span></span>
-          <b style={pay}>up to {formatCP(goalsMax)}</b>
-        </div>
-        {tier !== 'stay' && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginTop: '6px' }}>
-            <span>Booster requests met <span style={muted}>paid at the banquet</span></span>
-            <b style={pay}>up to {formatCP(wishesMax)}</b>
-          </div>
-        )}
-        <div style={totalBar}>
-          <span>Season total <span style={{ opacity: 0.75 }}>({formatCP(PLEDGE_TIERS[tier].weekly)} × {WEEKS} weeks, plus goals)</span></span>
-          <b style={{ color: '#FACC15', fontSize: '16px' }}>up to {formatCP(PLEDGE_TIERS[tier].weekly * WEEKS + goalsMax + wishesMax)}</b>
-        </div>
-      </div>
-      <p style={{ ...muted, margin: '0 2px 8px' }}>
-        Every school is offered the same money. Only the requests change: each is set from your own expected wins, so a small school&apos;s Big year (a {Math.round(BIG_YEAR_CHANCE * 100)}% shot) is as hard as a
-        powerhouse&apos;s. Skip this step and you get Stay the course. Goals are set from the schedule you were dealt.
+      <h2 style={heading}>Booster club pledge</h2>
+      <p style={{ ...muted, margin: '0 0 8px' }}>
+        Pick one. The weekly money is paid from week {PLEDGE_FIRST_WEEK} to week {PLEDGE_LAST_WEEK}.
       </p>
+      <div style={flush} role="radiogroup" aria-label="Booster pledge">
+        {(['stay', 'solid', 'big'] as PledgeTier[]).map((t) => {
+          const disabled = t === 'big' && !bigOpen;
+          const g = previews[t];
+          return (
+            <label key={t} style={choice(tier === t, disabled)}>
+              <input type="radio" name="pledge" checked={tier === t} disabled={disabled} onChange={() => setTier(t)} style={{ marginTop: '4px' }} />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                  <b>{TIER_TITLES[t].name}</b>
+                  <span style={pay}>+{formatCP(PLEDGE_TIERS[t].weekly)} a week</span>
+                </span>
+                <span style={detail}>{disabled ? 'Not offered this year: last year\u2019s Big year fell short' : TIER_TITLES[t].blurb}</span>
+                {g.pledge.wishes.map((w) => (
+                  <span key={w.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #CBD5E1' }}>
+                    <span style={{ minWidth: 0 }}>
+                      <b style={{ display: 'block', fontSize: '14px' }}>{w.label}</b>
+                      <span style={muted}>Request from {requestedBy(w.id, g.pledge.wishes.map((x) => x.id))}</span>
+                    </span>
+                    <span style={pay}>+{formatCP(w.reward)}</span>
+                  </span>
+                ))}
+                {t === 'big' && g.pledge.wishes.length === 0 && <span style={muted}>No requests fit your team this year.</span>}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+
+      <h2 style={heading}>Extra coach points</h2>
+      <div style={flush}>
+        {row('Every week', `Weeks ${PLEDGE_FIRST_WEEK} to ${PLEDGE_LAST_WEEK}`, `+${formatCP(PLEDGE_TIERS[tier].weekly)}`)}
+        {row('School goals met', `${formatCP(ADMIN_CP)} each · paid at the banquet`, `up to ${formatCP(goalsMax)}`)}
+        {tier !== 'stay' && row('Booster requests met', 'Paid at the banquet', `up to ${formatCP(wishesMax)}`)}
+      </div>
+      <div style={{ ...totalBar, alignItems: 'center' }}>
+        <span>
+          Season total
+          <span style={{ display: 'block', opacity: 0.75 }}>
+            {formatCP(PLEDGE_TIERS[tier].weekly)} × {WEEKS} weeks, plus goals
+          </span>
+        </span>
+        <b style={{ color: '#FACC15', fontSize: '16px', whiteSpace: 'nowrap' }}>up to {formatCP(PLEDGE_TIERS[tier].weekly * WEEKS + goalsMax + wishesMax)}</b>
+      </div>
     </div>
   );
 };

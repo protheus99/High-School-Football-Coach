@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Sheet } from '../ui/Sheet';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useGameStore } from '../../store/gameStore';
 import { stepsFor } from '../../sim/preseason';
 import { GoalsStep } from './GoalsStep';
@@ -13,12 +13,14 @@ interface StepDef {
   /** The step's number in the plan (the order the Hub counts: 1 preview, 2 captains, 3 goals, 4 games, 5 sponsors). */
   id: number;
   title: string;
+  /** The page's heading, when it says more than the step's name. */
+  heading?: string;
   Component: React.FC<StepProps>;
 }
 
-const STEPS: StepDef[] = [{ id: 1, title: 'Season preview', Component: PreviewStep }, { id: 2, title: 'Captains', Component: CaptainsStep }, { id: 3, title: 'Season goals', Component: GoalsStep }, { id: 4, title: 'Games', Component: GamesStep }, { id: 5, title: 'Sponsors', Component: SponsorsStep }];
+const STEPS: StepDef[] = [{ id: 1, title: 'Season preview', Component: PreviewStep }, { id: 2, title: 'Captains', heading: 'Name your captains', Component: CaptainsStep }, { id: 3, title: 'Season goals', Component: GoalsStep }, { id: 4, title: 'Games', heading: 'Pick your non-district games', Component: GamesStep }, { id: 5, title: 'Sponsors', Component: SponsorsStep }];
 
-/** The pre-season, week 3 to week 7: a few steps, each with a usual choice if skipped. Open until the first game. */
+/** The pre-season, week 3 to week 7: a few full pages under the top bar, each with a usual choice if skipped. Open until the first game. */
 export const PreseasonFlow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { markPreseasonStep } = useGameStore();
   const { seasonRecap, career } = useGameStore.getState();
@@ -38,23 +40,46 @@ export const PreseasonFlow: React.FC<{ onClose: () => void }> = ({ onClose }) =>
     if (last) onClose();
     else setIdx(idx + 1);
   };
-  return (
-    <Sheet
-      width="wide"
-      title={step.title}
-      subtitle={
-        <span style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
-          <span aria-hidden="true" style={{ display: 'inline-flex', gap: '4px' }}>
+  // Advance stays in the top bar: a new week closes the page. The Hub underneath doesn't scroll while it is open
+  const week = useGameStore((s) => s.currentWeek);
+  const [openedWeek] = useState(week);
+  useEffect(() => {
+    if (week !== openedWeek) onClose();
+  }, [week, openedWeek, onClose]);
+  useEffect(() => {
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, []);
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.scrollTo(0, 0);
+  }, [idx]);
+  return createPortal(
+    <div className="ps-page" role="region" aria-label="Pre-season">
+      <div className="ps-head">
+        <button className="ps-hub" onClick={onClose}>
+          ‹ Hub
+        </button>
+        <span className="ps-count">
+          Pre-season {idx + 1} of {steps.length}
+          <span aria-hidden="true" className="ps-dots">
             {steps.map((s, i) => (
-              <i key={s.id} style={{ width: '8px', height: '8px', borderRadius: '50%', background: i <= idx ? '#2563EB' : '#CBD5E1', display: 'inline-block' }} />
+              <i key={s.id} className={i === idx ? 'on' : i < idx ? 'done' : ''} />
             ))}
           </span>
-          Pre-season {idx + 1} of {steps.length}
         </span>
-      }
-      onClose={onClose}
-      footer={
-        <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
+      </div>
+      <div className="ps-body" ref={body}>
+        <div className="ps-col">
+          <h1 className="ps-title">{step.heading ?? step.title}</h1>
+          <step.Component key={step.id} continueRef={continueRef} />
+        </div>
+      </div>
+      <div className="ps-foot">
+        <div className="ps-col" style={{ display: 'flex', gap: '8px' }}>
           {idx > 0 && (
             <button className="ui-btn" onClick={() => setIdx(idx - 1)}>
               ‹ Back
@@ -67,9 +92,8 @@ export const PreseasonFlow: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             {last ? 'Finish pre-season' : `Continue to ${steps[idx + 1].title} ›`}
           </button>
         </div>
-      }
-    >
-      <step.Component key={step.id} continueRef={continueRef} />
-    </Sheet>
+      </div>
+    </div>,
+    document.body
   );
 };

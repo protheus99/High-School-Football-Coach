@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { preseasonWorld, useGameStore } from '../../store/gameStore';
 import { userScheduledGames, opponentOf, userGoalGames } from '../../sim/preseason';
-import { EASE_LIMIT, SLOT_WEEKS, candidatesFor, changeableWeeks, easeSoFar, scheduleExpectedWins, strengthLabel, withinEaseLimit, type Candidate, type Strength } from '../../sim/scheduleChoice';
+import { EASE_LIMIT, SLOT_WEEKS, candidatesFor, changeableWeeks, scheduleExpectedWins, strengthLabel, withinEaseLimit, type Candidate, type Strength } from '../../sim/scheduleChoice';
 import { gameFee } from '../../sim/seasonGoals';
 import { teamStarterRating } from '../../sim/macroSim';
 import { formatCP } from '../../sim/coachPoints';
 import { Sheet } from '../ui/Sheet';
 import type { Team } from '../../types/game';
 import type { StepProps } from './stepTypes';
-import { card, cardTitle, muted, pay } from './stepStyles';
+import { card, cardTitle, muted } from './stepStyles';
 
 const STRENGTH_COLORS: Record<Strength, [string, string]> = {
   'Much stronger': ['#991B1B', '#FEE2E2'],
@@ -22,7 +22,6 @@ const Chip: React.FC<{ s: Strength }> = ({ s }) => (
 );
 const where = (t: Team) => `${t.state ?? ''} ${t.className ?? t.classification ?? ''}`.trim();
 const pct = (c: number) => `${Math.round(c * 100)}%`;
-const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${(-n).toFixed(1)}` : '0.0');
 
 type Filter = 'All' | 'Tougher' | 'Even' | 'Easier';
 
@@ -148,66 +147,75 @@ export const GamesStep: React.FC<StepProps> = () => {
   const scheduled = userScheduledGames(world);
   const swaps = preseason?.year === currentYear ? (preseason.swaps ?? []) : [];
   const changeable = changeableWeeks(world);
-  const ease = easeSoFar(world, swaps);
   const mine = teamStarterRating(user);
   const fees = games.filter((g) => !g.isDistrict && SLOT_WEEKS.includes(g.week)).slice(0, 3).reduce((s, g) => s + gameFee(g.chance), 0);
   const expected = scheduleExpectedWins(world);
+  const goalWins = store.seasonGoals?.year === currentYear ? store.seasonGoals.admin.find((g) => g.kind === 'wins')?.target : undefined;
   const oppAvg = scheduled.length ? scheduled.reduce((s, g) => s + teamStarterRating(opponentOf(world, g)!), 0) / scheduled.length : 0;
 
   return (
     <div>
       <p style={{ ...muted, margin: '0 0 8px' }}>Choose up to 3 games. A stronger school pays you to play, win or lose, but a harder game puts your goals at risk.</p>
-      <div style={{ ...card, display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
-        <span>
-          <b style={{ ...muted, display: 'block', fontSize: '11px' }}>Expected wins</b>
-          <b style={{ fontSize: '19px' }}>{expected.toFixed(1)}</b> <span style={muted}>of {games.length}</span>
-        </span>
-        <span>
-          <b style={{ ...muted, display: 'block', fontSize: '11px' }}>Opponents avg</b>
-          <b style={{ fontSize: '19px' }}>{oppAvg.toFixed(0)}</b> <span style={muted}>you {mine.toFixed(0)}</span>
-        </span>
-        <span style={{ textAlign: 'right' }}>
-          <b style={{ ...muted, display: 'block', fontSize: '11px' }}>Game pay</b>
-          <b style={{ fontSize: '19px', color: '#15803D' }}>{formatCP(fees)}</b> <span style={muted}>win or lose</span>
-        </span>
+      <div style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', padding: 0, textAlign: 'center' }}>
+        {[
+          { label: 'Expected wins', value: expected.toFixed(1), sub: `of ${games.length} games` },
+          { label: 'Opponents avg', value: oppAvg.toFixed(1), sub: `you ${mine.toFixed(0)}` },
+          { label: 'Game pay', value: formatCP(fees), sub: 'paid win or lose' }
+        ].map((s, i) => (
+          <div key={s.label} style={{ padding: '10px 6px', borderLeft: i ? '1px solid #E2E8F0' : 0 }}>
+            <span style={{ ...muted, display: 'block', fontSize: '11px', fontWeight: 800 }}>{s.label}</span>
+            <b style={{ fontSize: '21px' }}>{s.value}</b>
+            <span style={{ ...muted, display: 'block' }}>{s.sub}</span>
+          </div>
+        ))}
       </div>
-      <div style={{ ...card, padding: '8px 12px' }}>
-        <div style={{ ...muted, display: 'flex', justifyContent: 'space-between' }}>
-          <span>Easier than dealt: {Math.max(0, ease).toFixed(1)} of {EASE_LIMIT} expected wins allowed</span>
+      {goalWins !== undefined && (
+        <div style={card}>
+          <b>
+            Your goal: win at least {goalWins}. You are expected to win {expected.toFixed(1)}.
+          </b>
         </div>
-        <div style={{ height: '6px', background: '#E2E8F0', borderRadius: '3px', marginTop: '4px' }}>
-          <div style={{ height: '6px', borderRadius: '3px', background: ease >= EASE_LIMIT ? '#F59E0B' : '#2563EB', width: `${Math.max(0, Math.min(1, ease / EASE_LIMIT)) * 100}%` }} />
-        </div>
-      </div>
-      <div style={card}>
-        <h3 style={cardTitle}>Your {games.length} games</h3>
-        {games.map((g) => {
+      )}
+      <h2 style={{ ...cardTitle, fontSize: '16px', margin: '16px 0 6px' }}>Your {games.length} games</h2>
+      <div style={{ ...card, padding: 0, overflow: 'hidden' }}>
+        {games.map((g, i) => {
           const sg = scheduled.find((x) => x.gameId === g.gameId)!;
           const opp = opponentOf(world, sg)!;
-          const label = strengthLabel(teamStarterRating(opp) - mine + (g.home ? -1 : 1)); // home field counts
-          const fee = !g.isDistrict && SLOT_WEEKS.includes(g.week) ? gameFee(g.chance) : 0;
+          const rating = teamStarterRating(opp);
+          const label = strengthLabel(rating - mine + (g.home ? -1 : 1)); // home field counts
+          const slot = !g.isDistrict && SLOT_WEEKS.includes(g.week);
+          const fee = slot ? gameFee(g.chance) : 0;
           const swapped = swaps.some((s) => s.week === g.week);
           return (
-            <div key={g.gameId} style={{ display: 'flex', gap: '8px', alignItems: 'center', padding: '9px 0', borderTop: '1px solid #E2E8F0' }}>
-              <span style={{ width: '34px', fontWeight: 900, color: '#64748B', fontSize: '13px' }}>W{g.week}</span>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <b style={{ display: 'block', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div key={g.gameId} style={{ display: 'grid', gridTemplateColumns: '34px minmax(0,1fr) auto', columnGap: '10px', rowGap: '6px', alignItems: 'center', padding: '12px 14px', borderTop: i ? '1px solid #E2E8F0' : 0 }}>
+              <span style={{ ...muted, fontSize: '11px', fontWeight: 800, textAlign: 'center', lineHeight: 1.1 }}>
+                Wk<b style={{ display: 'block', fontSize: '20px', color: '#0F172A' }}>{g.week}</b>
+              </span>
+              <span style={{ minWidth: 0 }}>
+                <b style={{ display: 'block', fontSize: '15px', overflowWrap: 'anywhere' }}>
                   {g.home ? 'vs' : 'at'} {opp.name}
-                  {swapped && <span style={{ color: '#2563EB' }}> · booked</span>}
                 </b>
-                <span style={muted}>
-                  {g.isDistrict ? 'District' : where(opp)} · gap {signed(teamStarterRating(opp) - mine)}
-                  {fee > 0 && <b style={{ ...pay, marginLeft: '6px' }}>+{formatCP(fee)}</b>}
+                <span style={{ ...muted, display: 'block' }}>
+                  {g.isDistrict ? 'District' : where(opp)} · rated {rating.toFixed(0)}
+                </span>
+                <span style={{ ...muted, display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginTop: '2px' }}>
+                  <Chip s={label} />
+                  {slot ? (swapped ? 'Your pick · changed' : 'Your pick') : 'Set'}
                 </span>
               </span>
               <span style={{ textAlign: 'right' }}>
-                <b style={{ display: 'block' }}>{pct(g.chance)}</b>
-                <Chip s={label} />
+                <b style={{ display: 'block', fontSize: '19px' }}>{pct(g.chance)}</b>
+                <span style={{ ...muted, fontSize: '11px' }}>win chance</span>
               </span>
-              {changeable.includes(g.week) && (
-                <button className="ui-btn" style={{ minHeight: '34px', padding: '2px 10px' }} onClick={() => setOpen(g.week)}>
-                  Change
-                </button>
+              {slot && (
+                <span style={{ gridColumn: '2 / 4', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <b style={{ fontSize: '13px', borderRadius: '8px', padding: '4px 8px', background: fee ? '#DCFCE7' : '#F1F5F9', color: fee ? '#166534' : '#64748B' }}>{fee ? `You get ${formatCP(fee)}` : 'No pay'}</b>
+                  {changeable.includes(g.week) && (
+                    <button className="ui-btn" style={{ minHeight: '36px', padding: '4px 12px' }} onClick={() => setOpen(g.week)}>
+                      Change
+                    </button>
+                  )}
+                </span>
               )}
             </div>
           );
@@ -220,6 +228,7 @@ export const GamesStep: React.FC<StepProps> = () => {
           A stronger school pays you to play: ₡150 if you are under 35% to win, ₡100 under 50%, ₡50 under 65%, ₡25 under 80%, nothing above. Paid win or lose, up to three games. Your season goals were set from the schedule you were
           dealt: a tougher pick pays you but lowers your expected wins.
         </p>
+        <p style={muted}>Ease limit: you can make the schedule at most {EASE_LIMIT} expected wins easier than the one you were dealt. Harder is always allowed.</p>
         <p style={muted}>Ratings update: the depth chart is set in week 7, so win chances can move a little before the first game.</p>
       </details>
       {open !== null && <Picker week={open} onClose={() => setOpen(null)} />}

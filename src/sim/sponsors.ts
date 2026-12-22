@@ -24,14 +24,24 @@ export const SPONSORS: Sponsor[] = [
 
 export const sponsorById = (id: string | null | undefined) => SPONSORS.find((s) => s.id === id);
 
-/** Business names for the boosters' requests, so each request comes "from" someone in town. */
-const REQUESTERS = ['Dunlap Hardware', 'Mesa Grill', 'Ortiz Welding', 'Lakeside Motors', 'the Hart family', 'Granite Peak Tire', 'Maple Street Books', 'Pinecrest Bikes'];
+/** Who asks for each kind of request, so one pledge doesn't name the same business twice. */
+const REQUESTERS: Record<string, string> = {
+  wins: 'Dunlap Hardware',
+  districtWins: 'Mesa Grill',
+  lastFiveWins: 'Ortiz Welding',
+  playoffs: 'Lakeside Motors',
+  districtTitle: 'Maple Street Books',
+  playoffWins2: 'Granite Peak Tire',
+  stateTitle: 'Pinecrest Bikes'
+};
 
-/** Who asks for a wish: the same wish always comes from the same business. */
-export function requestedBy(wishId: string): string {
-  let h = 0;
-  for (const ch of wishId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return REQUESTERS[h % REQUESTERS.length];
+const OTHER_REQUESTERS = ['the Hart family', 'Copper Owl Optical', 'the Reyes family'];
+
+/** Who asks for a request. Single games and national finishes take turns among the others, by their place in the pledge. */
+export function requestedBy(wishId: string, pledge: (string | undefined)[] = [wishId]): string {
+  if (REQUESTERS[wishId]) return REQUESTERS[wishId];
+  const turn = pledge.filter((id) => !id || !REQUESTERS[id]).indexOf(wishId);
+  return OTHER_REQUESTERS[Math.max(0, turn) % OTHER_REQUESTERS.length];
 }
 
 /** Sponsors for the two spots when the coach never chose: the first two on the list. */
