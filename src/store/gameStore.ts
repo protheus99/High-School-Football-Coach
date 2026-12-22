@@ -157,6 +157,7 @@ import { PepRallyRecord, rallyById } from '../sim/pepRally';
 import { pickHighlights, WeekReel } from '../sim/highlights';
 import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
 import type { GameSaveRecord } from '../services/db';
+import { Alum, alumniReport, recordSignees, rollAlumniSeason, toggleFollow } from '../sim/alumni';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
 import { fillRosterBios, planNumberChange } from '../sim/playerBio';
 import { DevelopmentReport, buildDevelopmentReport } from '../sim/developmentReport';
@@ -471,6 +472,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     rivalryLog: state.rivalryLog,
     schemaV: SAVE_SCHEMA_V,
     almanac: state.almanac,
+    ...(state.alumni.length > 0 && { alumni: state.alumni }),
     ...(state.gradesReviewed && { gradesReviewed: state.gradesReviewed }),
     bookedGradeFixes: state.bookedGradeFixes,
     pressLog: state.pressLog,
@@ -598,6 +600,8 @@ interface GameStoreState {
   dilemmaLog: DilemmaRecord[];
   misconductThreads: MisconductThread[]; // shady calls that can still come back (the Billy Martin rule, sim/billyMartin.ts)
   coachBench: CoachBench; // games and seasons the coach sits out (his coordinator coaches them)
+  alumni: Alum[]; // former players who signed with a college: one yearly line each (sim/alumni.ts); old saves start empty
+  followAlum: (id: string) => void;
   almanac: Almanac; // what the game remembers about the past (sim/almanac.ts); empty until the writers land
   rivalryLog: RivalryResult[]; // the coach's rivalry games: series records and the Trophy Case (sim/rivalryEngine.ts)
   coachReckonings: number; // reckonings in this coach's career: each one's penalty is bigger
@@ -900,6 +904,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   misconductThreads: [],
   coachBench: NO_BENCH,
   almanac: emptyAlmanac(2026, ''),
+  alumni: [],
+  followAlum: (id) => set({ alumni: toggleFollow(get().alumni, id) }),
   rivalryLog: [],
   coachReckonings: 0,
   firedForMisconduct: false,
@@ -1020,6 +1026,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       misconductThreads: [],
       coachBench: NO_BENCH,
       almanac: emptyAlmanac(get().currentYear, schoolKeyOf(league.state, userTeamId)),
+      alumni: [],
       rivalryLog: [],
       coachReckonings: 0,
       firedForMisconduct: false,
@@ -1142,6 +1149,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       dilemmaLog: save.dilemmaLog ?? [],
       misconductThreads: save.misconductThreads ?? pendingExposureThreads(save.dilemmaLog ?? [], year, save.currentWeek, userTeam),
       coachBench: save.coachBench ?? NO_BENCH,
+      alumni: save.alumni ?? [],
       almanac: repairAfterMove(almanacForLoad(save.almanac, year, schoolKeyOf(world.league.state, userTeam.id)), schoolKeyOf(world.league.state, userTeam.id)),
       rivalryLog: save.rivalryLog ?? [],
       // Older saves: the reckonings their careers recorded (each one made the career invalid, and still does)
@@ -1552,14 +1560,27 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const myState = league?.state;
       const stateTeams = [...leagueTeams, ...get().nationalLeagues.filter((l) => l.state === myState).flatMap((l) => l.teams)];
       almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams, classTeams: leagueTeams, everyone });
+      // Former players: this class is saved as alumni, and last year's classes get their yearly line (sim/alumni.ts; own seeded
+      // numbers, nothing else in the game is read or changed)
+      const alumni = rollAlumniSeason(recordSignees(get().alumni, seniors, { id: userTeam.id, name: userTeam.name }, get().currentYear), get().currentYear);
+      const alumniNews: NewsArticle[] = alumniReport(alumni, get().currentYear).headlines.slice(0, 2).map((h, i) => ({
+        id: `news_alumni_${get().currentYear}_${i}`,
+        week: nextWeek,
+        outlet: i === 0 ? 'TOWN_JOURNAL' : 'PREP_GRIDIRON_TALK',
+        headline: h.title,
+        content: h.text,
+        impactSentiment: 'POSITIVE',
+        featuredTeamName: h.alum.sn
+      }));
       set({
         career: scored,
         seasonAwards,
+        alumni,
         almanac,
         currentWeek: nextWeek,
         graduatingSeniors: seniors,
         isBanquetActive: true,
-        newsArticles: [...news, ...get().newsArticles],
+        newsArticles: [...alumniNews, ...news, ...get().newsArticles],
         polls: finalPolls,
         playerRankings: generatePlayerRankingsAndLeaderboards(everyone, nextWeek),
         leagueTeams: [...leagueTeams]

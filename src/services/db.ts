@@ -68,6 +68,7 @@ export interface GameSaveRecord {
   developmentReport?: import('../sim/developmentReport').DevelopmentReport | null; // last year's growth, your players only
   careerKey?: string; // the playthrough, across its saves (its played games are written down outside the saves)
   schemaV?: number; // sim/almanac SAVE_SCHEMA_V: absent = before the almanac
+  alumni?: import('../sim/alumni').Alum[]; // former players (older saves: none, no back-fill)
   almanac?: import('../sim/almanac').Almanac; // what the game remembers about the past (older saves: none, history starts when they are loaded)
 }
 
