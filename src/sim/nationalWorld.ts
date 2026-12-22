@@ -11,7 +11,7 @@ import { adoptClassLeague, buildClassWorld, classPlayoffs, classSchedule } from 
 import { classRulesFor } from './classRules';
 import { programTalent } from '../generators/rosterGenerator';
 import { prestigeReversion } from './programMeters';
-import { applyRunAheadRound, gameKey, leagueKey, WeekResults } from './runAhead';
+import { applyRunAheadRound, creditLines, gameKey, leagueKey, WeekResults } from './runAhead';
 
 // ---------------------------------------------------------------------------
 // The national world: the national states' top classes (and the coach's state's other classes) play the same calendar as light leagues,
@@ -148,6 +148,7 @@ export function simulateLightWeek(light: LightLeague, week: number, ahead: WeekR
         if (!home || !away) return;
         const pre = ahead?.week === week ? ahead.games[gameKey(leagueKey(light), g.gameId)] : undefined;
         const box = pre ?? simulateMacroMatch(g.gameId, g.week, home, away);
+        creditLines(pre, home, away);
         g.homeScore = box.homeScore;
         g.awayScore = box.awayScore;
         applyGameResult(home, away, box.homeScore, box.awayScore, g.isDistrictGame);

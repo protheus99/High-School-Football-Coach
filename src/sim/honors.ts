@@ -72,9 +72,10 @@ export const MIN_CLASS_SCHOOLS = 8;
 
 const OFFENSE = new Set<Position>(['QB', 'RB', 'WR', 'TE']);
 const DEFENSE = new Set<Position>(['DE', 'DT', 'LB', 'CB', 'S']);
-const TOP_CARD = new Set<Position>([...OFFENSE, ...DEFENSE]);
+export const TOP_CARD = new Set<Position>([...OFFENSE, ...DEFENSE]);
 
-interface Cand {
+export interface Cand {
+  share?: number; // in season: how much of the throw and kick minimums applies so far
   p: Player;
   team: Team;
   wins: number; // the full season, playoffs included
@@ -89,7 +90,7 @@ const passerRating = (s: Player['stats']) => {
 };
 
 /** The overall season score the big awards use (same scale across positions; see awardsEngine). */
-const topScore = (c: Cand) => seasonImpact(c.p, c.wins) * (AWARD_WEIGHT[c.p.position] ?? 1) * (1 + c.wins / 40);
+export const topScore = (c: Cand) => seasonImpact(c.p, c.wins) * (AWARD_WEIGHT[c.p.position] ?? 1) * (1 + c.wins / 40);
 
 interface Rule {
   id: string;
@@ -105,9 +106,9 @@ interface Rule {
 const pos = (...p: Position[]) => (c: Cand) => p.includes(c.p.position);
 const n = (v: number) => v.toLocaleString('en-US');
 
-const RULES: Rule[] = [
+export const RULES: Rule[] = [
   { id: 'GUNSLINGER', eligible: pos('QB'), measure: (c) => c.p.stats.passYards, line: (c) => `${n(c.p.stats.passYards)} pass yds` },
-  { id: 'SIGNAL_CALLER', eligible: (c) => c.p.position === 'QB' && c.p.stats.passAttempts >= MIN_THROWS, measure: (c) => passerRating(c.p.stats), line: (c) => `${passerRating(c.p.stats).toFixed(1)} rating` },
+  { id: 'SIGNAL_CALLER', eligible: (c) => c.p.position === 'QB' && c.p.stats.passAttempts >= MIN_THROWS * (c.share ?? 1), measure: (c) => passerRating(c.p.stats), line: (c) => `${passerRating(c.p.stats).toFixed(1)} rating` },
   {
     id: 'FIELD_GENERAL',
     eligible: (c) => c.p.position === 'QB' && (c.p.classYear === 'Junior' || c.p.classYear === 'Senior'),
@@ -128,7 +129,7 @@ const RULES: Rule[] = [
   { id: 'THUMPER', eligible: pos('LB'), measure: (c) => c.p.stats.tackles + 2 * c.p.stats.tacklesForLoss + 4 * c.p.stats.sacks + 6 * c.p.stats.interceptionsCaught, line: (c) => statHeadline(c.p) },
   {
     id: 'GOLDEN_TOE',
-    eligible: (c) => c.p.position === 'K' && c.p.stats.fieldGoalsAttempted >= MIN_KICKS,
+    eligible: (c) => c.p.position === 'K' && c.p.stats.fieldGoalsAttempted >= MIN_KICKS * (c.share ?? 1),
     measure: (c) => c.p.stats.fieldGoalsMade,
     tie: (c) => c.p.stats.fieldGoalsMade / Math.max(1, c.p.stats.fieldGoalsAttempted),
     line: (c) => `${c.p.stats.fieldGoalsMade}/${c.p.stats.fieldGoalsAttempted} FG`
@@ -151,14 +152,16 @@ const entry = (id: string, level: AwardLevel, scope: string, c: Cand, line: stri
   line
 });
 
-/** The first of `cands` by measure (then tie-break, rating, id): a stable, repeatable pick. */
-function top(cands: Cand[], measure: (c: Cand) => number, tie?: (c: Cand) => number): Cand | undefined {
+/** `cands` by measure (then tie-break, rating, id), those who earned nothing left out: a stable, repeatable order. */
+export function ranked(cands: Cand[], measure: (c: Cand) => number, tie?: (c: Cand) => number): Cand[] {
   const scored = cands.map((c) => ({ c, v: measure(c) })).filter((s) => s.v > 0);
   scored.sort((a, b) => b.v - a.v || (tie ? tie(b.c) - tie(a.c) : 0) || b.c.p.overallRating - a.c.p.overallRating || (a.c.p.id < b.c.p.id ? -1 : 1));
-  return scored[0]?.c;
+  return scored.map((s) => s.c);
 }
 
-const candidates = (teams: Team[], bracket?: PlayoffBracketState | null): Cand[] =>
+const top = (cands: Cand[], measure: (c: Cand) => number, tie?: (c: Cand) => number): Cand | undefined => ranked(cands, measure, tie)[0];
+
+export const candidates = (teams: Team[], bracket?: PlayoffBracketState | null): Cand[] =>
   teams.flatMap((team) => team.roster.map((p) => ({ p, team, wins: winsOf(team, bracket), games: gamesOf(team) })));
 
 /** The coach's side of a level: every position award and the top card, over `teams`. */
@@ -182,8 +185,8 @@ function nationalPlayer(everyone: Team[], bracket?: PlayoffBracketState | null):
   return w ? [entry('NATIONAL_POY', 'national', 'USA', w, statHeadline(w.p))] : [];
 }
 
-function coachAwards(teams: Team[], level: AwardLevel, scope: string, bracket?: PlayoffBracketState | null): AwardEntry[] {
-  if (teams.length < 2) return [];
+/** How each team's season scores on the three coach awards. */
+function coachRows(teams: Team[], bracket?: PlayoffBracketState | null) {
   const avgRating = teams.reduce((s, t) => s + teamStarterRating(t), 0) / teams.length;
   const rows = teams.map((t) => {
     const po = playoffRecord(t.id, bracket);
@@ -200,23 +203,38 @@ function coachAwards(teams: Team[], level: AwardLevel, scope: string, bracket?: 
       press: games ? t.record.wins / games : 0
     };
   });
-  const pick = (key: 'sideline' | 'architect' | 'press', id: string): AwardEntry | undefined => {
-    const best = [...rows].sort((a, b) => b[key] - a[key] || b.t.record.wins - a.t.record.wins || (a.t.id < b.t.id ? -1 : 1))[0];
+  return rows;
+}
+
+type CoachAward = 'SIDELINE' | 'ARCHITECT' | 'PRESS';
+
+/** The teams in a coach award's order. */
+export function coachRanking(teams: Team[], id: CoachAward, bracket?: PlayoffBracketState | null): Team[] {
+  const key = id.toLowerCase() as 'sideline' | 'architect' | 'press';
+  return coachRows(teams, bracket)
+    .sort((a, b) => b[key] - a[key] || b.t.record.wins - a.t.record.wins || (a.t.id < b.t.id ? -1 : 1))
+    .map((r) => r.t);
+}
+
+function coachAwards(teams: Team[], level: AwardLevel, scope: string, bracket?: PlayoffBracketState | null): AwardEntry[] {
+  if (teams.length < 2) return [];
+  const pick = (id: CoachAward): AwardEntry | undefined => {
+    const best = coachRanking(teams, id, bracket)[0];
     if (!best) return undefined;
     return {
       award: stored(id, level),
       level,
       scope,
       coach: true,
-      playerId: `coach:${best.t.id}`,
-      name: best.t.staff.headCoachName,
+      playerId: `coach:${best.id}`,
+      name: best.staff.headCoachName,
       pos: 'QB', // unused for a coach (no position)
-      teamId: best.t.id,
-      teamName: best.t.name,
-      line: `${best.t.record.wins}-${best.t.record.losses}`
+      teamId: best.id,
+      teamName: best.name,
+      line: `${best.record.wins}-${best.record.losses}`
     };
   };
-  return ['SIDELINE', 'ARCHITECT', 'PRESS'].flatMap((id) => pick(id.toLowerCase() as 'sideline' | 'architect' | 'press', id) ?? []);
+  return (['SIDELINE', 'ARCHITECT', 'PRESS'] as const).flatMap((id) => pick(id) ?? []);
 }
 
 export interface HonorsInput {

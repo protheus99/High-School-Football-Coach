@@ -10,6 +10,7 @@ import { Sheet } from './ui/Sheet';
 import { AgendaTab, WeeklyAgenda } from './WeeklyAgenda';
 import { StaffWindowCard } from './StaffWindowCard';
 import { HubTeamBanner } from './HubTeamBanner';
+import { WeekStarsCards } from './WeekStarsCards';
 import { needsSettling } from '../sim/staffContracts';
 import { getSeasonPhase, SEASON_PHASE_LABELS } from '../sim/scheduleEngine';
 import { getUserMatchup } from '../sim/userMatchup';
@@ -310,6 +311,7 @@ export const DashboardView: React.FC<{
         phaseLabel={SEASON_PHASE_LABELS[getSeasonPhase(currentWeek)].replace('District', rulesForLeague(league).districtLabel)}
       />
       {!staffDue && <StaffWindowCard onOpenStaff={() => onNavigate('STAFF')} />}
+      <WeekStarsCards />
 
     </div>
   );

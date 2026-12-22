@@ -1,4 +1,5 @@
-import { ScheduledGame, Team } from '../types/game';
+import { PlayerStats, ScheduledGame, Team } from '../types/game';
+import { addPlayerStats } from './playerStats';
 import { simulateMacroMatch } from './macroSim';
 import { bracketRoundForWeek, bracketRoundLabel, findUserNode, PlayoffBracketState } from './playoffEngine';
 import { LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
@@ -11,7 +12,9 @@ import { rulesForState } from './stateRules';
 // league and every other state) is simulated in the background. Advance Week then uses those results instead
 // of simulating again, and the live match shows them as if they were being played at the same time: each
 // result carries a scoring timeline, and the score shown is the one at the live game's clock. Nothing here
-// depends on the coach's decisions, so playing ahead changes no outcome. Records are applied at Advance Week.
+// depends on the coach's decisions, so playing ahead changes no outcome. Records and player stats are applied at
+// Advance Week: a game played ahead carries its stat lines, so nothing shows before its week is over and simulating
+// the week again (a staff change drops the results) counts nothing twice.
 // ---------------------------------------------------------------------------
 
 export type GameQuarter = 1 | 2 | 3 | 4 | 'OT';
@@ -34,6 +37,7 @@ export interface PrecomputedGame {
   awayScore: number;
   timeline: ScoringPlay[];
   label?: string; // playoff round
+  lines?: Record<string, Partial<PlayerStats>>; // by player id, added to season stats at Advance Week (unset: already added, a save from before)
 }
 
 export interface WeekResults {
@@ -108,9 +112,36 @@ export function scoreAt(game: PrecomputedGame, quarter: GameQuarter, clock: numb
   return { home: total('HOME'), away: total('AWAY'), status: quarter === 'OT' ? 'OT' : `Q${quarter}` };
 }
 
+/** Simulates a game without touching the season stats: what each player did comes back as his line. */
+function playUncounted(home: Team, away: Team, play: () => ReturnType<typeof simulateMacroMatch>) {
+  const players = [...home.roster, ...away.roster];
+  const before = players.map((p) => ({ ...p.stats }));
+  const box = play();
+  const lines: Record<string, Partial<PlayerStats>> = {};
+  players.forEach((p, i) => {
+    const line: Partial<PlayerStats> = {};
+    (Object.keys(p.stats) as (keyof PlayerStats)[]).forEach((k) => {
+      if (p.stats[k] !== before[i][k]) line[k] = p.stats[k] - before[i][k];
+    });
+    if (Object.keys(line).length) lines[p.id] = line;
+    Object.assign(p.stats, before[i]);
+  });
+  return { box, lines };
+}
+
+/** Adds a run-ahead game's lines to the season stats, once its week is over. */
+export function creditLines(game: PrecomputedGame | undefined, home: Team, away: Team): void {
+  if (!game?.lines) return;
+  [...home.roster, ...away.roster].forEach((p) => {
+    const line = game.lines![p.id];
+    if (line) addPlayerStats(p.stats, line);
+  });
+}
+
 function precomputed(key: string, state: string, home: Team, away: Team, week: number, label?: string): PrecomputedGame {
-  const box = simulateMacroMatch(key, week, home, away);
+  const { box, lines } = playUncounted(home, away, () => simulateMacroMatch(key, week, home, away));
   return {
+    lines,
     key,
     state,
     homeId: home.id,
@@ -191,6 +222,7 @@ export function applyRunAheadRound(bracket: PlayoffBracketState, league: LeagueR
       n.team1Score = r.homeScore;
       n.team2Score = r.awayScore;
       n.winnerTeamId = r.homeScore > r.awayScore ? n.team1.id : n.team2.id;
+      creditLines(r, n.team1, n.team2);
     })
   );
 }

@@ -37,6 +37,8 @@ export interface GameSaveRecord {
   statewideRecruits?: FeederProspect[];
   widePool?: FeederProspect[]; // the State and National prospect lists
   weekResults?: import('../sim/runAhead').WeekResults | null; // this week's games already simulated ahead
+  weekStars?: import('../sim/weekly').WeekStars; // the Players of the Week of the week just ended
+  raceBoard?: { year: number; now: Record<string, string[]>; prev: Record<string, string[]> }; // who stood where in the award races
   interstateGames?: ScheduledGame[]; // the season's out-of-state games
   coachingStaff?: import('../sim/coachingStaff').HiredCoach[]; // the coach's paid assistants
   career?: import('../sim/careerScore').Career | null; // a scenario career (scored each season)

@@ -133,7 +133,9 @@ import { JobOffer, jobOffers, newContract } from '../sim/jobMarket';
 import { coachPrice, contractTerms, ContractYears, FIRST_OFF_SEASON_WEEK, needsSettling, seasonCost, settled, settleKind, staffWindowOpen, withContract } from '../sim/staffContracts';
 import { ScenarioId, scenarioById } from '../data/scenarios';
 import { recordCareer } from '../services/leaderboard';
-import { applyRunAheadRound, gameKey, INTERSTATE, leagueKey, runAheadWeek, WeekResults } from '../sim/runAhead';
+import { computeRaces, raceInputOf, raceRanks, RACES_OPEN_WEEK } from '../sim/races';
+import { addGameRecords, FIRST_STAR_WEEK, LAST_STAR_WEEK, snapshotAll, weekLines, weekStars, WeekStars } from '../sim/weekly';
+import { applyRunAheadRound, creditLines, gameKey, INTERSTATE, leagueKey, runAheadWeek, WeekResults } from '../sim/runAhead';
 import { expandToFullRoster, INTERSTATE_WEEK, scheduleInterstateGames } from '../sim/interstate';
 import {
   applyLightCalibration,
@@ -379,6 +381,28 @@ function matchupResult(
   return g && g.homeScore !== undefined && g.awayScore !== undefined ? { homeId: g.homeTeamId, awayId: g.awayTeamId, homeScore: g.homeScore, awayScore: g.awayScore } : null;
 }
 
+/** This week's matchups: team id -> the opponent's name (regular season, out of state, and the current playoff round). */
+function weekOpponents(state: GameStoreState, week: number): Map<string, string> {
+  const names = new Map(nationalTeams(state.leagueTeams, state.nationalLeagues).map((t) => [t.id, t.name]));
+  const out = new Map<string, string>();
+  const pair = (a: string, b: string) => {
+    out.set(a, names.get(b) ?? '');
+    out.set(b, names.get(a) ?? '');
+  };
+  [state.seasonSchedule, state.interstateGames, ...state.nationalLeagues.map((l) => l.schedule)].forEach((s) => s.filter((g) => g.week === week).forEach((g) => pair(g.homeTeamId, g.awayTeamId)));
+  [state.playoffBracket, ...state.nationalLeagues.map((l) => l.bracket)].forEach((bracket) => {
+    if (!bracket?.isPlayoffsActive || bracketRoundForWeek(bracket, week) < 0) return;
+    bracket.divisions.forEach((d) => (d.rounds[bracket.currentRoundIndex] ?? []).filter((n) => !n.isBye).forEach((n) => pair(n.team1.id, n.team2.id)));
+  });
+  return out;
+}
+
+/** The teams that won in a regular-season week. */
+function weekWinners(state: GameStoreState, week: number): Set<string> {
+  const games = [state.seasonSchedule, state.interstateGames, ...state.nationalLeagues.map((l) => l.schedule)].flat();
+  return new Set(games.filter((g) => g.week === week && g.homeScore !== undefined && g.awayScore !== undefined).map((g) => (g.homeScore! > g.awayScore! ? g.homeTeamId : g.awayTeamId)));
+}
+
 /** A simmed final of the coach's game, written down like a played one: the lock record with its lines, and the box score. */
 function writeSimFinal(
   get: () => GameStoreState,
@@ -455,6 +479,8 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     statewideRecruits: state.statewideRecruits,
     widePool: state.widePool,
     weekResults: state.weekResults,
+    ...(state.weekStars && { weekStars: state.weekStars }),
+    ...(state.raceBoard && { raceBoard: state.raceBoard }),
     interstateGames: state.interstateGames,
     coachingStaff: state.coachingStaff,
     career: state.career,
@@ -597,6 +623,8 @@ interface GameStoreState {
   lastFeederResults: FeederOutcome[] | null; // how last year's class turned out
   statewideRecruits: FeederProspect[]; // elite out-of-area recruits contested by the top AI programs
   widePool: FeederProspect[]; // prospects beyond the region: the rest of the state (Texas) and the other states
+  weekStars: WeekStars | null; // the Players of the Week of the week just ended
+  raceBoard: { year: number; now: Record<string, string[]>; prev: Record<string, string[]> } | null; // who stood where in the award races
   weekResults: WeekResults | null; // this week's other games, simulated ahead (shown live during the coach's game)
   interstateGames: ScheduledGame[]; // the season's out-of-state games, every state (the league's are also in its schedule)
   coachingStaff: HiredCoach[]; // the coach's paid assistants (game-day edge, development, injuries, Coach Points)
@@ -891,6 +919,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   statewideRecruits: [],
   widePool: [],
   weekResults: null,
+  weekStars: null,
+  raceBoard: null,
   interstateGames: [],
   coachingStaff: [],
   compliance: initialCompliance(),
@@ -1004,7 +1034,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const data = cls === topClassName(state) ? teamsFor(state) : cachedStateTeams(state);
     if (!data || !cls) throw new Error(`${state} teams are not loaded`);
     const target = pickClassSchool(data, cls, difficulty);
-    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, weekReel: null, lockNotice: null });
+    set({ currentYear: 2026, difficulty, career: null, careerHistory: [], careerKey: newCareerKey(), playedGames: {}, postGame: null, pepRally: null, weekReel: null, lockNotice: null, weekStars: null, raceBoard: null });
     get().startNewSeason(buildClassWorld(data, cls, target.id));
     track('new_game', { mode: 'quick', state, difficulty, ...startedAt(get()) });
     return target.name;
@@ -1094,6 +1124,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       sanctionLevel: save.sanctionLevel ?? 0,
       statewideRecruits: save.league ? save.statewideRecruits ?? [] : [],
       weekResults: save.weekResults?.week === save.currentWeek ? save.weekResults : null,
+      weekStars: save.weekStars ?? null,
+      raceBoard: save.raceBoard ?? null,
       widePool: save.widePool ?? generateWidePool(buildRecruitingContext(world.league, world.teams, userTeam.id), world.league.state ?? 'Texas', nationalLeagues),
       compliance: { ...initialCompliance(), ...save.compliance },
       pendingUserBan: save.pendingUserBan ?? false,
@@ -1182,6 +1214,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ newsMark: get().newsArticles.length, postGame: null });
     // The pep rally was for this week's game
     const rallied = get().leagueTeams.find((t) => t.id === get().userTeamId);
+    // What the week gives (Players of the Week, game records): every player's line, and who played whom
+    const allTeams = () => nationalTeams(get().leagueTeams, get().nationalLeagues);
+    const statsBefore = snapshotAll(allTeams());
+    const opponents = weekOpponents(get(), currentWeek);
     // Fixes booked for players who have since left the program come back
     get().settleGradeFixes();
     // A week closer to each open warning (they carry across seasons)
@@ -1216,7 +1252,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         const home = teamsById.get(g.homeTeamId);
         const away = teamsById.get(g.awayTeamId);
         if (!home || !away) return;
-        const box = ahead?.games[gameKey(leagueKey(league), g.gameId)] ?? simulateMacroMatch(g.gameId, g.week, home, away);
+        const pre = ahead?.games[gameKey(leagueKey(league), g.gameId)];
+        const box = pre ?? simulateMacroMatch(g.gameId, g.week, home, away);
+        creditLines(pre, home, away);
         rollGameInjuries(home, g.week);
         rollGameInjuries(away, g.week);
         g.homeScore = box.homeScore;
@@ -1234,7 +1272,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         const home = everyTeam.get(g.homeTeamId);
         const away = everyTeam.get(g.awayTeamId);
         if (!home || !away) return;
-        const box = ahead?.games[gameKey(INTERSTATE, g.gameId)] ?? simulateMacroMatch(g.gameId, g.week, home, away);
+        const pre = ahead?.games[gameKey(INTERSTATE, g.gameId)];
+        const box = pre ?? simulateMacroMatch(g.gameId, g.week, home, away);
+        creditLines(pre, home, away);
         [home, away].filter((t) => teamsById.has(t.id)).forEach((t) => rollGameInjuries(t, g.week));
         g.homeScore = box.homeScore;
         g.awayScore = box.awayScore;
@@ -1625,6 +1665,41 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const nextOpponent = nextGame && everyone.find((t) => t.id === (nextGame.homeTeamId === userTeamId ? nextGame.awayTeamId : nextGame.homeTeamId));
     const rivalryWeek = nextOpponent && rivalryWeekNews(nextWeek, userTeam, nextOpponent, nextGame!.homeTeamId === userTeamId, get().rivalryLog);
     if (rivalryWeek) newArticles.unshift(rivalryWeek);
+
+    // The week's stars and single-game marks, from every line of the week (the coach's own game may have been played already)
+    const ownLines = get().almanac.games.filter((g) => g.y === get().currentYear && g.w === currentWeek).flatMap((g) => g.lines.map((l) => [l[0], l[5]] as [string, typeof l[5]]));
+    const lines = weekLines(allTeams(), statsBefore, ownLines);
+    const weekInput = raceInputOf(get());
+    const stateIds = new Set(weekInput.stateTeams.map((t) => t.id));
+    const almanacNow = get().almanac;
+    set({
+      almanac: {
+        ...almanacNow,
+        records: addGameRecords(almanacNow.records, { year: get().currentYear, week: currentWeek, everyone: weekInput.everyone, stateIds, classIds: new Set(weekInput.classTeams.map((t) => t.id)), lines, opponents })
+      }
+    });
+    if (league && currentWeek >= FIRST_STAR_WEEK && currentWeek <= LAST_STAR_WEEK) {
+      const stars = weekStars({ year: get().currentYear, week: currentWeek, state: weekInput.state, league, classTeams: weekInput.classTeams, stateTeams: weekInput.stateTeams, userTeamId, lines, winners: weekWinners(get(), currentWeek) });
+      set({ weekStars: stars });
+      const best = stars.groups.find((g) => g.id === 'district');
+      if (best) {
+        const [first] = best.rows;
+        newArticles.push({
+          id: `news_star_${get().currentYear}_${currentWeek}`,
+          week: nextWeek,
+          outlet: 'TOWN_JOURNAL',
+          headline: `${first.name} is the ${best.title} Player of the Week`,
+          content: `${first.team}'s ${first.pos}: ${first.line}.`,
+          impactSentiment: first.teamId === userTeamId ? 'POSITIVE' : 'NEUTRAL',
+          featuredTeamName: first.team
+        });
+      }
+    }
+    if (nextWeek >= RACES_OPEN_WEEK) {
+      const now = raceRanks(computeRaces(raceInputOf(get())));
+      const board = get().raceBoard;
+      set({ raceBoard: { year: get().currentYear, now, prev: board?.year === get().currentYear ? board.now : {} } });
+    }
 
     const updatedState = {
       currentWeek: nextWeek,

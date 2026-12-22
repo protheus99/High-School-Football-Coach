@@ -4,6 +4,7 @@ import type { AwardEntry, AwardLevel } from '../sim/almanac';
 import { DISTRICT_PREFIX, HONOR_DEFS, honorLabel } from '../sim/honors';
 import { awardLabel, historyCard, historyMuted, historyTitle } from './historyStyles';
 import { AllStateField } from './AllStateField';
+import { RacesBoard } from './RacesBoard';
 import { Side, sheetFromSeason, sidePicks } from './allStateSides';
 import { playerBio } from '../sim/playerBio';
 
@@ -30,6 +31,23 @@ const blurbOf = (id: string) => STATE_BLURBS[id] ?? HONOR_DEFS.find((d) => d.id 
 
 /** Leaders › Awards: the winners of each banquet, by level and group. */
 export const AwardsBoard: React.FC = () => {
+  const [mode, setMode] = useState<'RACES' | 'WINNERS'>('RACES');
+  return (
+    <div>
+      <div style={two} role="group" aria-label="Awards">
+        <button style={tab(mode === 'RACES')} aria-pressed={mode === 'RACES'} onClick={() => setMode('RACES')}>
+          Races
+        </button>
+        <button style={tab(mode === 'WINNERS')} aria-pressed={mode === 'WINNERS'} onClick={() => setMode('WINNERS')}>
+          Winners
+        </button>
+      </div>
+      {mode === 'RACES' ? <RacesBoard /> : <Winners />}
+    </div>
+  );
+};
+
+const Winners: React.FC = () => {
   const almanac = useGameStore((s) => s.almanac);
   const userTeamId = useGameStore((s) => s.userTeamId);
   const [year, setYear] = useState<number | null>(null);
