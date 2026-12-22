@@ -44,7 +44,7 @@ export const CaptainsStep: React.FC<StepProps> = ({ continueRef }) => {
       <div style={card}>
         <h3 style={cardTitle}>The team&apos;s vote is the safe pick</h3>
         <div style={muted}>
-          The four players the team votes for come with no perks. Some other players come with a perk (coach points, board support, free tutoring, a recruiting contact, a program discount, a waived fine), but with strings attached. Is it worth it?
+          Team vote players have no perk. Some others offer one, with strings attached.
         </div>
       </div>
       <div style={{ ...card, background: '#F8FAFC' }}>
