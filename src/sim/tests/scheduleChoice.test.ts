@@ -50,7 +50,8 @@ describe('Choosing non-district games', () => {
         expect(c.chance).toBeLessThanOrEqual(FAIR_MAX);
       });
       wont.forEach((d) => expect(d.reason.length).toBeGreaterThan(0));
-      const pick = will[Math.floor(will.length / 2)];
+      // Until one game is booked, take the hardest: a middle pick can be refused as too easy in every week
+      const pick = will[booked ? Math.floor(will.length / 2) : 0];
       if (!pick) continue;
       const before = store.getState();
       const wasDealt = userGoalGames(preseasonWorld(before)).find((x) => x.week === week)!.chance;
