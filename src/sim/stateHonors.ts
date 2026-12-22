@@ -5,38 +5,36 @@ import type { LightLeague } from './nationalWorld';
 
 // ---------------------------------------------------------------------------
 // State honors are open to every class of the coach's state on equal footing (owner's rule): the best season wins,
-// whatever the class. The other classes are light leagues, so theirs also keep the positions the All-State team
-// needs and a light team otherwise leaves out.
+// whatever the class. The All-American team is picked the same way from each state's top class. Light teams therefore also keep
+// the positions those two teams need and a light team otherwise leaves out.
 // ---------------------------------------------------------------------------
 
 export const STATE_EXTRA_POSITIONS: Position[] = ['DT', 'OT', 'OG', 'C', 'K', 'P'];
 const CLASSES: PlayerClass[] = ['Freshman', 'Sophomore', 'Junior', 'Senior'];
 
-/** The teams of this state that already hold one of the extra positions (their newcomers are freshmen). */
-export const teamsWithExtras = (leagues: LightLeague[], state: string): Set<string> =>
-  new Set(leagues.filter((l) => l.state === state).flatMap((l) => l.teams.filter((t) => t.roster.some((p) => STATE_EXTRA_POSITIONS.includes(p.position))).map((t) => t.id)));
+/** The light teams that already hold one of the extra positions (their newcomers are freshmen). */
+export const teamsWithExtras = (leagues: LightLeague[]): Set<string> =>
+  new Set(leagues.flatMap((l) => l.teams.filter((t) => t.roster.some((p) => STATE_EXTRA_POSITIONS.includes(p.position))).map((t) => t.id)));
 
 /**
- * Gives every light team of the state one player at each extra position it lacks. A team that had them before gets a
- * freshman (the one before him graduated); a team seen for the first time, or from an older save, gets any class year.
+ * Gives every light team one player at each extra position it lacks. A team that had them before gets a freshman
+ * (the one before him graduated); a team seen for the first time, or from an older save, gets any class year.
  */
-export function fillStatePositions(leagues: LightLeague[], state: string, hadExtras: ReadonlySet<string> = new Set()): void {
-  leagues
-    .filter((l) => l.state === state)
-    .forEach((l) =>
-      l.teams.forEach((t) => {
-        if (t.lightRating === undefined) return;
-        const have = new Set(t.roster.map((p) => p.position));
-        const missing = STATE_EXTRA_POSITIONS.filter((p) => !have.has(p));
-        if (!missing.length) return;
-        const taken = new Set(t.roster.map((p) => `${p.firstName} ${p.lastName}`));
-        const talent = programTalent(t.prestige, state);
-        missing.forEach((pos) => {
-          const year = hadExtras.has(t.id) ? 'Freshman' : CLASSES[Math.floor(Math.random() * CLASSES.length)];
-          t.roster.push(generateLightExtra(pos, talent, year, taken));
-        });
-      })
-    );
+export function fillExtraPositions(leagues: LightLeague[], hadExtras: ReadonlySet<string> = new Set()): void {
+  leagues.forEach((l) =>
+    l.teams.forEach((t) => {
+      if (t.lightRating === undefined) return;
+      const have = new Set(t.roster.map((p) => p.position));
+      const missing = STATE_EXTRA_POSITIONS.filter((p) => !have.has(p));
+      if (!missing.length) return;
+      const taken = new Set(t.roster.map((p) => `${p.firstName} ${p.lastName}`));
+      const talent = programTalent(t.prestige, l.state);
+      missing.forEach((pos) => {
+        const year = hadExtras.has(t.id) ? 'Freshman' : CLASSES[Math.floor(Math.random() * CLASSES.length)];
+        t.roster.push(generateLightExtra(pos, talent, year, taken));
+      });
+    })
+  );
 }
 
 /** Every team of the coach's state (his class and the others), and all of its playoff games as one bracket. */

@@ -23,6 +23,7 @@ export interface SquadRow {
   id: string;
   ovr?: number;
   name: string;
+  sub?: string; // a second, smaller line under the name
   tags?: React.ReactNode; // NEW, OUT, COMMIT: beside the name
   tone?: 'starter' | 'last-starter' | 'commit' | 'gone' | 'out';
   onOpen?: () => void;
@@ -66,6 +67,7 @@ export function SquadTable<R extends SquadRow>({ rows, columns, label }: { rows:
                 <FitName name={r.name} className="sq-open" onClick={r.onOpen} />
                 {r.tags}
               </div>
+              {r.sub && <div className="sq-sub">{r.sub}</div>}
             </td>
             {columns.map((c, i) => (
               <td key={i}>{c.cell(r)}</td>

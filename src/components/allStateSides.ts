@@ -39,13 +39,14 @@ export const sheetFromAwards = (awards: SeasonAwardsRecord): AllStateSheet => ({
   top: awards.allStateTop
 });
 
-/** A past season's team from the almanac; `numberOf` finds a number for a player the saved top five does not hold. */
-export const sheetFromSeason = (season: SeasonEntry, numberOf: (id: string) => number | undefined): AllStateSheet => {
-  const saved = new Map(Object.values(season.allStateTop ?? {}).flatMap((rows) => rows.map((r) => [r.playerId, r.num] as const)));
+/** A past season's All-State or All-American team from the almanac; `numberOf` finds a number for a player the saved top five does not hold. */
+export const sheetFromSeason = (season: SeasonEntry, numberOf: (id: string) => number | undefined, award: 'ALL_STATE_1' | 'ALL_AMERICAN' = 'ALL_STATE_1'): AllStateSheet => {
+  const top = award === 'ALL_STATE_1' ? season.allStateTop : season.allAmericanTop;
+  const saved = new Map(Object.values(top ?? {}).flatMap((rows) => rows.map((r) => [r.playerId, r.num] as const)));
   return {
     picks: season.awards
-      .filter((a) => a.award === 'ALL_STATE_1')
+      .filter((a) => a.award === award)
       .map((a) => ({ id: a.playerId, pos: a.pos, name: a.name, teamId: a.teamId, teamName: a.teamName, num: saved.get(a.playerId) ?? numberOf(a.playerId), line: a.line ?? '' })),
-    top: season.allStateTop
+    top
   };
 };

@@ -36,7 +36,7 @@ describe('Awards at the banquet', () => {
 
     // They go into the almanac with the season
     const entry = s.almanac.seasons[s.almanac.seasons.length - 1];
-    expect(entry.awards.filter((a) => a.level).length).toBe(honors.length);
+    expect(entry.awards.filter((a) => a.level && a.award !== 'ALL_AMERICAN').length).toBe(honors.length);
     expect(HONOR_DEFS.map((d) => d.id)).toContain('FIELD_GENERAL');
   }, 300000);
 });

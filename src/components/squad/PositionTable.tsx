@@ -4,6 +4,7 @@ import { DEPTH_TEMPLATE, depthGroup } from '../../sim/depthChart';
 import { KEY_RATINGS } from '../../utils/keyRatings';
 import { CLASS_SHORT, fullName, outTag, showNewTag } from '../../utils/playerFormat';
 import { PotChip } from '../ui/PlayerRow';
+import { formatHeight, playerBio } from '../../sim/playerBio';
 import { RatingBox, SquadColumn, SquadRow, SquadTable } from '../ui/SquadTable';
 
 interface Row extends SquadRow {
@@ -28,12 +29,14 @@ export const PositionTable: React.FC<{
   const keys = KEY_RATINGS[position];
   const rows: Row[] = group.map((p, i) => {
     const out = outTag(p);
+    const bio = playerBio(p);
     return {
       id: p.id,
       player: p,
       index: i,
       ovr: p.overallRating,
       name: fullName(p),
+      sub: `#${bio.num} · ${formatHeight(bio.heightIn)} · ${bio.weightLb} lb`,
       tags: (
         <>
           {out && <span className="sq-tag sq-tag-out">{out}</span>}

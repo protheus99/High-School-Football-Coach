@@ -51,6 +51,7 @@ export function awardEntries(awards: SeasonAwardsRecord | null): AwardEntry[] {
     awardEntry(awards.defensivePlayerOfTheYear, 'DPOY'),
     coachEntry(awards.coachOfTheYear),
     ...awards.allStateFirstTeam.map((a) => awardEntry(a, 'ALL_STATE_1')),
+    ...(awards.allAmerican ?? []).map((a): AwardEntry => ({ ...awardEntry(a, 'ALL_AMERICAN'), level: 'national' })),
     ...(awards.honors ?? [])
   ];
 }
@@ -138,6 +139,7 @@ export function seasonEntryFor(input: BanquetInput): SeasonEntry {
     top25: input.nationalTop25.map((e) => [e.rank, e.teamId, e.teamName, e.record.wins, e.record.losses]),
     awards: awardEntries(awards),
     ...(awards?.allStateTop && { allStateTop: awards.allStateTop }),
+    ...(awards?.allAmericanTop && { allAmericanTop: awards.allAmericanTop }),
     leaders: [],
     coach: { name: input.coachName }
   };
