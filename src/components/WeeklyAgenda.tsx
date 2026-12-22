@@ -1,3 +1,6 @@
+import { TopTargetRow } from './RecruitingTargets';
+import { recruitingNav } from '../utils/recruitingNav';
+import { battleUrgency, topTargets } from '../sim/recruitingBattle';
 import { rulesForLeague, leaguePlayoffRace, leagueQualifyText } from '../sim/leagueRules';
 import React, { useState } from 'react';
 import { feederEventsOpen, useGameStore } from '../store/gameStore';
@@ -12,7 +15,8 @@ import {
   LAST_TRAINING_CAMP_WEEK,
   PRESEASON_WEEKS,
   getSeasonPhase,
-  getTeamGameForWeek
+  getTeamGameForWeek,
+  weeksUntilRegistrationsClose
 } from '../sim/scheduleEngine';
 import { inUserPipeline } from '../sim/feederEngine';
 import { recruitScore } from '../sim/collegeRecruitingEngine';
@@ -214,6 +218,7 @@ export const WeeklyAgenda: React.FC<{
     league,
     scoutingPool,
     widePool,
+    shortlist,
     feederClassYear,
     lastFeederResults,
     seasonSchedule,
@@ -442,6 +447,39 @@ export const WeeklyAgenda: React.FC<{
       }`,
       tone,
       link: { label: 'Prospects', onClick: () => onNavigate('FEEDERS') }
+    };
+  };
+
+  // Top recruiting targets: the few best prospects you chase, most urgent first (at most three rows)
+  const targetsCard = (): AgendaItem | null => {
+    if (feederClassYear < currentYear) return null;
+    const all = topTargets([...scoutingPool, ...widePool], userTeamId, shortlist, currentWeek, 8);
+    if (all.length === 0) return null;
+    const rows = [...all].sort((a, b) => battleUrgency(b.status) - battleUrgency(a.status)).slice(0, 3);
+    const open = (kind: 'TARGETS' | 'TARGET', id?: string) => {
+      recruitingNav.open = kind;
+      recruitingNav.prospectId = id;
+      onNavigate('FEEDERS');
+    };
+    const atRisk = all.filter((t) => t.status === 'AT_RISK').length;
+    const calm = rows.every((t) => t.status === 'GOING_WELL' || t.status === 'COMMITTED');
+    const closes = weeksUntilRegistrationsClose(currentYear, currentWeek, feederClassYear);
+    return {
+      id: 'targets',
+      icon: '🎯',
+      title: 'Top recruiting targets',
+      detail: `${plural(all.length, 'top target')} · signing day ${closes === 0 ? 'this week' : `in ${closes} ${closes === 1 ? 'week' : 'weeks'}`}${calm ? '. A calm week' : atRisk ? `. ${atRisk} at risk` : ''}`,
+      tone: atRisk > 0 ? 'todo' : 'info',
+      accent: 'feeder',
+      counted: false,
+      content: (
+        <div style={{ display: 'grid', gap: '6px' }}>
+          {rows.map((t) => (
+            <TopTargetRow key={t.prospect.id} target={t} week={currentWeek} onOpen={() => open('TARGET', t.prospect.id)} />
+          ))}
+        </div>
+      ),
+      actions: [{ label: 'All top targets ›', onClick: () => open('TARGETS') }]
     };
   };
 
@@ -706,6 +744,8 @@ export const WeeklyAgenda: React.FC<{
   if (isGamePhase && game) task = practiceCard();
 
   // ---------------------------------------------------------------- week-specific extras
+  const targets = targetsCard();
+  if (targets) extras.push(targets);
   const programs = programsCard();
   if (programs) extras.push(programs);
   if (phase === 'POST_SEASON' || phase === 'OFF_SEASON') {

@@ -512,6 +512,20 @@ export interface ProspectSuitor {
   inducement: boolean; // boosters made an illegal offer
 }
 
+/** One line of a prospect's recruiting story (kept short: at most 8 per prospect). k: YOU = your contact, TOUCH = a rival visited, PUSH = a rival made a push. */
+export interface BattleEntry {
+  w: number; // week
+  k: 'YOU' | 'TOUCH' | 'PUSH';
+  a?: string; // YOU: the contact used
+  o?: 'LOCAL' | 'DISTRICT' | 'STATE'; // rival entries: where the school is from (never which school)
+}
+
+/** The recruiting story of a prospect the coach chases (resets with the pool every signing day). */
+export interface ProspectBattle {
+  lastPushWeek?: number;
+  log: BattleEntry[];
+}
+
 export interface FeederProspect {
   id: string;
   programBoost?: number; // older saves: rating points programs added (programs no longer raise ratings)
@@ -539,6 +553,7 @@ export interface FeederProspect {
   actionsThisWeek?: string[]; // recruiting contacts the user already made this week (each once a week)
   scope?: 'STATE' | 'NATIONAL'; // a wide-pool prospect: elsewhere in the state, or in another state
   homeState?: string; // NATIONAL: the state he lives in
+  battle?: ProspectBattle; // Phase 6: the recruiting story (your contacts, rival touches and pushes)
 }
 
 export type FeederOutcomeType = 'JOINED' | 'JV_TEAM' | 'NOT_PLAYING' | 'LEFT_AREA' | 'OTHER_SCHOOL';

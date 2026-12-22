@@ -111,6 +111,7 @@ const CATEGORY_BY_PREFIX: [string, NewsCategory][] = [
   ['news_rec_', 'RECRUITING'],
   ['news_elite_', 'RECRUITING'],
   ['news_feeder_class_', 'RECRUITING'],
+  ['news_battle_', 'RECRUITING'],
   ['news_movein_', 'RECRUITING'],
   ['news_exposed_', 'PROGRAM'],
   ['news_sanction_', 'PROGRAM'],
