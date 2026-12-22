@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useHiredCoordinators } from './useHiredCoordinators';
 import { Team, OffensiveScheme, DefensiveScheme, WeatherType } from '../types/game';
 import { Sheet } from './ui/Sheet';
 import { GamePlanPicker, SecondStringPicker } from './GamePlanPicker';
@@ -54,14 +55,7 @@ export const PreGameStrategyModal: React.FC<PreGameStrategyModalProps> = ({ user
     const situation = pregameSituation(s, found, forecast.weather);
     return { stakes: found, options: pickTalks(situation, { seed: `${found.gameId}:PRE`, count: talkCount('PRE', s.coachingStaff), recent: s.recentTalks }) };
   });
-  // The coordinators who make the recommendation: the hired ones, or the free staff the program starts with
-  const [coaches] = useState(() => {
-    const hired = useGameStore.getState().coachingStaff;
-    return {
-      offense: hired.find((c) => c.role === 'OFFENSIVE_COORDINATOR')?.name ?? userTeam.staff.offensiveCoordinator.name,
-      defense: hired.find((c) => c.role === 'DEFENSIVE_COORDINATOR')?.name ?? userTeam.staff.defensiveCoordinator.name
-    };
-  });
+  const coaches = useHiredCoordinators();
   const [speech, setSpeech] = useState<string | null>(null);
   const hasSpeeches = options.length > 0;
   // 0 preview, 1 speech, 2 game plan

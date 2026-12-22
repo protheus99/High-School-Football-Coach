@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useHiredCoordinators } from './useHiredCoordinators';
 import { OffensiveScheme, Team, WeatherType } from '../types/game';
 import { Sheet } from './ui/Sheet';
 import { GamePlanPicker } from './GamePlanPicker';
@@ -53,6 +54,7 @@ export const GamePlanSheet: React.FC<{
   onDone: (offense: OffensiveScheme, focus: DefensiveFocus, bench: number | null) => void;
   onCancel: () => void;
 }> = ({ offense, focus, bench, opponent, usualOffense, weather, when, onDone, onCancel }) => {
+  const coaches = useHiredCoordinators();
   const [pickedOffense, setPickedOffense] = useState(offense);
   const [pickedFocus, setPickedFocus] = useState(focus);
   const [pickedBench, setPickedBench] = useState(bench);
@@ -74,6 +76,7 @@ export const GamePlanSheet: React.FC<{
         focus={pickedFocus}
         onFocus={setPickedFocus}
         opponent={opponent}
+        coaches={coaches}
         usualOffense={usualOffense}
         weather={weather}
         bench={pickedBench}

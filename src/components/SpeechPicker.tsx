@@ -1,4 +1,5 @@
 import React from 'react';
+import { useGameStore } from '../store/gameStore';
 import { TalkOption } from '../sim/talkPicker';
 import { FAMILY_COLORS } from '../sim/talks';
 
@@ -32,7 +33,10 @@ export const RECOMMENDS = '★ Assistant Recommends';
  * The speeches on offer, one box each: the line, what it gains (green) and costs (red). The family's color runs down
  * the left edge; the picked one gets a full border and a tint. Nothing is picked until the coach taps one.
  */
-export const SpeechList: React.FC<{ options: TalkOption[]; selected: string | null; onSelect: (id: string) => void }> = ({ options, selected, onSelect }) => (
+export const SpeechList: React.FC<{ options: TalkOption[]; selected: string | null; onSelect: (id: string) => void }> = ({ options, selected, onSelect }) => {
+  // The star is an assistant's advice: none without a hired coach
+  const advised = useGameStore((s) => s.coachingStaff.length > 0);
+  return (
   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' }}>
     {options.map(({ talk, line }, i) => {
       const { edge, tint } = FAMILY_COLORS[talk.family];
@@ -43,7 +47,7 @@ export const SpeechList: React.FC<{ options: TalkOption[]; selected: string | nu
           key={talk.id}
           onClick={() => onSelect(talk.id)}
           aria-pressed={picked}
-          aria-label={`${/[.!?]$/.test(text) ? text : `${text}.`} ${[...talk.gains, ...talk.costs].join(', ')}${i === 0 ? '. Assistant recommends' : ''}`}
+          aria-label={`${/[.!?]$/.test(text) ? text : `${text}.`} ${[...talk.gains, ...talk.costs].join(', ')}${i === 0 && advised ? '. Assistant recommends' : ''}`}
           style={{
             position: 'relative',
             display: 'block',
@@ -61,7 +65,7 @@ export const SpeechList: React.FC<{ options: TalkOption[]; selected: string | nu
             font: 'inherit'
           }}
         >
-          {i === 0 && <span style={{ position: 'absolute', top: '4px', right: '8px', fontSize: '12px', fontWeight: 700, color: '#1E40AF' }}>★</span>}
+          {i === 0 && advised && <span style={{ position: 'absolute', top: '4px', right: '8px', fontSize: '12px', fontWeight: 700, color: '#1E40AF' }}>★</span>}
           <div style={{ fontWeight: 800, fontSize: '14px', fontStyle: 'italic', lineHeight: 1.25, paddingRight: '14px' }}>&ldquo;{text}&rdquo;</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '5px' }}>
             {talk.gains.map((g) => (
@@ -80,7 +84,8 @@ export const SpeechList: React.FC<{ options: TalkOption[]; selected: string | nu
       );
     })}
   </div>
-);
+  );
+};
 
 const chip = (background: string, color: string): React.CSSProperties => ({ background, color, borderRadius: '999px', padding: '1px 7px', fontSize: '11px', fontWeight: 800 });
 

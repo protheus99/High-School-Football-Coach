@@ -42,14 +42,17 @@ export const GamePlanPicker: React.FC<{
   compact?: boolean;
   /** The strategy room's "Coach recommends" bar with a Use button */
   recommend?: boolean;
-  /** Who makes the recommendation: the offensive and defensive coordinators' names */
-  coaches?: { offense: string; defense: string };
+  /** The hired coordinators. Without one, that side gets no recommendation and no star */
+  coaches?: { offense?: string; defense?: string };
 }> = ({ offense, onOffense, focus, onFocus, opponent, usualOffense, weather, bench, onBench, showBench = true, compact = false, recommend = false, coaches }) => {
+  // Advice needs someone to give it: the offense line a hired offensive coordinator, the defense line a defensive one
+  const oc = coaches?.offense;
+  const dc = coaches?.defense;
   const theirDefense = opponent.schemeDefense;
   const best = bestOffense(theirDefense, weather);
   const fits = fitsTheirOffense(opponent.schemeOffense);
-  const pick = recommend ? coachPick(opponent, weather) : null;
-  const usingPick = !!pick && (pick.offense === null || pick.offense === offense) && pick.focus === focus;
+  const pick = recommend && (oc || dc) ? coachPick(opponent, weather) : null;
+  const usingPick = !!pick && (!oc || pick.offense === null || pick.offense === offense) && (!dc || pick.focus === focus);
   return (
     <>
       {pick && (
@@ -58,17 +61,21 @@ export const GamePlanPicker: React.FC<{
             🧠
           </span>
           <div style={{ flex: 1, minWidth: 0, fontSize: '12.5px', lineHeight: 1.35 }}>
-            <div>
-              <b style={{ color: '#78350F' }}>{withRole('OC', coaches?.offense ?? 'Offensive coordinator')} recommends</b> {pick.offenseLine}
-            </div>
-            <div style={{ marginTop: '4px' }}>
-              <b style={{ color: '#78350F' }}>{withRole('DC', coaches?.defense ?? 'Defensive coordinator')} recommends</b> {pick.defenseLine}
-            </div>
+            {oc && (
+              <div>
+                <b style={{ color: '#78350F' }}>{withRole('OC', oc)} recommends</b> {pick.offenseLine}
+              </div>
+            )}
+            {dc && (
+              <div style={{ marginTop: oc ? '4px' : 0 }}>
+                <b style={{ color: '#78350F' }}>{withRole('DC', dc)} recommends</b> {pick.defenseLine}
+              </div>
+            )}
           </div>
           <button
             onClick={() => {
-              if (pick.offense) onOffense(pick.offense);
-              onFocus(pick.focus);
+              if (oc && pick.offense) onOffense(pick.offense);
+              if (dc) onFocus(pick.focus);
             }}
             disabled={usingPick}
             style={{ ...recButton, opacity: usingPick ? 0.55 : 1 }}
@@ -77,12 +84,12 @@ export const GamePlanPicker: React.FC<{
           </button>
         </div>
       )}
-      <GroupLabel title="Offense" keyText={recommend ? `arrows: how it fares vs. their ${DEFENSE_NAMES[theirDefense]}` : '★ best vs. their defense'} compact={compact} />
+      <GroupLabel title="Offense" keyText={recommend || !oc ? `arrows: how it fares vs. their ${DEFENSE_NAMES[theirDefense]}` : '★ best vs. their defense'} compact={compact} />
       <div style={grid}>
         {OFFENSES.map((scheme) => {
           const m = offenseMatchup(scheme, theirDefense, weather);
           return (
-            <OptionBox key={scheme} selected={offense === scheme} tone="offense" star={best === scheme} onClick={() => onOffense(scheme)} compact={compact} tagged={recommend}>
+            <OptionBox key={scheme} selected={offense === scheme} tone="offense" star={!!oc && best === scheme} onClick={() => onOffense(scheme)} compact={compact} tagged={recommend}>
               {compact ? (
                 <div style={{ ...optionName, fontSize: '13px', whiteSpace: 'nowrap' }}>
                   {OFFENSE_NAMES[scheme]} <span style={{ ...optionStyle, fontSize: '11px' }}>· {OFFENSE_STYLES[scheme]}</span>
@@ -100,12 +107,12 @@ export const GamePlanPicker: React.FC<{
       </div>
       {!compact && <div style={note}>{offenseNote(offense, usualOffense, theirDefense, weather)}</div>}
 
-      <GroupLabel title="Defense" keyText={recommend ? 'arrows: how well it slows them' : '★ fits their offense'} compact={compact} />
+      <GroupLabel title="Defense" keyText={recommend || !dc ? 'arrows: how well it slows them' : '★ fits their offense'} compact={compact} />
       <div style={grid}>
         {FOCUSES.map((f) => {
           const a = defenseFocusArrows(f);
           return (
-            <OptionBox key={f} selected={focus === f} tone="defense" star={fits === f} onClick={() => onFocus(f)} compact={compact} tagged={recommend}>
+            <OptionBox key={f} selected={focus === f} tone="defense" star={!!dc && fits === f} onClick={() => onFocus(f)} compact={compact} tagged={recommend}>
               <div style={optionName}>{FOCUS_NAMES[f]}</div>
               {a ? <ArrowRow items={[['Run', a.run], [a.passLabel, a.pass]]} /> : <div style={{ ...arrowRow, fontWeight: 600 }}>Adjusts each snap</div>}
             </OptionBox>

@@ -6,7 +6,7 @@ import { generateDistrictTeams } from '../generators/rosterGenerator';
 vi.mock('../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
 const { GamePlanPicker } = await import('./GamePlanPicker');
 
-const markup = (coaches?: { offense: string; defense: string }) => {
+const markup = (coaches?: { offense?: string; defense?: string }) => {
   const [us, them] = generateDistrictTeams();
   return renderToStaticMarkup(
     React.createElement(GamePlanPicker, { offense: us.schemeOffense, onOffense: () => {}, focus: 'BALANCED', onFocus: () => {}, opponent: them, usualOffense: us.schemeOffense, weather: 'CLEAR', bench: 35, onBench: () => {}, showBench: false, recommend: true, coaches })
@@ -23,6 +23,14 @@ describe('Game plan recommendation bar', () => {
     const hired = markup({ offense: 'Dana Reyes', defense: 'Tom Boone' });
     expect(hired).toContain('OC Dana Reyes recommends');
     expect(hired).toContain('DC Tom Boone recommends');
+  });
+  it('gives no advice without a hired coordinator, and only his side with one', () => {
+    const none = markup({});
+    expect(none).not.toContain('recommends');
+    expect(none).not.toContain('>Use<');
+    const oc = markup({ offense: 'Dana Reyes' });
+    expect(oc).toContain('OC Dana Reyes recommends');
+    expect(oc).not.toContain('DC ');
   });
   it('has a Use button and the Coach pick tags', () => {
     const out = markup({ offense: 'OC Vance', defense: 'DC Mauga' });

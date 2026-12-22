@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useGameStore } from '../store/gameStore';
 import { GameSimulationState, OffensiveScheme } from '../types/game';
 import { Sheet } from './ui/Sheet';
 import { GamePlanBar } from './GamePlanSheet';
@@ -27,6 +28,7 @@ export const HalftimeSpeechModal: React.FC<HalftimeSpeechModalProps> = ({ gameSt
 
   // The first half is read once, when the locker room opens (a reopened game offers the same speeches)
   const [{ options, lines }] = useState(() => halftimeOffer(gameState, userTeamId));
+  const advised = useGameStore((s) => s.coachingStaff.length > 0);
   const [speech, setSpeech] = useState<string | null>(null);
   const given = options.find((o) => o.talk.id === speech);
 
@@ -54,7 +56,7 @@ export const HalftimeSpeechModal: React.FC<HalftimeSpeechModalProps> = ({ gameSt
         </div>
       </SheetSection>
 
-      <SheetSection title="Halftime speech" keyText={RECOMMENDS}>
+      <SheetSection title="Halftime speech" keyText={advised ? RECOMMENDS : undefined}>
         <SpeechList options={options} selected={speech} onSelect={setSpeech} />
         <SectionNote>{given ? 'It lasts the rest of the game.' : 'Pick one to return to the field. It lasts the rest of the game.'}</SectionNote>
       </SheetSection>

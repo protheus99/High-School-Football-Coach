@@ -78,9 +78,8 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
   const showCompliance = useGameStore((s) => s.compliance.offers.length > 0 || s.compliance.stage !== 'QUIET' || s.compliance.evidence > 0 || !!s.compliance.pendingDecision);
   const { districtTeams, userTeamId, league } = useGameStore();
   const team = districtTeams.find((t) => t.id === userTeamId);
-  // A red dot where something needs the coach: a starter hurt, or someone ineligible or close to it with no fix booked
+  // A red dot only where the coach can do something about it: someone ineligible or close to it with no fix booked
   const needs: Partial<Record<TeamSection, boolean>> = {
-    INJURIES: !!team?.roster.some((p) => p.depthChartTier === 1 && p.condition.injuryStatus !== 'HEALTHY'),
     GRADES: !!team && gradesNeedAction(team, rulesForLeague(league))
   };
   const group = GROUPS.find((g) => g.sections.some((t) => t.id === section)) ?? GROUPS[0];
