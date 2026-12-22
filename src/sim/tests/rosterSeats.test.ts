@@ -46,3 +46,22 @@ describe('roster seats', () => {
     expect([...row.starters, ...row.bench].map((s) => s.kind).sort()).toEqual(['here', 'signed', 'walk']);
   });
 });
+describe('commitments and starting seats', () => {
+  it('a committed prospect fills an open starting spot first (the owner chose this)', () => {
+    const team = makeTeam();
+    const group = depthGroup(team.roster, 'QB');
+    group.forEach((p, i) => (p.classYear = i === 0 ? 'Senior' : 'Sophomore')); // the starter leaves
+    const prospect = { id: 'c1', projectedPosition: 'QB', revealedPotential: 'B', suitors: [], interestScore: 95 } as never;
+    const need = teamNeeds(team, [prospect], true).find((n) => n.position === 'QB')!;
+    const row = nextSeats(team, need, [prospect], true);
+    expect(row.starters.map((s) => s.kind)).toEqual(['commit']);
+  });
+});
+
+describe('after a reload', () => {
+  it('does not call anyone a walk-on when the Signing Day results are not known', () => {
+    const team = makeTeam();
+    depthGroup(team.roster, 'QB')[0].joinedYear = 2029;
+    expect(newcomerKinds(team, 2029, null).size).toBe(0);
+  });
+});
