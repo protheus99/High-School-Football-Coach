@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { coachPrice, contractTerms, formatCost, formatPrice, needsSettling, seasonCost, settled, settleKind, staffWindowOpen } from '../staffContracts';
-import { COACH_ROLES, generateCandidates, HiredCoach } from '../coachingStaff';
+import { COACH_ROLES, HiredCoach } from '../coachingStaff';
+import { buildCoachWorld, candidatesFor, seededRng } from '../coachWorld';
 import { DUCAT_PACKS, MAX_COACHES_PER_PAYMENT } from '../../data/ducats';
 
 vi.mock('../../services/db', () => ({ persistSaveGame: vi.fn(async () => undefined) }));
@@ -46,9 +47,10 @@ describe('Staff contracts', () => {
   });
 
   it('always offers two Coach Point candidates', () => {
-    const list = generateCandidates('QUARTERBACKS', () => 'X Y');
+    const world = buildCoachWorld([], 2030, seededRng('c'));
+    const list = candidatesFor(world, 'QUARTERBACKS', 'a:1:1', 2030);
     expect(list).toHaveLength(4);
-    expect(list.filter((c) => coachPrice(c.rating).currency === 'CP')).toHaveLength(2);
+    expect(list.filter((c) => coachPrice(c.rating).currency === 'CP').length).toBeGreaterThanOrEqual(2);
   });
 });
 

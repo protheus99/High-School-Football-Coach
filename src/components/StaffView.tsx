@@ -3,21 +3,22 @@ import { getSeasonPhase } from '../sim/scheduleEngine';
 import { useGameStore } from '../store/gameStore';
 import {
   COACH_ROLES,
-  CoachGrade,
   coachGameDayEdge,
   coachGrade,
-  effectLevel,
   CoachRole,
-  generateCandidates,
   HiredCoach,
   staffBonuses,
   staffGameDayEdge,
   staffGrade
 } from '../sim/coachingStaff';
-import { randomPlayerName } from '../generators/names';
+import { candidateToHired, renewalOf, trendOf } from '../sim/coachWorldGlue';
+import { ageOf } from '../sim/coachWorld';
+import { GradeBadge, EffectList } from './CoachBits';
+import { badgeStyle, GRADE_COLORS } from './coachUi';
+import { CoachProfilePage, FormerStaffPage, GradeChangeBanner, OfferPage } from './CoachPages';
 import { formatCP } from '../sim/coachPoints';
 import {
-  coachPrice,
+  priceOf,
   CONTRACT_YEARS,
   ContractYears,
   FIRST_OFF_SEASON_WEEK,
@@ -33,20 +34,10 @@ import {
 import { formatDucats } from '../data/ducats';
 import { useAccount } from '../services/account';
 import { spendDucats, useDucats } from '../services/ducats';
+import { MeetingPage, PromotePage, ReportCardPage, VerdictChip } from './StaffManagementPages';
+import { lastCard } from '../sim/coachReport';
+import { coordinatorSeatFor, eligiblePromotions } from '../sim/staffManagement';
 import { DucatBalanceCard, DucatSheetKind, DucatSheets } from './DucatStore';
-
-const GRADE_COLORS: Record<CoachGrade, string> = {
-  'S+': '#7C3AED',
-  S: '#8B5CF6',
-  'A+': '#B45309',
-  A: '#CA8A04',
-  'B+': '#2563EB',
-  B: '#3B82F6',
-  'C+': '#059669',
-  C: '#10B981',
-  'D+': '#64748B',
-  D: '#94A3B8'
-};
 
 /**
  * The coaching staff, in the players' terms: each coach's letter grade (S+ down to D), what their effects do, what
@@ -55,46 +46,40 @@ const GRADE_COLORS: Record<CoachGrade, string> = {
  * the grades show only in development builds. Coaches graded B and up are paid in ducats, from the player's account.
  */
 export const StaffView: React.FC = () => {
-  const { coachingStaff, currentWeek, currentYear, coachPoints, hireCoach, releaseCoach } = useGameStore();
+  const { coachingStaff, currentWeek, currentYear, coachPoints, hireCoach, releaseCoach, candidatesForRole, coachOffers, coachWorld, staffPage, openStaffPage, currentMeeting } = useGameStore();
   const [openRole, setOpenRole] = useState<CoachRole | null>(null);
-  // Candidates stay put for the week, even across a trip to the ducat store (which reloads the page)
-  const candidatesKey = `staff-candidates:${useGameStore.getState().userTeamId}:${currentYear}:${currentWeek}`;
-  const [candidates, setCandidates] = useState<Partial<Record<CoachRole, HiredCoach[]>>>(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem(candidatesKey) ?? '{}');
-    } catch {
-      return {};
-    }
-  });
+  // Which page: the staff list, the former staff, a coach's profile or an offer (full pages, never pop-ups)
+  const [page, setPage] = useState<{ kind: 'LIST' | 'FORMER' | 'PROMOTE' | 'MEETING' } | { kind: 'CARD'; role: CoachRole | null } | { kind: 'PROFILE' | 'OFFER'; id: string; from: 'LIST' | 'FORMER' }>({ kind: 'LIST' });
+  // A Hub card asked for a page: open it once
   useEffect(() => {
-    try {
-      sessionStorage.setItem(candidatesKey, JSON.stringify(candidates));
-    } catch {
-      // private browsing: the list just won't survive a reload
-    }
-  }, [candidatesKey, candidates]);
+    if (!staffPage) return;
+    setPage(staffPage === 'CARDS' ? { kind: 'CARD', role: null } : { kind: staffPage });
+    openStaffPage(null);
+  }, [staffPage, openStaffPage]);
   const [picked, setPicked] = useState<{ name: string; years: ContractYears } | null>(null);
   const [sheet, setSheet] = useState<DucatSheetKind>(null);
   const [paying, setPaying] = useState(false);
   const [hireError, setHireError] = useState<string | null>(null);
+  const facts = (c: HiredCoach) => {
+    const rec = c.coachId ? coachWorld?.coaches[c.coachId] : undefined;
+    if (!rec) return '';
+    const w = rec.worked?.[rec.worked.length - 1];
+    const trend = trendOf(c, coachWorld);
+    return [`Age ${ageOf(rec, currentYear)}`, w ? `year ${Math.max(1, currentYear - w.from + 1)} here` : '', rec.hometown ? `from ${rec.hometown}` : '', trend ? `${trend === 'Rising' ? '▲' : '▼'} ${trend}` : ''].filter(Boolean).join(' · ');
+  };
   const bonus = staffBonuses(coachingStaff);
   const grade = staffGrade(coachingStaff);
   const open = staffWindowOpen(currentWeek);
   const due = coachingStaff.filter((c) => needsSettling(c, currentWeek, currentYear));
-  const name = () => {
-    const n = randomPlayerName();
-    return `${n.firstName} ${n.lastName}`;
-  };
 
   const browse = (role: CoachRole) => {
     if (openRole === role) return setOpenRole(null);
-    if (!candidates[role]) setCandidates({ ...candidates, [role]: generateCandidates(role, name) });
     setPicked(null);
     setHireError(null);
     setOpenRole(role);
   };
   const hire = async (coach: HiredCoach, years: ContractYears) => {
-    const ducats = coachPrice(coach.rating).currency === 'DUCATS';
+    const ducats = priceOf(coach).currency === 'DUCATS';
     if (ducats) {
       // The first season comes off the account's ducats before the coach joins
       setPaying(true);
@@ -104,7 +89,6 @@ export const StaffView: React.FC = () => {
       if (problem) return setHireError(problem);
     }
     if (hireCoach(coach, years, ducats)) return;
-    setCandidates({ ...candidates, [coach.role]: undefined });
     setOpenRole(null);
     setPicked(null);
   };
@@ -120,9 +104,44 @@ export const StaffView: React.FC = () => {
     bonus.feederInterest > 0 && 'Stronger recruiting contacts'
   ].filter((b): b is string => !!b);
 
+  const toList = () => setPage({ kind: 'LIST' });
+  if (page.kind === 'PROMOTE') return <PromotePage onBack={toList} />;
+  if (page.kind === 'MEETING') return <MeetingPage onBack={toList} onPromote={() => setPage({ kind: 'PROMOTE' })} />;
+  if (page.kind === 'CARD') return <ReportCardPage role={page.role} onBack={() => (page.role ? setPage({ kind: 'CARD', role: null }) : toList())} onOpen={(role) => setPage({ kind: 'CARD', role })} />;
+  if (page.kind === 'PROFILE') return <CoachProfilePage coachId={page.id} onBack={() => setPage({ kind: page.from })} backLabel={page.from === 'FORMER' ? 'Former staff' : 'Staff'} />;
+  if (page.kind === 'OFFER') return <OfferPage offerId={page.id} onBack={() => setPage({ kind: 'LIST' })} />;
+  const openOffers = coachOffers.filter((o) => !o.answer);
+  const chip = (kind: 'LIST' | 'FORMER', label: string) => (
+    <button key={kind} aria-pressed={page.kind === kind} onClick={() => setPage({ kind })} className="ui-btn" style={{ flex: 1, fontWeight: 800, ...(page.kind === kind ? { background: '#EEF2FF', borderColor: '#4F46E5', color: '#3730A3' } : {}) }}>
+      {label}
+    </button>
+  );
+  const tabs = <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>{chip('LIST', 'Current')}{chip('FORMER', 'Former staff')}</div>;
+  if (page.kind === 'FORMER')
+    return (
+      <div className="ui-screen" style={{ maxWidth: '900px' }}>
+        {tabs}
+        <FormerStaffPage onOpen={(id) => setPage({ kind: 'PROFILE', id, from: 'FORMER' })} />
+      </div>
+    );
   return (
     <div className="ui-screen" style={{ maxWidth: '900px' }}>
       <DucatSheets sheet={sheet} onChange={setSheet} />
+      {tabs}
+      <GradeChangeBanner staff={coachingStaff.filter((c) => needsSettling(c, currentWeek, currentYear))} />
+      {openOffers.length > 0 && (
+        <section aria-label="Offers" style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', borderLeft: '6px solid #4F46E5', borderRadius: '10px', padding: '12px', marginBottom: '12px' }}>
+          <div style={{ fontWeight: 900 }}>{openOffers.length === 1 ? 'A coach has an offer' : `${openOffers.length} coaches have offers`}</div>
+          {openOffers.map((o) => {
+            const c = coachingStaff.find((x) => x.coachId === o.coachId);
+            return c ? (
+              <button key={o.id} className="ui-btn ui-btn-block" style={{ marginTop: '6px' }} onClick={() => setPage({ kind: 'OFFER', id: o.id, from: 'LIST' })}>
+                {c.name} · {o.underContract ? 'asks to go' : 'has an offer'} · Answer
+              </button>
+            ) : null;
+          })}
+        </section>
+      )}
       {/* The staff at a glance */}
       <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px 14px', marginBottom: '12px', display: 'flex', gap: '12px', alignItems: 'center' }}>
         {grade ? <GradeBadge grade={grade} large /> : <span style={badgeStyle('#CBD5E1', true)}>–</span>}
@@ -138,9 +157,26 @@ export const StaffView: React.FC = () => {
       {due.length > 0 && <SettlePanel due={due} onOpen={setSheet} />}
       {import.meta.env.DEV && <DebugPanel staff={coachingStaff} />}
 
-      {/* Every role */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px' }}>
-        {COACH_ROLES.map((info) => {
+      {(currentMeeting() || coachingStaff.some((c) => (c.reportCards ?? []).length > 0)) && (
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+          {currentMeeting() && (
+            <button className="ui-btn" style={{ flex: 1, fontWeight: 800 }} onClick={() => setPage({ kind: 'MEETING' })}>
+              💬 Staff meeting
+            </button>
+          )}
+          {coachingStaff.some((c) => (c.reportCards ?? []).length > 0) && (
+            <button className="ui-btn" style={{ flex: 1, fontWeight: 800 }} onClick={() => setPage({ kind: 'CARD', role: null })}>
+              📋 Report cards
+            </button>
+          )}
+        </div>
+      )}
+      {/* Every role, in three groups */}
+      {SECTIONS.map((section) => (
+      <div key={section.title}>
+      <h3 style={{ fontSize: '14px', margin: '4px 0 8px', color: '#334155' }}>{section.title}</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px', marginBottom: '14px' }}>
+        {COACH_ROLES.filter((r) => section.roles.includes(r.role)).map((info) => {
           const coach = coachingStaff.find((c) => c.role === info.role);
           const browsing = open && openRole === info.role;
           return (
@@ -151,9 +187,21 @@ export const StaffView: React.FC = () => {
               </div>
               {coach && (
                 <>
-                  <div style={{ color: '#475569', margin: '2px 0 2px' }}>{coach.name}</div>
+                  <button
+                    onClick={() => coach.coachId && setPage({ kind: 'PROFILE', id: coach.coachId, from: 'LIST' })}
+                    style={{ background: 'none', border: 'none', padding: 0, margin: '2px 0 2px', color: '#1D4ED8', fontWeight: 700, cursor: 'pointer', textAlign: 'left' }}
+                  >
+                    {coach.name}
+                  </button>
+                  <div style={{ color: '#475569', fontSize: '12px' }}>{facts(coach)}</div>
+                  {lastCard(coach.reportCards, coach.role) && (
+                    <button onClick={() => setPage({ kind: 'CARD', role: coach.role })} style={{ background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                      <VerdictChip verdict={lastCard(coach.reportCards, coach.role)!.verdict} />
+                      <span style={{ color: '#1D4ED8', fontSize: '12px', fontWeight: 700 }}>Last season ›</span>
+                    </button>
+                  )}
                   <div style={{ color: '#64748B', fontSize: '12px', marginBottom: '6px' }}>
-                    {formatPrice(coachPrice(coach.rating))} a season{coach.contractEndSeason !== undefined ? ` · signed through ${coach.contractEndSeason}` : ''}
+                    {formatPrice(priceOf(coach))} a season{coach.contractEndSeason !== undefined ? ` · signed through ${coach.contractEndSeason}` : ''}
                   </div>
                   <EffectList coach={coach} />
                 </>
@@ -163,6 +211,16 @@ export const StaffView: React.FC = () => {
                   <button className="ui-btn" style={{ flex: '1 1 120px' }} aria-expanded={browsing} onClick={() => browse(info.role)}>
                     {browsing ? 'Close' : coach ? 'Find a replacement' : 'Find candidates'}
                   </button>
+                  {!coach && ['OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR'].includes(info.role) && eligiblePromotions(coachingStaff, currentYear, currentWeek).some((o) => o.to === info.role) && (
+                    <button className="ui-btn" style={{ flex: '0 0 auto', fontWeight: 800 }} onClick={() => setPage({ kind: 'PROMOTE' })}>
+                      Promote
+                    </button>
+                  )}
+                  {coach && coordinatorSeatFor(coach.role) && eligiblePromotions(coachingStaff, currentYear, currentWeek).some((o) => o.from === coach.role) && (
+                    <button className="ui-btn" style={{ flex: '0 0 auto' }} onClick={() => setPage({ kind: 'PROMOTE' })}>
+                      Promote
+                    </button>
+                  )}
                   {coach && (
                     <button className="ui-btn" style={{ flex: '0 0 auto' }} onClick={() => releaseCoach(info.role)}>
                       Release
@@ -174,9 +232,9 @@ export const StaffView: React.FC = () => {
               )}
               {browsing && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
-                  {(candidates[info.role] ?? []).map((c) => (
+                  {candidatesForRole(info.role).map((cand) => candidateToHired(cand, info.role)).map((c) => (
                     <CandidateCard
-                      key={c.name}
+                      key={c.coachId}
                       coach={c}
                       selected={picked?.name === c.name}
                       years={picked?.name === c.name ? picked.years : 1}
@@ -199,61 +257,17 @@ export const StaffView: React.FC = () => {
           );
         })}
       </div>
+      </div>
+      ))}
     </div>
   );
 };
 
-const badgeStyle = (color: string, large = false): React.CSSProperties => ({
-  flex: '0 0 auto',
-  background: color,
-  color: '#fff',
-  borderRadius: large ? '10px' : '999px',
-  padding: large ? '6px 10px' : '1px 9px',
-  fontSize: large ? '20px' : '12px',
-  fontWeight: 'bold',
-  minWidth: large ? '44px' : undefined,
-  textAlign: 'center'
-});
-
-const GradeBadge: React.FC<{ grade: CoachGrade; large?: boolean }> = ({ grade, large }) => (
-  <span style={badgeStyle(GRADE_COLORS[grade], large)} aria-label={`Grade ${grade}`}>
-    {grade}
-  </span>
-);
-
-/** A coach's effects: each at its level (+1 to +5, with a meter); game-day effects stop at +2. */
-const EffectList: React.FC<{ coach: HiredCoach }> = ({ coach }) => {
-  const info = COACH_ROLES.find((r) => r.role === coach.role)!;
-  const color = GRADE_COLORS[coachGrade(coach.rating)];
-  return (
-    <ul style={{ margin: 0, padding: 0, listStyle: 'none', color: '#334155', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-      {info.effects
-        .filter((e) => coach.effectIds.includes(e.id))
-        .map((e) => {
-          const level = effectLevel(e, coach.rating);
-          return (
-            <li key={e.id}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                <span>
-                  <strong>{e.name}</strong>{' '}
-                  <span style={{ display: 'inline-block', minWidth: '22px', textAlign: 'center', borderRadius: '5px', padding: '0 5px', fontWeight: 900, fontSize: '11px', color: '#fff', background: color }}>+{level}</span>
-                </span>
-                <span aria-label={`Level ${level} of 5`} style={{ display: 'flex', gap: '2px', flex: '0 0 auto' }}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <i key={n} style={{ width: '9px', height: '9px', borderRadius: '2px', background: n <= level ? color : '#E2E8F0' }} />
-                  ))}
-                </span>
-              </div>
-              <div style={{ color: '#64748B' }}>
-                {e.description}
-                {e.kind === 'GAME_DAY' && ' · game day, max +2'}
-              </div>
-            </li>
-          );
-        })}
-    </ul>
-  );
-};
+const SECTIONS: { title: string; roles: CoachRole[] }[] = [
+  { title: 'Coordinators', roles: ['OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR', 'SPECIAL_TEAMS'] },
+  { title: 'Position coaches', roles: ['QUARTERBACKS', 'RUNNING_BACKS', 'WIDE_RECEIVERS', 'TIGHT_ENDS', 'OFFENSIVE_LINE', 'DEFENSIVE_LINE', 'LINEBACKERS', 'CORNERBACKS', 'SAFETIES'] },
+  { title: 'Support', roles: ['STRENGTH_CONDITIONING', 'FOOTBALL_OPERATIONS', 'JV_HEAD_COACH', 'JV_OFFENSIVE_COORDINATOR', 'JV_DEFENSIVE_COORDINATOR'] }
+];
 
 /** One candidate: grade, price a season, effects; tap to pick a contract length and hire. */
 const CandidateCard: React.FC<{
@@ -269,7 +283,7 @@ const CandidateCard: React.FC<{
   onHire: (years: ContractYears) => void;
   onOpen: (sheet: DucatSheetKind) => void;
 }> = ({ coach, selected, years, coachPoints, startSeason, paying, error, onSelect, onYears, onHire, onOpen }) => {
-  const price = coachPrice(coach.rating);
+  const price = priceOf(coach);
   const g = coachGrade(coach.rating);
   const ducats = price.currency === 'DUCATS';
   const { user } = useAccount();
@@ -403,13 +417,13 @@ const StaffWindowBanner: React.FC<{ week: number }> = ({ week }) => {
 
 /** The off-season: coaches whose next season isn't paid yet. Renew or pay to keep them; the rest leave when the off-season ends. */
 const SettlePanel: React.FC<{ due: HiredCoach[]; onOpen: (sheet: DucatSheetKind) => void }> = ({ due, onOpen }) => {
-  const { currentYear, coachPoints, settleStaff } = useGameStore();
+  const { currentYear, coachPoints, settleStaff, coachWorld } = useGameStore();
   const { user } = useAccount();
   const { balance } = useDucats();
   const [letGo, setLetGo] = useState<Set<string>>(new Set());
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const keep = due.filter((c) => !letGo.has(c.role));
+  const keep = due.filter((c) => !letGo.has(c.role)).map((c) => (settleKind(c, currentYear) === 'RENEWAL' ? renewalOf(c, coachWorld) : c));
   const cost = seasonCost(keep);
   const short = cost.cp - coachPoints;
   const ducatsShort = cost.ducats > 0 && balance !== null ? cost.ducats - balance : 0;
@@ -417,7 +431,7 @@ const SettlePanel: React.FC<{ due: HiredCoach[]; onOpen: (sheet: DucatSheetKind)
     setError(null);
     if (cost.ducats > 0) {
       setPaying(true);
-      const problem = await spendDucats(keep.filter((c) => coachPrice(c.rating).currency === 'DUCATS').map((c) => coachGrade(c.rating)), 'staff_renewal');
+      const problem = await spendDucats(keep.filter((c) => priceOf(c).currency === 'DUCATS').map((c) => coachGrade(c.rating)), 'staff_renewal');
       setPaying(false);
       if (problem) return setError(problem);
     }
@@ -440,14 +454,16 @@ const SettlePanel: React.FC<{ due: HiredCoach[]; onOpen: (sheet: DucatSheetKind)
         Renew or pay to keep them, or let them go. Anyone not signed when the off-season ends (after Week {FIRST_OFF_SEASON_WEEK + 3}) leaves.
       </div>
       {due.map((c) => {
-        const price = coachPrice(c.rating);
-        const going = letGo.has(c.role);
         const renewal = settleKind(c, currentYear) === 'RENEWAL';
+        const next = renewal ? renewalOf(c, coachWorld) : c;
+        const price = priceOf(next);
+        const trend = renewal ? trendOf(c, coachWorld) : null;
+        const going = letGo.has(c.role);
         return (
           <div key={c.role} style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '8px 10px', marginBottom: '6px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
               <div style={{ minWidth: 0 }}>
-                <strong>{c.name}</strong> <GradeBadge grade={coachGrade(c.rating)} />
+                <strong>{c.name}</strong> <GradeBadge grade={coachGrade(next.rating)} />{trend && <span style={{ marginLeft: '6px', fontSize: '12px', fontWeight: 800, color: trend === 'Rising' ? '#16A34A' : '#B45309' }}>{trend === 'Rising' ? '▲' : '▼'} {trend}</span>}
                 <div style={{ fontSize: '12px', color: '#64748B' }}>
                   {COACH_ROLES.find((r) => r.role === c.role)?.title} · {renewal ? 'contract is up' : `signed through ${c.contractEndSeason}`}
                 </div>

@@ -9,13 +9,48 @@ import { getSeasonPhase } from '../sim/scheduleEngine';
  * season opener) and, in the off-season, the coaches who still need signing for next season.
  */
 export const StaffWindowCard: React.FC<{ onOpenStaff: () => void }> = ({ onOpenStaff }) => {
-  const { coachingStaff, currentWeek, currentYear } = useGameStore();
+  const { coachingStaff, currentWeek, currentYear, coachOffers } = useGameStore();
+  const waiting = coachOffers.filter((o) => !o.answer).length;
+  const meeting = useGameStore((st) => st.currentMeeting());
+  const openStaffPage = useGameStore((st) => st.openStaffPage);
+  const cardsDue = (currentWeek === FIRST_OFF_SEASON_WEEK || currentWeek === FIRST_OFF_SEASON_WEEK + 1) && coachingStaff.filter((c) => (c.reportCards ?? []).length > 0).length;
   const open = staffWindowOpen(currentWeek);
   const due = coachingStaff.filter((c) => needsSettling(c, currentWeek, currentYear));
   const grade = staffGrade(coachingStaff);
   const yearly = seasonCost(coachingStaff);
   const summary = `Staff: ${coachingStaff.length} of ${COACH_ROLES.length} roles${grade ? ` · grade ${grade}` : ''}${yearly.cp + yearly.ducats > 0 ? ` · ${formatCost(yearly)} a season` : ''}`;
 
+  if (meeting)
+    return (
+      <Card edge="#4F46E5" background="#EEF2FF">
+        <strong style={{ fontSize: '15px' }}>💬 Your staff wants to meet</strong>
+        <div style={line}>One question. Every choice is free, and skipping changes nothing.</div>
+        <button className="ui-btn ui-btn-block" style={{ marginTop: '8px', background: '#4F46E5', borderColor: '#4F46E5', color: '#fff' }} onClick={() => { openStaffPage('MEETING'); onOpenStaff(); }}>
+          Meet ›
+        </button>
+      </Card>
+    );
+  if (cardsDue)
+    return (
+      <Card edge="#0EA5E9" background="#F0F9FF">
+        <strong style={{ fontSize: '15px' }}>📋 Staff report cards: {cardsDue} {cardsDue === 1 ? 'coach' : 'coaches'}</strong>
+        <div style={line}>How each unit did last season. Information only.</div>
+        <button className="ui-btn ui-btn-block" style={{ marginTop: '8px' }} onClick={() => { openStaffPage('CARDS'); onOpenStaff(); }}>
+          Read ›
+        </button>
+      </Card>
+    );
+  if (waiting > 0) {
+    return (
+      <Card edge="#4F46E5" background="#EEF2FF">
+        <strong style={{ fontSize: '15px' }}>{waiting === 1 ? '📨 A coach has an offer' : `📨 ${waiting} coaches have offers`}</strong>
+        <div style={line}>You heard another school is interested. Answer before the school year; skipping changes nothing.</div>
+        <button className="ui-btn ui-btn-block" style={{ marginTop: '8px', background: '#4F46E5', borderColor: '#4F46E5', color: '#fff' }} onClick={onOpenStaff}>
+          Answer ›
+        </button>
+      </Card>
+    );
+  }
   if (due.length > 0) {
     const cost = seasonCost(due);
     return (
