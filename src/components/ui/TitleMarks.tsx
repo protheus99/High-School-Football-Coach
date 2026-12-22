@@ -56,3 +56,29 @@ export const UsFlag: React.FC<{ width?: number }> = ({ width = 19 }) => (
     </g>
   </svg>
 );
+
+/** A small swallowtail banner for a region or division title ("R11"): wider than the state pennant so its text is never cut off. */
+export const RegionFlag: React.FC<{ region: string }> = ({ region }) => {
+  const code = (region.match(/\d+|[IVX]+$/)?.[0] ?? region.slice(0, 3)).toUpperCase();
+  return (
+    <span
+      aria-label={`${region} title`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        height: '16px',
+        padding: '0 9px 0 5px',
+        fontSize: '9.5px',
+        fontWeight: 900,
+        letterSpacing: '0.03em',
+        clipPath: 'polygon(0 0, 100% 0, 86% 50%, 100% 100%, 0 100%)',
+        background: '#64748B',
+        color: '#fff',
+        lineHeight: 1,
+        whiteSpace: 'nowrap'
+      }}
+    >
+      R{code}
+    </span>
+  );
+};

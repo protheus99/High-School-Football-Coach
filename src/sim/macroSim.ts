@@ -33,27 +33,31 @@ function resolveOvertimePossession(delta: number): number {
   return 0;
 }
 
-/** Splits `total` across players by weight (whole numbers, remainder to the first). */
-function splitByWeight(total: number, shares: [Player | undefined, number][], stat: keyof PlayerStats) {
+/**
+ * Splits `total` across players by weight (whole numbers, remainder to the last). A full team gives a missing player's
+ * share to the others. A light team (another state's, which keeps only its stat leaders) drops it instead, so the few
+ * leaders it has get the shares they would have on a full team and their numbers compare with the coach's league.
+ */
+function splitByWeight(total: number, shares: [Player | undefined, number][], stat: keyof PlayerStats, dropMissing = false) {
   const available = shares.filter((s): s is [Player, number] => s[0] !== undefined);
-  const weightSum = available.reduce((sum, [, w]) => sum + w, 0) || 1;
+  const weightSum = (dropMissing ? shares.reduce((sum, [, w]) => sum + w, 0) : available.reduce((sum, [, w]) => sum + w, 0)) || 1;
   let assigned = 0;
   available.forEach(([player, weight], i) => {
-    const amount = i === available.length - 1 ? total - assigned : Math.round((total * weight) / weightSum);
+    const amount = !dropMissing && i === available.length - 1 ? total - assigned : Math.round((total * weight) / weightSum);
     assigned += amount;
     addPlayerStats(player.stats, { [stat]: amount });
   });
 }
 
-/** Picks one player by weight. */
-function pickByWeight(shares: [Player | undefined, number][]): Player | undefined {
-  const available = shares.filter((s): s is [Player, number] => s[0] !== undefined);
-  let roll = Math.random() * available.reduce((sum, [, w]) => sum + w, 0);
-  for (const [player, weight] of available) {
+/** Picks one player by weight (a light team's missing players keep their share of the roll: nobody is credited). */
+function pickByWeight(shares: [Player | undefined, number][], dropMissing = false): Player | undefined {
+  const pool = dropMissing ? shares : shares.filter((s): s is [Player, number] => s[0] !== undefined);
+  let roll = Math.random() * pool.reduce((sum, [, w]) => sum + w, 0);
+  for (const [player, weight] of pool) {
     roll -= weight;
     if (roll <= 0) return player;
   }
-  return available[0]?.[0];
+  return pool.find((s) => s[0])?.[0];
 }
 
 /**
@@ -64,6 +68,7 @@ function distributeMacroStats(
   team: Team,
   totals: { passYds: number; rushYds: number; touchdowns: number; interceptions: number; fumbles: number; opponentInterceptions: number; opponentPlays: number }
 ) {
+  const drop = team.lightRating !== undefined; // a light team's stat leaders keep a full team's shares
   const qb = getPositionGroup(team, 'QB');
   const rb = getPositionGroup(team, 'RB');
   const wr = getPositionGroup(team, 'WR');
@@ -73,22 +78,22 @@ function distributeMacroStats(
   const passers: [Player | undefined, number][] = [[qb[0], 85], [qb[1], 15]];
 
   const completions = Math.round(totals.passYds / 11);
-  splitByWeight(totals.passYds, passers, 'passYards');
-  splitByWeight(completions, passers, 'passCompletions');
-  splitByWeight(Math.round(completions / 0.53), passers, 'passAttempts');
-  splitByWeight(totals.passYds, receivers, 'receivingYards');
-  splitByWeight(completions, receivers, 'receptions');
-  splitByWeight(totals.rushYds, rushers, 'rushYards');
-  splitByWeight(Math.round(totals.rushYds / 4.5), rushers, 'rushAttempts');
+  splitByWeight(totals.passYds, passers, 'passYards', drop);
+  splitByWeight(completions, passers, 'passCompletions', drop);
+  splitByWeight(Math.round(completions / 0.53), passers, 'passAttempts', drop);
+  splitByWeight(totals.passYds, receivers, 'receivingYards', drop);
+  splitByWeight(completions, receivers, 'receptions', drop);
+  splitByWeight(totals.rushYds, rushers, 'rushYards', drop);
+  splitByWeight(Math.round(totals.rushYds / 4.5), rushers, 'rushAttempts', drop);
 
   for (let i = 0; i < totals.touchdowns; i++) {
     if (Math.random() < 0.55) {
-      const passer = pickByWeight(passers);
-      const target = pickByWeight(receivers);
+      const passer = pickByWeight(passers, drop);
+      const target = pickByWeight(receivers, drop);
       if (passer) addPlayerStats(passer.stats, { passTDs: 1 });
       if (target) addPlayerStats(target.stats, { receivingTDs: 1 });
     } else {
-      const rusher = pickByWeight(rushers);
+      const rusher = pickByWeight(rushers, drop);
       if (rusher) addPlayerStats(rusher.stats, { rushTDs: 1 });
     }
   }
@@ -102,11 +107,11 @@ function distributeMacroStats(
   const dt = getPositionGroup(team, 'DT');
   const s = getPositionGroup(team, 'S');
   const tacklers: [Player | undefined, number][] = [[lb[0], 22], [lb[1], 16], [de[0], 12], [dt[0], 10], [s[0], 14], [cb[0], 12], [cb[1], 8], [de[1], 6]];
-  splitByWeight(Math.round(totals.opponentPlays * 0.85), tacklers, 'tackles');
-  splitByWeight(randomInt(0, 4), [[de[0], 55], [dt[0], 25], [lb[0], 20]], 'sacks');
-  splitByWeight(randomInt(2, 7), [[lb[0], 35], [de[0], 30], [dt[0], 20], [lb[1], 15]], 'tacklesForLoss');
+  splitByWeight(Math.round(totals.opponentPlays * 0.85), tacklers, 'tackles', drop);
+  splitByWeight(randomInt(0, 4), [[de[0], 55], [dt[0], 25], [lb[0], 20]], 'sacks', drop);
+  splitByWeight(randomInt(2, 7), [[lb[0], 35], [de[0], 30], [dt[0], 20], [lb[1], 15]], 'tacklesForLoss', drop);
   for (let i = 0; i < totals.opponentInterceptions; i++) {
-    const defender = pickByWeight([[cb[0], 55], [s[0], 35], [lb[0], 10]]);
+    const defender = pickByWeight([[cb[0], 55], [s[0], 35], [lb[0], 10]], drop);
     if (defender) addPlayerStats(defender.stats, { interceptionsCaught: 1 });
   }
 

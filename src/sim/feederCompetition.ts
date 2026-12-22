@@ -1,5 +1,5 @@
 import { FeederProfile, FeederProspect, FeederStrategy, Player, Position, ProspectSource, ProspectSuitor, RecruitingFactor, Team } from '../types/game';
-import { DEPTH_TEMPLATE, rebuildDepthChart } from './depthChart';
+import { DEPTH_TEMPLATE, normalizeDepthChart, rebuildDepthChart } from './depthChart';
 import { clamp, randomInt } from './math/variance';
 import type { LeagueStructure } from './league';
 
@@ -406,11 +406,16 @@ export const onProbation = (probationUntil: number | null | undefined, season: n
 /** Prospects a program on probation may not recruit: out-of-area stars, rivals' zoned players and the State and National lists. */
 export const restrictedOnProbation = (p: FeederProspect) => !!p.scope || p.source === 'STAR_RECRUIT' || p.source === 'OUT_OF_DISTRICT';
 
-/** The players who joined through illegal booster offers are ruled ineligible and leave the roster. */
-export function removeImproperRecruits(team: Team): Player[] {
+/**
+ * The players who joined through illegal booster offers are ruled ineligible and leave the roster. The coach's own
+ * team passes keepCoachOrder: the next player in his depth order fills each slot and nobody else moves. An AI program
+ * has no coach's order, so it is re-sorted by rating as before.
+ */
+export function removeImproperRecruits(team: Team, keepCoachOrder = false): Player[] {
   const ineligible = team.roster.filter((p) => p.improperlyRecruited);
   if (ineligible.length === 0) return [];
   team.roster = team.roster.filter((p) => !p.improperlyRecruited);
-  rebuildDepthChart(team.roster);
+  if (keepCoachOrder) normalizeDepthChart(team.roster);
+  else rebuildDepthChart(team.roster);
   return ineligible;
 }
