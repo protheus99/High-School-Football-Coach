@@ -76,7 +76,7 @@ export const SigningDayBoard: React.FC<{
               pos={r.position}
               ovr={ovr}
               stars={player?.recruiting.starRating}
-              details={[potential ? <PotentialGrade grade={potential} /> : null, SOURCE[r.source], r.outcome === 'JV_TEAM' ? 'JV' : null]}
+              details={[potential ? <PotentialGrade grade={potential} /> : null, SOURCE[r.source], r.outcome === 'JV_TEAM' ? 'JV' : null, r.beat ? <b style={{ color: '#15803D' }}>Beat {r.beat}</b> : null]}
               onClick={player ? () => onOpenPlayer(player) : undefined}
               ariaLabel={player ? `${r.prospectName}, open player card` : undefined}
             />

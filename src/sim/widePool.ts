@@ -103,7 +103,9 @@ export function resolveWidePool(
     if (userWins) {
       const player = signProspect(p, ctx.userTeamId, ctx.userTeamId);
       joined.push(player);
-      outcomes.push({ ...base, outcome: 'JOINED', playerId: player.id, overall: p.trueOverall });
+      const home = p.suitors[0];
+      const beat = home && home.teamId !== ctx.userTeamId ? ctx.teamsById.get(home.teamId)?.name : undefined;
+      outcomes.push({ ...base, outcome: 'JOINED', playerId: player.id, overall: p.trueOverall, ...(beat && { beat }) });
       return;
     }
     const home = p.suitors[0];

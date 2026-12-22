@@ -1,6 +1,7 @@
 import { rulesForLeague, leaguePlayoffRace, leagueQualifyText } from '../sim/leagueRules';
 import React, { useState } from 'react';
 import { feederEventsOpen, useGameStore } from '../store/gameStore';
+import { alumniReport } from '../sim/alumni';
 import { track } from '../services/analytics';
 import { labelId, moment } from '../services/analyticsParams';
 import {
@@ -606,7 +607,7 @@ export const WeeklyAgenda: React.FC<{
             title: `Prospect signing day: ${plural(joined.filter((o) => o.outcome === 'JOINED').length, 'newcomer')} joined`,
             detail: `${joined.filter((o) => o.outcome === 'OTHER_SCHOOL').length} chose another school and ${joined.filter((o) => o.outcome === 'LEFT_AREA').length} moved away. New student enrollment is done.`,
             tone: 'info',
-            actions: [{ label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }]
+            actions: [{ label: 'Class card ›', primary: true, onClick: () => useGameStore.getState().setSigningCardOpen(true) }, { label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }]
           }
         : { id: 'enrollment', icon: '🏫', title: 'New student enrollment and college camps', detail: 'Summer camps get your juniors and seniors in front of college coaches.', tone: 'info' };
       task = collegeCard();
@@ -708,6 +709,20 @@ export const WeeklyAgenda: React.FC<{
   // ---------------------------------------------------------------- week-specific extras
   const programs = programsCard();
   if (programs) extras.push(programs);
+  // Former players: one information card in off season week 1, built from the banquet's yearly report (not a task)
+  if (phase === 'OFF_SEASON' && currentWeek === firstOffSeasonWeek) {
+    const headlines = alumniReport(store.alumni, currentYear).headlines;
+    if (headlines.length > 0)
+      extras.push({
+        id: 'alumni-report',
+        icon: '🎓',
+        title: `Alumni report: ${plural(headlines.length, 'headline')}`,
+        detail: headlines.map((h) => h.title).join('. ') + '.',
+        tone: 'info',
+        counted: false,
+        actions: [{ label: 'Former players', onClick: () => { store.setFormerPlayersOpen(true); onNavigate('COLLEGE'); } }]
+      });
+  }
   if (phase === 'POST_SEASON' || phase === 'OFF_SEASON') {
     const needsCard = teamNeedsCard();
     if (needsCard) extras.push(needsCard);
