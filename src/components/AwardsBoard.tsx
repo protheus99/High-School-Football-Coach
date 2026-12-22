@@ -37,7 +37,9 @@ export const AwardsBoard: React.FC = () => {
   const [group, setGroup] = useState('All');
   const [view, setView] = useState<'WINNERS' | 'TEAM'>('WINNERS');
   const [side, setSide] = useState<Side>('OFFENSE');
-  const teams = useGameStore((s) => s.leagueTeams);
+  const classTeams = useGameStore((s) => s.leagueTeams);
+  const otherClasses = useGameStore((s) => s.nationalLeagues);
+  const teams = [...classTeams, ...otherClasses.flatMap((l) => l.teams)]; // All-State comes from every class of the state
   const seasons = [...almanac.seasons].filter((s) => s.awards.length > 0).sort((a, b) => b.y - a.y);
   const season = seasons.find((s) => s.y === year) ?? seasons[0];
   if (!season) return <div style={historyCard}>Awards are handed out at the season banquet. Play a season to see the winners here.</div>;

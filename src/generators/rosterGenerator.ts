@@ -361,6 +361,17 @@ export function generateLightRoster(talentAdjustment = 0, nameProfile: NameProfi
   return { roster, lightRating };
 }
 
+/** One more player for a light team at a position it does not keep: the best of the same rolls a full roster makes. */
+export function generateLightExtra(position: Position, talentAdjustment: number, classYear: PlayerClass, takenNames: Set<string>): Player {
+  const { starters, core } = DEPTH_TEMPLATE[position];
+  const rolls = Array.from({ length: core }, (_, i) => {
+    let ovr = rollTalent().ovr;
+    if (i >= starters) ovr = Math.max(40, ovr - randomInt(6, 12));
+    return Math.min(99, Math.max(35, ovr + talentAdjustment));
+  });
+  return generateProceduralPlayer(position, classYear, 1, 0, { takenNames, overall: Math.max(...rolls) });
+}
+
 /** One roll of a team's game-day rating (the same rolls generateLightRoster makes), without building players. */
 function rollStarterRating(talentAdjustment: number): number {
   const ratings: number[] = [];

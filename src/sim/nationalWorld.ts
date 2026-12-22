@@ -1,5 +1,6 @@
 import { Player, ScheduledGame, Team } from '../types/game';
 import { carryLightRoster } from './lightCarryover';
+import { fillStatePositions, teamsWithExtras } from './stateHonors';
 import type { LeagueStructure } from './league';
 import { applyGameResult, FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
 import { simulateMacroMatch, teamStarterRating } from './macroSim';
@@ -112,6 +113,7 @@ export function buildNationalWorld(userLeague: UserLeagueRef, year: number, prev
   const userClass = ref.className ?? topClassName(userState);
   const mine = new Set(leagueTeamIds);
   const skip = mine.size ? (id: string) => mine.has(id) : undefined;
+  const hadExtras = teamsWithExtras(previous, userState); // read before last year's rosters graduate
   const find = (s: string, c: string) => previous.find((l) => l.state === s && lightClass(l) === c);
   const tops = NATIONAL_STATES.filter((s) => !(s === userState && topClassName(s) === userClass)).map((s) =>
     buildLightLeague(s, year, find(s, topClassName(s)!), topClassName(s), s === userState ? skip : undefined, onGraduates)
@@ -119,7 +121,9 @@ export function buildNationalWorld(userLeague: UserLeagueRef, year: number, prev
   const classes = (cachedStateTeams(userState)?.classes ?? [])
     .map((c) => c.className)
     .filter((c) => c !== userClass && !(NATIONAL_STATES.includes(userState) && c === topClassName(userState)) && classRulesFor(userState, c));
-  return [...tops, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c, skip, onGraduates))];
+  const world = [...tops, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c, skip, onGraduates))];
+  fillStatePositions(world, userState, hadExtras);
+  return world;
 }
 
 /** A save's light leagues from before every class came from the team data: each is its state's top class. */

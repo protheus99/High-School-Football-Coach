@@ -102,6 +102,7 @@ import { gameResultNews, generateWeeklyNewsStream, NewsArticle, rankingNews, riv
 import { RivalryResult, applyRivalryWin, isTrophyName, rivalrySeries } from '../sim/rivalryEngine';
 import { rivalryName } from '../data/rivalries';
 import { calculateSeasonAwards, honoredPlayers, SeasonAwardsRecord } from '../sim/awardsEngine';
+import { fillStatePositions, stateField } from '../sim/stateHonors';
 import { computeHonors } from '../sim/honors';
 import { generateNationalAndStatePolls } from '../sim/nationalRankingEngine';
 import { collectResults } from '../sim/computerRankings';
@@ -1061,6 +1062,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       applyLightCalibration(nationalLeagues, save.lightCalibration ?? measureLightCalibration(leagueRef(world.league), world.teams));
       catchUpNationalWorld(nationalLeagues, loadedWeek - 1);
     }
+    // Saves from before state honors covered every class: the state's other classes gain the missing positions
+    fillStatePositions(nationalLeagues, save.league?.state ?? 'Texas');
     const everyone = nationalTeams(world.teams, nationalLeagues);
     // Saves from before prestige history: each school's history comes from the data
     world.teams.forEach((t) => {
@@ -1476,7 +1479,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         prestige_band: ratingBand(userTeam.prestige)
       });
       // The state's honors: every All-State player and award winner gets a little more college exposure
-      const seasonAwards = calculateSeasonAwards(get().currentYear, leagueTeams, get().playoffBracket);
+      const state = stateField(leagueTeams, get().nationalLeagues, league?.state ?? 'Texas', get().playoffBracket);
+      const seasonAwards = calculateSeasonAwards(get().currentYear, state.teams, state.bracket);
       seasonAwards.honors = computeHonors({ classTeams: leagueTeams, everyone, userTeamId, className: userTeam.className ?? league?.className ?? '', bracket: get().playoffBracket });
       honoredPlayers(seasonAwards).forEach((p) => (p.recruiting.exposure = (p.recruiting.exposure ?? 0) + 1));
       // The season goes into the almanac before the seniors leave and the awards, bracket and polls are replaced

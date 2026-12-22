@@ -32,7 +32,9 @@ const inkOn = (hex: string) => {
  * lists that position's top five underneath. A star marks the coach's players.
  */
 export const AllStateField: React.FC<{ sheet: AllStateSheet; side: Side; userTeamId: string }> = ({ sheet, side, userTeamId }) => {
-  const teams = useGameStore((s) => s.leagueTeams);
+  const classTeams = useGameStore((s) => s.leagueTeams);
+  const otherClasses = useGameStore((s) => s.nationalLeagues);
+  const teams = [...classTeams, ...otherClasses.flatMap((l) => l.teams)]; // All-State comes from every class of the state
   const teamOf = new Map<string, Team>(teams.map((t) => [t.id, t]));
   const winners = sidePicks(sheet.picks, side);
   // The coach's own position first, else the first spot of the side

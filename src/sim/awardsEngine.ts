@@ -200,7 +200,8 @@ export function calculateSeasonAwards(year: number, allTeams: Team[], bracket?: 
     const expected = Math.max(0.1, Math.min(0.95, (t.prestige - 40) / 60));
     return t.record.wins + p.wins + (p.champion ? 5 : 0) + (winPct - expected) * 10;
   };
-  const coachTeam = [...allTeams].sort((a, b) => coachScore(b) - coachScore(a))[0];
+  const coachScores = new Map(allTeams.map((t) => [t, coachScore(t)])); // a whole state: score each program once
+  const coachTeam = [...allTeams].sort((a, b) => coachScores.get(b)! - coachScores.get(a)!)[0];
   const coachPlayoffs = playoffWins(coachTeam, bracket);
 
   return {

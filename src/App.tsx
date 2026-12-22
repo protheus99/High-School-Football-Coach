@@ -29,8 +29,8 @@ import { OffSeasonBanquetView } from './components/OffSeasonBanquetView';
 import { DevelopmentReportScreen } from './components/DevelopmentReportScreen';
 import { AllStateHonorsPage } from './components/AllStateHonorsPage';
 import { calculateSeasonAwards, SeasonAwardsRecord, topPerformers } from './sim/awardsEngine';
+import { stateField } from './sim/stateHonors';
 import { GameSimulationState, OffensiveScheme } from './types/game';
-import { rulesForLeague } from './sim/leagueRules';
 import { loadTeamsForSave } from './data/teamData';
 import { DucatCheckoutSheet } from './components/DucatStore';
 import { returnedFromCheckout } from './services/ducats';
@@ -240,10 +240,12 @@ export const App: React.FC = () => {
     // Show the season's awards once at the banquet; closing the modal must not re-trigger it
     if (isBanquetActive && awardsShownForYear !== currentYear && leagueTeams.length > 0) {
       // Decided when the banquet opened (a save loaded at the banquet works them out again)
-      setAwardsRecord(useGameStore.getState().seasonAwards ?? calculateSeasonAwards(currentYear, leagueTeams, playoffBracket));
+      const { seasonAwards, nationalLeagues } = useGameStore.getState();
+      const state = stateField(leagueTeams, nationalLeagues, league?.state ?? 'Texas', playoffBracket);
+      setAwardsRecord(seasonAwards ?? calculateSeasonAwards(currentYear, state.teams, state.bracket));
       setAwardsShownForYear(currentYear);
     }
-  }, [isBanquetActive, awardsShownForYear, leagueTeams, currentYear, playoffBracket]);
+  }, [isBanquetActive, awardsShownForYear, leagueTeams, currentYear, playoffBracket, league]);
 
   // Title screen: new game, continue, or load a save
   if (showMenu) {
@@ -280,8 +282,8 @@ export const App: React.FC = () => {
       <AllStateHonorsPage
         awards={awardsRecord}
         userTeam={userTeam}
-        stateName={league ? `${league.state ?? 'Texas'} ${rulesForLeague(league).classification}` : 'The state'}
-        performers={topPerformers(userTeam, leagueTeams, awardsRecord)}
+        stateName={league ? league.state ?? 'Texas' : 'The state'}
+        performers={topPerformers(userTeam, stateField(leagueTeams, useGameStore.getState().nationalLeagues, league?.state ?? 'Texas').teams, awardsRecord)}
         onContinue={() => {
           setAwardsRecord(null);
           document.getElementById('root')?.scrollTo({ top: 0 });
