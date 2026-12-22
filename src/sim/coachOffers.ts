@@ -42,7 +42,7 @@ export interface StayInput {
 
 export const STAY_THRESHOLD = 50;
 /** How hard each kind of offer pulls (the owner may retune the head-job target: change HEAD_JOB_PULL or STAY_THRESHOLD). */
-export const HEAD_JOB_PULL = 40;
+export const HEAD_JOB_PULL = 25;
 export const COORDINATOR_PULL = 25;
 export const BIGGER_JOB_PULL = 10;
 export const BIGGER_PROGRAM_PULL = 10; // extra when the offering school is the bigger program
@@ -80,6 +80,7 @@ export interface StaffEntry {
   shielded?: boolean; // just promoted: offers are rare for a while
   nextPaid: boolean; // next season already paid: never taken
   underContract: boolean;
+  blessed?: boolean; // you blessed his move in a season dilemma
   success: number; // 2 title, 1.5 two playoff wins, 1 winning, 0.5 losing
 }
 
@@ -183,7 +184,7 @@ export function runMarket(input: MarketInput): MarketResult {
       const staff = staffById.get(c.id);
       let f = c.rating + rng() * 10 + (c.ambition - 1) * AMBITION_FIT + (c.loyalty === 0 ? 2 : 0);
       if (staff) {
-        f += staff.success * 2 - GAP; // famous, winning coaches get picked; a long list of rivals keeps it rare
+        f += staff.success * 2 - GAP + (staff.blessed ? 4 : 0); // famous, winning coaches get picked; a long list of rivals keeps it rare
         if (staff.role === seat.job) f += 3;
         else if (familyOf(staff.role) === family) f += 1;
       }
