@@ -2080,7 +2080,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           ]
         : [];
     // The preview's "last season": the team as the year ended, before the seniors leave
-    const priorSnapshot = snapshotTeam(userTeam, currentYear, get().polls?.teamRanks?.[userTeamId], calculateDistrictStandings(districtTeams).findIndex((r) => r.teamId === userTeamId) + 1);
+    const priorSnapshot = snapshotTeam(userTeam, currentYear, get().polls?.teamRanks?.[userTeamId], calculateDistrictStandings(districtTeams).findIndex((r) => r.teamId === userTeamId) + 1, fullRecord(userTeam, get().playoffBracket));
     const seasonRecap: SeasonRecap = {
       year: currentYear,
       ...fullRecord(userTeam, get().playoffBracket), // the whole season, playoffs included

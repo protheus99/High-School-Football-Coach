@@ -67,11 +67,11 @@ const unitsOf = (team: Team): Units => {
 };
 
 /** The team as the season ended, for next preseason's preview. Taken before the seniors leave. */
-export function snapshotTeam(team: Team, year: number, rank?: { state: number; national: number }, districtFinish?: number): PreseasonPrior {
+export function snapshotTeam(team: Team, year: number, rank?: { state: number; national: number }, districtFinish?: number, played: { wins: number; losses: number } = team.record): PreseasonPrior {
   return {
     year,
     school: team.name,
-    record: `${team.record.wins}-${team.record.losses}`,
+    record: `${played.wins}-${played.losses}`, // playoffs included when the caller passes the full season
     districtFinish,
     units: unitsOf(team),
     rank,
