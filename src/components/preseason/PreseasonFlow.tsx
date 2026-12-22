@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { Sheet } from '../ui/Sheet';
 import { useGameStore } from '../../store/gameStore';
-import { PRESEASON_STEPS } from '../../sim/preseason';
+import { stepsFor } from '../../sim/preseason';
 import { GoalsStep } from './GoalsStep';
+import { PreviewStep } from './PreviewStep';
+import { CaptainsStep } from './CaptainsStep';
 import type { StepProps } from './stepTypes';
 
 interface StepDef {
@@ -12,12 +14,13 @@ interface StepDef {
   Component: React.FC<StepProps>;
 }
 
-const STEPS: StepDef[] = [{ id: 3, title: 'Season goals', Component: GoalsStep }];
+const STEPS: StepDef[] = [{ id: 1, title: 'Season preview', Component: PreviewStep }, { id: 2, title: 'Captains', Component: CaptainsStep }, { id: 3, title: 'Season goals', Component: GoalsStep }];
 
 /** The pre-season, week 3 to week 7: a few steps, each with a usual choice if skipped. Open until the first game. */
 export const PreseasonFlow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { markPreseasonStep } = useGameStore();
-  const steps = STEPS.filter((s) => PRESEASON_STEPS.includes(s.id));
+  const { seasonRecap, career } = useGameStore.getState();
+  const steps = STEPS.filter((s) => stepsFor(seasonRecap === null && (career?.seasons.length ?? 0) === 0).includes(s.id));
   const [idx, setIdx] = useState(0);
   const continueRef = useRef<(() => void) | null>(null);
   const step = steps[idx];
@@ -28,6 +31,8 @@ export const PreseasonFlow: React.FC<{ onClose: () => void }> = ({ onClose }) =>
       markPreseasonStep(step.id);
     }
     continueRef.current = null;
+    // A weak captain pick is a decision on the Hub: leave the flow so the coach can answer it
+    if (save && useGameStore.getState().activeDilemma && step.id === 2) return onClose();
     if (last) onClose();
     else setIdx(idx + 1);
   };

@@ -1059,7 +1059,8 @@ export const TEMPLATES: DilemmaTemplate[] = [
   {
     id: 'TEAM_CAPTAIN_VOTE',
     severity: 'MINOR',
-    appliesTo: (team, week) => whenPlayer(isPreseasonOrCamp(week), bestStarter(team)),
+    // Never rolls on its own any more: the pre-season captains step builds it (sim/captains.ts) when the coach names a weak pick
+    appliesTo: () => null,
     build: (_team, _week, player) => ({
       title: 'Captain Vote Goes Sideways',
       scenario: `The team voted for captains. Your best player, ${name(player!)}, lost to a backup lineman everyone loves. ${shortName(player!)}'s family is upset and blaming the staff.`,

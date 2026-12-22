@@ -179,6 +179,8 @@ import {
   winBonus
 } from '../sim/coachPoints';
 import { bigYearAvailable, goalHistoryEntry, settleSeason, type GoalHistoryEntry, type PledgeTier, type PreseasonState, type ProgramGoalKind, type SeasonGoals } from '../sim/seasonGoals';
+import { snapshotTeam, type PreseasonPrior } from '../sim/seasonPreview';
+import { CAPTAIN_COUNT, CAPTAIN_DILEMMA_TEMPLATE, PERK_BOARD, PERK_CP_NOW, PERK_FINE_MAX, PERK_PROGRAM_MAX, PERK_WEEKLY_CP, PERK_WEEKLY_WEEKS, canBeCaptain, captainDecision, captainDilemma, captainSteady, captainsAfter, perkFor, votedCaptains, type PerkKind } from '../sim/captains';
 import { DEFAULT_PLEDGE, DEFAULT_PROGRAM_GOAL, buildGoals, easeBehindWishes, goalPayFor, seasonOutcomeOf, teamGpa, type PreseasonWorld } from '../sim/preseason';
 import { BOARD_RESULT_DELTA, boardReview, pickSuspension, prestigeReversion } from '../sim/programMeters';
 import { rulesForState } from '../sim/stateRules';
@@ -392,6 +394,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     preseason: state.preseason,
     seasonGoals: state.seasonGoals,
     goalHistory: state.goalHistory,
+    preseasonPrior: state.preseasonPrior,
     bigYearLockedSeason: state.bigYearLockedSeason,
     districtTeams: state.districtTeams,
     activeDilemma: state.activeDilemma,
@@ -582,6 +585,7 @@ interface GameStoreState {
   seasonGoals: SeasonGoals | null; // this season's administration goals and booster pledge
   goalHistory: GoalHistoryEntry[]; // one small entry per finished season
   bigYearLockedSeason?: number; // the season with no Big year pledge (after a missed one)
+  preseasonPrior: PreseasonPrior | null; // the team as last season ended, for the season preview (the user's school only)
   viewedTeamId: string | null; // the team page that is open (not saved)
   openTeamProfile: (teamId: string | null) => void;
   viewedPlayerId: string | null; // the player card that is open (not saved): the same card from every screen
@@ -648,6 +652,49 @@ interface GameStoreState {
   ensureSeasonGoals: () => void; // Stay the course and the usual program goal, when the coach never chose
   markPreseasonStep: (step: number) => void;
   answerMidseason: (choice: 'stand' | 'smaller' | 'continue') => void;
+  nameCaptains: (ids: string[]) => void; // the captains step: names them (a weak pick brings a decision); open until week 8
+  lockCaptains: () => void; // the season opens: the team's vote when none were named, and the perks start
+}
+
+/** Perks start: coach points and board support now, the weekly one and the credits (free contact, half-price program, tutors, a waived fine) for later. */
+function grantCaptainPerks(get: () => GameStoreState, set: (p: Partial<GameStoreState>) => void, ids: string[], perks: Record<string, string>) {
+  const pre = get().preseason;
+  if (!pre || pre.perksGranted) return;
+  const team = get().leagueTeams.find((t) => t.id === get().userTeamId)!;
+  const credits = { ...(pre.credits ?? {}) };
+  let cp = 0;
+  let weekly = pre.weeklyPerk;
+  ids.forEach((id) => {
+    const kind = perks[id] as PerkKind | undefined;
+    if (kind === 'cp') cp += PERK_CP_NOW;
+    else if (kind === 'board') team.programMeters.schoolBoardTrust = Math.min(100, team.programMeters.schoolBoardTrust + PERK_BOARD);
+    else if (kind === 'weekly') weekly = { playerId: id, weeksLeft: PERK_WEEKLY_WEEKS };
+    else if (kind === 'contact') credits.contact = true;
+    else if (kind === 'program') credits.program = true;
+    else if (kind === 'tutor') credits.tutors = 2;
+    else if (kind === 'fine') credits.fine = true;
+  });
+  set({ preseason: { ...pre, perksGranted: true, credits, weeklyPerk: weekly }, coachPoints: get().coachPoints + cp, leagueTeams: [...get().leagueTeams] });
+}
+
+/** A weak captain pick is a decision: show it as soon as no other decision is waiting. */
+function queueCaptainDilemma(get: () => GameStoreState, set: (p: Partial<GameStoreState>) => void) {
+  const s = get();
+  const decision = s.preseason?.captainDecision;
+  if (!decision || s.activeDilemma) return;
+  const team = s.leagueTeams.find((t) => t.id === s.userTeamId)!;
+  const weak = team.roster.find((p) => p.id === decision.weakId);
+  const best = team.roster.find((p) => p.id === decision.bestId);
+  if (weak && best) set({ activeDilemma: captainDilemma(weak, best, s.currentYear, s.currentWeek) });
+}
+
+/** Spends a captain's credit (a refund of what the coach just paid) and returns the refund. */
+function spendCaptainCredit(get: () => GameStoreState, set: (p: Partial<GameStoreState>) => void, kind: 'contact' | 'program' | 'fine', paid: number): number {
+  const pre = get().preseason;
+  if (!pre?.credits?.[kind]) return 0;
+  const refund = kind === 'program' ? Math.min(PERK_PROGRAM_MAX, Math.floor(paid / 2)) : kind === 'fine' ? Math.min(PERK_FINE_MAX, paid) : paid;
+  set({ preseason: { ...pre, credits: { ...pre.credits, [kind]: false } }, coachPoints: get().coachPoints + refund });
+  return refund;
 }
 
 /** The slice of the game the pre-season and goal helpers read. */
@@ -663,8 +710,10 @@ export const preseasonWorld = (s: Pick<GameStoreState, 'seasonSchedule' | 'inter
 
 /** Wins in the season before this one, for the improvement goal (null in a first season). */
 export function lastYearWinsOf(s: Pick<GameStoreState, 'seasonRecap' | 'career' | 'currentYear'>): number | null {
-  if (s.seasonRecap?.year === s.currentYear - 1) return s.seasonRecap.wins;
-  return s.career?.seasons.find((x) => x.year === s.currentYear - 1)?.wins ?? null;
+  // Regular-season wins, as the goals count them (the recap's record includes the playoffs)
+  const scored = s.career?.seasons.find((x) => x.year === s.currentYear - 1)?.wins;
+  if (scored !== undefined) return scored;
+  return s.seasonRecap?.year === s.currentYear - 1 ? s.seasonRecap.wins : null;
 }
 
 /** Feeder program events (clinics, 7-on-7, tryouts) run only in the off season. */
@@ -885,6 +934,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   preseason: null,
   seasonGoals: null,
   goalHistory: [],
+  preseasonPrior: null,
   viewedTeamId: null,
   openTeamProfile: (teamId) => set({ viewedTeamId: teamId }),
   viewedPlayerId: null,
@@ -936,6 +986,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       preseason: null,
       seasonGoals: null,
       goalHistory: [],
+      preseasonPrior: null,
       bigYearLockedSeason: undefined,
       compliance: initialCompliance(),
       pendingUserBan: false,
@@ -1101,6 +1152,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       preseason: save.preseason ?? null,
       seasonGoals: save.seasonGoals ?? null,
       goalHistory: save.goalHistory ?? [],
+      preseasonPrior: save.preseasonPrior ?? null,
       bigYearLockedSeason: save.bigYearLockedSeason,
       lastTrainingReport: null,
       activeDilemma: save.activeDilemma,
@@ -1232,6 +1284,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     }
     // The booster pledge starts at week 4: a coach who never set goals gets Stay the course
     if (nextWeek === 4) get().ensureSeasonGoals();
+    // The season opens: captains are fixed (the team's vote when none were named) and their perks start
+    if (nextWeek === FIRST_NON_DISTRICT_WEEK) get().lockCaptains();
     set({
       coachPoints:
         get().coachPoints +
@@ -1331,7 +1385,16 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     {
       const homeGame = playoffResult ? playoffResult.node.team1.id === userTeamId : finalGame?.homeTeamId === userTeamId;
       const pay = goalPayFor(get(), { currentWeek, nextWeek, game: playoffResult ? undefined : finalGame, homeGame: !!homeGame && (!!playoffResult || finalGame?.homeScore !== undefined) });
-      if (pay.sponsors + pay.fees > 0) set({ coachPoints: get().coachPoints + pay.sponsors + pay.fees });
+      // A captain's weekly perk: ₡5 while he starts, ten weeks; a benched captain ends it
+      const wp = get().preseason?.weeklyPerk;
+      let perk = 0;
+      if (wp && wp.weeksLeft > 0 && currentWeek >= FIRST_NON_DISTRICT_WEEK) {
+        const holder = userTeam.roster.find((p) => p.id === wp.playerId);
+        const starts = holder?.depthChartTier === 1;
+        if (starts) perk = PERK_WEEKLY_CP;
+        set({ preseason: { ...get().preseason!, weeklyPerk: { ...wp, weeksLeft: starts ? wp.weeksLeft - 1 : 0 } } });
+      }
+      if (pay.sponsors + pay.fees + perk > 0) set({ coachPoints: get().coachPoints + pay.sponsors + pay.fees + perk });
     }
 
     // A dilemma's Friday edge is used up by the coach's game this week (camp and bye weeks keep it for the next one)
@@ -1544,6 +1607,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // Suspensions count games: they run down only for teams that played this week (any playoff week counts)
     const weekGames = [...seasonSchedule, ...get().interstateGames];
     const reportCard = { ineligible: 0, starters_ineligible: 0, fixes_used: 0, saved: 0 };
+    let tutorSessions = 0;
     leagueTeams.forEach((team) => {
       const isUser = team.id === userTeamId;
       const playedGame = phase === 'STATE_PLAYOFFS' || getTeamGameForWeek(weekGames, currentWeek, team.id) !== undefined;
@@ -1555,6 +1619,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           evaluateAcademicReport(p, (!isUser && isAcademicallyAtRisk(p, stateRules) ? 0.15 : 0) + (fix ? GRADE_FIXES[fix].gain : 0), stateRules);
           delete p.academics.gradeFix;
           if (isUser) {
+            if (fix === 'TUTOR') tutorSessions++;
             if (!p.academics.isEligible) reportCard.ineligible++;
             if (!p.academics.isEligible && p.depthChartTier === 1) reportCard.starters_ineligible++;
             if (fix) reportCard.fixes_used++;
@@ -1563,9 +1628,17 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         }
       });
     });
+    // A captain's perk: free tutor sessions for two players (what they cost comes back)
+    const tutorCredit = get().preseason?.credits?.tutors ?? 0;
+    if (tutorSessions > 0 && tutorCredit > 0) {
+      const free = Math.min(tutorSessions, tutorCredit);
+      set({ coachPoints: get().coachPoints + free * GRADE_FIXES.TUTOR.cost, preseason: { ...get().preseason!, credits: { ...get().preseason!.credits, tutors: tutorCredit - free } } });
+    }
     if (isReportCardWeek(nextWeek)) track('report_card', { ...reportCard, ...moment({ currentYear: get().currentYear, currentWeek: nextWeek }) });
     // Morale: training camp brings the team together. Below 50, starters get suspended.
     if (inCamp) meters.lockerRoomDiscipline = Math.min(100, meters.lockerRoomDiscipline + CAMP_MORALE);
+    // The captains steady a shaky locker room (never above the neutral 78)
+    if (nextWeek > FIRST_NON_DISTRICT_WEEK && nextWeek <= 23) meters.lockerRoomDiscipline += captainSteady(userTeam, get().preseason?.year === get().currentYear ? (get().preseason?.captains ?? []) : []);
     const suspended = currentWeek < LAST_REGULAR_SEASON_WEEK + 6 ? pickSuspension(userTeam) : undefined;
     if (suspended) {
       Object.assign(suspended.condition, { injuryStatus: 'DINGED', injuryWeeksRemaining: 1, injuredInWeek: currentWeek, isSuspended: true });
@@ -1770,6 +1843,37 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     else set({ seasonGoals: { ...goals, midDone: true } });
   },
 
+  nameCaptains: (ids) => {
+    const s = get();
+    const pre = s.preseason?.year === s.currentYear ? s.preseason : { year: s.currentYear, stepsDone: [] as number[] };
+    if (pre.captainsLocked) return;
+    const team = s.leagueTeams.find((t) => t.id === s.userTeamId)!;
+    const picked = team.roster.filter((p) => ids.includes(p.id) && canBeCaptain(p)).slice(0, CAPTAIN_COUNT);
+    if (picked.length === 0) return;
+    const voted = new Set(votedCaptains(team).map((p) => p.id));
+    const perks: Record<string, string> = {};
+    picked.forEach((p) => {
+      const perk = perkFor(p, team, voted);
+      if (perk) perks[p.id] = perk.kind;
+    });
+    const decision = captainDecision(team, picked.map((p) => p.id));
+    set({ preseason: { ...pre, captains: picked.map((p) => p.id), perks, captainDecision: decision ?? undefined } });
+    // A weak pick is a decision like any other: the Hub shows it, and the week can't move on until it is answered
+    queueCaptainDilemma(get, set);
+  },
+
+  lockCaptains: () => {
+    const s = get();
+    const team = s.leagueTeams.find((t) => t.id === s.userTeamId)!;
+    const pre = s.preseason?.year === s.currentYear ? s.preseason : { year: s.currentYear, stepsDone: [] as number[] };
+    if (pre.captainsLocked) return;
+    if (pre.captainDecision) return queueCaptainDilemma(get, set); // a decision still waits on the coach
+    const ids = pre.captains?.length ? pre.captains : votedCaptains(team).map((p) => p.id);
+    set({ preseason: { ...pre, captains: ids } });
+    grantCaptainPerks(get, set, ids, pre.perks ?? {});
+    set({ preseason: { ...get().preseason!, captainsLocked: true } });
+  },
+
   finishBanquet: () => {
     const { currentWeek, coachPoints, coachTalents } = get();
     // Once-a-year programs come back after the banquet
@@ -1845,6 +1949,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       pendingUserBan: false,
       userProbationUntil: probation != null && probation > currentYear ? probation : null,
       onHotSeat: false,
+      // A new job: the goals and pre-season start over at the new school
+      seasonGoals: null,
+      preseason: null,
       careerHistory: [...get().careerHistory, career],
       career: newContract(career, team, length, currentYear + 1, false),
       careerComplete: false,
@@ -1908,6 +2015,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
             }
           ]
         : [];
+    // The preview's "last season": the team as the year ended, before the seniors leave
+    const priorSnapshot = snapshotTeam(userTeam, currentYear, get().polls?.teamRanks?.[userTeamId], calculateDistrictStandings(districtTeams).findIndex((r) => r.teamId === userTeamId) + 1);
     const seasonRecap: SeasonRecap = {
       year: currentYear,
       ...fullRecord(userTeam, get().playoffBracket), // the whole season, playoffs included
@@ -1989,6 +2098,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachPoints: get().coachPoints + weeklyCpIncome(1, get().coachTalents, userTeam.programMeters.schoolBoardTrust),
       onHotSeat: review === 'HOT_SEAT',
       seasonRecap,
+      preseasonPrior: priorSnapshot,
       newsArticles: [...staffNews, ...boardNews, ...investigationNews, ...get().newsArticles],
       districtTeams: [...districtTeams],
       leagueTeams: [...leagueTeams],
@@ -2086,6 +2196,16 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       ...(choice.impact.coachGamesOut && { games_out: choice.impact.coachGamesOut }),
       ...moment(get())
     };
+    // The captain decision: the swap options take the weak pick back (and his perk); the others keep him
+    if (record.templateId === CAPTAIN_DILEMMA_TEMPLATE && get().preseason?.captainDecision) {
+      const pre = get().preseason!;
+      const after = captainsAfter(pre.captains ?? [], pre.captainDecision!, choice.id);
+      const perks = { ...(pre.perks ?? {}) };
+      if (!after.keepPerk) delete perks[pre.captainDecision!.weakId];
+      set({ preseason: { ...pre, captains: after.ids, perks, captainDecision: undefined } });
+      grantCaptainPerks(get, set, after.ids, perks);
+      set({ preseason: { ...get().preseason!, captainsLocked: true } });
+    }
     set({
       activeDilemma: null,
       districtTeams: [...districtTeams],
@@ -2095,6 +2215,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // A player who leaves the program takes no fix with him: it's refunded
     get().settleGradeFixes();
     // Sitting out games: the coach's own choice, or the end of a warning let ride
+    // A weak captain pick that waited for this decision to be answered
+    queueCaptainDilemma(get, set);
     if (choice.impact.coachGamesOut) set({ coachBench: { ...get().coachBench, gamesLeft: get().coachBench.gamesLeft + choice.impact.coachGamesOut } });
 
     const thread = activeDilemma?.threadId ? get().misconductThreads.find((t) => t.id === activeDilemma.threadId) : undefined;
@@ -2358,6 +2480,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       feederEventsThisWeek: [...feederEventsThisWeek, type],
       programCooldowns: { ...programCooldowns, [type]: FEEDER_EVENTS[type].every }
     });
+    spendCaptainCredit(get, set, 'program', cost);
     const wasOurs = new Set(scoutingPool.filter((p) => commitStatus(p, userTeamId) === 'us').map((p) => p.id));
     track('program_run', {
       program: type,
@@ -2442,6 +2565,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const contact = (p: FeederProspect) => (p.id === prospectId ? contactProspect(p, action, bonus) : p);
     const before = prospectParams(prospect, prospect.scope ? widePool : scoutingPool, get().userTeamId);
     set({ coachPoints: coachPoints - cost, ...(prospect.scope ? { widePool: widePool.map(contact) } : { scoutingPool: scoutingPool.map(contact) }) });
+    spendCaptainCredit(get, set, 'contact', cost);
     track('prospect_contact', { method: action, cost, ...before, ...prospectAfter(findProspect(get(), prospectId), get().userTeamId), ...moment(get()) });
   },
 
@@ -2500,7 +2624,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
 
   // Coming clean: the fine (Coach Points can go below zero), then the stage's penalty, and the slate is wiped
   selfReport: () => {
-    const { compliance, coachPoints, currentYear, currentWeek, leagueTeams, userTeamId, scoutingPool, widePool } = get();
+    const { compliance, currentYear, currentWeek, leagueTeams, userTeamId, scoutingPool, widePool } = get();
     const team = leagueTeams.find((t) => t.id === userTeamId);
     if (!team) return;
     const terms = SELF_REPORT[compliance.stage];
@@ -2527,8 +2651,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       impactSentiment: 'NEGATIVE',
       featuredTeamName: team.name
     };
+    spendCaptainCredit(get, set, 'fine', terms.fine);
     set({
-      coachPoints: coachPoints - terms.fine,
+      coachPoints: get().coachPoints - terms.fine,
       compliance: { ...clearedCompliance(compliance), hints: [] },
       scoutingPool: scoutingPool.map(report),
       widePool: widePool.map(report),

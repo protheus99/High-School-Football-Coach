@@ -76,7 +76,9 @@ describe('Dilemma library', () => {
         }
       }
     }
-    expect([...TEMPLATES.map((t) => t.id)].filter((id) => !built.has(id))).toEqual([]);
+    // Built by the pre-season captains step, never rolled weekly
+    const manualOnly = ['TEAM_CAPTAIN_VOTE'];
+    expect([...TEMPLATES.map((t) => t.id)].filter((id) => !built.has(id) && !manualOnly.includes(id))).toEqual([]);
   });
 
   it('offers Good, Compromise, Risky and Corrupt options, each with a visible gain and a visible loss', () => {

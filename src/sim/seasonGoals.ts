@@ -305,7 +305,17 @@ export interface PreseasonState {
   fees?: Record<string, number>;
   /** Captains: player ids, and the perk each non-vote captain carries (see sim/captains). */
   captains?: string[];
+  /** The perk each chosen captain comes with (a perk kind, sim/captains). */
   perks?: Record<string, string>;
+  /** A weak pick is waiting on the coach's decision: the pick and the best leader left out. */
+  captainDecision?: { weakId: string; bestId: string };
+  /** The decision was answered (or there was none and the season opened): captains are fixed for the season. */
+  captainsLocked?: boolean;
+  perksGranted?: boolean;
+  /** Perks that pay back later: a free contact, half price on a program, free tutors, a waived fine. */
+  credits?: { contact?: boolean; program?: boolean; tutors?: number; fine?: boolean };
+  /** The weekly perk: ₡5 a week while the player starts. */
+  weeklyPerk?: { playerId: string; weeksLeft: number };
 }
 
 export const newSeasonGoals = (year: number, games: GoalGame[], admin: AdminGoal[], pledge: PledgeState): SeasonGoals => ({
