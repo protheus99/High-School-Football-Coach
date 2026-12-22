@@ -1,6 +1,6 @@
 import type { PlayerStats, Team } from '../types/game';
 import { playerBio } from './playerBio';
-import type { Almanac, BoxScore, PlayerHistory, RecordBook, RecordEntry, RecordScope } from './almanac';
+import { playersOfSchool, type Almanac, type BoxScore, type PlayerHistory, type RecordBook, type RecordEntry, type RecordScope } from './almanac';
 import { careerFromRows } from './almanacWriter';
 
 /**
@@ -122,7 +122,8 @@ export function updateRecordBook(almanac: Almanac, input: RecordInput): RecordBo
   // The school's careers (the almanac's rows, this season's included) and its single games
   if (userTeam) {
     const school = (id: string, h: PlayerHistory) => ({ v: 0, pid: id, name: `${h.f} ${h.l}`, num: h.num, teamId: userTeam.id, team: userTeam.name, y: h.grad ?? h.rows[h.rows.length - 1].y });
-    Object.entries(almanac.players).forEach(([id, h]) => {
+    // Only this school's players: after a job change the former school's players belong to its own, frozen, book
+    Object.entries(playersOfSchool(almanac, userTeam.id)).forEach(([id, h]) => {
       const total = careerFromRows(h.rows);
       RECORD_STATS.forEach(({ key }) => put(book, 'school', key, 'career', { ...school(id, h), v: total[key] }));
     });
@@ -140,6 +141,29 @@ export function updateRecordBook(almanac: Almanac, input: RecordInput): RecordBo
       });
   }
   return book;
+}
+
+/**
+ * A school's record book rebuilt from the almanac: its players' seasons and careers and its box scores' single games.
+ * Used to repair a save in which the coach changed schools before the books were split by school.
+ */
+export function buildSchoolBook(almanac: Almanac, teamId: string): RecordBook['school'] {
+  const book: RecordBook = {};
+  const team = [...almanac.seasons].reverse().find((s) => s.schoolId === teamId)?.school ?? '';
+  Object.entries(playersOfSchool(almanac, teamId)).forEach(([id, h]) => {
+    const entry = (v: number, y: number): RecordEntry => ({ v, pid: id, name: `${h.f} ${h.l}`, num: h.num, teamId, team, y });
+    h.rows.forEach((r) => RECORD_STATS.forEach(({ key }) => put(book, 'school', key, 'season', entry(r.s[key] ?? 0, r.y))));
+    const total = careerFromRows(h.rows);
+    RECORD_STATS.forEach(({ key }) => put(book, 'school', key, 'career', entry(total[key], h.grad ?? h.rows[h.rows.length - 1].y)));
+  });
+  almanac.games.forEach((g: BoxScore) =>
+    g.lines.forEach(([pid, name, , num, side, line]) => {
+      const t = side === 'home' ? g.home : g.away;
+      if (t.id !== teamId) return;
+      RECORD_STATS.forEach(({ key }) => put(book, 'school', key, 'game', { v: line[key] ?? 0, pid, name, num, teamId, team: t.name, y: g.y, w: g.w, opp: (side === 'home' ? g.away : g.home).name }));
+    })
+  );
+  return book.school;
 }
 
 /** The top entry of a record, for the History tab. */

@@ -26,9 +26,10 @@ export const RecordsView: React.FC = () => {
   const [card, setCard] = useState<string | null>(null);
   const [scope, setScope] = useState<(typeof SCOPES)[number]['id']>('school');
   const school = scope === 'school';
-  const groups = teamRecords(almanac);
+  const groups = teamRecords(almanac, team?.id);
   const book = almanac.records;
-  const empty = almanac.seasons.length === 0;
+  // the school's own seasons for its level; the state and national books exist from the first banquet anywhere
+  const empty = school ? !almanac.seasons.some((s) => s.schoolId === team?.id) : almanac.seasons.length === 0;
   return (
     <div className="ui-screen" style={{ maxWidth: '640px' }}>
       <div style={{ ...historyTitle, fontSize: '18px', marginBottom: '8px' }}>{school ? `${team?.name ?? 'School'} Records` : `${SCOPES.find((sc) => sc.id === scope)!.label} records`}</div>

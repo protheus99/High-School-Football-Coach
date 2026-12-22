@@ -159,6 +159,7 @@ import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, reti
 import { fillRosterBios, planNumberChange } from '../sim/playerBio';
 import { DevelopmentReport, buildDevelopmentReport } from '../sim/developmentReport';
 import { archiveSeason } from '../sim/almanacWriter';
+import { repairAfterMove, switchSchool } from '../sim/almanacSchools';
 import { buildBoxScore, withBoxScore } from '../sim/boxScoreWriter';
 import { updateRecordBook } from '../sim/recordBook';
 import { fatLightLeagues, slimLightLeagues } from '../sim/lightSlim';
@@ -1104,7 +1105,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       dilemmaLog: save.dilemmaLog ?? [],
       misconductThreads: save.misconductThreads ?? pendingExposureThreads(save.dilemmaLog ?? [], year, save.currentWeek, userTeam),
       coachBench: save.coachBench ?? NO_BENCH,
-      almanac: almanacForLoad(save.almanac, year, schoolKeyOf(world.league.state, userTeam.id)),
+      almanac: repairAfterMove(almanacForLoad(save.almanac, year, schoolKeyOf(world.league.state, userTeam.id)), schoolKeyOf(world.league.state, userTeam.id)),
       rivalryLog: save.rivalryLog ?? [],
       // Older saves: the reckonings their careers recorded (each one made the career invalid, and still does)
       coachReckonings: save.coachReckonings ?? [...(save.careerHistory ?? []), ...(save.career ? [save.career] : [])].reduce((n, c) => n + (c.reckonings?.length ?? 0), 0),
@@ -1787,6 +1788,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     };
     set({
       userTeamId: team.id,
+      // the school he leaves keeps its record book and retired jerseys; the new one starts its own
+      almanac: switchSchool(get().almanac, schoolKeyOf(league.state, team.id)),
       districtTeams: userDistrictTeams(league, leagueTeams, team.id),
       scoutingPool: generateFeederPool(team, ctx),
       statewideRecruits: generateStatewideElite(ctx),
