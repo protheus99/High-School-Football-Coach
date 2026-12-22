@@ -621,6 +621,8 @@ interface GameStoreState {
   feederEventsThisWeek: FeederEventType[];
   programCooldowns: Partial<Record<FeederEventType, number>>; // weeks before each program can run again
   lastFeederResults: FeederOutcome[] | null; // how last year's class turned out
+  signingCardOpen: boolean; // the Prospect signing day class card is on screen (shown once after the day; the Hub card reopens it)
+  setSigningCardOpen: (open: boolean) => void;
   statewideRecruits: FeederProspect[]; // elite out-of-area recruits contested by the top AI programs
   widePool: FeederProspect[]; // prospects beyond the region: the rest of the state (Texas) and the other states
   weekStars: WeekStars | null; // the Players of the Week of the week just ended
@@ -916,6 +918,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   feederEventsThisWeek: [],
   programCooldowns: {},
   lastFeederResults: null,
+  signingCardOpen: false,
+  setSigningCardOpen: (open) => set({ signingCardOpen: open }),
   statewideRecruits: [],
   widePool: [],
   weekResults: null,
@@ -1003,6 +1007,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachingStaff: [], // a new program starts without assistants
       feederEventsThisWeek: [],
       lastFeederResults: null,
+      signingCardOpen: false,
       newsArticles: generateWeeklyNewsStream(1, userTeam),
       nationalLeagues,
       polls: generateNationalAndStatePolls(everyone, null, 1, [], league.state ?? 'Texas'),
@@ -1166,6 +1171,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       activeDilemma: save.activeDilemma,
       activeGame: null,
       isBanquetActive: false,
+      signingCardOpen: false,
       graduatingSeniors: [],
       seasonAwards: null,
       feederEventsThisWeek: [],
@@ -2797,6 +2803,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       statewideRecruits: ctx ? generateStatewideElite(ctx) : [],
       widePool: ctx ? generateWidePool(ctx, get().league?.state ?? 'Texas', get().nationalLeagues) : [],
       lastFeederResults: outcomes,
+      signingCardOpen: outcomes.some((o) => o.outcome === 'JOINED'),
       feederClassYear: currentYear + 1,
       newsArticles: [classArticle, ...eliteNews, ...get().newsArticles],
       districtTeams: [...districtTeams],

@@ -650,6 +650,13 @@ export interface RivalSigning {
   player: Player;
 }
 
+/** The best rival that was after a prospect who chose the coach's school (interest 50+): "Beat <school>" on signing day. */
+function runnerUp(p: FeederProspect, ctx: RecruitingContext): { beat?: string } {
+  const rival = schoolInterest(p, ctx.userTeamId).find((b) => b.teamId !== ctx.userTeamId && b.interest >= EVALUATION_INTEREST);
+  const name = rival && ctx.teamsById.get(rival.teamId)?.name;
+  return name ? { beat: name } : {};
+}
+
 /**
  * End of year: every prospect decides. Without a league context each prospect only weighs the user's
  * program; with one, rival suitors (and a zoned school or staying home) compete for them.
@@ -690,7 +697,7 @@ export function resolveFeederClass(
       if (winner.teamId === ctx.userTeamId) {
         const player = signProspect(p, ctx.userTeamId, ctx.userTeamId);
         joined.push(player);
-        return { ...base, outcome: 'JOINED' as FeederOutcomeType, playerId: player.id, overall: p.trueOverall };
+        return { ...base, outcome: 'JOINED' as FeederOutcomeType, playerId: player.id, overall: p.trueOverall, ...runnerUp(p, ctx) };
       }
       const school = ctx.teamsById.get(winner.teamId);
       if (school) {
@@ -705,7 +712,7 @@ export function resolveFeederClass(
       if (Math.random() < playsFootballChance(p, team.prestige)) {
         const player = signProspect(p, ctx.userTeamId, ctx.userTeamId);
         joined.push(player);
-        return { ...base, outcome: 'JOINED' as FeederOutcomeType, playerId: player.id, overall: p.trueOverall };
+        return { ...base, outcome: 'JOINED' as FeederOutcomeType, playerId: player.id, overall: p.trueOverall, ...runnerUp(p, ctx) };
       }
       const missed = missedOutcome(p.source);
       return { ...base, outcome: missed === 'OTHER_SCHOOL' ? ('NOT_PLAYING' as FeederOutcomeType) : missed };

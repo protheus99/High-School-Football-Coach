@@ -555,6 +555,7 @@ export interface FeederOutcome {
   potential?: PotentialGrade; // as the coach knew it at signing (evaluated prospects only)
   destinationTeamId?: string; // OTHER_SCHOOL: the program they chose, when known
   destinationName?: string;
+  beat?: string; // JOINED: the school he chose us over (the runner-up), when a rival was after him
 }
 
 /** An AI program's feeder approach and hidden integrity (no prospect lists are kept for AI teams). */

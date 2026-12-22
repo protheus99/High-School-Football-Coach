@@ -53,3 +53,14 @@ describe('class rows', () => {
     expect(CARD_ROWS).toBe(8);
   });
 });
+
+describe('newcomers', () => {
+  it('lists the ones who joined, best rating first, and shows potential as a letter A to D', async () => {
+    const { newcomersOf, POT_LETTER } = await import('../signingCard');
+    const out = (id: string, outcome: string, overall: number) => ({ prospectId: id, prospectName: id, outcome, overall, source: 'MOVE_IN', position: 'QB' }) as never;
+    const list = newcomersOf([out('a', 'JOINED', 70), out('b', 'OTHER_SCHOOL', 99), out('c', 'JV_TEAM', 80)], []);
+    expect(list.map((n) => n.outcome.prospectId)).toEqual(['c', 'a']);
+    expect(POT_LETTER('A+')).toBe('A');
+    expect(POT_LETTER('C')).toBe('C');
+  });
+});

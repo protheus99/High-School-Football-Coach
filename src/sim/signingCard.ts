@@ -1,4 +1,4 @@
-import type { CollegeTier, Player, Team } from '../types/game';
+import type { CollegeTier, FeederOutcome, Player, PotentialGrade, ProspectSource, Team } from '../types/game';
 import { tierRank } from './collegeRecruitingEngine';
 
 // ---------------------------------------------------------------------------
@@ -115,3 +115,36 @@ export function collegeClassTiles(rows: SigneeRow[]): CollegeClassTiles {
 
 /** The best signing: the highest level, then the highest rating (rows come sorted that way). */
 export const bestSigning = (rows: SigneeRow[]): SigneeRow | undefined => rows[0];
+
+/** Where one newcomer came from (the small line). */
+export const SOURCE_LABEL: Record<ProspectSource, string> = {
+  FEEDER_MIDDLE_SCHOOL: 'Middle school',
+  SEVEN_ON_SEVEN: '7-on-7 athlete',
+  MOVE_IN: 'Move-in',
+  STAR_RECRUIT: 'Out-of-area star',
+  OUT_OF_DISTRICT: 'Zoned elsewhere',
+  TRYOUT: 'Walk-on',
+  MULTI_SPORT: 'Multi-sport athlete'
+};
+
+/** Potential as a letter A to D (A+ shows as A); A is amber, the lower grades fade. */
+export const POT_LETTER = (g: PotentialGrade) => g[0];
+export const POT_COLOR: Record<string, string> = { A: '#F59E0B', B: '#64748B', C: '#94A3B8', D: '#B6C0CD' };
+
+export interface Newcomer {
+  outcome: FeederOutcome;
+  player?: Player;
+  ovr: number;
+}
+
+/** The newcomers of a signing day, the best rating first. */
+export function newcomersOf(results: FeederOutcome[], roster: Player[]): Newcomer[] {
+  return results
+    .filter((r) => r.outcome === 'JOINED' || r.outcome === 'JV_TEAM')
+    .map((outcome) => {
+      const player = roster.find((p) => p.id === outcome.playerId);
+      return { outcome, player, ovr: player?.overallRating ?? outcome.overall ?? 0 };
+    })
+    .sort((a, b) => b.ovr - a.ovr);
+}
+

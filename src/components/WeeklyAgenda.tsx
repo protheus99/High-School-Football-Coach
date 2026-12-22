@@ -606,7 +606,7 @@ export const WeeklyAgenda: React.FC<{
             title: `Prospect signing day: ${plural(joined.filter((o) => o.outcome === 'JOINED').length, 'newcomer')} joined`,
             detail: `${joined.filter((o) => o.outcome === 'OTHER_SCHOOL').length} chose another school and ${joined.filter((o) => o.outcome === 'LEFT_AREA').length} moved away. New student enrollment is done.`,
             tone: 'info',
-            actions: [{ label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }]
+            actions: [{ label: 'Class card ›', primary: true, onClick: () => useGameStore.getState().setSigningCardOpen(true) }, { label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }]
           }
         : { id: 'enrollment', icon: '🏫', title: 'New student enrollment and college camps', detail: 'Summer camps get your juniors and seniors in front of college coaches.', tone: 'info' };
       task = collegeCard();
