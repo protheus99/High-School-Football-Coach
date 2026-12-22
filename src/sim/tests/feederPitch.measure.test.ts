@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { buildTexasLeague, LeagueStructure } from '../league';
 import { advanceRivalRecruiting, buildRecruitingContext, chooseFeederStrategy, initialFeederProfile, RecruitingContext } from '../feederCompetition';
 import { CONTACT_ACTIONS, ContactAction, contactProspect, generateFeederPool, inUserPipeline, prospectRankScore, resolveFeederClass } from '../feederEngine';
-import { FeederProspect } from '../../types/game';
+import { FeederProspect, PitchTopic, Team } from '../../types/game';
+import { PITCH_TOPICS, caseScore, pitchContact } from '../recruitingPitch';
 
 // Recruiting balance harness (Phase 6, recruiting task 1). Skipped unless HSFC_MEASURE=1:
 //   HSFC_MEASURE=1 npx vitest run src/sim/tests/feederPitch.measure.test.ts
@@ -24,7 +25,11 @@ export const WEEKLY_POINTS = 100;
 export const TARGETS = 8;
 
 /** A contact policy: what to do with one target this week. Returns the prospect after contacts and the points left. */
-export type Policy = (p: FeederProspect, points: number, week: number) => { prospect: FeederProspect; points: number };
+export interface PolicyEnv {
+  team: Team;
+  ctx: RecruitingContext;
+}
+export type Policy = (p: FeederProspect, points: number, week: number, env: PolicyEnv) => { prospect: FeederProspect; points: number };
 
 /** Today's policy: Visit then Call while points last (each once a week). */
 export const todayPolicy: Policy = (p, points) => {
@@ -47,8 +52,37 @@ export function pickTargets(pool: FeederProspect[]): FeederProspect[] {
   return [...mine, ...rest];
 }
 
-export function playYear(prestige: number, policy: Policy = todayPolicy, perfect = false) {
-  void perfect;
+/** Visit then Call, each carrying a pitch chosen by `choose` (it sees the true wants only when it is the perfect pitcher). */
+const pitching =
+  (choose: (p: FeederProspect, action: ContactAction, week: number, env: PolicyEnv) => PitchTopic): Policy =>
+  (p, points, week, env) => {
+    let next = p;
+    let left = points;
+    (['VISIT', 'CALL'] as ContactAction[]).forEach((a) => {
+      if (left >= CONTACT_ACTIONS[a].cost && !next.actionsThisWeek?.includes(a)) {
+        next = pitchContact(next, a, choose(next, a, week, env), env.team, env.ctx, week).prospect;
+        next = { ...next, actionsThisWeek: [...(next.actionsThisWeek ?? []), a] };
+        left -= CONTACT_ACTIONS[a].cost;
+      }
+    });
+    return { prospect: next, points: left };
+  };
+
+/** Knows the wants: always picks the topic that pays most right now. */
+export const perfectPolicy = pitching((p, a, week, env) =>
+  [...PITCH_TOPICS].sort((x, y) => pitchContact(p, a, y, env.team, env.ctx, week).reaction.pitchGain - pitchContact(p, a, x, env.team, env.ctx, week).reaction.pitchGain)[0]
+);
+/** Blind and lazy: the same topic every time (the strongest case on the coach's side, which it can see). */
+export const repeatPolicy = pitching((p, _a, _week, env) =>
+  [...PITCH_TOPICS].sort((x, y) => caseOf(y, p, env) - caseOf(x, p, env))[0]
+);
+/** Blind but varied: cycles through the four topics. */
+export const cyclePolicy = pitching((p, _a, week) => PITCH_TOPICS[(week + p.coachContacts) % PITCH_TOPICS.length]);
+const caseOf = (t: PitchTopic, p: FeederProspect, env: PolicyEnv) => caseScore(t, p, env.team, env.ctx);
+
+export const POLICIES: Record<string, Policy> = { today: todayPolicy, perfect: perfectPolicy, repeat: repeatPolicy, cycle: cyclePolicy };
+
+export function playYear(prestige: number, policy: Policy = todayPolicy) {
   const { league, teams, userTeamId } = buildTexasLeague();
   teams.forEach((t) => {
     t.feederProfile = initialFeederProfile();
@@ -64,7 +98,7 @@ export function playYear(prestige: number, policy: Policy = todayPolicy, perfect
     const ids = new Set(targets.map((t) => t.id));
     const updated = new Map<string, FeederProspect>();
     targets.forEach((t) => {
-      const r = policy(t, points, week);
+      const r = policy(t, points, week, { team: user, ctx });
       points = r.points;
       updated.set(t.id, r.prospect);
     });
@@ -111,8 +145,9 @@ describe('Recruiting balance harness', () => {
     expect(r.signed).toBeGreaterThanOrEqual(0);
   });
 
-  it.skipIf(!process.env.HSFC_MEASURE)('measures today by prestige tier', () => {
+  it.skipIf(!process.env.HSFC_MEASURE)('measures a policy by prestige tier (HSFC_POLICY=today|perfect|repeat|cycle)', () => {
     const runs = Number(process.env.HSFC_RUNS ?? 200);
-    for (const prestige of [95, 75, 55]) console.log('RECRUITING_BASELINE', JSON.stringify(measureTier(prestige, runs)));
+    const name = process.env.HSFC_POLICY ?? 'today';
+    for (const prestige of [95, 75, 55]) console.log('RECRUITING', name, JSON.stringify(measureTier(prestige, runs, POLICIES[name])));
   }, 1_800_000);
 });

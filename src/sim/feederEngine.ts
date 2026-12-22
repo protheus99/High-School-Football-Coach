@@ -40,7 +40,7 @@ export const CONTACT_ACTIONS: Record<ContactAction, { label: string; cost: numbe
   CALL: { label: 'Call', cost: 20, interest: 6 },
   VISIT: { label: 'Visit', cost: 30, interest: 9 },
   INVITE: { label: 'Invite', cost: 40, interest: 12 }, // a campus / game-night visit
-  WINE_AND_DINE: { label: 'Wine & Dine', cost: 50, interest: 15 }
+  WINE_AND_DINE: { label: 'Family dinner', cost: 50, interest: 15 }
 };
 export const CONTACT_ORDER: ContactAction[] = ['TEXT', 'EMAIL', 'CALL', 'VISIT', 'INVITE', 'WINE_AND_DINE'];
 

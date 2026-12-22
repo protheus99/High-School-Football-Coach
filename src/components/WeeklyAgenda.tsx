@@ -1,6 +1,7 @@
+import { SigningAnnouncements } from './SigningAnnouncements';
 import { TopTargetRow } from './RecruitingTargets';
 import { recruitingNav } from '../utils/recruitingNav';
-import { battleUrgency, topTargets } from '../sim/recruitingBattle';
+import { announcementsFor, battleUrgency, topTargets } from '../sim/recruitingBattle';
 import { rulesForLeague, leaguePlayoffRace, leagueQualifyText } from '../sim/leagueRules';
 import React, { useState } from 'react';
 import { feederEventsOpen, useGameStore } from '../store/gameStore';
@@ -231,6 +232,7 @@ export const WeeklyAgenda: React.FC<{
   // Confirmation for the last quick action; it belongs to the week it happened in
   // The dilemma opens to its options on Review; one tap on an option decides
   const [reviewing, setReviewing] = useState(false);
+  const [announcing, setAnnouncing] = useState(false);
   const team = leagueTeams.find((t) => t.id === userTeamId);
   if (!team) return null;
 
@@ -644,7 +646,11 @@ export const WeeklyAgenda: React.FC<{
             title: `Prospect signing day: ${plural(joined.filter((o) => o.outcome === 'JOINED').length, 'newcomer')} joined`,
             detail: `${joined.filter((o) => o.outcome === 'OTHER_SCHOOL').length} chose another school and ${joined.filter((o) => o.outcome === 'LEFT_AREA').length} moved away. New student enrollment is done.`,
             tone: 'info',
-            actions: [{ label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }]
+            actions: [
+              ...(announcementsFor(joined).length > 0 ? [{ label: 'Hear the announcements', primary: true, onClick: () => setAnnouncing(true) }] : []),
+              { label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }
+            ],
+            below: announcing ? <SigningAnnouncements outcomes={announcementsFor(joined)} userSchool={team.name} onClose={() => setAnnouncing(false)} /> : undefined
           }
         : { id: 'enrollment', icon: '🏫', title: 'New student enrollment and college camps', detail: 'Summer camps get your juniors and seniors in front of college coaches.', tone: 'info' };
       task = collegeCard();

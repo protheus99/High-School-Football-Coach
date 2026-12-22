@@ -5,7 +5,7 @@ import { SigningDayBoard } from './SigningDayBoard';
 import { ProgramResultSheet, ProspectPrograms } from './ProspectPrograms';
 import { weeksUntilRegistrationsClose } from '../sim/scheduleEngine';
 import { feederEventCost, weeklyCpIncome } from '../sim/coachPoints';
-import { FeederProspect, Player, Position, ProspectSource, Team } from '../types/game';
+import { FeederProspect, PitchTopic, Player, Position, ProspectSource, Team } from '../types/game';
 import { PositionNeed, needLabel, priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
 import { PageHeader } from './ui/PageHeader';
 
@@ -25,7 +25,7 @@ import {
   prospectRankScore,
   userJoinProbability
 } from '../sim/feederEngine';
-import { FACTOR_LABELS, buildRecruitingContext, onProbation, factorFit, restrictedOnProbation, topPriorities } from '../sim/feederCompetition';
+import { buildRecruitingContext, onProbation, restrictedOnProbation } from '../sim/feederCompetition';
 import { wideJoinProbability } from '../sim/widePool';
 import { BOOSTER_OFFERS, BOOSTER_ORDER, BoosterOffer } from '../sim/compliance';
 import { staffBonuses } from '../sim/coachingStaff';
@@ -33,6 +33,8 @@ import { pageScrollTop, scrollPageTo } from '../utils/pageScroll';
 import { OFFENSE_GROUPS, POSITION_GROUPS } from '../data/positionGroups';
 import { CLASS_SHORT } from '../utils/playerFormat';
 import { PosChip, PotentialGrade } from './ui/PlayerRow';
+import { PitchSheet, ReactionSheet, WhatMatters } from './PitchSheets';
+import { CaseStrength, PITCH_TOPICS, PitchReaction, caseScore, caseStrength } from '../sim/recruitingPitch';
 import { TargetPage, TopTargetsList } from './RecruitingTargets';
 import { recruitingNav } from '../utils/recruitingNav';
 import { BATTLE_STATUS_LABELS, BATTLE_STATUS_TONE, BattleStatus, battleStatus, originLabel, topTargets, wordAroundTown } from '../sim/recruitingBattle';
@@ -221,7 +223,9 @@ export const FeedersScoutingView: React.FC<{
         prospect={p}
         chance={p.scope ? wideJoinProbability(p, userTeamId, userTeam) : userJoinProbability(p, userTeam.prestige, ctx)}
         coachPoints={coachPoints}
-        onContact={(action) => contactFeederProspect(p.id, action)}
+        onContact={(action, topic) => contactFeederProspect(p.id, action, topic)}
+    cases={Object.fromEntries(PITCH_TOPICS.map((t) => [t, ctx ? caseStrength(caseScore(t, p, userTeam, ctx)) : 'FAIR'])) as Record<PitchTopic, CaseStrength>}
+    week={currentWeek}
         onBooster={(offer) => makeBoosterOffer(p.id, offer)}
         boostersLocked={probation}
         locked={probation && restrictedOnProbation(p)}
@@ -495,7 +499,6 @@ const WHERE_EDGE: Record<'HOME' | 'ZONED' | 'STATE' | 'NATIONAL', string> = { HO
 const SOURCE_SHORT: Partial<Record<ProspectSource, string>> = { SEVEN_ON_SEVEN: '7-on-7 athlete', MOVE_IN: 'move-in', TRYOUT: 'walk-on' };
 const whereTag: React.CSSProperties = { display: 'inline-block', alignSelf: 'flex-start', fontSize: '11.5px', fontWeight: 700, borderRadius: '999px', padding: '2px 9px' };
 const STATUS_TONE = { good: { color: '#166534', background: '#DCFCE7' }, fair: { color: '#1E40AF', background: '#DBEAFE' }, poor: { color: '#92400E', background: '#FEF3C7' } };
-const FIT_COLORS = { good: '#15803D', fair: '#B45309', poor: '#64748B' } as const;
 
 /** Students, all positions: the biggest needs, each a tap away (a picked group shows its seats instead). */
 const NeedsStrip: React.FC<{ needs: PositionNeed[]; onPick: (position: Position) => void }> = ({ needs, onPick }) => {
@@ -533,7 +536,9 @@ const ProspectCard: React.FC<{
   prospect: FeederProspect;
   chance: number;
   coachPoints: number;
-  onContact: (action: ContactAction) => void;
+  onContact: (action: ContactAction, topic?: PitchTopic) => PitchReaction | null;
+  cases: Record<PitchTopic, CaseStrength>;
+  week: number;
   onBooster: (offer: BoosterOffer) => void;
   boostersLocked?: boolean; // no booster offers at all while on probation
   positionFilled: boolean;
@@ -546,14 +551,15 @@ const ProspectCard: React.FC<{
   rank?: string;
   commitment: { name: string; isYou: boolean } | null;
   locked?: boolean; // off limits while the program is on recruiting probation
-}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, status, onOpenTarget, rank, commitment, locked }) => {
+}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, status, onOpenTarget, rank, commitment, locked, cases, week }) => {
+  const [pitchFor, setPitchFor] = useState<ContactAction | null>(null);
+  const [shown, setShown] = useState<{ action: ContactAction; reaction: PitchReaction } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [boosterAsk, setBoosterAsk] = useState<BoosterOffer | null>(null);
   // Evaluated once scouted or at 50+ interest: his potential, speed and strength show
   const scouted = isEvaluated(p);
   const seen = scouted ? scoutProspect(p) : p;
   const look = outlook(chance);
-  const wants = topPriorities(p).map((f) => ({ label: FACTOR_LABELS[f], ...factorFit(f, p, userTeam, p.interestScore) }));
   const where = whereFrom(p, userTeam.id);
   const around = wordAroundTown(p)[0];
   const notes: string[] = [];
@@ -606,6 +612,21 @@ const ProspectCard: React.FC<{
           )}
         </span>
       </div>
+      {pitchFor && (
+        <PitchSheet
+          prospect={p}
+          action={pitchFor}
+          cases={cases}
+          onClose={() => setPitchFor(null)}
+          onPick={(topic) => {
+            const action = pitchFor;
+            setPitchFor(null);
+            const reaction = onContact(action, topic);
+            if (reaction) setShown({ action, reaction });
+          }}
+        />
+      )}
+      {shown && <ReactionSheet prospect={p} action={shown.action} reaction={shown.reaction} week={week} committed={status === 'COMMITTED' && (p.truePotential === 'A' || p.truePotential === 'A+')} onClose={() => setShown(null)} />}
       {confirmRemove && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', margin: '6px 0', padding: '8px', background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', fontSize: '12px' }}>
           <span style={{ flex: '1 1 140px' }}>Drop {p.name} from your prospects? He won&apos;t come back.</span>
@@ -632,15 +653,8 @@ const ProspectCard: React.FC<{
           His page ›
         </button>
       </div>
+      <WhatMatters prospect={p} />
       <dl style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '4px 10px', fontSize: '12px', margin: 0, alignItems: 'baseline' }}>
-        <dt style={{ color: '#64748B' }}>Wants</dt>
-        <dd style={{ margin: 0, color: '#0F172A' }}>
-          {wants.map((w) => (
-            <div key={w.label}>
-              {w.label} · <b style={{ color: FIT_COLORS[w.tone] }}>{w.text}</b>
-            </div>
-          ))}
-        </dd>
         <dt style={{ color: '#64748B' }}>Word</dt>
         <dd style={{ margin: 0 }}>
           <div style={{ fontSize: '12px', color: '#334155' }}>{around ? around.text : 'Nothing heard lately.'}</div>
@@ -671,7 +685,7 @@ const ProspectCard: React.FC<{
           const done = p.actionsThisWeek?.includes(action);
           const disabled = done || coachPoints < cost || !!locked;
           return (
-            <button key={action} onClick={() => onContact(action)} disabled={disabled} style={{ ...actionBtn('#2563EB', disabled), padding: '6px 4px', lineHeight: 1.2, borderRadius: '8px' }}>
+            <button key={action} onClick={() => setPitchFor(action)} disabled={disabled} style={{ ...actionBtn('#2563EB', disabled), padding: '6px 4px', lineHeight: 1.2, borderRadius: '8px' }}>
               {done ? `✓ ${label}` : label}
               <span style={{ display: 'block', fontSize: '12px', fontWeight: 'normal' }}>
                 {locked ? 'probation' : done ? 'this week' : `₡${cost}`}

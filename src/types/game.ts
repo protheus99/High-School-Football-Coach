@@ -502,7 +502,17 @@ export type ProspectSource =
 /** The coach's booster offers to a prospect, smallest to largest (see sim/compliance). */
 export type BoosterOffer = 'GIFT' | 'TRIP' | 'PAYOFF';
 
-export type RecruitingFactor = 'PLAYING_TIME' | 'WINNING' | 'HOME' | 'RELATIONSHIP' | 'BOOSTERS';
+export type RecruitingFactor = 'PLAYING_TIME' | 'WINNING' | 'HOME' | 'RELATIONSHIP' | 'BOOSTERS' | 'ACADEMICS';
+
+/** The four things a coach can pitch (relationship comes from contact, boosters from offers). */
+export type PitchTopic = 'PLAYING_TIME' | 'WINNING' | 'ACADEMICS' | 'HOME';
+
+/** What the coach has learned about a prospect from pitching (hidden wants are found out by reactions). */
+export interface ProspectPitchState {
+  learned: Partial<Record<PitchTopic, 'TOP' | 'SECOND' | 'NONE'>>;
+  weeks: Partial<Record<PitchTopic, number[]>>; // the weeks each topic was pitched (repeats pay less, recovering after about 3 weeks)
+  bonus: number; // positive pitch points paid so far this season (capped)
+}
 
 /** A rival program recruiting a prospect. */
 export interface ProspectSuitor {
@@ -544,7 +554,8 @@ export interface FeederProspect {
   interestScore: number; // 0-100: how likely they are to come play for the program
   coachContacts: number; // visits / pitches so far (diminishing returns)
   isTransferRisk: boolean; // family may leave the area before next season
-  priorities: Record<RecruitingFactor, number>; // weights summing to 1
+  priorities: Record<Exclude<RecruitingFactor, 'ACADEMICS'>, number> & { ACADEMICS?: number }; // weights summing to 1 (older saves have no ACADEMICS: counts as 0)
+  pitch?: ProspectPitchState; // Phase 6: what pitching has taught the coach
   suitors: ProspectSuitor[]; // rival programs also recruiting this player
   homeTeamId?: string; // the school the player is zoned to, when it isn't the user's
   userInducement?: boolean; // older saves: the user's boosters made an illegal offer

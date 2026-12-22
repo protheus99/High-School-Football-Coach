@@ -1,4 +1,4 @@
-import { BattleEntry, FeederProspect } from '../types/game';
+import { BattleEntry, FeederOutcome, FeederProspect } from '../types/game';
 import type { NewsArticle } from './newsEngine';
 import type { RecruitingContext } from './feederCompetition';
 import { COMMIT_THRESHOLD, prospectRankScore, schoolInterest } from './feederEngine';
@@ -236,3 +236,9 @@ export function verbalCommitNews(p: FeederProspect, userName: string, week: numb
     featuredTeamName: userName
   };
 }
+
+const isTopSigning = (o: FeederOutcome) => (o.potential === 'A' || o.potential === 'A+') && (o.outcome === 'JOINED' || (o.outcome === 'OTHER_SCHOOL' && !!o.destinationName));
+
+/** The top talent whose signing is announced (A potential, about three a year; the class list covers everyone else). */
+export const announcementsFor = (results: FeederOutcome[] | null | undefined): FeederOutcome[] => (results ?? []).filter(isTopSigning).slice(0, 5);
+

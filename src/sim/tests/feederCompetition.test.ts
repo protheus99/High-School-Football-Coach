@@ -233,7 +233,7 @@ describe("A prospect's wants", () => {
     const tops = new Map<string, number>();
     for (let i = 0; i < 2000; i++) {
       const p = rollPriorities('FEEDER_MIDDLE_SCHOOL');
-      const top = RECRUITING_FACTORS.reduce((best, f) => (p[f] > p[best] ? f : best), RECRUITING_FACTORS[0]);
+      const top = RECRUITING_FACTORS.reduce((best, f) => ((p[f] ?? 0) > (p[best] ?? 0) ? f : best), RECRUITING_FACTORS[0]);
       tops.set(top, (tops.get(top) ?? 0) + 1);
     }
     expect(Math.max(...tops.values()) / 2000).toBeLessThan(0.7);
