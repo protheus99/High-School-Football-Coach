@@ -21,17 +21,22 @@ export function carryLightRoster(previous: Team, fresh: Team, onGraduates?: (tea
   const unused = [...fresh.roster];
   LIGHT_STARTERS.forEach(([pos, want]: [Position, number]) => {
     let open = want - kept.filter((p) => p.position === pos).length;
-    // Newcomers with a name nobody on the team has first; a repeated name only when no other player is left
-    const pool = unused.filter((p) => p.position === pos);
     const take = (candidate: Player) => {
       unused.splice(unused.indexOf(candidate), 1);
+      // A newcomer who shares a teammate's name gets another first name
+      if (used.has(`${candidate.firstName} ${candidate.lastName}`)) {
+        const other = [...fresh.roster, ...kept].find((o) => !used.has(`${o.firstName} ${candidate.lastName}`));
+        if (other) candidate.firstName = other.firstName;
+      }
       used.add(`${candidate.firstName} ${candidate.lastName}`);
       candidate.classYear = 'Freshman';
       candidate.age = FRESHMAN_AGE;
       kept.push(candidate);
       open--;
     };
-    pool.filter((c) => !used.has(`${c.firstName} ${c.lastName}`)).forEach((c) => open > 0 && !used.has(`${c.firstName} ${c.lastName}`) && take(c));
+    // Newcomers with a name nobody on the team has come first
+    const pool = unused.filter((p) => p.position === pos);
+    pool.forEach((c) => open > 0 && !used.has(`${c.firstName} ${c.lastName}`) && take(c));
     pool.filter((c) => unused.includes(c)).forEach((c) => open > 0 && take(c));
   });
   fresh.roster = kept;
