@@ -36,3 +36,16 @@ export function requestedBy(wishId: string): string {
 
 /** Sponsors for the two spots when the coach never chose: the first two on the list. */
 export const DEFAULT_SPONSORS: (string | null)[] = [SPONSORS[0].id, SPONSORS[3].id];
+
+/** The two sponsors a field shows (their logos sit near the 25-yard lines on both sides): the coach's own at home, the host's town's anywhere else. */
+export function fieldSponsors(hostId: string, userTeamId: string, picks: (string | null)[] | undefined): [Sponsor | null, Sponsor | null] {
+  if (hostId === userTeamId) {
+    const chosen = picks ?? DEFAULT_SPONSORS;
+    return [sponsorById(chosen[0]) ?? null, sponsorById(chosen[1]) ?? null];
+  }
+  // An away game: the host's own town businesses (made up), the same ones every time
+  let h = 0;
+  for (const ch of hostId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const first = h % SPONSORS.length;
+  return [SPONSORS[first], SPONSORS[(first + 1 + ((h >>> 4) % (SPONSORS.length - 1))) % SPONSORS.length]];
+}

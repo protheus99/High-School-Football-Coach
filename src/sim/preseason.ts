@@ -267,7 +267,7 @@ export function easeBehindWishes(w: PreseasonWorld, goals: SeasonGoals): Wish[] 
 }
 
 /** The pre-season steps in the game, by number (1 preview, 2 captains, 3 goals, 4 games, 5 sponsors). */
-export const PRESEASON_STEPS = [1, 2, 3];
+export const PRESEASON_STEPS = [1, 2, 3, 4, 5];
 export const PRESEASON_FIRST_WEEK = 3;
 export const PRESEASON_LAST_WEEK = FIRST_NON_DISTRICT_WEEK - 1;
 /** The steps this season has: a career's first season has no preview (no one has left, no one is new). */

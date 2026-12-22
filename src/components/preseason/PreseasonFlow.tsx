@@ -5,6 +5,8 @@ import { stepsFor } from '../../sim/preseason';
 import { GoalsStep } from './GoalsStep';
 import { PreviewStep } from './PreviewStep';
 import { CaptainsStep } from './CaptainsStep';
+import { GamesStep } from './GamesStep';
+import { SponsorsStep } from './SponsorsStep';
 import type { StepProps } from './stepTypes';
 
 interface StepDef {
@@ -14,7 +16,7 @@ interface StepDef {
   Component: React.FC<StepProps>;
 }
 
-const STEPS: StepDef[] = [{ id: 1, title: 'Season preview', Component: PreviewStep }, { id: 2, title: 'Captains', Component: CaptainsStep }, { id: 3, title: 'Season goals', Component: GoalsStep }];
+const STEPS: StepDef[] = [{ id: 1, title: 'Season preview', Component: PreviewStep }, { id: 2, title: 'Captains', Component: CaptainsStep }, { id: 3, title: 'Season goals', Component: GoalsStep }, { id: 4, title: 'Games', Component: GamesStep }, { id: 5, title: 'Sponsors', Component: SponsorsStep }];
 
 /** The pre-season, week 3 to week 7: a few steps, each with a usual choice if skipped. Open until the first game. */
 export const PreseasonFlow: React.FC<{ onClose: () => void }> = ({ onClose }) => {

@@ -303,6 +303,8 @@ export interface PreseasonState {
   sponsors?: (string | null)[];
   /** The non-district games' fees by game id, set when the games step closed. */
   fees?: Record<string, number>;
+  /** Opponent changes the coach booked in weeks 8 to 10 (what was swapped, so a pick can be taken back). */
+  swaps?: import('./scheduleChoice').SwapRecord[];
   /** Captains: player ids, and the perk each non-vote captain carries (see sim/captains). */
   captains?: string[];
   /** The perk each chosen captain comes with (a perk kind, sim/captains). */

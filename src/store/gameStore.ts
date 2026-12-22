@@ -179,9 +179,11 @@ import {
   winBonus
 } from '../sim/coachPoints';
 import { bigYearAvailable, goalHistoryEntry, settleSeason, type GoalHistoryEntry, type PledgeTier, type PreseasonState, type ProgramGoalKind, type SeasonGoals } from '../sim/seasonGoals';
+import { SLOT_WEEKS, applySwap, candidatesFor, feesFor, redoSwap, undoSwap, withinEaseLimit } from '../sim/scheduleChoice';
+import { DEFAULT_SPONSORS } from '../sim/sponsors';
 import { snapshotTeam, type PreseasonPrior } from '../sim/seasonPreview';
 import { CAPTAIN_COUNT, CAPTAIN_DILEMMA_TEMPLATE, PERK_BOARD, PERK_CP_NOW, PERK_FINE_MAX, PERK_PROGRAM_MAX, PERK_WEEKLY_CP, PERK_WEEKLY_WEEKS, canBeCaptain, captainDecision, captainDilemma, captainSteady, captainsAfter, perkFor, votedCaptains, type PerkKind } from '../sim/captains';
-import { DEFAULT_PLEDGE, DEFAULT_PROGRAM_GOAL, buildGoals, easeBehindWishes, goalPayFor, seasonOutcomeOf, teamGpa, type PreseasonWorld } from '../sim/preseason';
+import { DEFAULT_PLEDGE, DEFAULT_PROGRAM_GOAL, buildGoals, userGoalGames, easeBehindWishes, goalPayFor, seasonOutcomeOf, teamGpa, type PreseasonWorld } from '../sim/preseason';
 import { BOARD_RESULT_DELTA, boardReview, pickSuspension, prestigeReversion } from '../sim/programMeters';
 import { rulesForState } from '../sim/stateRules';
 
@@ -654,6 +656,10 @@ interface GameStoreState {
   answerMidseason: (choice: 'stand' | 'smaller' | 'continue') => void;
   nameCaptains: (ids: string[]) => void; // the captains step: names them (a weak pick brings a decision); open until week 8
   lockCaptains: () => void; // the season opens: the team's vote when none were named, and the perks start
+  bookGame: (week: number, opponentId: string) => void; // the games step: swaps the coach's week 8-10 opponent
+  resetGame: (week: number) => void; // takes a booked game back
+  setSponsors: (picks: (string | null)[]) => void; // the sponsors step: two spots, the same one allowed twice
+  lockSchedule: () => void; // the season opens: the new opponents get full rosters and the game fees are set
 }
 
 /** Perks start: coach points and board support now, the weekly one and the credits (free contact, half-price program, tutors, a waived fine) for later. */
@@ -1285,7 +1291,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // The booster pledge starts at week 4: a coach who never set goals gets Stay the course
     if (nextWeek === 4) get().ensureSeasonGoals();
     // The season opens: captains are fixed (the team's vote when none were named) and their perks start
-    if (nextWeek === FIRST_NON_DISTRICT_WEEK) get().lockCaptains();
+    if (nextWeek === FIRST_NON_DISTRICT_WEEK) {
+      get().lockCaptains();
+      get().lockSchedule();
+    }
     set({
       coachPoints:
         get().coachPoints +
@@ -1872,6 +1881,61 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ preseason: { ...pre, captains: ids } });
     grantCaptainPerks(get, set, ids, pre.perks ?? {});
     set({ preseason: { ...get().preseason!, captainsLocked: true } });
+  },
+
+  bookGame: (week, opponentId) => {
+    const s = get();
+    if (!SLOT_WEEKS.includes(week) || s.currentWeek >= FIRST_NON_DISTRICT_WEEK) return;
+    const pre = s.preseason?.year === s.currentYear ? s.preseason : { year: s.currentYear, stepsDone: [] as number[] };
+    const world = preseasonWorld(s);
+    const previous = pre.swaps?.find((x) => x.week === week);
+    const others = (pre.swaps ?? []).filter((x) => x !== previous);
+    // Judge the pick against the schedule without the pick it replaces
+    if (previous) undoSwap(world, previous);
+    const dealtChance = previous?.dealtChance ?? userGoalGames(world).find((g) => g.week === week)?.chance ?? 0.5;
+    const candidate = candidatesFor(world, week).will.find((c) => c.team.id === opponentId);
+    // The ease limit: all picks together may make the schedule at most 0.5 expected wins easier than dealt
+    if (!candidate || !withinEaseLimit(world, others, dealtChance, candidate)) {
+      if (previous) redoSwap(world, previous);
+      return;
+    }
+    const record = applySwap(world, week, candidate.team);
+    set({ preseason: { ...pre, swaps: [...others, { ...record, dealtChance }] }, seasonSchedule: [...world.seasonSchedule], interstateGames: [...world.interstateGames], nationalLeagues: [...s.nationalLeagues] });
+  },
+
+  resetGame: (week) => {
+    const s = get();
+    const pre = s.preseason;
+    const swap = pre?.swaps?.find((x) => x.week === week);
+    if (!pre || !swap || s.currentWeek >= FIRST_NON_DISTRICT_WEEK) return;
+    const world = preseasonWorld(s);
+    undoSwap(world, swap);
+    set({ preseason: { ...pre, swaps: (pre.swaps ?? []).filter((x) => x !== swap) }, seasonSchedule: [...world.seasonSchedule], interstateGames: [...world.interstateGames], nationalLeagues: [...s.nationalLeagues] });
+  },
+
+  setSponsors: (picks) => {
+    const { preseason, currentYear, currentWeek } = get();
+    if (currentWeek >= FIRST_NON_DISTRICT_WEEK) return;
+    const pre = preseason?.year === currentYear ? preseason : { year: currentYear, stepsDone: [] as number[] };
+    set({ preseason: { ...pre, sponsors: [picks[0] ?? null, picks[1] ?? null] } });
+  },
+
+  lockSchedule: () => {
+    const s = get();
+    const world = preseasonWorld(s);
+    // The fees are what the coach saw on the games step (worked out before another state's school gets a full roster, whose rating comes from its prestige)
+    const fees = feesFor(world);
+    // The coach's opponents in the opening weeks play a live game: any other state's school gets a full roster now
+    const lights = new Map(s.nationalLeagues.flatMap((l) => l.teams).map((t) => [t.id, t]));
+    [...s.seasonSchedule, ...s.interstateGames]
+      .filter((g) => SLOT_WEEKS.includes(g.week) && (g.homeTeamId === s.userTeamId || g.awayTeamId === s.userTeamId))
+      .forEach((g) => {
+        const opp = lights.get(g.homeTeamId === s.userTeamId ? g.awayTeamId : g.homeTeamId);
+        if (opp) expandToFullRoster(opp);
+      });
+    const pre = s.preseason?.year === s.currentYear ? s.preseason : { year: s.currentYear, stepsDone: [] as number[] };
+    // Sponsors the coach never picked: the first two on the list, so skipping the step does not cost the money
+    set({ preseason: { ...pre, fees, sponsors: pre.sponsors ?? DEFAULT_SPONSORS }, nationalLeagues: [...s.nationalLeagues] });
   },
 
   finishBanquet: () => {
