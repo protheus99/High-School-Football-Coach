@@ -54,7 +54,7 @@ describe('Promotion rules', () => {
 
   it('never beats the staff cap: the best coach in every coordinator seat stays at or under +2.0', () => {
     const elite = eliteStaff().filter((c) => !['OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR'].includes(c.role));
-    let staff = elite.map((c) => ({ ...c, hiredSeason: 2025 }));
+    let staff: HiredCoach[] = elite.map((c) => ({ ...c, hiredSeason: 2025 }));
     (['QUARTERBACKS', 'LINEBACKERS'] as const).forEach((from) => {
       const c = staff.find((x) => x.role === from)!;
       const to = coordinatorSeatFor(from)!;
