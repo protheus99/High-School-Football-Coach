@@ -1,6 +1,6 @@
 import { Player, ScheduledGame, Team } from '../types/game';
 import { carryLightRoster } from './lightCarryover';
-import { fillStatePositions, teamsWithExtras } from './stateHonors';
+import { fillExtraPositions, teamsWithExtras } from './stateHonors';
 import type { LeagueStructure } from './league';
 import { applyGameResult, FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
 import { simulateMacroMatch, teamStarterRating } from './macroSim';
@@ -113,7 +113,7 @@ export function buildNationalWorld(userLeague: UserLeagueRef, year: number, prev
   const userClass = ref.className ?? topClassName(userState);
   const mine = new Set(leagueTeamIds);
   const skip = mine.size ? (id: string) => mine.has(id) : undefined;
-  const hadExtras = teamsWithExtras(previous, userState); // read before last year's rosters graduate
+  const hadExtras = teamsWithExtras(previous); // read before last year's rosters graduate
   const find = (s: string, c: string) => previous.find((l) => l.state === s && lightClass(l) === c);
   const tops = NATIONAL_STATES.filter((s) => !(s === userState && topClassName(s) === userClass)).map((s) =>
     buildLightLeague(s, year, find(s, topClassName(s)!), topClassName(s), s === userState ? skip : undefined, onGraduates)
@@ -122,7 +122,7 @@ export function buildNationalWorld(userLeague: UserLeagueRef, year: number, prev
     .map((c) => c.className)
     .filter((c) => c !== userClass && !(NATIONAL_STATES.includes(userState) && c === topClassName(userState)) && classRulesFor(userState, c));
   const world = [...tops, ...classes.map((c) => buildLightLeague(userState, year, find(userState, c), c, skip, onGraduates))];
-  fillStatePositions(world, userState, hadExtras);
+  fillExtraPositions(world, hadExtras);
   return world;
 }
 
@@ -237,3 +237,12 @@ export function applyLightCalibration(leagues: LightLeague[], c: LightCalibratio
 
 /** Every team in the country: the user's league plus the light leagues. */
 export const nationalTeams = (leagueTeams: Team[], leagues: LightLeague[]) => [...leagueTeams, ...leagues.flatMap((l) => l.teams)];
+
+/**
+ * The teams the All-American team is picked from: each state's top class only, so the coach's state, which plays
+ * every class, does not count for more than the others.
+ */
+export const allAmericanPool = (classTeams: Team[], state: string, className: string | undefined, leagues: LightLeague[]): Team[] => [
+  ...((className ?? topClassName(state)) === topClassName(state) ? classTeams : []),
+  ...leagues.filter((l) => (l.className ?? topClassName(l.state)) === topClassName(l.state)).flatMap((l) => l.teams)
+];

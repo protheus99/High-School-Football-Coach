@@ -30,7 +30,8 @@ export const AllStateHonorsPage: React.FC<{
   const allStateCount = new Set(awards.allStateFirstTeam.filter(mine).map((w) => w.player.id)).size;
   const myMajors = majors.filter(mine).map((w) => w.awardTitle);
   const coachIsMine = awards.coachOfTheYear.teamId === userTeam.id;
-  const extras = [...myMajors.map((t) => `the ${t}`), ...(coachIsMine ? ['Coach of the Year'] : [])];
+  const americans = new Set((awards.allAmerican ?? []).filter(mine).map((w) => w.player.id)).size;
+  const extras = [...(americans ? [`${americans} All-American${americans === 1 ? '' : 's'}`] : []), ...myMajors.map((t) => `the ${t}`), ...(coachIsMine ? ['Coach of the Year'] : [])];
   const record = recordText(userTeam, playoffBracket);
   const honored = allStateCount > 0 || extras.length > 0;
   const returning = performers.filter((p) => p.player.classYear !== 'Senior').length;

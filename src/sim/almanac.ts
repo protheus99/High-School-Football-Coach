@@ -90,6 +90,7 @@ export interface SeasonEntry {
   awards: AwardEntry[];
   /** Each All-State position's top five, for the field on the Awards screen (absent in seasons saved before it was kept). */
   allStateTop?: Partial<Record<Position, import('./awardsEngine').AllStateContender[]>>;
+  allAmericanTop?: Partial<Record<Position, import('./awardsEngine').AllStateContender[]>>;
   leaders: LeaderEntry[];
   coach: { name: string; staffNote?: string };
 }
@@ -161,12 +162,37 @@ export interface Almanac {
   players: Record<string, PlayerHistory>;
   seasons: SeasonEntry[];
   games: BoxScore[];
-  records: RecordBook;
-  retired: RetiredJersey[];
+  records: RecordBook; // the school scope belongs to the school now (schoolKey)
+  retired: RetiredJersey[]; // the school now's retired jerseys
+  /** A former school's record book and retired jerseys, frozen when the coach moved on (sim/almanacSchools.ts); written only after a job change. */
+  former?: Record<string, { records: NonNullable<RecordBook['school']>; retired: RetiredJersey[] }>;
 }
 
 /** The school the almanac belongs to: its state and team id. */
 export const schoolKeyOf = (state: string | undefined, teamId: string) => `${state ?? 'Texas'}:${teamId}`;
+
+/** The team id inside a school key ("Georgia:team_buford" -> "team_buford"). */
+export const teamIdOfKey = (key: string) => key.slice(key.indexOf(':') + 1);
+
+/**
+ * The school a player played for, worked out from the seasons his rows fall in (the banquet writes a season and the
+ * roster's rows together), so nothing extra is stored. Undefined when none of his years has a season.
+ */
+export function schoolOfPlayer(almanac: Pick<Almanac, 'seasons'>, h: PlayerHistory): string | undefined {
+  for (const r of h.rows) {
+    const season = almanac.seasons.find((s) => s.y === r.y);
+    if (season) return season.schoolId;
+  }
+  return undefined;
+}
+
+/** The players of one school: those whose rows fall in its seasons, and any whose school cannot be told (they count with the coach's school, as before a move was handled). */
+export function playersOfSchool(almanac: Pick<Almanac, 'seasons' | 'players'>, teamId: string): Almanac['players'] {
+  return Object.fromEntries(Object.entries(almanac.players).filter(([, h]) => {
+    const school = schoolOfPlayer(almanac, h);
+    return school === undefined || school === teamId;
+  }));
+}
 
 /** A new, empty almanac that starts in this season. */
 export function emptyAlmanac(since: number, schoolKey: string): Almanac {

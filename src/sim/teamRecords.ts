@@ -25,8 +25,10 @@ interface Game {
  * The school's team records, worked out from the seasons and box scores the almanac keeps (nothing extra is stored):
  * single-game points, yards and shutouts, season points, wins and streaks.
  */
-export function teamRecords(almanac: Almanac): TeamRecordGroup[] {
-  const games: Game[] = almanac.seasons.flatMap((s) => s.results.map((r) => ({ y: s.y, w: r[0], opp: r[2], us: r[4], them: r[5] })));
+export function teamRecords(almanac: Almanac, schoolId?: string): TeamRecordGroup[] {
+  // One school's records: after a job change the almanac holds the former school's seasons too
+  const seasons = schoolId ? almanac.seasons.filter((s) => s.schoolId === schoolId) : almanac.seasons;
+  const games: Game[] = seasons.flatMap((s) => s.results.map((r) => ({ y: s.y, w: r[0], opp: r[2], us: r[4], them: r[5] })));
   if (games.length === 0) return [];
   const label = (g: Game) => `vs ${g.opp} ${yr(g.y)}`;
   const best = <T,>(list: T[], key: (t: T) => number, max = true): T => list.reduce((a, b) => ((max ? key(b) > key(a) : key(b) < key(a)) ? b : a));
@@ -37,9 +39,11 @@ export function teamRecords(almanac: Almanac): TeamRecordGroup[] {
   const biggest = best(games, (g) => g.us - g.them);
 
   // Yards: only games with a box score, the school's side of each
-  const sides = almanac.games.map((g) => {
-    const schoolId = almanac.seasons.find((s) => s.y === g.y)?.schoolId;
-    const home = g.home.id === schoolId;
+  const sides = almanac.games
+    .filter((g) => !schoolId || g.home.id === schoolId || g.away.id === schoolId)
+    .map((g) => {
+    const id = schoolId ?? almanac.seasons.find((s) => s.y === g.y)?.schoolId;
+    const home = g.home.id === id;
     return { g, yds: g.totals[home ? 0 : 1].yds, opp: (home ? g.away : g.home).name, to: g.totals[home ? 0 : 1].to };
   });
   const mostYards = sides.length ? best(sides, (x) => x.yds) : undefined;
@@ -51,7 +55,6 @@ export function teamRecords(almanac: Almanac): TeamRecordGroup[] {
     { label: 'Biggest win', value: `${biggest.us}-${biggest.them}`, detail: label(biggest) }
   ];
 
-  const seasons = almanac.seasons;
   const bestSeason = (key: (s: (typeof seasons)[number]) => number, max = true) => best(seasons, key, max);
   const points = bestSeason((s) => s.pf);
   const wins = bestSeason((s) => s.w + s.po.w);

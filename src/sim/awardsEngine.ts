@@ -1,7 +1,7 @@
 import { Player, Position, Team } from '../types/game';
 import type { PlayoffBracketState } from './playoffEngine';
 import type { AwardEntry } from './almanac';
-import { playoffRecord, recordText } from './seasonRecord';
+import { playoffRecord, recordText, playoffRecords } from './seasonRecord';
 import { playerBio } from './playerBio';
 
 // ---------------------------------------------------------------------------
@@ -46,6 +46,8 @@ export interface SeasonAwardsRecord {
   allStateDefense: AwardWinner[];
   allStateFirstTeam: AwardWinner[]; // offense then defense
   allStateTop?: Partial<Record<Position, AllStateContender[]>>; // missing in a season decided before it was kept
+  allAmerican?: AwardWinner[]; // the national team, offense then defense
+  allAmericanTop?: Partial<Record<Position, AllStateContender[]>>;
   honors?: AwardEntry[]; // the class, district and national awards (honors.ts), as names
 }
 
@@ -223,9 +225,31 @@ export function calculateSeasonAwards(year: number, allTeams: Team[], bracket?: 
   };
 }
 
-/** Everyone honored: the All-State team and the major award winners (each once). */
+/** The All-American team: the All-State spots and measure, over every team given (all leagues' title games counted). */
+export function allAmericanTeam(allTeams: Team[], brackets: (PlayoffBracketState | null | undefined)[]): { team: AwardWinner[]; top: Partial<Record<Position, AllStateContender[]>> } {
+  const merged = brackets.filter((b): b is PlayoffBracketState => !!b);
+  const bracket = merged.length ? { ...merged[0], divisions: merged.flatMap((b) => b.divisions) } : null;
+  const playoffs = playoffRecords(merged);
+  const byPosition = new Map<Position, Candidate[]>();
+  allTeams.forEach((team) => {
+    const wins = team.record.wins + (playoffs.get(team.id)?.wins ?? 0);
+    team.roster.forEach((player) => {
+      const list = byPosition.get(player.position) ?? [];
+      list.push({ player, team, impact: seasonImpact(player, wins) });
+      byPosition.set(player.position, list);
+    });
+  });
+  byPosition.forEach((list) => list.sort((a, b) => b.impact - a.impact || b.player.overallRating - a.player.overallRating));
+  const spots = [...ALL_STATE_OFFENSE, ...ALL_STATE_DEFENSE];
+  return {
+    team: spots.flatMap(([position, count]) => (byPosition.get(position) ?? []).slice(0, count).map((c) => winner(c, `All-American ${position}`, bracket))),
+    top: Object.fromEntries(spots.map(([position]) => [position, (byPosition.get(position) ?? []).slice(0, 5).map(contender)]))
+  };
+}
+
+/** Everyone honored: the All-State and All-American teams and the major award winners (each once). */
 export function honoredPlayers(awards: SeasonAwardsRecord): Player[] {
-  const all = [awards.mrFootballStateMVP, awards.offensivePlayerOfTheYear, awards.defensivePlayerOfTheYear, ...awards.allStateFirstTeam].map((w) => w.player);
+  const all = [awards.mrFootballStateMVP, awards.offensivePlayerOfTheYear, awards.defensivePlayerOfTheYear, ...awards.allStateFirstTeam, ...(awards.allAmerican ?? [])].map((w) => w.player);
   return [...new Set(all)];
 }
 

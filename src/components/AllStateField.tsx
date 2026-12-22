@@ -3,6 +3,7 @@ import { ALL_STATE_COLUMNS } from '../sim/awardsEngine';
 import { useGameStore } from '../store/gameStore';
 import { Position, Team } from '../types/game';
 import { shortName } from '../utils/shortName';
+import { stateAbbreviation } from '../utils/format';
 import { AllStateSheet, Side, sidePicks } from './allStateSides';
 
 /** Where each spot stands, in percent of the field: the line at the top on both sides of the ball. */
@@ -31,11 +32,14 @@ const inkOn = (hex: string) => {
  * One side of the All-State 1st Team laid out on a field, each player's number in his school's colors. Tapping a spot
  * lists that position's top five underneath. A star marks the coach's players.
  */
-export const AllStateField: React.FC<{ sheet: AllStateSheet; side: Side; userTeamId: string }> = ({ sheet, side, userTeamId }) => {
+export const AllStateField: React.FC<{ sheet: AllStateSheet; side: Side; userTeamId: string; showState?: boolean }> = ({ sheet, side, userTeamId, showState }) => {
   const classTeams = useGameStore((s) => s.leagueTeams);
   const otherClasses = useGameStore((s) => s.nationalLeagues);
   const teams = [...classTeams, ...otherClasses.flatMap((l) => l.teams)]; // All-State comes from every class of the state
   const teamOf = new Map<string, Team>(teams.map((t) => [t.id, t]));
+  // A national team says which state each school is in; the coach's own league's teams carry none, so its state stands in
+  const homeState = useGameStore((s) => s.league?.state) ?? 'Texas';
+  const stateOf = (teamId: string) => (showState ? stateAbbreviation(teamOf.get(teamId)?.state ?? homeState) : '');
   const winners = sidePicks(sheet.picks, side);
   // The coach's own position first, else the first spot of the side
   const [picked, setPicked] = useState<Position>(() => winners.find((w) => w.teamId === userTeamId)?.pos ?? (side === 'OFFENSE' ? 'QB' : 'DE'));
@@ -82,7 +86,7 @@ export const AllStateField: React.FC<{ sheet: AllStateSheet; side: Side; userTea
             style={{ ...spot, left: `${x}%`, top: `${y}%` }}
           >
             <span style={{ display: 'block', borderRadius: '12px', boxShadow: picked === w.pos ? '0 0 0 3px #FFFFFF' : 'none' }}>{square(w.teamId, w.num ?? w.pos)}</span>
-            <span style={posTag}>{w.pos}</span>
+            <span style={posTag}>{showState ? `${w.pos} · ${stateOf(w.teamId)}` : w.pos}</span>
             <span style={school}>{schoolOf(w.teamId, w.teamName)}</span>
           </button>
         ))}
@@ -104,7 +108,7 @@ export const AllStateField: React.FC<{ sheet: AllStateSheet; side: Side; userTea
             {square(r.teamId, r.num, true)}
             <span style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {r.name}
-              <span style={{ fontWeight: 500, color: '#64748B', fontSize: '11.5px', marginLeft: '5px' }}>{schoolOf(r.teamId, r.teamName)}</span>
+              <span style={{ fontWeight: 500, color: '#64748B', fontSize: '11.5px', marginLeft: '5px' }}>{schoolOf(r.teamId, r.teamName)}{showState && `, ${stateOf(r.teamId)}`}</span>
               {r.line && <span style={{ display: 'block', fontWeight: 500, fontSize: 'min(12px, 3.2vw)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.line}</span>}
             </span>
             {r.values.map((v, i) => (

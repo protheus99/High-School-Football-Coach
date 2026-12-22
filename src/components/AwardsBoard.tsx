@@ -47,12 +47,13 @@ export const AwardsBoard: React.FC = () => {
   const atLevel = season.awards.filter((a) => levelOf(a) === level);
   const groups = ['All', ...new Set(atLevel.flatMap((a) => groupOf(a) ?? []))];
   const shownGroup = groups.includes(group) ? group : 'All';
-  const list = atLevel.filter((a) => a.award !== 'ALL_STATE_1' && (shownGroup === 'All' || groupOf(a) === shownGroup));
+  const list = atLevel.filter((a) => a.award !== 'ALL_STATE_1' && a.award !== 'ALL_AMERICAN' && (shownGroup === 'All' || groupOf(a) === shownGroup));
   const numberOf = (id: string) => {
     const p = teams.flatMap((t) => t.roster).find((x) => x.id === id);
     return p && playerBio(p).num;
   };
-  const sheet = level === 'state' ? sheetFromSeason(season, numberOf) : undefined;
+  const teamName = level === 'national' ? 'All-American team' : 'All-State team';
+  const sheet = level === 'state' || level === 'national' ? sheetFromSeason(season, numberOf, level === 'national' ? 'ALL_AMERICAN' : 'ALL_STATE_1') : undefined;
   const hasTeam = !!sheet?.picks.length;
   const showTeam = hasTeam && view === 'TEAM';
 
@@ -84,12 +85,12 @@ export const AwardsBoard: React.FC = () => {
         </div>
       )}
       {hasTeam && (
-        <div style={two} role="group" aria-label="State awards">
+        <div style={two} role="group" aria-label="Winners or team">
           <button style={tab(!showTeam)} aria-pressed={!showTeam} onClick={() => setView('WINNERS')}>
             Award winners
           </button>
           <button style={tab(showTeam)} aria-pressed={showTeam} onClick={() => setView('TEAM')}>
-            All-State team
+            {teamName}
           </button>
         </div>
       )}
@@ -103,7 +104,7 @@ export const AwardsBoard: React.FC = () => {
               Defense &amp; more ({sidePicks(sheet!.picks, 'DEFENSE').length})
             </button>
           </div>
-          <AllStateField key={`${season.y}_${side}`} sheet={sheet!} side={side} userTeamId={userTeamId} />
+          <AllStateField key={`${season.y}_${level}_${side}`} showState={level === 'national'} sheet={sheet!} side={side} userTeamId={userTeamId} />
         </>
       ) : list.length === 0 ? (
         <div style={historyCard}>No awards at this level for {season.y}.</div>

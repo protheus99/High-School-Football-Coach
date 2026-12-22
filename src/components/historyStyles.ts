@@ -18,10 +18,10 @@ export const historyRow: React.CSSProperties = { display: 'flex', justifyContent
 
 /** The name of a saved award key. */
 export const awardLabel = (key: string) =>
-  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', COY: 'State Coach of the Year', ALL_STATE_1: 'All-State, first team' })[key] ?? honorLabel(key) ?? key.replace(/_/g, ' ');
+  ({ MVP: 'Mr. Football (state MVP)', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', COY: 'State Coach of the Year', ALL_STATE_1: 'All-State, first team', ALL_AMERICAN: 'All-American, first team' })[key] ?? honorLabel(key) ?? key.replace(/_/g, ' ');
 
 /** The award's short name for a list row (the long name stays on the player card). */
-export const awardShort = (key: string) => ({ MVP: 'Mr. Football', OPOY: 'Offensive POY', DPOY: 'Defensive POY', COY: 'State coach', ALL_STATE_1: 'All-State 1st' })[key] ?? key.replace(/_/g, ' ');
+export const awardShort = (key: string) => ({ MVP: 'Mr. Football', OPOY: 'Offensive POY', DPOY: 'Defensive POY', COY: 'State coach', ALL_STATE_1: 'All-State 1st', ALL_AMERICAN: 'All-American' })[key] ?? key.replace(/_/g, ' ');
 
 /** A short text for one stat line ("19/27, 251 yds, 3 TD"). */
 export const lineText = (s: BoxScore['lines'][number][5]) =>
