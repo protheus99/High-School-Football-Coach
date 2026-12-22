@@ -25,7 +25,7 @@ import { PLAYOFF_WIN_CP_BONUS, WEEKLY_COACH_POINTS, WIN_CP_BONUS } from '../coac
  * week, ₡10 a win, ₡20 a playoff win) with the same seasons under the new money: administration goals, the booster
  * pledge and wishes, game fees, sponsors (two spots, ₡10 each, home games in weeks 8 to 23) and one captain perk a
  * season. Win chances come from the game's own logistic (sim/seasonGoals.ts). The other 2,000 schools use no coach points.
- * Set PHASE5_BALANCE=1 to print the table.
+ * The owner accepted the measured +27% to +41% extra on 2026-12-21 (the +22% limit is lifted). Set PHASE5_BALANCE=1 to print the table.
  */
 
 function rng(seed: number) {
@@ -127,7 +127,7 @@ describe('Phase 5 coach point balance', () => {
 
   it('prints the extra CP by program strength and keeps every source inside its cap', () => {
     for (const policy of ['solid', 'big'] as const) {
-      const lines = rows[policy].map((x) => `${String(x.mu).padStart(3)} | wins ${x.wins.toFixed(1).padStart(4)} | base ${Math.round(x.base)} | goals ${Math.round(x.goals)} | pledge ${Math.round(x.pledge)} | fees ${Math.round(x.fees)} | sponsors ${Math.round(x.sponsors)} | captain ${x.captain} | extra ${Math.round(x.extra)} (+${x.pct.toFixed(1)}%)${x.pct > 22 ? '  FLAG' : ''}`);
+      const lines = rows[policy].map((x) => `${String(x.mu).padStart(3)} | wins ${x.wins.toFixed(1).padStart(4)} | base ${Math.round(x.base)} | goals ${Math.round(x.goals)} | pledge ${Math.round(x.pledge)} | fees ${Math.round(x.fees)} | sponsors ${Math.round(x.sponsors)} | captain ${x.captain} | extra ${Math.round(x.extra)} (+${x.pct.toFixed(1)}%)${x.pct > 41 ? '  OVER-OWNER-RANGE' : ''}`);
       if (process.env.PHASE5_BALANCE) console.log(`policy ${policy}\n${lines.join('\n')}`);
     }
     for (const x of [...rows.solid, ...rows.big]) {
