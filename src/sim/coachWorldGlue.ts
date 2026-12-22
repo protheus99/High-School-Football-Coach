@@ -124,6 +124,7 @@ export function runCarousel(world: CoachWorld, teams: Team[], userTeamId: string
             role: c.role,
             currency: (c.currency ?? hiringCurrency(c.rating)) as 'CP' | 'DUCATS',
             seasonsServed: year - (c.hiredSeason ?? year) + 1,
+            blessed: world.coaches[c.coachId]?.blessedYear === year,
             shielded: (world.coaches[c.coachId]?.offerShieldUntil ?? -1) >= year,
             nextPaid: (c.paidThroughSeason ?? year) > year,
             underContract: settleKind(c, year) === 'PAYMENT',

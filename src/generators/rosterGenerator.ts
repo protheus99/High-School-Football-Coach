@@ -450,8 +450,8 @@ export function generateDistrictTeams(
         headCoachId: `coach_${i}`,
         headCoachName: `Coach ${randomSurname(nameProfile)}`,
         reputation: prestige - randomInt(0, 10),
-        offensiveCoordinator: { name: `OC ${randomSurname(nameProfile)}`, playCalling: randomInt(65, 88), qbWhispering: randomInt(60, 85) },
-        defensiveCoordinator: { name: `DC ${randomSurname(nameProfile)}`, schemeDiscipline: randomInt(65, 88), tacklingTech: randomInt(60, 85) },
+        offensiveCoordinator: { playCalling: randomInt(65, 88), qbWhispering: randomInt(60, 85) },
+        defensiveCoordinator: { schemeDiscipline: randomInt(65, 88), tacklingTech: randomInt(60, 85) },
         strengthCoach: { name: `Trainer ${randomSurname(nameProfile)}`, conditioningRating: randomInt(70, 90) }
       },
       roster,

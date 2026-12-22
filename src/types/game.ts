@@ -176,6 +176,7 @@ export interface Player {
   careerStats?: PlayerStats; // previous seasons at this school (this season is added when shown)
   recruiting: RecruitingProfile;
   parent: ParentProfile;
+  lastMajorInjury?: { year: number; week: number }; // a season-ending injury: the year turn heals everyone, this keeps the story (sim/coachStories)
   gameBalls?: number; // Player of the Game awards, career
   gameBallsThisSeason?: number;
   gameBallYear?: number; // the season gameBallsThisSeason counts
@@ -197,8 +198,8 @@ export interface CoachingStaff {
   headCoachId: string;
   headCoachName: string;
   reputation: number;
-  offensiveCoordinator: { name: string; playCalling: number; qbWhispering: number };
-  defensiveCoordinator: { name: string; schemeDiscipline: number; tacklingTech: number };
+  offensiveCoordinator: { playCalling: number; qbWhispering: number };
+  defensiveCoordinator: { schemeDiscipline: number; tacklingTech: number };
   strengthCoach: { name: string; conditioningRating: number };
 }
 
@@ -483,6 +484,7 @@ export interface NarrativeDilemma {
   title: string;
   scenario: string;
   involvedPlayerId?: string;
+  involvedCoachId?: string; // the hired coach the scenario is about (a blessing raises his chance of an offer in the off-season)
   choices: DilemmaChoice[];
   threadId?: string; // a Billy Martin step (MisconductThread), not a dilemma of its own
   threadStep?: 1 | 2 | 3;

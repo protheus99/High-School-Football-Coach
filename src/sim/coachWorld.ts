@@ -1,4 +1,5 @@
 import { seededPersonName } from '../generators/names';
+import type { NewsArticle } from './newsEngine';
 import { COACH_ROLES, CoachGrade, CoachRole, coachGrade, effectSlots, HiredCoach } from './coachingStaff';
 
 // ---------------------------------------------------------------------------
@@ -53,6 +54,7 @@ export interface CoachRecord {
   worked?: { from: number; to: number; role: CoachRole }[]; // seasons he served YOU
   offerShieldUntil?: number; // after a promotion: other schools rarely approach him through this off-season
   promisedYear?: number; // you promised him a look at a coordinator job in a staff meeting that season
+  blessedYear?: number; // you blessed his move in a season dilemma: other schools notice that off-season
   turnedDown?: number; // the last season he was offered a job and stayed (only a hint is shown)
 }
 
@@ -62,6 +64,14 @@ export interface CoachWorld {
   coaches: Record<CoachId, CoachRecord>;
   headOf: Record<string, CoachId>; // head coach of every tracked school
   formerStaff: CoachId[]; // everyone who worked for you, oldest first
+  meetings?: Record<CoachId, CoachMeetings>; // your games against head coaches who worked for you
+}
+
+/** Your record against a former assistant who is now a head coach. */
+export interface CoachMeetings {
+  won: number;
+  lost: number;
+  last?: { year: number; week: number; won: boolean };
 }
 
 export const MAX_STINTS = 8;
@@ -459,4 +469,97 @@ export function retireOld(world: CoachWorld, year: number, rng: () => number, st
     }
   });
   return out;
+}
+
+// ---- rivals: former staff on the other sideline ---------------------------------------------------------------------
+
+/** Read-only hook for the match preview: the opponent's head coach, when he worked for you. Null when there is no link. */
+export interface CoachLink {
+  coachId: CoachId;
+  name: string;
+  relation: 'FORMER_ASSISTANT' | 'FROM_YOUR_TREE';
+  roleWithYou?: CoachRole;
+  seasonsWithYou?: number;
+  meetings: { won: number; lost: number }; // yours against him
+  line: string; // ready text for one row
+}
+
+export const ROLE_WORDS: Partial<Record<CoachRole, string>> = { OFFENSIVE_COORDINATOR: 'offensive coordinator', DEFENSIVE_COORDINATOR: 'defensive coordinator', QUARTERBACKS: 'QB coach', RUNNING_BACKS: 'running backs coach', WIDE_RECEIVERS: 'receivers coach', TIGHT_ENDS: 'tight ends coach', OFFENSIVE_LINE: 'line coach', DEFENSIVE_LINE: 'defensive line coach', LINEBACKERS: 'linebackers coach', CORNERBACKS: 'cornerbacks coach', SAFETIES: 'safeties coach', SPECIAL_TEAMS: 'special teams coach', STRENGTH_CONDITIONING: 'strength coach', FOOTBALL_OPERATIONS: 'operations coordinator' };
+
+export function coachLink(world: CoachWorld | null | undefined, userTeamId: string, opponentTeamId: string): CoachLink | null {
+  if (!world || userTeamId === opponentTeamId) return null;
+  const id = world.headOf[opponentTeamId];
+  const c = id ? world.coaches[id] : undefined;
+  if (!c || (!c.worked?.length && !c.alumni)) return null;
+  const last = c.worked?.[c.worked.length - 1];
+  const seasons = (c.worked ?? []).reduce((n, w) => n + (w.to - w.from + 1), 0);
+  const meetings = world.meetings?.[c.id] ?? { won: 0, lost: 0 };
+  const word = last ? ROLE_WORDS[last.role] ?? 'assistant' : 'assistant';
+  const line = last
+    ? `${fullName(c)}, your ${word} in ${last.from === last.to ? last.from : `${last.from}-${last.to}`}`
+    : `${fullName(c)}, who started coaching at your school`;
+  return { coachId: c.id, name: fullName(c), relation: last ? 'FORMER_ASSISTANT' : 'FROM_YOUR_TREE', roleWithYou: last?.role, seasonsWithYou: seasons || undefined, meetings: { won: meetings.won, lost: meetings.lost }, line };
+}
+
+/** "You lead 2-1", "Tied 1-1", "He leads 2-1" or "First meeting". */
+export function seriesWords(m: { won: number; lost: number }): string {
+  if (m.won + m.lost === 0) return 'First meeting';
+  if (m.won === m.lost) return `Series tied ${m.won}-${m.lost}`;
+  return m.won > m.lost ? `You lead ${m.won}-${m.lost}` : `Your former coach leads ${m.lost}-${m.won}`;
+}
+
+export interface MeetingOutcome {
+  link: CoachLink;
+  first: boolean; // the first time the two met
+  studentFirstWin: boolean; // the former assistant beat you for the first time
+}
+
+/** Counts a game against the opponent's head coach when he is a former assistant. Once per game (year and week). */
+export function recordMeeting(world: CoachWorld, userTeamId: string, opponentTeamId: string, userWon: boolean, year: number, week: number): MeetingOutcome | null {
+  const id = world.headOf[opponentTeamId];
+  if (!id || !coachLink(world, userTeamId, opponentTeamId)) return null;
+  const meetings = (world.meetings = world.meetings ?? {});
+  const m = (meetings[id] = meetings[id] ?? { won: 0, lost: 0 });
+  if (m.last && m.last.year === year && m.last.week === week) return null;
+  const first = m.won + m.lost === 0;
+  if (userWon) m.won++;
+  else m.lost++;
+  m.last = { year, week, won: userWon };
+  const studentFirstWin = !userWon && m.lost === 1;
+  return { link: coachLink(world, userTeamId, opponentTeamId)!, first, studentFirstWin };
+}
+
+/** The paper's line when you meet a former assistant for the first time, or he beats you for the first time. Null otherwise. */
+export function meetingNews(out: MeetingOutcome, userSchool: string, opponentSchool: string, week: number, year: number): NewsArticle | null {
+  const { link } = out;
+  if (!out.first && !out.studentFirstWin) return null;
+  const series = seriesWords(link.meetings);
+  const headline = out.studentFirstWin ? `${link.name} Tops the Old Boss for the First Time` : `${opponentSchool} Coach Faces the Old Boss`;
+  const content = out.studentFirstWin
+    ? `${link.name}, ${link.line.replace(/^[^,]+, /, '')}, leads ${opponentSchool} past ${userSchool}. ${series}.`
+    : `${link.name}, ${link.line.replace(/^[^,]+, /, '')}, leads ${opponentSchool} against ${userSchool}. ${series}.`;
+  return { id: `news_meeting_${year}_${week}_${link.coachId}`, week, outlet: 'TOWN_JOURNAL', headline, content, impactSentiment: 'NEUTRAL', featuredTeamName: opponentSchool };
+}
+
+/**
+ * The Hub's lines about the coach world: where former assistants landed this off-season, and (in a game week) the
+ * old-boss story of the next opponent. Plain facts only; empty when there is nothing to say.
+ */
+export function hubCoachLines(world: CoachWorld | null | undefined, year: number, userTeamId: string, opponentId: string | undefined, offSeason: boolean): string[] {
+  if (!world) return [];
+  const lines: string[] = [];
+  if (offSeason) {
+    world.formerStaff
+      .map((id) => world.coaches[id])
+      .filter((c) => c && c.retired === undefined && c.history.length > 0)
+      .forEach((c) => {
+        const stint = c.history[c.history.length - 1];
+        if (stint.from === year && stint.job === 'HEAD' && Object.values(world.headOf).includes(c.id)) lines.push(`${fullName(c)}, a former assistant of yours, is the new head coach at ${stint.teamName}.`);
+      });
+  }
+  if (opponentId) {
+    const link = coachLink(world, userTeamId, opponentId);
+    if (link) lines.push(`Old boss week: ${link.line}, leads the other sideline. ${seriesWords(link.meetings)}.`);
+  }
+  return lines.slice(0, 3);
 }

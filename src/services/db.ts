@@ -43,6 +43,7 @@ export interface GameSaveRecord {
   coachingStaff?: import('../sim/coachingStaff').HiredCoach[]; // the coach's paid assistants
   coachWorld?: import('../sim/coachWorld').CoachWorld; // every tracked coach (Phase 6)
   coachOffers?: import('../sim/coachOffers').CoachOffer[]; // this off-season's offers to your Coach Point coaches
+  storyArcs?: import('../sim/coachStories').StoryArc[]; // open storylines (injury comeback, backup asks for snaps)
   staffMeetings?: import('../sim/staffMeeting').MeetingLog[]; // staff meetings answered (the last 12)
   coachRecommended?: { role: import('../sim/coachingStaff').CoachRole; rating: number; by: string; year: number }[];
   career?: import('../sim/careerScore').Career | null; // a scenario career (scored each season)

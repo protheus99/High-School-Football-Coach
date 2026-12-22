@@ -58,14 +58,16 @@ describe('Dilemma library', () => {
     expect(TEMPLATES.map((t) => t.id)).not.toContain('RUNNING_UP_SCORE');
 
     const built = new Set<string>();
+    // a hired coordinator paid in Coach Points: the poaching scenario only exists for one
+    const ctx = { staff: [{ role: 'OFFENSIVE_COORDINATOR', name: 'Ruben Tran', rating: 62, effectIds: [], coachId: 'c1', currency: 'CP' }] as never };
     for (let attempt = 0; attempt < 30 && built.size < TEMPLATES.length; attempt++) {
       for (const [i, team] of generateDistrictTeams().entries()) {
         if (i % 2 === 1) Object.assign(team.record, { wins: 1, losses: 4 }); // a losing season, for the sponsors' ultimatum
         for (let week = 1; week <= 20; week++) {
           TEMPLATES.forEach((t) => {
-            const subject = t.appliesTo(team, week);
+            const subject = t.appliesTo(team, week, ctx);
             if (subject === null) return;
-            const d = t.build(team, week, subject === true ? undefined : subject);
+            const d = t.build(team, week, subject === true ? undefined : subject, ctx);
             expect(d.title.length).toBeGreaterThan(0);
             expect(d.choices.length).toBeGreaterThanOrEqual(4);
             expect(new Set(d.choices.map((c) => c.id)).size).toBe(d.choices.length);

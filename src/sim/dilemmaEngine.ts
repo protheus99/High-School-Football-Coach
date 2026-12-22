@@ -2,7 +2,7 @@ import { NarrativeDilemma, Team, DilemmaChoice, Player } from '../types/game';
 import { generateProceduralPlayer } from '../generators/rosterGenerator';
 import { addToDepthChart, normalizeDepthChart, promoteToStarter } from './depthChart';
 import { fillRosterBios } from './playerBio';
-import { TEMPLATES, pick, starters } from './dilemmaTemplates';
+import { TEMPLATES, pick, starters, DilemmaContext } from './dilemmaTemplates';
 import { rulesForState } from './stateRules';
 import { gameBallSkill } from './postGame';
 import { playerMention } from '../utils/playerFormat';
@@ -15,10 +15,10 @@ export const DILEMMA_COOLDOWN_WEEKS = 28; // with dozens of scenarios, none repe
  * Picks this week's dilemma (if any): about 30% of weeks, never repeating a scenario used earlier
  * in the season. The academic check (every third week) takes priority when a starter is failing.
  */
-export function generateWeeklyDilemma(week: number, userTeam: Team, recentTemplateIds: string[] = []): NarrativeDilemma | null {
+export function generateWeeklyDilemma(week: number, userTeam: Team, recentTemplateIds: string[] = [], ctx?: DilemmaContext): NarrativeDilemma | null {
   const eligible = TEMPLATES
     .filter((t) => !recentTemplateIds.includes(t.id))
-    .map((t) => ({ template: t, subject: t.appliesTo(userTeam, week) }))
+    .map((t) => ({ template: t, subject: t.appliesTo(userTeam, week, ctx) }))
     .filter((c) => c.subject !== null);
 
   const forced = eligible.find((c) => c.template.id === 'GRADE_CRISIS');
@@ -32,7 +32,7 @@ export function generateWeeklyDilemma(week: number, userTeam: Team, recentTempla
     id: `dil_${chosen.template.id.toLowerCase()}_${week}`,
     templateId: chosen.template.id,
     weekTriggered: week,
-    ...chosen.template.build(userTeam, week, player)
+    ...chosen.template.build(userTeam, week, player, ctx)
   };
 }
 
