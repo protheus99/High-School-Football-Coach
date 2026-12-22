@@ -35,9 +35,11 @@ describe('All-State honors', () => {
     expect(awards.allStateOffense).toHaveLength(count(ALL_STATE_OFFENSE));
     expect(awards.allStateDefense).toHaveLength(count(ALL_STATE_DEFENSE));
     expect(count(ALL_STATE_OFFENSE)).toBe(11);
-    expect(count(ALL_STATE_DEFENSE)).toBe(12);
+    expect(count(ALL_STATE_DEFENSE)).toBe(13);
     awards.allStateFirstTeam.forEach((w) => expect(w.awardTitle).toBe(`All-State ${w.player.position}`));
-    expect(new Set(awards.allStateFirstTeam.map((w) => w.player.id)).size).toBe(23);
+    expect(new Set(awards.allStateFirstTeam.map((w) => w.player.id)).size).toBe(24);
+    expect(awards.allStateTop?.QB).toHaveLength(5);
+    expect(awards.allStateTop?.QB?.[0].playerId).toBe(awards.allStateOffense[0].player.id);
   });
 
   it('lists the coach team best performers with where they ranked at their position', () => {

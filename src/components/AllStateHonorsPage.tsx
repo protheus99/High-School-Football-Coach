@@ -7,6 +7,7 @@ import { fullName, starsLabel } from '../utils/playerFormat';
 import { PlayerRow, PosChip } from './ui/PlayerRow';
 import { playerRowProps } from './ui/playerRowProps';
 import { AllStateField } from './AllStateField';
+import { sideWinners } from './allStateSides';
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
@@ -33,7 +34,6 @@ export const AllStateHonorsPage: React.FC<{
   const record = recordText(userTeam, playoffBracket);
   const honored = allStateCount > 0 || extras.length > 0;
   const returning = performers.filter((p) => p.player.classYear !== 'Senior').length;
-  const list = side === 'OFFENSE' ? awards.allStateOffense : awards.allStateDefense;
 
   return (
     <div className="ui-screen" style={{ maxWidth: '800px', paddingBottom: '96px' }}>
@@ -110,13 +110,13 @@ export const AllStateHonorsPage: React.FC<{
       <h2 style={section}>All-State 1st Team</h2>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '8px' }} role="tablist" aria-label="All-State 1st Team">
         <button role="tab" aria-selected={side === 'OFFENSE'} onClick={() => setSide('OFFENSE')} style={tab(side === 'OFFENSE')}>
-          Offense ({awards.allStateOffense.length})
+          Offense ({sideWinners(awards, 'OFFENSE').length})
         </button>
         <button role="tab" aria-selected={side === 'DEFENSE'} onClick={() => setSide('DEFENSE')} style={tab(side === 'DEFENSE')}>
-          Defense &amp; specialists ({awards.allStateDefense.length})
+          Defense &amp; specialists ({sideWinners(awards, 'DEFENSE').length})
         </button>
       </div>
-      <AllStateField winners={list} side={side} userTeamId={userTeam.id} />
+      <AllStateField key={side} awards={awards} side={side} userTeamId={userTeam.id} />
 
       <div style={pinned}>
         <button className="ui-btn ui-btn-block" style={{ background: '#047857', borderColor: '#047857', color: '#fff', minHeight: '50px', fontSize: '16px', maxWidth: '800px', margin: '0 auto', display: 'block' }} onClick={onContinue}>
@@ -175,7 +175,9 @@ const tab = (on: boolean): React.CSSProperties => ({
   background: on ? '#0F172A' : '#fff',
   color: on ? '#fff' : '#0F172A',
   fontWeight: 800,
-  fontSize: '13px',
+  fontSize: 'min(13px, 3.3vw)',
+  whiteSpace: 'nowrap',
+  padding: '0 4px',
   cursor: 'pointer'
 });
 const pinned: React.CSSProperties = {

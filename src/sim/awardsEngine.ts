@@ -2,6 +2,7 @@ import { Player, Position, Team } from '../types/game';
 import type { PlayoffBracketState } from './playoffEngine';
 import type { AwardEntry } from './almanac';
 import { playoffRecord, recordText } from './seasonRecord';
+import { playerBio } from './playerBio';
 
 // ---------------------------------------------------------------------------
 // End-of-season honors for the state: Mr. Football, the Offensive and Defensive Players of the Year (three
@@ -16,6 +17,16 @@ export interface AwardWinner {
   teamName: string;
   teamRecord: string; // the full season, playoffs included
   statHeadline: string;
+}
+
+/** One line of a position's top five: what the All-State page lists when a spot is tapped. Kept small: it is saved. */
+export interface AllStateContender {
+  playerId: string;
+  name: string; // "M. Baker"
+  num: number;
+  teamId: string;
+  teamName: string;
+  values: string[]; // one per ALL_STATE_COLUMNS of the position
 }
 
 export interface TopPerformer {
@@ -34,12 +45,13 @@ export interface SeasonAwardsRecord {
   allStateOffense: AwardWinner[];
   allStateDefense: AwardWinner[];
   allStateFirstTeam: AwardWinner[]; // offense then defense
+  allStateTop?: Partial<Record<Position, AllStateContender[]>>; // missing in a season decided before it was kept
   honors?: AwardEntry[]; // the class, district and national awards (honors.ts), as names
 }
 
 /** The All-State 1st Team's spots. */
-export const ALL_STATE_OFFENSE: [Position, number][] = [['QB', 1], ['RB', 1], ['WR', 2], ['TE', 1], ['OT', 2], ['OG', 2], ['C', 1], ['K', 1]];
-export const ALL_STATE_DEFENSE: [Position, number][] = [['DE', 2], ['DT', 2], ['LB', 3], ['CB', 2], ['S', 2], ['P', 1]];
+export const ALL_STATE_OFFENSE: [Position, number][] = [['QB', 1], ['RB', 1], ['WR', 3], ['TE', 1], ['OT', 2], ['OG', 2], ['C', 1]];
+export const ALL_STATE_DEFENSE: [Position, number][] = [['DE', 2], ['DT', 2], ['LB', 3], ['CB', 2], ['S', 2], ['K', 1], ['P', 1]];
 const OFFENSE = new Set<Position>(['QB', 'RB', 'WR', 'TE']);
 const DEFENSE = new Set<Position>(['DE', 'DT', 'LB', 'CB', 'S']);
 // Linemen and punters have no box score: they're judged on their play (rating) and a little on the team's season
@@ -113,6 +125,40 @@ export function statHeadline(p: Player): string {
   }
 }
 
+const count = (v: number) => v.toLocaleString('en-US');
+type Column = [label: string, value: (p: Player) => string];
+const OVR: Column[] = [['OVR', (p) => `${p.overallRating}`]];
+const CATCHES: Column[] = [['YDS', (p) => count(p.stats.receivingYards)], ['REC', (p) => `${p.stats.receptions}`], ['TD', (p) => `${p.stats.receivingTDs}`]];
+const FRONT: Column[] = [['TKL', (p) => `${p.stats.tackles}`], ['TFL', (p) => `${p.stats.tacklesForLoss}`], ['SCK', (p) => `${p.stats.sacks}`]];
+const BACK: Column[] = [['TKL', (p) => `${p.stats.tackles}`], ['INT', (p) => `${p.stats.interceptionsCaught}`], ['TFL', (p) => `${p.stats.tacklesForLoss}`]];
+
+/** The stats a position's top five is listed by. Linemen and punters have no box score, so their rating. */
+export const ALL_STATE_COLUMNS: Record<Position, Column[]> = {
+  QB: [['YDS', (p) => count(p.stats.passYards)], ['TD', (p) => `${p.stats.passTDs + p.stats.rushTDs}`], ['INT', (p) => `${p.stats.interceptionsThrown}`]],
+  RB: [['RUSH', (p) => count(p.stats.rushYards)], ['REC', (p) => count(p.stats.receivingYards)], ['TD', (p) => `${p.stats.rushTDs + p.stats.receivingTDs}`]],
+  WR: CATCHES,
+  TE: CATCHES,
+  OT: OVR,
+  OG: OVR,
+  C: OVR,
+  P: OVR,
+  K: [['FG', (p) => `${p.stats.fieldGoalsMade}`], ['ATT', (p) => `${p.stats.fieldGoalsAttempted}`]],
+  DE: FRONT,
+  DT: FRONT,
+  LB: FRONT,
+  CB: BACK,
+  S: BACK
+};
+
+const contender = ({ player, team }: Candidate): AllStateContender => ({
+  playerId: player.id,
+  name: `${player.firstName.charAt(0)}. ${player.lastName}`,
+  num: playerBio(player).num,
+  teamId: team.id,
+  teamName: team.name,
+  values: ALL_STATE_COLUMNS[player.position].map(([, value]) => value(player))
+});
+
 const winner = (c: Candidate, awardTitle: string, bracket?: PlayoffBracketState | null): AwardWinner => ({
   awardTitle,
   player: c.player,
@@ -142,6 +188,10 @@ export function calculateSeasonAwards(year: number, allTeams: Team[], bracket?: 
   const allStateOffense = team(ALL_STATE_OFFENSE);
   const allStateDefense = team(ALL_STATE_DEFENSE);
 
+  const allStateTop = Object.fromEntries(
+    [...ALL_STATE_OFFENSE, ...ALL_STATE_DEFENSE].map(([position]) => [position, best((c) => c.player.position === position).slice(0, 5).map(contender)])
+  );
+
   // Coach of the Year: wins (playoffs included), a title, and how far the season beat the program's prestige
   const coachScore = (t: Team) => {
     const p = playoffWins(t, bracket);
@@ -167,7 +217,8 @@ export function calculateSeasonAwards(year: number, allTeams: Team[], bracket?: 
     },
     allStateOffense,
     allStateDefense,
-    allStateFirstTeam: [...allStateOffense, ...allStateDefense]
+    allStateFirstTeam: [...allStateOffense, ...allStateDefense],
+    allStateTop
   };
 }
 
