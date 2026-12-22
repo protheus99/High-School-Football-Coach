@@ -672,7 +672,7 @@ export const LiveMatchScreen: React.FC<LiveMatchProps> = ({ initialState, userTe
             items={[
               { key: 'offense', label: 'Offense', value: OFFENSE_NAMES[planOffense] },
               { key: 'defense', label: 'Defense', value: FOCUS_NAMES[planFocus] },
-              { key: 'bench', label: '2nd String', value: secondStringLabel(planBench) },
+              { key: 'bench', label: 'Backups', value: secondStringLabel(planBench) },
               { key: 'shout', label: 'Shout', value: runningShout ? `${shoutSnapsLeft(gameState, userTeamId)} plays` : `${myShoutsLeft} left`, disabled: halftimeUp || (myShoutsLeft === 0 && !runningShout) },
               { key: 'timeout', label: 'Timeout', value: `${myTimeouts} left`, disabled: halftimeUp }
             ]}

@@ -33,8 +33,22 @@ export function highlightKind(e: PlayEvent): HighlightKind | null {
   return null;
 }
 
-// Which to keep when more than six qualify: picks, then sacks, then touchdowns, then the longest plays
-const rank = (h: Highlight) => (h.kind === 'INTERCEPTION' ? 0 : h.kind === 'SACK' ? 1 : h.event.scoreType === 'TOUCHDOWN' ? 2 : 3);
+// Which to keep when more than six qualify: one of each sort in turn, so a reel is never all picks. Touchdown passes and
+// runs first, then picks, runs, passes and sacks; within a sort, touchdowns and then the longest come first.
+const sortOf = (h: Highlight) =>
+  h.kind === 'INTERCEPTION' ? 1 : h.kind === 'SACK' ? 4 : h.event.scoreType === 'TOUCHDOWN' ? 0 : h.kind === 'RUN' ? 2 : 3;
+const isTd = (h: Highlight) => (h.event.scoreType === 'TOUCHDOWN' ? 1 : 0);
+
+function mixed<T extends Highlight & { at: number }>(found: T[]): T[] {
+  const sorts: T[][] = [[], [], [], [], []];
+  for (const h of found) sorts[sortOf(h)].push(h);
+  for (const list of sorts) list.sort((a, b) => isTd(b) - isTd(a) || b.event.yardsGained - a.event.yardsGained || a.at - b.at);
+  const kept: T[] = [];
+  for (let turn = 0; kept.length < Math.min(HIGHLIGHT_CAP, found.length); turn++) {
+    for (const list of sorts) if (list[turn] && kept.length < HIGHLIGHT_CAP) kept.push(list[turn]);
+  }
+  return kept;
+}
 
 export function pickHighlights(events: PlayEvent[], shown: Record<string, string> = {}): Highlight[] {
   let homeScore = 0;
@@ -46,9 +60,7 @@ export function pickHighlights(events: PlayEvent[], shown: Record<string, string
     homeScore = event.homeScoreAfter ?? homeScore;
     awayScore = event.awayScoreAfter ?? awayScore;
   });
-  return found
-    .sort((a, b) => rank(a) - rank(b) || b.event.yardsGained - a.event.yardsGained || a.at - b.at)
-    .slice(0, HIGHLIGHT_CAP)
+  return mixed(found)
     .sort((a, b) => a.at - b.at)
     .map(({ event, kind, homeScore, awayScore }) => ({ event, kind, homeScore, awayScore, ...(shown[event.playId] && { clip: shown[event.playId] }) }));
 }

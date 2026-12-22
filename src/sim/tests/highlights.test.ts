@@ -29,4 +29,18 @@ describe('highlights', () => {
     expect(reel.map((h) => h.event.playId)).toEqual([...reel.map((h) => h.event.playId)].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))));
     expect(reel[reel.length - 1].homeScore).toBe(7);
   });
+  it('mixes the reel when there are many picks: one of each sort in turn', () => {
+    const pick = () => play({ playConcept: 'DEEP_PASS', turnoverType: 'INTERCEPTION', isTurnover: true, yardsGained: 0 });
+    const events = [
+      ...Array.from({ length: 6 }, pick),
+      play({ yardsGained: 40, scoreType: 'TOUCHDOWN' }),
+      play({ yardsGained: 30 }),
+      play({ playConcept: 'DEEP_PASS', yardsGained: 35 })
+    ];
+    const kinds = pickHighlights(events).map((h) => h.kind);
+    expect(kinds).toHaveLength(HIGHLIGHT_CAP);
+    expect(kinds.filter((k) => k === 'INTERCEPTION')).toHaveLength(3);
+    expect(kinds.filter((k) => k === 'RUN')).toHaveLength(2);
+    expect(kinds).toContain('PASS');
+  });
 });
