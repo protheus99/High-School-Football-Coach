@@ -133,7 +133,7 @@ export const familyOf = (role: CoachRole): CoachFamily => FAMILY_BY_ROLE[role];
 export const CANDIDATE_BANDS: [number, number][] = [
   [90, 99],
   [73, 89],
-  [61, 72],
+  [61, 70],
   [50, 60]
 ];
 /** Rating drawn when a band has to be made up (the old candidate bands). */

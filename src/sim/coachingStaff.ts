@@ -402,16 +402,6 @@ export function coachGameDayEdge(coach: HiredCoach): number {
   return Math.min(info.edgeCap, edge * GAME_DAY_PER_LEVEL * Math.min(GAME_DAY_LEVEL_CAP, coachLevel(coach.rating)));
 }
 
-/** Candidates for a role: two Coach Point coaches (D to C+), a strong one and an elite one, with effects drawn from the role's list. */
-export function generateCandidates(role: CoachRole, randomName: () => string): HiredCoach[] {
-  const info = COACH_ROLES.find((r) => r.role === role)!;
-  const roll = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
-  return [roll(93, 99), roll(76, 86), roll(61, 69), roll(50, 60)].map((rating) => {
-    const shuffled = [...info.effects].sort(() => Math.random() - 0.5);
-    return { role, name: randomName(), rating, effectIds: shuffled.slice(0, effectSlots(rating)).map((e) => e.id) };
-  });
-}
-
 export type CoachGrade = 'S+' | 'S' | 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C' | 'D+' | 'D';
 
 /** Grade bands by rating (the lowest rating each grade starts at). */
