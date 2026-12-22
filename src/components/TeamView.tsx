@@ -57,15 +57,15 @@ const GROUPS: { id: TeamGroup; label: string; sections: { id: TeamSection; label
 
 const SUBTITLES: Record<TeamSection, string> = {
   ROSTER: 'Roster and depth chart',
-  INJURIES: "Health: the team's fatigue, who needs rest, and who's out",
-  GRADES: 'Grades: who could be ineligible at the next report card',
+  INJURIES: "Fatigue, rest and who's out",
+  GRADES: 'Who could be ineligible next report card',
   PRACTICE: 'Practice: how hard the team trains this week',
   COLLEGE: 'College recruiting for your juniors and seniors',
-  STAFF: 'Your coaching staff: assistants who give the program an edge',
+  STAFF: 'Your assistant coaches',
   SCHEDULE: 'The season week by week',
   COMPLIANCE: "Booster offers and the state's attention",
   RECORDS: 'Team and player records for this school',
-  CAREER: 'Your trophies, every school you coached and every season'
+  CAREER: 'Your trophies, schools and seasons'
 };
 
 /** Team, in four groups: Players (roster and depth chart, health, grades), Season (practice, schedule), Program (staff, college recruiting, compliance) and Coach (career, the school's records). */
