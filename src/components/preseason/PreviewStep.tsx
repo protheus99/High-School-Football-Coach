@@ -133,22 +133,22 @@ export const PreviewStep: React.FC<StepProps> = () => {
             </div>
           </div>
           <div style={card}>
-            <h3 style={cardTitle}>Likely new starters ({v.newStarters.length})</h3>
+            <h3 style={cardTitle}>Likely new starters</h3>
             <div style={{ ...muted, marginBottom: '4px' }}>From today&apos;s depth chart. You set the final one in training camp.</div>
-            <More id="pv-starters" items={v.newStarters} render={(r) => row(r, [r.replaces ? `for ${r.replaces.name.split(' ').slice(-1)[0]} (${r.replaces.cls === 'Senior' ? 'graduated' : 'left'})` : null], currentYear)} />
+            <More id="pv-starters" items={v.newStarters} render={(r) => row(r, [r.replaces ? `replaces ${r.replaces.name.split(' ').slice(-1)[0]}` : null], currentYear)} />
           </div>
           <div style={card}>
-            <h3 style={cardTitle}>New faces ({v.newFaces.length})</h3>
+            <h3 style={cardTitle}>New faces</h3>
             <More id="pv-faces" items={v.newFaces} shown={5} render={(p) => <PlayerRow key={p.id} {...playerRowProps(p, { noPotential: true, isNew: true, extra: [p.depthChartTier === 1 ? 'likely starter' : null] })} />} />
           </div>
           <div style={card}>
-            <h3 style={cardTitle}>Who left ({v.graduated.length + v.leftOther.length})</h3>
+            <h3 style={cardTitle}>Who left</h3>
             <div id="pv-left">
-              <div style={{ ...muted, fontWeight: 800 }}>Graduated · {v.graduated.length}</div>
+              <div style={{ ...muted, fontWeight: 800 }}>Graduated</div>
               <More id="pv-grads" items={v.graduated} render={(p) => leaverRow(p, '')} />
               {v.leftOther.length > 0 && (
                 <>
-                  <div style={{ ...muted, fontWeight: 800, marginTop: '10px' }}>Left the program · {v.leftOther.length}</div>
+                  <div style={{ ...muted, fontWeight: 800, marginTop: '10px' }}>Left the program</div>
                   <More id="pv-other" items={v.leftOther} render={(p) => leaverRow(p, '')} />
                 </>
               )}
