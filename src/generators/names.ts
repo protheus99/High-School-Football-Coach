@@ -129,3 +129,20 @@ export function randomPlayerName(profile: NameProfile = 'DEFAULT', taken?: Set<s
 export function randomSurname(profile: NameProfile = 'DEFAULT'): string {
   return pick(LAST_NAMES[pickGroup(profile)]);
 }
+
+/** A full name from a seeded random source (`rng` returns 0 to 1), same pools as players: for stable, repeatable people. */
+export function seededPersonName(rng: () => number, profile: NameProfile = 'DEFAULT'): { firstName: string; lastName: string } {
+  const weights = GROUP_WEIGHTS[profile];
+  const group = (): NameGroup => {
+    let roll = rng() * weights.reduce((s, [, w]) => s + w, 0);
+    for (const [g, w] of weights) {
+      roll -= w;
+      if (roll <= 0) return g;
+    }
+    return 'WHITE';
+  };
+  const from = <T,>(items: T[]): T => items[Math.floor(rng() * items.length) % items.length];
+  const lastGroup = group();
+  const firstGroup = rng() < MIXED_NAME_CHANCE ? group() : lastGroup;
+  return { firstName: from(FIRST_NAMES[firstGroup]), lastName: from(LAST_NAMES[lastGroup]) };
+}

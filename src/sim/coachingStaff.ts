@@ -266,6 +266,11 @@ export interface HiredCoach {
   effectIds: string[];
   contractEndSeason?: number; // the last season the contract covers (see sim/staffContracts)
   paidThroughSeason?: number; // seasons are paid one at a time: the last one paid for
+  // Coach world (sim/coachWorld): all optional, older saves get them on load
+  coachId?: string; // the coach's record in the coach world
+  currency?: 'CP' | 'DUCATS'; // fixed when hired: a coach who improves stays in his currency
+  signedGrade?: CoachGrade; // the grade the contract was signed at: price and effects stay there until it ends
+  hiredSeason?: number; // first season served
 }
 
 /** A coach's level, from his grade's letter: D 1, C 2, B 3, A 4, S 5. */

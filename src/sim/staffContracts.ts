@@ -34,14 +34,34 @@ export const COACH_PRICES: Record<CoachGrade, CoachPrice> = {
   D: { currency: 'CP', amount: 50 }
 };
 
-export const coachPrice = (rating: number): CoachPrice => COACH_PRICES[coachGrade(rating)];
+/** Extra Coach Points a season for each grade step above C+ for a coach who was hired in Coach Points and improved (Phase 5 confirms). */
+export const CP_STEP_ABOVE_CPLUS = 40;
+const GRADE_STEPS_ABOVE_CPLUS: Partial<Record<CoachGrade, number>> = { B: 1, 'B+': 2, A: 3, 'A+': 4, S: 5, 'S+': 6 };
+
+/** The currency a coach of this rating is hired in: B and up in ducats, C+ and below in Coach Points. */
+export const hiringCurrency = (rating: number): StaffCurrency => COACH_PRICES[coachGrade(rating)].currency;
+
+/**
+ * A season's price. Without a currency it is the hiring price list. With one, the currency is fixed at hiring: a Coach
+ * Point coach who improves stays in Coach Points and costs about ₡40 more a grade step; a ducat coach who slips below B
+ * may be renewed in Coach Points (cheaper), and the currency never moves up.
+ */
+export const coachPrice = (rating: number, currency?: StaffCurrency): CoachPrice => {
+  const list = COACH_PRICES[coachGrade(rating)];
+  if (!currency || currency === list.currency) return list;
+  if (currency === 'CP') return { currency: 'CP', amount: COACH_PRICES['C+'].amount + CP_STEP_ABOVE_CPLUS * (GRADE_STEPS_ABOVE_CPLUS[coachGrade(rating)] ?? 0) };
+  return list; // a ducat coach who slipped: the Coach Point list price
+};
+
+/** What a hired coach costs a season (his own currency). */
+export const priceOf = (c: Pick<HiredCoach, 'rating' | 'currency'>): CoachPrice => coachPrice(c.rating, c.currency);
 export const formatPrice = (p: CoachPrice) => (p.currency === 'CP' ? formatCP(p.amount) : formatDucats(p.amount));
 
 /** What a group of coaches costs for a season, in each currency. */
 export function seasonCost(coaches: HiredCoach[]): { cp: number; ducats: number } {
   return coaches.reduce(
     (sum, c) => {
-      const p = coachPrice(c.rating);
+      const p = priceOf(c);
       return p.currency === 'CP' ? { ...sum, cp: sum.cp + p.amount } : { ...sum, ducats: sum.ducats + p.amount };
     },
     { cp: 0, ducats: 0 }
