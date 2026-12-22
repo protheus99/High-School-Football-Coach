@@ -602,6 +602,8 @@ interface GameStoreState {
   coachBench: CoachBench; // games and seasons the coach sits out (his coordinator coaches them)
   alumni: Alum[]; // former players who signed with a college: one yearly line each (sim/alumni.ts); old saves start empty
   followAlum: (id: string) => void;
+  formerPlayersOpen: boolean; // the Hub card asked for Team › College › Former players (read once by the screen)
+  setFormerPlayersOpen: (open: boolean) => void;
   almanac: Almanac; // what the game remembers about the past (sim/almanac.ts); empty until the writers land
   rivalryLog: RivalryResult[]; // the coach's rivalry games: series records and the Trophy Case (sim/rivalryEngine.ts)
   coachReckonings: number; // reckonings in this coach's career: each one's penalty is bigger
@@ -905,6 +907,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   coachBench: NO_BENCH,
   almanac: emptyAlmanac(2026, ''),
   alumni: [],
+  formerPlayersOpen: false,
+  setFormerPlayersOpen: (open) => set({ formerPlayersOpen: open }),
   followAlum: (id) => set({ alumni: toggleFollow(get().alumni, id) }),
   rivalryLog: [],
   coachReckonings: 0,

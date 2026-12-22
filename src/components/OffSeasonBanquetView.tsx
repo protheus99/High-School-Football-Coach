@@ -8,6 +8,9 @@ import { playerRowProps } from './ui/playerRowProps';
 import { SeasonScorecard } from './SeasonScorecard';
 import { Steps } from './AllStateHonorsPage';
 import { CollegeSigningDayStep } from './CollegeSigningDayStep';
+import { AlumniReport } from './AlumniReport';
+import { AlumPage } from './AlumPage';
+import type { Alum } from '../sim/alumni';
 import { useGameStore } from '../store/gameStore';
 
 /** Each college level's chip color in the graduating class list. */
@@ -48,6 +51,8 @@ export const OffSeasonBanquetView: React.FC<BanquetProps> = ({
   const [viewed, setViewed] = useState<Player | null>(null);
   const [step, setStep] = useState<2 | 3>(2);
   const currentYear = useGameStore((s) => s.currentYear);
+  const alumni = useGameStore((s) => s.alumni);
+  const [alum, setAlum] = useState<Alum | null>(null);
 
   return (
     <div className="ui-screen" style={{ maxWidth: '800px', paddingBottom: '96px' }}>
@@ -62,6 +67,9 @@ export const OffSeasonBanquetView: React.FC<BanquetProps> = ({
         </p>
         <Steps step={step} />
       </div>
+
+      {step === 3 && <AlumniReport alumni={alumni} year={currentYear} onOpen={setAlum} />}
+      {alum && <AlumPage alum={alum} onClose={() => setAlum(null)} />}
 
       {step === 2 && <CollegeSigningDayStep team={userTeam} seniors={graduatingSeniors} year={currentYear} onOpen={setViewed} />}
 
