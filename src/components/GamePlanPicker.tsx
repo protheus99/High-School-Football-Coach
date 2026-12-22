@@ -8,13 +8,13 @@ import {
   DEFENSE_NAMES,
   DefensiveFocus,
   FOCUS_NAMES,
+  OFFENSE_GUIDE,
   OFFENSE_NAMES,
   OFFENSE_STYLES,
   bestOffense,
   defenseFocusArrows,
   fitsTheirOffense,
   offenseMatchup,
-  offenseNote,
   SECOND_STRING_LEADS,
   secondStringNote,
   secondStringShortNote
@@ -44,7 +44,7 @@ export const GamePlanPicker: React.FC<{
   recommend?: boolean;
   /** The hired coordinators. Without one, that side gets no recommendation and no star */
   coaches?: { offense?: string; defense?: string };
-}> = ({ offense, onOffense, focus, onFocus, opponent, usualOffense, weather, bench, onBench, showBench = true, compact = false, recommend = false, coaches }) => {
+}> = ({ offense, onOffense, focus, onFocus, opponent, weather, bench, onBench, showBench = true, compact = false, recommend = false, coaches }) => {
   // Advice needs someone to give it: the offense line a hired offensive coordinator, the defense line a defensive one
   const oc = coaches?.offense;
   const dc = coaches?.defense;
@@ -95,17 +95,20 @@ export const GamePlanPicker: React.FC<{
                   {OFFENSE_NAMES[scheme]} <span style={{ ...optionStyle, fontSize: '11px' }}>· {OFFENSE_STYLES[scheme]}</span>
                 </div>
               ) : (
-                <>
-                  <div style={optionName}>{OFFENSE_NAMES[scheme]}</div>
-                  <div style={optionStyle}>{OFFENSE_STYLES[scheme]}</div>
-                </>
+                <div style={optionName}>{OFFENSE_NAMES[scheme]}</div>
               )}
-              <ArrowRow items={[['Run', m.runArrows], ['Pass', m.passArrows]]} />
+              {/* I Formation is shown two down when its passing is against you: it barely throws */}
+              <ArrowRow items={[['Run', m.runArrows], ['Pass', scheme === 'TRIPLE_OPTION' && m.passArrows < 0 ? -2 : m.passArrows]]} />
             </OptionBox>
           );
         })}
       </div>
-      {!compact && <div style={note}>{offenseNote(offense, usualOffense, theirDefense, weather)}</div>}
+      {!compact && (
+        <div style={{ ...shaded, background: '#EFF6FF' }}>
+          <b style={guideLine}>{OFFENSE_GUIDE[offense].focus}</b>
+          {OFFENSE_GUIDE[offense].detail}
+        </div>
+      )}
 
       <GroupLabel title="Defense" keyText={recommend || !dc ? 'arrows: how well it slows them' : '★ fits their offense'} compact={compact} />
       <div style={grid}>
@@ -119,7 +122,7 @@ export const GamePlanPicker: React.FC<{
           );
         })}
       </div>
-      <div style={compact ? { ...note, marginTop: '4px', minHeight: 0 } : note}>{DEFENSE_FOCUS_NOTES[focus]}</div>
+      <div style={compact ? { ...note, marginTop: '4px', minHeight: 0 } : { ...shaded, background: '#F1F5F9' }}>{DEFENSE_FOCUS_NOTES[focus]}</div>
 
       {showBench && <SecondStringPicker bench={bench} onBench={onBench} />}
     </>
@@ -233,6 +236,9 @@ const optionName: React.CSSProperties = { fontWeight: 700, fontSize: '14px' };
 const optionStyle: React.CSSProperties = { fontSize: '12px', color: '#475569', fontWeight: 600 };
 const arrowRow: React.CSSProperties = { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginTop: '3px', fontSize: '12px', fontWeight: 700, color: '#334155' };
 const note: React.CSSProperties = { fontSize: '12px', color: '#475569', marginTop: '6px', lineHeight: 1.35, minHeight: '16px' };
+const shaded: React.CSSProperties = { marginTop: '6px', borderRadius: '10px', padding: '7px 8px', fontSize: '12px', color: '#334155', lineHeight: 1.4 };
+// One line on any phone: the type gives a little on a narrow screen rather than wrapping
+const guideLine: React.CSSProperties = { display: 'block', color: '#0F172A', whiteSpace: 'nowrap', fontSize: 'min(11.5px, 3vw)' };
 /** "OC Vance": a name the program's free staff already carries the role in is not given it twice. */
 const withRole = (role: 'OC' | 'DC', name: string) => (new RegExp(`^${role}\\b`, 'i').test(name) ? name : `${role} ${name}`);
 const recBar: React.CSSProperties = { display: 'flex', gap: '8px', alignItems: 'center', background: 'linear-gradient(90deg,#FEF3C7,#FFFBEB)', border: '1px solid #F59E0B', borderRadius: '12px', padding: '7px 10px', marginBottom: '8px', color: '#334155' };

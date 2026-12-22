@@ -44,11 +44,12 @@ export const OFFENSE_STYLES: Record<OffensiveScheme, string> = { TRIPLE_OPTION: 
 export const DEFENSE_NAMES: Record<DefensiveScheme, string> = { FOUR_THREE: '4-3', FOUR_FOUR: '4-4', THREE_THREE_FIVE: '3-3-5', DROP_EIGHT: 'Drop 8' };
 export const DEFENSE_STYLES: Record<DefensiveScheme, string> = { FOUR_THREE: 'balanced', FOUR_FOUR: 'heavy box', THREE_THREE_FIVE: 'light box', DROP_EIGHT: 'deep coverage' };
 
-const OFFENSE_NOTES: Record<OffensiveScheme, string> = {
-  TRIPLE_OPTION: 'Option runs to the edge, few passes.',
-  POWER_I: 'Downhill inside runs, some play-action.',
-  SPREAD: 'Quick passing game with balanced runs.',
-  AIR_RAID: 'Passes the most, with the most deep shots.'
+/** The shaded lines under the offense boxes: how the playbook plays and whose blocking it leans on, then one more fact. */
+export const OFFENSE_GUIDE: Record<OffensiveScheme, { focus: string; detail: string }> = {
+  TRIPLE_OPTION: { focus: 'Outside runs · passes 1 in 4 · Blocking focus: Tackle and TE', detail: 'Outside runs use your back’s speed and gain more per carry.' },
+  POWER_I: { focus: 'Inside runs · passes 2 in 5 · Blocking focus: C and G', detail: 'Inside runs use your back’s strength and gain less per carry.' },
+  SPREAD: { focus: 'Short passes · 2 in 3 · Blocking focus: pass protection', detail: 'Runs go inside and outside about equally.' },
+  AIR_RAID: { focus: 'Deep passes · 4 in 5 · Blocking focus: pass protection', detail: 'Almost half its passes go deep.' }
 };
 export const DEFENSE_FOCUS_NOTES: Record<DefensiveFocus, string> = {
   BALANCED: 'Your coordinator mixes calls by down and distance.',
@@ -108,11 +109,3 @@ export function defenseFocusArrows(focus: DefensiveFocus): { run: ArrowLevel; pa
 /** The defensive plan that fits their offense: stop the pass against a passing team, the run against a running one. */
 export const fitsTheirOffense = (theirOffense: OffensiveScheme): DefensiveFocus => (OFFENSIVE_SCHEME_STYLE[theirOffense].passRate > 1 ? 'STOP_PASS' : 'STOP_RUN');
 
-/** The note under the offense boxes: what the playbook is, and how it fares against them. */
-export function offenseNote(scheme: OffensiveScheme, usual: OffensiveScheme, theirDefense: DefensiveScheme, weather: WeatherType = 'CLEAR'): string {
-  const m = offenseMatchup(scheme, theirDefense, weather);
-  const vs = DEFENSE_NAMES[theirDefense];
-  const verdict =
-    m.overall >= 1.5 ? `A strong matchup against their ${vs}.` : m.overall >= 0.5 ? `An edge against their ${vs}.` : m.overall <= -0.3 ? `Their ${vs} is built to stop it.` : `An even matchup against their ${vs}.`;
-  return `${scheme === usual ? 'Your usual. ' : ''}${OFFENSE_NOTES[scheme]} ${verdict}`;
-}

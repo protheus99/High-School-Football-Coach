@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { FOCUS_CALL, bestOffense, defenseFocusArrows, fitsTheirOffense, offenseMatchup, offenseNote } from '../gamePlan';
+import { FOCUS_CALL, bestOffense, defenseFocusArrows, fitsTheirOffense, offenseMatchup } from '../gamePlan';
 
 describe('Game plan arrows', () => {
   it('reads a 3-3-5 (light box) like the engine plays it: run-first playbooks have the edge', () => {
@@ -16,7 +16,6 @@ describe('Game plan arrows', () => {
     expect(bestOffense('FOUR_THREE')).toBeNull(); // every playbook even against a 4-3: no star
     expect(offenseMatchup('TRIPLE_OPTION', 'FOUR_FOUR').runArrows).toBeLessThanOrEqual(-1);
     expect(offenseMatchup('SPREAD', 'FOUR_THREE', 'HEAVY_RAIN').pass).toBeLessThan(offenseMatchup('SPREAD', 'FOUR_THREE').pass);
-    expect(offenseNote('SPREAD', 'SPREAD', 'THREE_THREE_FIVE')).toMatch(/^Your usual\. .*built to stop it\.$/);
   });
 
   it('shows each defensive plan as its trade-off, with Balanced left to the staff', () => {
