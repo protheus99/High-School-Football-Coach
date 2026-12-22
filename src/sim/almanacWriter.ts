@@ -31,6 +31,17 @@ const awardEntry = (a: AwardWinner, name: string): AwardEntry => ({
   line: a.statHeadline
 });
 
+const coachEntry = (c: SeasonAwardsRecord['coachOfTheYear']): AwardEntry => ({
+  award: 'COY',
+  coach: true,
+  playerId: `coach:${c.teamId}`,
+  name: c.coachName,
+  pos: 'QB', // unused for a coach (no position)
+  teamId: c.teamId,
+  teamName: c.teamName,
+  line: c.note ? `${c.record} · ${c.note}` : c.record
+});
+
 /** The state's honors as names (the Player objects are not kept). */
 export function awardEntries(awards: SeasonAwardsRecord | null): AwardEntry[] {
   if (!awards) return [];
@@ -38,6 +49,7 @@ export function awardEntries(awards: SeasonAwardsRecord | null): AwardEntry[] {
     awardEntry(awards.mrFootballStateMVP, 'MVP'),
     awardEntry(awards.offensivePlayerOfTheYear, 'OPOY'),
     awardEntry(awards.defensivePlayerOfTheYear, 'DPOY'),
+    coachEntry(awards.coachOfTheYear),
     ...awards.allStateFirstTeam.map((a) => awardEntry(a, 'ALL_STATE_1')),
     ...(awards.honors ?? [])
   ];
@@ -125,6 +137,7 @@ export function seasonEntryFor(input: BanquetInput): SeasonEntry {
     champions,
     top25: input.nationalTop25.map((e) => [e.rank, e.teamId, e.teamName, e.record.wins, e.record.losses]),
     awards: awardEntries(awards),
+    ...(awards?.allStateTop && { allStateTop: awards.allStateTop }),
     leaders: [],
     coach: { name: input.coachName }
   };

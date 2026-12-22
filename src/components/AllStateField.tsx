@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { ALL_STATE_COLUMNS, AllStateContender, SeasonAwardsRecord } from '../sim/awardsEngine';
-import { playerBio } from '../sim/playerBio';
+import { ALL_STATE_COLUMNS } from '../sim/awardsEngine';
 import { useGameStore } from '../store/gameStore';
 import { Position, Team } from '../types/game';
 import { shortName } from '../utils/shortName';
-import { Side, sideWinners } from './allStateSides';
+import { AllStateSheet, Side, sidePicks } from './allStateSides';
 
 /** Where each spot stands, in percent of the field: the line at the top on both sides of the ball. */
 const SPOTS: Record<Side, [Position, number, number][]> = {
@@ -32,20 +31,20 @@ const inkOn = (hex: string) => {
  * One side of the All-State 1st Team laid out on a field, each player's number in his school's colors. Tapping a spot
  * lists that position's top five underneath. A star marks the coach's players.
  */
-export const AllStateField: React.FC<{ awards: SeasonAwardsRecord; side: Side; userTeamId: string }> = ({ awards, side, userTeamId }) => {
+export const AllStateField: React.FC<{ sheet: AllStateSheet; side: Side; userTeamId: string }> = ({ sheet, side, userTeamId }) => {
   const teams = useGameStore((s) => s.leagueTeams);
   const teamOf = new Map<string, Team>(teams.map((t) => [t.id, t]));
-  const winners = sideWinners(awards, side);
+  const winners = sidePicks(sheet.picks, side);
   // The coach's own position first, else the first spot of the side
-  const [picked, setPicked] = useState<Position>(() => winners.find((w) => w.teamId === userTeamId)?.player.position ?? (side === 'OFFENSE' ? 'QB' : 'DE'));
+  const [picked, setPicked] = useState<Position>(() => winners.find((w) => w.teamId === userTeamId)?.pos ?? (side === 'OFFENSE' ? 'QB' : 'DE'));
 
   const left = [...winners];
   const placed = SPOTS[side].flatMap(([pos, x, y]) => {
-    const i = left.findIndex((w) => w.player.position === pos);
+    const i = left.findIndex((w) => w.pos === pos);
     return i < 0 ? [] : [{ w: left.splice(i, 1)[0], x, y }];
   });
 
-  const square = (teamId: string, num: number, small = false) => {
+  const square = (teamId: string, num: number | string, small = false) => {
     const color = teamOf.get(teamId)?.primaryColor ?? '#334155';
     return (
       <span style={{ ...box, ...(small && { width: '30px', height: '28px', fontSize: '13px' }), background: color, color: inkOn(color), borderColor: teamOf.get(teamId)?.secondaryColor ?? '#FFFFFF' }}>
@@ -60,30 +59,28 @@ export const AllStateField: React.FC<{ awards: SeasonAwardsRecord; side: Side; u
   };
   const schoolOf = (teamId: string, fallback: string) => shortName(teamOf.get(teamId) ?? fallback);
 
-  const honored = new Set(winners.map((w) => w.player.id));
-  const columns = ALL_STATE_COLUMNS[picked];
-  // A season saved before the top five was kept lists only the players who made the team
-  const rows: AllStateContender[] =
-    awards.allStateTop?.[picked] ??
-    winners
-      .filter((w) => w.player.position === picked)
-      .map((w) => ({ playerId: w.player.id, name: `${w.player.firstName.charAt(0)}. ${w.player.lastName}`, num: playerBio(w.player).num, teamId: w.teamId, teamName: w.teamName, values: columns.map(([, value]) => value(w.player)) }));
-  const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: `30px minmax(0, 1fr) repeat(${columns.length}, 40px)`, gap: '6px', alignItems: 'center', padding: '6px 10px', whiteSpace: 'nowrap' };
+  const honored = new Set(winners.map((w) => w.id));
+  // A season saved before the top five was kept lists only the players who made the team, with their stat line
+  const top = sheet.top?.[picked];
+  const columns = top ? ALL_STATE_COLUMNS[picked] : [];
+  const rows: { playerId: string; name: string; num: number | string; teamId: string; teamName: string; values: string[]; line?: string }[] =
+    top ?? winners.filter((w) => w.pos === picked).map((w) => ({ playerId: w.id, name: w.name, num: w.num ?? w.pos, teamId: w.teamId, teamName: w.teamName, values: [], line: w.line }));
+  const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: ['30px', 'minmax(0, 1fr)', ...columns.map(() => '40px')].join(' '), gap: '6px', alignItems: 'center', padding: '6px 10px', whiteSpace: 'nowrap' };
 
   return (
     <>
       <div style={field}>
         {placed.map(({ w, x, y }) => (
           <button
-            key={w.player.id}
+            key={w.id}
             className="field-spot"
-            onClick={() => setPicked(w.player.position)}
-            aria-pressed={picked === w.player.position}
-            aria-label={`${w.player.position} ${w.player.firstName} ${w.player.lastName}, ${w.teamName}: show the top five`}
+            onClick={() => setPicked(w.pos)}
+            aria-pressed={picked === w.pos}
+            aria-label={`${w.pos} ${w.name}, ${w.teamName}: show the top five`}
             style={{ ...spot, left: `${x}%`, top: `${y}%` }}
           >
-            <span style={{ display: 'block', borderRadius: '12px', boxShadow: picked === w.player.position ? '0 0 0 3px #FFFFFF' : 'none' }}>{square(w.teamId, playerBio(w.player).num)}</span>
-            <span style={posTag}>{w.player.position}</span>
+            <span style={{ display: 'block', borderRadius: '12px', boxShadow: picked === w.pos ? '0 0 0 3px #FFFFFF' : 'none' }}>{square(w.teamId, w.num ?? w.pos)}</span>
+            <span style={posTag}>{w.pos}</span>
             <span style={school}>{schoolOf(w.teamId, w.teamName)}</span>
           </button>
         ))}
@@ -92,7 +89,7 @@ export const AllStateField: React.FC<{ awards: SeasonAwardsRecord; side: Side; u
       <div style={card}>
         <div style={{ ...grid, background: '#0F172A', color: '#fff', fontWeight: 800, fontSize: '13px' }}>
           <span style={{ gridColumn: '1 / 3' }}>
-            {picked} · top {rows.length}
+            {picked} · {top ? `top ${rows.length}` : '1st team'}
           </span>
           {columns.map(([label]) => (
             <span key={label} style={{ fontSize: '10px', color: '#CBD5E1', textAlign: 'right' }}>
@@ -106,6 +103,7 @@ export const AllStateField: React.FC<{ awards: SeasonAwardsRecord; side: Side; u
             <span style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {r.name}
               <span style={{ fontWeight: 500, color: '#64748B', fontSize: '11.5px', marginLeft: '5px' }}>{schoolOf(r.teamId, r.teamName)}</span>
+              {r.line && <span style={{ display: 'block', fontWeight: 500, fontSize: 'min(12px, 3.2vw)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.line}</span>}
             </span>
             {r.values.map((v, i) => (
               <span key={i} style={{ textAlign: 'right', fontWeight: 700, fontSize: '12.5px' }}>
@@ -115,7 +113,7 @@ export const AllStateField: React.FC<{ awards: SeasonAwardsRecord; side: Side; u
           </div>
         ))}
       </div>
-      <div style={{ fontSize: '11.5px', color: '#475569', margin: '8px 2px 0' }}>Tap a spot for its top five. Yellow bar = made the 1st team. ★ = your player.</div>
+      <div style={{ fontSize: '11.5px', color: '#475569', margin: '8px 2px 0' }}>{sheet.top ? 'Tap a spot for its top five.' : 'Tap a spot to see who made it.'} Yellow bar = made the 1st team. ★ = your player.</div>
     </>
   );
 };

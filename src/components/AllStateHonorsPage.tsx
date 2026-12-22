@@ -7,7 +7,7 @@ import { fullName, starsLabel } from '../utils/playerFormat';
 import { PlayerRow, PosChip } from './ui/PlayerRow';
 import { playerRowProps } from './ui/playerRowProps';
 import { AllStateField } from './AllStateField';
-import { sideWinners } from './allStateSides';
+import { sheetFromAwards, sidePicks } from './allStateSides';
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
@@ -110,13 +110,13 @@ export const AllStateHonorsPage: React.FC<{
       <h2 style={section}>All-State 1st Team</h2>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '8px' }} role="tablist" aria-label="All-State 1st Team">
         <button role="tab" aria-selected={side === 'OFFENSE'} onClick={() => setSide('OFFENSE')} style={tab(side === 'OFFENSE')}>
-          Offense ({sideWinners(awards, 'OFFENSE').length})
+          Offense ({sidePicks(sheetFromAwards(awards).picks, 'OFFENSE').length})
         </button>
         <button role="tab" aria-selected={side === 'DEFENSE'} onClick={() => setSide('DEFENSE')} style={tab(side === 'DEFENSE')}>
-          Defense &amp; specialists ({sideWinners(awards, 'DEFENSE').length})
+          Defense &amp; specialists ({sidePicks(sheetFromAwards(awards).picks, 'DEFENSE').length})
         </button>
       </div>
-      <AllStateField key={side} awards={awards} side={side} userTeamId={userTeam.id} />
+      <AllStateField key={side} sheet={sheetFromAwards(awards)} side={side} userTeamId={userTeam.id} />
 
       <div style={pinned}>
         <button className="ui-btn ui-btn-block" style={{ background: '#047857', borderColor: '#047857', color: '#fff', minHeight: '50px', fontSize: '16px', maxWidth: '800px', margin: '0 auto', display: 'block' }} onClick={onContinue}>

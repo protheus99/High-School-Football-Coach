@@ -88,6 +88,8 @@ export interface SeasonEntry {
   champions: [state: string, cls: string, division: string, teamId: string, name: string][];
   top25: [rank: number, teamId: string, name: string, w: number, l: number][];
   awards: AwardEntry[];
+  /** Each All-State position's top five, for the field on the Awards screen (absent in seasons saved before it was kept). */
+  allStateTop?: Partial<Record<Position, import('./awardsEngine').AllStateContender[]>>;
   leaders: LeaderEntry[];
   coach: { name: string; staffNote?: string };
 }
