@@ -40,7 +40,7 @@ export const CONTACT_ACTIONS: Record<ContactAction, { label: string; cost: numbe
   CALL: { label: 'Call', cost: 20, interest: 6 },
   VISIT: { label: 'Visit', cost: 30, interest: 9 },
   INVITE: { label: 'Invite', cost: 40, interest: 12 }, // a campus / game-night visit
-  WINE_AND_DINE: { label: 'Wine & Dine', cost: 50, interest: 15 }
+  WINE_AND_DINE: { label: 'Family dinner', cost: 50, interest: 15 }
 };
 export const CONTACT_ORDER: ContactAction[] = ['TEXT', 'EMAIL', 'CALL', 'VISIT', 'INVITE', 'WINE_AND_DINE'];
 
@@ -120,7 +120,7 @@ const TRYOUT_OVERALL: [number, number] = [52, 62];
 // players, the Combine reveals potential, and position programs and Family Night raise interest. No program raises
 // a rating. Coach Points are the limit; each program (each position program too) has its own cooldown.
 // ---------------------------------------------------------------------------
-const POSITION_PROGRAM = { group: 'POSITION' as const, cost: 75, every: 8, description: 'Prospects at these positions: +6–10 interest.' };
+const POSITION_PROGRAM = { group: 'POSITION' as const, cost: 75, every: 8, description: 'Warms up prospects at these positions.' };
 
 export const FEEDER_EVENTS: Record<FeederEventType, FeederProgram> = {
   YOUTH_CLINIC: { label: 'Youth Football Clinic', group: 'DISCOVER', cost: 75, every: 6, description: '2–3 new middle schoolers, any position.' },
@@ -157,7 +157,7 @@ export const FEEDER_EVENTS: Record<FeederEventType, FeederProgram> = {
     cost: 500,
     every: ONCE_A_YEAR,
     oncePerYear: true,
-    description: '+10 interest for every prospect on your list.'
+    description: 'Warms up every prospect on your list.'
   },
   QB_ACADEMY: { ...POSITION_PROGRAM, label: 'Quarterback Academy', positions: ['QB'] },
   BALL_CARRIER_CLINIC: { ...POSITION_PROGRAM, label: 'Ball Carrier Clinic', positions: ['RB'] },

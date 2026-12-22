@@ -5,7 +5,7 @@ import { SigningDayBoard } from './SigningDayBoard';
 import { ProgramResultSheet, ProspectPrograms } from './ProspectPrograms';
 import { weeksUntilRegistrationsClose } from '../sim/scheduleEngine';
 import { feederEventCost, weeklyCpIncome } from '../sim/coachPoints';
-import { FeederProspect, Player, Position, ProspectSource, Team } from '../types/game';
+import { FeederProspect, PitchTopic, Player, Position, ProspectSource, Team } from '../types/game';
 import { PositionNeed, needLabel, priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
 import { PageHeader } from './ui/PageHeader';
 
@@ -17,20 +17,15 @@ import {
   CONTACT_ACTIONS,
   CONTACT_ORDER,
   ContactAction,
-  contactGain,
-  COMMIT_THRESHOLD,
   currentCommitment,
-  EVALUATION_INTEREST,
   isEvaluated,
   inUserPipeline,
   scoutProspect,
   topTenLists,
-  interestLabel,
   prospectRankScore,
-  schoolInterest,
   userJoinProbability
 } from '../sim/feederEngine';
-import { FACTOR_LABELS, buildRecruitingContext, onProbation, factorFit, restrictedOnProbation, topPriorities } from '../sim/feederCompetition';
+import { buildRecruitingContext, onProbation, restrictedOnProbation } from '../sim/feederCompetition';
 import { wideJoinProbability } from '../sim/widePool';
 import { BOOSTER_OFFERS, BOOSTER_ORDER, BoosterOffer } from '../sim/compliance';
 import { staffBonuses } from '../sim/coachingStaff';
@@ -38,6 +33,11 @@ import { pageScrollTop, scrollPageTo } from '../utils/pageScroll';
 import { OFFENSE_GROUPS, POSITION_GROUPS } from '../data/positionGroups';
 import { CLASS_SHORT } from '../utils/playerFormat';
 import { PosChip, PotentialGrade } from './ui/PlayerRow';
+import { PitchSheet, ReactionSheet, WhatMatters } from './PitchSheets';
+import { CaseStrength, PITCH_TOPICS, PitchReaction, caseScore, caseStrength } from '../sim/recruitingPitch';
+import { TargetPage, TopTargetsList } from './RecruitingTargets';
+import { recruitingNav } from '../utils/recruitingNav';
+import { BATTLE_STATUS_LABELS, BATTLE_STATUS_TONE, BattleStatus, battleStatus, originLabel, topTargets, wordAroundTown } from '../sim/recruitingBattle';
 import { PositionSeatsSheet, SeatStrip, SeatsData, SeatsPanel, SeatsView } from './RosterSeats';
 
 function outlook(chance: number): { label: string; color: string; background: string } {
@@ -49,7 +49,7 @@ function outlook(chance: number): { label: string; color: string; background: st
 
 export type FeederSection = 'STUDENTS' | 'PROGRAMS' | 'NEEDS';
 type PoolScope = 'DISTRICT' | 'REGION' | 'STATE' | 'NATIONAL';
-type PoolFilter = 'ALL' | 'TOP10' | 'COMMITTED' | 'MY_LIST';
+type PoolFilter = 'ALL' | 'TARGETS' | 'TOP10' | 'COMMITTED' | 'MY_LIST';
 const PAGE_SIZE = 20; // prospect cards shown at a time (the State and National lists run to 100+)
 
 const FEEDER_SUBTITLES: Record<FeederSection, string> = {
@@ -100,11 +100,16 @@ export const FeedersScoutingView: React.FC<{
   // The pool scopes in the state's words; a one-region league's "region" pool is the whole state class
   const districtWord = rulesForLeague(league).districtLabel;
   const staff = staffBonuses(coachingStaff);
-  const interestBonus = staff.feederInterest;
   const multiRegion = !!league && league.regions.length > 1;
   const regionWord = !multiRegion ? 'State' : districtWord === 'Region' ? 'Area' : 'Region';
   const [scope, setScopeState] = useState<PoolScope>('DISTRICT');
-  const [filter, setFilterState] = useState<PoolFilter>('ALL');
+  const [filter, setFilterState] = useState<PoolFilter>(() => (recruitingNav.open ? 'TARGETS' : 'ALL'));
+  // A target's own page (opened from the Top targets list or the Hub card)
+  const [targetId, setTargetId] = useState<string | null>(() => {
+    const id = recruitingNav.open === 'TARGET' ? (recruitingNav.prospectId ?? null) : null;
+    recruitingNav.open = null;
+    return id;
+  });
   const [positionGroup, setPositionGroupState] = useState<string>('ALL');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const navRef = useRef<HTMLDivElement>(null);
@@ -186,6 +191,7 @@ export const FeedersScoutingView: React.FC<{
   const myList = ranked([...scoutingPool, ...widePool].filter((p) => listed.has(p.id)));
   const filters: { id: PoolFilter; label: string; count?: number }[] = [
     { id: 'ALL', label: 'All', count: scopeList.length },
+    { id: 'TARGETS', label: 'Top targets' },
     { id: 'TOP10', label: 'Top 10' },
     { id: 'COMMITTED', label: 'Committed', count: committedToMe.length },
     { id: 'MY_LIST', label: 'My List', count: myList.length }
@@ -211,7 +217,37 @@ export const FeedersScoutingView: React.FC<{
     const result = runFeederEvent(type, sport);
     if (result) setProgramResult(result);
   };
+  const cardFor = (p: FeederProspect) => (
+      <ProspectCard
+        key={p.id}
+        prospect={p}
+        chance={p.scope ? wideJoinProbability(p, userTeamId, userTeam) : userJoinProbability(p, userTeam.prestige, ctx)}
+        coachPoints={coachPoints}
+        onContact={(action, topic) => contactFeederProspect(p.id, action, topic)}
+    cases={Object.fromEntries(PITCH_TOPICS.map((t) => [t, ctx ? caseStrength(caseScore(t, p, userTeam, ctx)) : 'FAIR'])) as Record<PitchTopic, CaseStrength>}
+    week={currentWeek}
+        onBooster={(offer) => makeBoosterOffer(p.id, offer)}
+        boostersLocked={probation}
+        locked={probation && restrictedOnProbation(p)}
+        rank={rankLabel(p)}
+        status={battleStatus(p, userTeamId, currentWeek, p.battle?.lastPushWeek)}
+        commitment={(() => {
+          const c = currentCommitment(p, userTeamId);
+          return c ? { name: schoolName(c.teamId, p), isYou: c.teamId === userTeamId } : null;
+        })()}
+        positionFilled={currentCommitment(p, userTeamId)?.teamId !== userTeamId && (needs.find((n) => n.position === p.projectedPosition)?.need ?? 1) === 0}
+        onOpenTarget={() => setTargetId(p.id)}
+        onList={listed.has(p.id)}
+        userTeam={userTeam}
+        onToggleList={() => toggleShortlist(p.id)}
+        onRemove={() => {
+          removeFeederProspect(p.id);
+          setFeedback(`${p.name} was dropped from your prospects.`);
+        }}
+      />
+  );
   const closesIn = weeksUntilRegistrationsClose(currentYear, currentWeek, feederClassYear);
+  const targets = topTargets([...scoutingPool, ...widePool], userTeamId, shortlist, currentWeek, 8);
 
   return (
     <>
@@ -340,7 +376,21 @@ export const FeedersScoutingView: React.FC<{
         />
       )}
 
-      {section === 'STUDENTS' && (
+      {section === 'STUDENTS' && targetId && (() => {
+        const p = [...scoutingPool, ...widePool].find((x) => x.id === targetId);
+        if (!p) return null;
+        const status = battleStatus(p, userTeamId, currentWeek, p.battle?.lastPushWeek);
+        return (
+          <TargetPage
+            target={{ prospect: p, status }}
+            closesIn={closesIn}
+            onBack={() => setTargetId(null)}
+            contact={cardFor(p)}
+          />
+        );
+      })()}
+
+      {section === 'STUDENTS' && !targetId && (
         <>
           {groupPositions ? (
             <SeatStrip data={seats} positions={groupPositions} onPick={setSeatPosition} />
@@ -378,51 +428,17 @@ export const FeedersScoutingView: React.FC<{
             </p>
             <p style={{ margin: '4px 0' }}>
               {scope === 'NATIONAL' || (scope === 'STATE' && multiRegion)
-                ? `Faraway prospects are long shots: contacts earn ${scope === 'NATIONAL' ? 'half' : 'three quarters of'} the usual interest, and even with his commitment his family has to agree to move. His zoned school is working him too.`
-                : `Every program in the ${(scope === 'DISTRICT' ? regionWord : scopeName).toLowerCase()} recruits this pool. At ${COMMIT_THRESHOLD}+ interest a prospect commits; on Prospect signing day the school with the highest interest signs him, and a tie at the top is a coin flip.`}
+                ? `Faraway prospects are long shots: contacts count ${scope === 'NATIONAL' ? 'half' : 'three quarters'} as much, and even with his commitment his family has to agree to move. His zoned school is working him too.`
+                : `Every program in the ${(scope === 'DISTRICT' ? regionWord : scopeName).toLowerCase()} recruits this pool. A prospect who is sold on a school tells it he is coming; on Prospect signing day he signs where he is most committed.`}
             </p>
           </details>
-          {/* The interest bar's two marks, explained once for the whole list */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: '11.5px', fontWeight: 700, color: '#475569', margin: '0 0 8px 0' }}>
-            <span>
-              <i style={{ ...legendMark, background: '#334155' }} />
-              {EVALUATION_INTEREST} scouted: his potential shows
-            </span>
-            <span>
-              <i style={{ ...legendMark, background: '#B45309' }} />
-              {COMMIT_THRESHOLD} commits
-            </span>
-          </div>
-
           {/* Prospects */}
-          <div ref={listRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '10px' }}>
-            {page.map((p) => (
-              <ProspectCard
-                key={p.id}
-                prospect={p}
-                chance={p.scope ? wideJoinProbability(p, userTeamId, userTeam) : userJoinProbability(p, userTeam.prestige, ctx)}
-                coachPoints={coachPoints}
-                onContact={(action) => contactFeederProspect(p.id, action)}
-                onBooster={(offer) => makeBoosterOffer(p.id, offer)}
-                boostersLocked={probation}
-                locked={probation && restrictedOnProbation(p)}
-                interestBonus={interestBonus + (staff.feederInterestByPosition[p.projectedPosition] ?? 0)}
-                rank={rankLabel(p)}
-                schools={schoolInterest(p, userTeamId).slice(0, 3).map((e) => ({ name: schoolName(e.teamId, p), interest: e.interest, isYou: e.teamId === userTeamId }))}
-                commitment={(() => {
-                  const c = currentCommitment(p, userTeamId);
-                  return c ? { name: schoolName(c.teamId, p), interest: c.interest, isYou: c.teamId === userTeamId, tied: c.tied } : null;
-                })()}
-                positionFilled={currentCommitment(p, userTeamId)?.teamId !== userTeamId && (needs.find((n) => n.position === p.projectedPosition)?.need ?? 1) === 0}
-                onList={listed.has(p.id)}
-                userTeam={userTeam}
-                homeName={p.homeTeamId && p.homeTeamId !== userTeamId ? schoolName(p.homeTeamId, p) : undefined}
-                onToggleList={() => toggleShortlist(p.id)}
-                onRemove={() => {
-                  removeFeederProspect(p.id);
-                  setFeedback(`${p.name} was dropped from your prospects.`);
-                }}
-              />
+          {filter === 'TARGETS' && (
+            <TopTargetsList targets={targets} week={currentWeek} closesIn={closesIn} onOpen={(p) => setTargetId(p.id)} />
+          )}
+          <div ref={listRef} hidden={filter === 'TARGETS'} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '10px' }}>
+            {(filter === 'TARGETS' ? [] : page).map((p) => (
+              <React.Fragment key={p.id}>{cardFor(p)}</React.Fragment>
             ))}
             {byPosition.length === 0 && (
               <div style={{ color: '#64748B', fontSize: '13px' }}>
@@ -464,12 +480,12 @@ export const FeedersScoutingView: React.FC<{
 };
 
 /** Where a prospect lives, and how much harder that makes him to get. */
-function whereFrom(p: FeederProspect, userTeamId: string, homeName?: string): { kind: 'HOME' | 'ZONED' | 'STATE' | 'NATIONAL'; text: string } {
+function whereFrom(p: FeederProspect, userTeamId: string): { kind: 'HOME' | 'ZONED' | 'STATE' | 'NATIONAL'; text: string } {
   if (p.scope === 'NATIONAL') return { kind: 'NATIONAL', text: `✈️ Out of state (${p.homeState}) · hardest` };
-  if (p.scope === 'STATE') return { kind: 'STATE', text: `🚗 Elsewhere in the state${homeName ? ` (${homeName})` : ''} · hard` };
+  if (p.scope === 'STATE') return { kind: 'STATE', text: '🚗 Elsewhere in the state · hard' };
   if (p.source === 'STAR_RECRUIT') return { kind: 'STATE', text: '🚗 Out of area · a long shot' };
-  if (!p.homeTeamId || p.homeTeamId === userTeamId) return { kind: 'HOME', text: `🏠 Your district · ${SOURCE_SHORT[p.source] ?? p.middleSchool}` };
-  return { kind: 'ZONED', text: `🏫 Zoned to ${homeName ?? 'another school'} · harder` };
+  if (!p.homeTeamId || p.homeTeamId === userTeamId) return { kind: 'HOME', text: `🏠 ${originLabel(p)}${SOURCE_SHORT[p.source] ? ` · ${SOURCE_SHORT[p.source]}` : ''}` };
+  return { kind: 'ZONED', text: '🏫 Zoned to another school · harder' };
 }
 
 const WHERE_STYLES: Record<'HOME' | 'ZONED' | 'STATE' | 'NATIONAL', React.CSSProperties> = {
@@ -481,12 +497,8 @@ const WHERE_STYLES: Record<'HOME' | 'ZONED' | 'STATE' | 'NATIONAL', React.CSSPro
 const WHERE_EDGE: Record<'HOME' | 'ZONED' | 'STATE' | 'NATIONAL', string> = { HOME: '#22C55E', ZONED: '#F59E0B', STATE: '#FB923C', NATIONAL: '#6366F1' };
 /** Where a district prospect comes from, when it isn't his middle school. */
 const SOURCE_SHORT: Partial<Record<ProspectSource, string>> = { SEVEN_ON_SEVEN: '7-on-7 athlete', MOVE_IN: 'move-in', TRYOUT: 'walk-on' };
-/** The interest bar: gray while he's cold, blue once he's warm (50+), green at a commitment (80+). */
-const interestFill = (interest: number) => (interest >= COMMIT_THRESHOLD ? '#16A34A' : interest >= EVALUATION_INTEREST ? '#3B82F6' : '#94A3B8');
 const whereTag: React.CSSProperties = { display: 'inline-block', alignSelf: 'flex-start', fontSize: '11.5px', fontWeight: 700, borderRadius: '999px', padding: '2px 9px' };
-const FIT_COLORS = { good: '#15803D', fair: '#B45309', poor: '#64748B' } as const;
-const barMark: React.CSSProperties = { position: 'absolute', top: '-3px', width: '2px', height: '14px', borderRadius: '1px', transform: 'translateX(-1px)' };
-const legendMark: React.CSSProperties = { display: 'inline-block', width: '2px', height: '12px', verticalAlign: 'middle', marginRight: '5px', borderRadius: '1px' };
+const STATUS_TONE = { good: { color: '#166534', background: '#DCFCE7' }, fair: { color: '#1E40AF', background: '#DBEAFE' }, poor: { color: '#92400E', background: '#FEF3C7' } };
 
 /** Students, all positions: the biggest needs, each a tap away (a picked group shows its seats instead). */
 const NeedsStrip: React.FC<{ needs: PositionNeed[]; onPick: (position: Position) => void }> = ({ needs, onPick }) => {
@@ -524,29 +536,32 @@ const ProspectCard: React.FC<{
   prospect: FeederProspect;
   chance: number;
   coachPoints: number;
-  onContact: (action: ContactAction) => void;
+  onContact: (action: ContactAction, topic?: PitchTopic) => PitchReaction | null;
+  cases: Record<PitchTopic, CaseStrength>;
+  week: number;
   onBooster: (offer: BoosterOffer) => void;
   boostersLocked?: boolean; // no booster offers at all while on probation
   positionFilled: boolean;
   onRemove: () => void;
   onList: boolean; // on the coach's list
   userTeam: Team; // for how the program measures up on his wants
-  homeName?: string; // his zoned school's name, when it isn't yours
+  status: BattleStatus;
+  onOpenTarget: () => void;
   onToggleList: () => void;
   rank?: string;
-  schools: { name: string; interest: number; isYou: boolean }[];
-  commitment: { name: string; interest: number; isYou: boolean; tied: boolean } | null;
-  interestBonus: number; // the staff's Feeder Pipeline
+  commitment: { name: string; isYou: boolean } | null;
   locked?: boolean; // off limits while the program is on recruiting probation
-}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, homeName, rank, schools, commitment, interestBonus, locked }) => {
+}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, status, onOpenTarget, rank, commitment, locked, cases, week }) => {
+  const [pitchFor, setPitchFor] = useState<ContactAction | null>(null);
+  const [shown, setShown] = useState<{ action: ContactAction; reaction: PitchReaction } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [boosterAsk, setBoosterAsk] = useState<BoosterOffer | null>(null);
   // Evaluated once scouted or at 50+ interest: his potential, speed and strength show
   const scouted = isEvaluated(p);
   const seen = scouted ? scoutProspect(p) : p;
   const look = outlook(chance);
-  const wants = topPriorities(p).map((f) => ({ label: FACTOR_LABELS[f], ...factorFit(f, p, userTeam, p.interestScore) }));
-  const where = whereFrom(p, userTeam.id, homeName);
+  const where = whereFrom(p, userTeam.id);
+  const around = wordAroundTown(p)[0];
   const notes: string[] = [];
   if (p.source === 'SEVEN_ON_SEVEN') notes.push("Doesn't play tackle yet");
   if (p.source === 'TRYOUT') notes.push('General student trying out');
@@ -597,6 +612,21 @@ const ProspectCard: React.FC<{
           )}
         </span>
       </div>
+      {pitchFor && (
+        <PitchSheet
+          prospect={p}
+          action={pitchFor}
+          cases={cases}
+          onClose={() => setPitchFor(null)}
+          onPick={(topic) => {
+            const action = pitchFor;
+            setPitchFor(null);
+            const reaction = onContact(action, topic);
+            if (reaction) setShown({ action, reaction });
+          }}
+        />
+      )}
+      {shown && <ReactionSheet prospect={p} action={shown.action} reaction={shown.reaction} week={week} committed={status === 'COMMITTED' && (p.truePotential === 'A' || p.truePotential === 'A+')} onClose={() => setShown(null)} />}
       {confirmRemove && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', margin: '6px 0', padding: '8px', background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', fontSize: '12px' }}>
           <span style={{ flex: '1 1 140px' }}>Drop {p.name} from your prospects? He won&apos;t come back.</span>
@@ -613,48 +643,21 @@ const ProspectCard: React.FC<{
         {scouted ? (
           <><PotentialGrade grade={seen.revealedPotential} /> · Speed {seen.scoutedSpeed} · Strength {seen.scoutedStrength}</>
         ) : (
-          <span style={{ color: '#64748B' }}>Not evaluated · evaluated at {EVALUATION_INTEREST} interest</span>
+          <span style={{ color: '#64748B' }}>Not evaluated yet · win him over and his potential shows</span>
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
-        <div style={{ position: 'relative', flex: 1, background: '#E5E7EB', height: '8px', borderRadius: '4px' }}>
-          <div style={{ width: `${p.interestScore}%`, background: interestFill(p.interestScore), height: '100%', borderRadius: '4px' }} />
-          <i aria-hidden="true" style={{ ...barMark, left: `${EVALUATION_INTEREST}%`, background: '#334155' }} />
-          <i aria-hidden="true" style={{ ...barMark, left: `${COMMIT_THRESHOLD}%`, background: '#B45309' }} />
-        </div>
-        <span style={{ whiteSpace: 'nowrap' }}>
-          {interestLabel(p.interestScore)} ({p.interestScore})
-        </span>
+        <span style={{ fontWeight: 800, borderRadius: '999px', padding: '2px 10px', color: STATUS_TONE[BATTLE_STATUS_TONE[status]].color, background: STATUS_TONE[BATTLE_STATUS_TONE[status]].background }}>{BATTLE_STATUS_LABELS[status]}</span>
         <span style={{ color: look.color, background: look.background, fontWeight: 800, fontSize: '11px', borderRadius: '999px', padding: '1px 8px', whiteSpace: 'nowrap' }}>{look.label}</span>
+        <button onClick={onOpenTarget} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#1D4ED8', fontWeight: 800, fontSize: '12px', cursor: 'pointer', minHeight: '32px' }}>
+          His page ›
+        </button>
       </div>
+      <WhatMatters prospect={p} />
       <dl style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '4px 10px', fontSize: '12px', margin: 0, alignItems: 'baseline' }}>
-        <dt style={{ color: '#64748B' }}>Wants</dt>
-        <dd style={{ margin: 0, color: '#0F172A' }}>
-          {wants.map((w) => (
-            <div key={w.label}>
-              {w.label} · <b style={{ color: FIT_COLORS[w.tone] }}>{w.text}</b>
-            </div>
-          ))}
-        </dd>
-        <dt style={{ color: '#64748B' }}>Schools</dt>
+        <dt style={{ color: '#64748B' }}>Word</dt>
         <dd style={{ margin: 0 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-            {schools.map((sc) => (
-              <span
-                key={sc.name}
-                style={{
-                  fontSize: '11.5px',
-                  borderRadius: '6px',
-                  padding: '1px 7px',
-                  background: sc.isYou ? '#DBEAFE' : '#F1F5F9',
-                  color: sc.isYou ? '#1E40AF' : sc.interest >= COMMIT_THRESHOLD ? '#92400E' : '#334155',
-                  fontWeight: sc.isYou || sc.interest >= COMMIT_THRESHOLD ? 800 : 500
-                }}
-              >
-                {sc.name} {sc.interest}
-              </span>
-            ))}
-          </div>
+          <div style={{ fontSize: '12px', color: '#334155' }}>{around ? around.text : 'Nothing heard lately.'}</div>
           {p.suitors.some((sc) => sc.inducement) && <div style={{ fontSize: '11.5px', color: '#9F1239', marginTop: '2px' }}>🚩 rumored booster money</div>}
         </dd>
       </dl>
@@ -669,8 +672,7 @@ const ProspectCard: React.FC<{
             color: commitment.isYou ? '#166534' : '#9F1239'
           }}
         >
-          {commitment.isYou ? '✅ Committed to you' : `🔒 Committed to ${commitment.name}`} ({commitment.interest})
-          {commitment.tied ? ' · tied at the top: a coin flip on Prospect signing day' : !commitment.isYou ? ` · pass ${commitment.interest} to win him` : ''}
+          {commitment.isYou ? '✅ Committed to you' : `🔒 Committed to ${commitment.name}`}
         </div>
       )}
       {notes.length > 0 && <div style={{ fontSize: '12px', color: '#92400E' }}>{notes.join(' · ')}</div>}
@@ -683,10 +685,10 @@ const ProspectCard: React.FC<{
           const done = p.actionsThisWeek?.includes(action);
           const disabled = done || coachPoints < cost || !!locked;
           return (
-            <button key={action} onClick={() => onContact(action)} disabled={disabled} style={{ ...actionBtn('#2563EB', disabled), padding: '6px 4px', lineHeight: 1.2, borderRadius: '8px' }}>
+            <button key={action} onClick={() => setPitchFor(action)} disabled={disabled} style={{ ...actionBtn('#2563EB', disabled), padding: '6px 4px', lineHeight: 1.2, borderRadius: '8px' }}>
               {done ? `✓ ${label}` : label}
               <span style={{ display: 'block', fontSize: '12px', fontWeight: 'normal' }}>
-                {locked ? 'probation' : done ? 'this week' : `₡${cost} · +${contactGain(p, action, interestBonus)}`}
+                {locked ? 'probation' : done ? 'this week' : `₡${cost}`}
               </span>
             </button>
           );
@@ -714,7 +716,7 @@ const ProspectCard: React.FC<{
                   }}
                 >
                   {BOOSTER_OFFERS[offer].label}
-                  <span style={{ display: 'block', fontSize: '12px', fontWeight: 'normal' }}>{boostersLocked ? 'probation' : made ? 'done' : `Free · +${BOOSTER_OFFERS[offer].interest}`}</span>
+                  <span style={{ display: 'block', fontSize: '12px', fontWeight: 'normal' }}>{boostersLocked ? 'probation' : made ? 'done' : 'Free'}</span>
                 </button>
               );
             })}
@@ -722,7 +724,7 @@ const ProspectCard: React.FC<{
           {boosterAsk && (
             <div role="alert" style={{ marginTop: '8px', padding: '8px', background: '#fff', border: '1px solid #FDA4AF', borderRadius: '6px', fontSize: '12px', lineHeight: 1.5, color: '#7F1D1D' }}>
               <b>
-                {BOOSTER_OFFERS[boosterAsk].label} for {p.name}: +{BOOSTER_OFFERS[boosterAsk].interest} interest, {BOOSTER_OFFERS[boosterAsk].risk} evidence.
+                {BOOSTER_OFFERS[boosterAsk].label} for {p.name}: a big boost with him, {BOOSTER_OFFERS[boosterAsk].risk} evidence.
               </b>
               <br />
               If it comes out, every player signed this way is ruled ineligible, and you get up to 2 seasons of probation.

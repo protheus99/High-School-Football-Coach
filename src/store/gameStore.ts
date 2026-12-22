@@ -4,6 +4,7 @@ import {
   GameSimulationState,
   NarrativeDilemma,
   FeederProspect,
+  PitchTopic,
   DilemmaChoice,
   DepthChartTier,
   Player,
@@ -69,6 +70,8 @@ import {
   scoutProspect,
   visitProspect,
   boostProspect,
+  COMMIT_THRESHOLD,
+  currentCommitment,
   generateStatewideElite,
   resolveStatewideElite,
   RivalSigning
@@ -91,6 +94,8 @@ import {
   weeklyDetectionChance,
   yearEndDetectionChance
 } from '../sim/feederCompetition';
+import { advanceRivalMoves, battleNews, recordContact, verbalCommitNews } from '../sim/recruitingBattle';
+import { PitchReaction, pitchContact } from '../sim/recruitingPitch';
 import { simulateMacroMatch, rollGameInjuries, teamStarterRating } from '../sim/macroSim';
 import {
   evaluateAcademicReport,
@@ -750,7 +755,7 @@ interface GameStoreState {
   visitFeederProspect: (prospectId: string) => void;
   removeFeederProspect: (prospectId: string) => void;
   toggleShortlist: (prospectId: string) => void; // "+ Add to List" / "✓ On List" // drop a prospect the program doesn't want (frees a pipeline spot)
-  contactFeederProspect: (prospectId: string, action: ContactAction) => void; // text, email, call, visit, invite, wine & dine
+  contactFeederProspect: (prospectId: string, action: ContactAction, topic?: PitchTopic) => PitchReaction | null; // text, email, call, visit, invite, wine & dine
   pitchFeederStar: (prospectId: string) => void;
   makeBoosterOffer: (prospectId: string, offer: BoosterOffer) => void; // free interest now, evidence for later
   holdComplianceTraining: () => void; // CP: suspicion cools (once a season)
@@ -1406,10 +1411,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
 
     // Rival programs keep working their recruiting targets (and some bend the rules)
     if (ctx) {
+      const poolBefore = get().scoutingPool;
+      const poolAfter = advanceRivalMoves(advanceRivalRecruiting(poolBefore, ctx, nextWeek), ctx, nextWeek);
       set({
-        scoutingPool: advanceRivalRecruiting(get().scoutingPool, ctx, nextWeek),
+        scoutingPool: poolAfter,
         statewideRecruits: advanceRivalRecruiting(get().statewideRecruits, ctx, nextWeek)
       });
+      // Recruiting stories for top talent (at most two a week)
+      const stories = battleNews(poolBefore, poolAfter, ctx, userTeam.name, nextWeek);
+      if (stories.length > 0) set({ newsArticles: [...stories, ...get().newsArticles] });
     }
     // The State and National lists: zoned schools keep working their kids, contacts reset
     set({ widePool: advanceWidePool(get().widePool) });
@@ -2776,18 +2786,40 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ shortlist: shortlist.includes(prospectId) ? shortlist.filter((id) => id !== prospectId) : [...shortlist, prospectId] });
   },
 
-  contactFeederProspect: (prospectId, action) => {
+  contactFeederProspect: (prospectId, action, topic) => {
     const { coachPoints, scoutingPool, widePool } = get();
     const prospect = scoutingPool.find((p) => p.id === prospectId) ?? widePool.find((p) => p.id === prospectId);
     const { cost } = CONTACT_ACTIONS[action];
-    if (!prospect || coachPoints < cost || prospect.actionsThisWeek?.includes(action)) return;
-    if (onProbation(get().userProbationUntil, get().currentYear) && restrictedOnProbation(prospect)) return;
+    if (!prospect || coachPoints < cost || prospect.actionsThisWeek?.includes(action)) return null;
+    if (onProbation(get().userProbationUntil, get().currentYear) && restrictedOnProbation(prospect)) return null;
     const staff = staffBonuses(get().coachingStaff);
     const bonus = staff.feederInterest + (staff.feederInterestByPosition[prospect.projectedPosition] ?? 0);
-    const contact = (p: FeederProspect) => (p.id === prospectId ? contactProspect(p, action, bonus) : p);
+    const week = get().currentWeek;
+    // A pitch needs the league (your case against his wants); without one the contact is a plain check-in
+    const userTeam = get().leagueTeams.find((t) => t.id === get().userTeamId);
+    const league = get().league;
+    let reaction: PitchReaction | null = null;
+    const contact = (p: FeederProspect) => {
+      if (p.id !== prospectId) return p;
+      if (topic && userTeam && league) {
+        const ctx = buildRecruitingContext(league, get().leagueTeams, get().userTeamId);
+        const result = pitchContact(p, action, topic, userTeam, ctx, week, bonus);
+        reaction = result.reaction;
+        return recordContact(result.prospect, week, action);
+      }
+      return recordContact(contactProspect(p, action, bonus), week, action);
+    };
     const before = prospectParams(prospect, prospect.scope ? widePool : scoutingPool, get().userTeamId);
     set({ coachPoints: coachPoints - cost, ...(prospect.scope ? { widePool: widePool.map(contact) } : { scoutingPool: scoutingPool.map(contact) }) });
-    track('prospect_contact', { method: action, cost, ...before, ...prospectAfter(findProspect(get(), prospectId), get().userTeamId), ...moment(get()) });
+    track('prospect_contact', { method: action, cost, ...(topic && { pitch_topic: topic }), ...before, ...prospectAfter(findProspect(get(), prospectId), get().userTeamId), ...moment(get()) });
+    // A verbal commitment from top talent is news
+    const after = findProspect(get(), prospectId);
+    if (after && prospect.interestScore < COMMIT_THRESHOLD && currentCommitment(after, get().userTeamId)?.teamId === get().userTeamId) {
+      const userName = get().leagueTeams.find((t) => t.id === get().userTeamId)?.name ?? 'your school';
+      const story = verbalCommitNews(after, userName, week);
+      if (story) set({ newsArticles: [story, ...get().newsArticles] });
+    }
+    return reaction;
   },
 
   visitFeederProspect: (prospectId) => {

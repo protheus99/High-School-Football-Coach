@@ -1,3 +1,7 @@
+import { SigningAnnouncements } from './SigningAnnouncements';
+import { TopTargetRow } from './RecruitingTargets';
+import { recruitingNav } from '../utils/recruitingNav';
+import { announcementsFor, battleUrgency, topTargets } from '../sim/recruitingBattle';
 import { rulesForLeague, leaguePlayoffRace, leagueQualifyText } from '../sim/leagueRules';
 import React, { useState } from 'react';
 import { feederEventsOpen, useGameStore } from '../store/gameStore';
@@ -13,7 +17,8 @@ import {
   LAST_TRAINING_CAMP_WEEK,
   PRESEASON_WEEKS,
   getSeasonPhase,
-  getTeamGameForWeek
+  getTeamGameForWeek,
+  weeksUntilRegistrationsClose
 } from '../sim/scheduleEngine';
 import { inUserPipeline } from '../sim/feederEngine';
 import { recruitScore } from '../sim/collegeRecruitingEngine';
@@ -215,6 +220,7 @@ export const WeeklyAgenda: React.FC<{
     league,
     scoutingPool,
     widePool,
+    shortlist,
     feederClassYear,
     lastFeederResults,
     seasonSchedule,
@@ -227,6 +233,7 @@ export const WeeklyAgenda: React.FC<{
   // Confirmation for the last quick action; it belongs to the week it happened in
   // The dilemma opens to its options on Review; one tap on an option decides
   const [reviewing, setReviewing] = useState(false);
+  const [announcing, setAnnouncing] = useState(false);
   const team = leagueTeams.find((t) => t.id === userTeamId);
   if (!team) return null;
 
@@ -446,6 +453,39 @@ export const WeeklyAgenda: React.FC<{
     };
   };
 
+  // Top recruiting targets: the few best prospects you chase, most urgent first (at most three rows)
+  const targetsCard = (): AgendaItem | null => {
+    if (feederClassYear < currentYear) return null;
+    const all = topTargets([...scoutingPool, ...widePool], userTeamId, shortlist, currentWeek, 8);
+    if (all.length === 0) return null;
+    const rows = [...all].sort((a, b) => battleUrgency(b.status) - battleUrgency(a.status)).slice(0, 3);
+    const open = (kind: 'TARGETS' | 'TARGET', id?: string) => {
+      recruitingNav.open = kind;
+      recruitingNav.prospectId = id;
+      onNavigate('FEEDERS');
+    };
+    const atRisk = all.filter((t) => t.status === 'AT_RISK').length;
+    const calm = rows.every((t) => t.status === 'GOING_WELL' || t.status === 'COMMITTED');
+    const closes = weeksUntilRegistrationsClose(currentYear, currentWeek, feederClassYear);
+    return {
+      id: 'targets',
+      icon: '🎯',
+      title: 'Top recruiting targets',
+      detail: `${plural(all.length, 'top target')} · signing day ${closes === 0 ? 'this week' : `in ${closes} ${closes === 1 ? 'week' : 'weeks'}`}${calm ? '. A calm week' : atRisk ? `. ${atRisk} at risk` : ''}`,
+      tone: atRisk > 0 ? 'todo' : 'info',
+      accent: 'feeder',
+      counted: false,
+      content: (
+        <div style={{ display: 'grid', gap: '6px' }}>
+          {rows.map((t) => (
+            <TopTargetRow key={t.prospect.id} target={t} week={currentWeek} onOpen={() => open('TARGET', t.prospect.id)} />
+          ))}
+        </div>
+      ),
+      actions: [{ label: 'All top targets ›', onClick: () => open('TARGETS') }]
+    };
+  };
+
   // Programs run all year (except the post season): a standing question, not a task. Coach Points are the limit
   const programsCard = (): AgendaItem | null =>
     feederEventsOpen({ currentWeek, league })
@@ -607,7 +647,12 @@ export const WeeklyAgenda: React.FC<{
             title: `Prospect signing day: ${plural(joined.filter((o) => o.outcome === 'JOINED').length, 'newcomer')} joined`,
             detail: `${joined.filter((o) => o.outcome === 'OTHER_SCHOOL').length} chose another school and ${joined.filter((o) => o.outcome === 'LEFT_AREA').length} moved away. New student enrollment is done.`,
             tone: 'info',
-            actions: [{ label: 'Class card ›', primary: true, onClick: () => useGameStore.getState().setSigningCardOpen(true) }, { label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }]
+            actions: [
+              { label: 'Class card ›', primary: true, onClick: () => useGameStore.getState().setSigningCardOpen(true) },
+              ...(announcementsFor(joined).length > 0 ? [{ label: 'Hear the announcements', onClick: () => setAnnouncing(true) }] : []),
+              { label: 'Review Signings ›', onClick: () => onNavigate('FEEDERS') }
+            ],
+            below: announcing ? <SigningAnnouncements outcomes={announcementsFor(joined)} userSchool={team.name} onClose={() => setAnnouncing(false)} /> : undefined
           }
         : { id: 'enrollment', icon: '🏫', title: 'New student enrollment and college camps', detail: 'Summer camps get your juniors and seniors in front of college coaches.', tone: 'info' };
       task = collegeCard();
@@ -707,6 +752,8 @@ export const WeeklyAgenda: React.FC<{
   if (isGamePhase && game) task = practiceCard();
 
   // ---------------------------------------------------------------- week-specific extras
+  const targets = targetsCard();
+  if (targets) extras.push(targets);
   const programs = programsCard();
   if (programs) extras.push(programs);
   // Former players: one information card in off season week 1, built from the banquet's yearly report (not a task)
