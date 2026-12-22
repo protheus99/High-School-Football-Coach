@@ -28,6 +28,8 @@ export type CoachRole =
   | 'JV_OFFENSIVE_COORDINATOR'
   | 'JV_DEFENSIVE_COORDINATOR';
 
+import type { CoachSeasonLine } from './coachReport';
+
 export type EffectKind = 'GAME_DAY' | 'DEVELOPMENT' | 'INJURY' | 'COACH_POINTS' | 'RECRUITING' | 'PROGRAM' | 'RECOVERY';
 
 export interface CoachEffect {
@@ -271,6 +273,9 @@ export interface HiredCoach {
   currency?: 'CP' | 'DUCATS'; // fixed when hired: a coach who improves stays in his currency
   signedGrade?: CoachGrade; // the grade the contract was signed at: price and effects stay there until it ends
   hiredSeason?: number; // first season served
+  promotedFrom?: CoachRole; // moved up from this position seat (Assistant management)
+  promotedSeason?: number;
+  reportCards?: CoachSeasonLine[]; // one line a season, the last five (sim/coachReport)
 }
 
 /** A coach's level, from his grade's letter: D 1, C 2, B 3, A 4, S 5. */

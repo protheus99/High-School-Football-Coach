@@ -77,6 +77,7 @@ export interface StaffEntry {
   role: CoachRole;
   currency: 'CP' | 'DUCATS';
   seasonsServed: number;
+  shielded?: boolean; // just promoted: offers are rare for a while
   nextPaid: boolean; // next season already paid: never taken
   underContract: boolean;
   success: number; // 2 title, 1.5 two playoff wins, 1 winning, 0.5 losing
@@ -165,6 +166,7 @@ export function runMarket(input: MarketInput): MarketResult {
       const staff = staffById.get(c.id);
       if (staff) {
         if (!eligibleStaff(staff) || offers.length >= MAX_OFFERS_PER_YEAR) return false;
+        if (staff.shielded && rng() < 0.7) return false;
         if (seat.job === 'HEAD') return ageOf(c, year) >= 28 && c.rating >= 66 && c.ambition >= 1;
         return true; // a position coach is offered a coordinator job; a coordinator a bigger one
       }

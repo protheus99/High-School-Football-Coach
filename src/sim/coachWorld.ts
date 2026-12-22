@@ -51,6 +51,8 @@ export interface CoachRecord {
   retired?: number;
   alumni?: boolean; // started his career at a high school football program you coached (special class, always priced in ₡)
   worked?: { from: number; to: number; role: CoachRole }[]; // seasons he served YOU
+  offerShieldUntil?: number; // after a promotion: other schools rarely approach him through this off-season
+  promisedYear?: number; // you promised him a look at a coordinator job in a staff meeting that season
   turnedDown?: number; // the last season he was offered a job and stayed (only a hint is shown)
 }
 

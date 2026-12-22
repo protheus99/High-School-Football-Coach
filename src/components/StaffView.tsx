@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getSeasonPhase } from '../sim/scheduleEngine';
 import { useGameStore } from '../store/gameStore';
 import {
@@ -34,6 +34,9 @@ import {
 import { formatDucats } from '../data/ducats';
 import { useAccount } from '../services/account';
 import { spendDucats, useDucats } from '../services/ducats';
+import { MeetingPage, PromotePage, ReportCardPage, VerdictChip } from './StaffManagementPages';
+import { lastCard } from '../sim/coachReport';
+import { coordinatorSeatFor, eligiblePromotions } from '../sim/staffManagement';
 import { DucatBalanceCard, DucatSheetKind, DucatSheets } from './DucatStore';
 
 /**
@@ -43,10 +46,16 @@ import { DucatBalanceCard, DucatSheetKind, DucatSheets } from './DucatStore';
  * the grades show only in development builds. Coaches graded B and up are paid in ducats, from the player's account.
  */
 export const StaffView: React.FC = () => {
-  const { coachingStaff, currentWeek, currentYear, coachPoints, hireCoach, releaseCoach, candidatesForRole, coachOffers, coachWorld } = useGameStore();
+  const { coachingStaff, currentWeek, currentYear, coachPoints, hireCoach, releaseCoach, candidatesForRole, coachOffers, coachWorld, staffPage, openStaffPage, currentMeeting } = useGameStore();
   const [openRole, setOpenRole] = useState<CoachRole | null>(null);
   // Which page: the staff list, the former staff, a coach's profile or an offer (full pages, never pop-ups)
-  const [page, setPage] = useState<{ kind: 'LIST' | 'FORMER' } | { kind: 'PROFILE' | 'OFFER'; id: string; from: 'LIST' | 'FORMER' }>({ kind: 'LIST' });
+  const [page, setPage] = useState<{ kind: 'LIST' | 'FORMER' | 'PROMOTE' | 'MEETING' } | { kind: 'CARD'; role: CoachRole | null } | { kind: 'PROFILE' | 'OFFER'; id: string; from: 'LIST' | 'FORMER' }>({ kind: 'LIST' });
+  // A Hub card asked for a page: open it once
+  useEffect(() => {
+    if (!staffPage) return;
+    setPage(staffPage === 'CARDS' ? { kind: 'CARD', role: null } : { kind: staffPage });
+    openStaffPage(null);
+  }, [staffPage, openStaffPage]);
   const [picked, setPicked] = useState<{ name: string; years: ContractYears } | null>(null);
   const [sheet, setSheet] = useState<DucatSheetKind>(null);
   const [paying, setPaying] = useState(false);
@@ -95,6 +104,10 @@ export const StaffView: React.FC = () => {
     bonus.feederInterest > 0 && 'Stronger recruiting contacts'
   ].filter((b): b is string => !!b);
 
+  const toList = () => setPage({ kind: 'LIST' });
+  if (page.kind === 'PROMOTE') return <PromotePage onBack={toList} />;
+  if (page.kind === 'MEETING') return <MeetingPage onBack={toList} onPromote={() => setPage({ kind: 'PROMOTE' })} />;
+  if (page.kind === 'CARD') return <ReportCardPage role={page.role} onBack={() => (page.role ? setPage({ kind: 'CARD', role: null }) : toList())} onOpen={(role) => setPage({ kind: 'CARD', role })} />;
   if (page.kind === 'PROFILE') return <CoachProfilePage coachId={page.id} onBack={() => setPage({ kind: page.from })} backLabel={page.from === 'FORMER' ? 'Former staff' : 'Staff'} />;
   if (page.kind === 'OFFER') return <OfferPage offerId={page.id} onBack={() => setPage({ kind: 'LIST' })} />;
   const openOffers = coachOffers.filter((o) => !o.answer);
@@ -144,9 +157,26 @@ export const StaffView: React.FC = () => {
       {due.length > 0 && <SettlePanel due={due} onOpen={setSheet} />}
       {import.meta.env.DEV && <DebugPanel staff={coachingStaff} />}
 
-      {/* Every role */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px' }}>
-        {COACH_ROLES.map((info) => {
+      {(currentMeeting() || coachingStaff.some((c) => (c.reportCards ?? []).length > 0)) && (
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+          {currentMeeting() && (
+            <button className="ui-btn" style={{ flex: 1, fontWeight: 800 }} onClick={() => setPage({ kind: 'MEETING' })}>
+              💬 Staff meeting
+            </button>
+          )}
+          {coachingStaff.some((c) => (c.reportCards ?? []).length > 0) && (
+            <button className="ui-btn" style={{ flex: 1, fontWeight: 800 }} onClick={() => setPage({ kind: 'CARD', role: null })}>
+              📋 Report cards
+            </button>
+          )}
+        </div>
+      )}
+      {/* Every role, in three groups */}
+      {SECTIONS.map((section) => (
+      <div key={section.title}>
+      <h3 style={{ fontSize: '14px', margin: '4px 0 8px', color: '#334155' }}>{section.title}</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px', marginBottom: '14px' }}>
+        {COACH_ROLES.filter((r) => section.roles.includes(r.role)).map((info) => {
           const coach = coachingStaff.find((c) => c.role === info.role);
           const browsing = open && openRole === info.role;
           return (
@@ -164,6 +194,12 @@ export const StaffView: React.FC = () => {
                     {coach.name}
                   </button>
                   <div style={{ color: '#475569', fontSize: '12px' }}>{facts(coach)}</div>
+                  {lastCard(coach.reportCards, coach.role) && (
+                    <button onClick={() => setPage({ kind: 'CARD', role: coach.role })} style={{ background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                      <VerdictChip verdict={lastCard(coach.reportCards, coach.role)!.verdict} />
+                      <span style={{ color: '#1D4ED8', fontSize: '12px', fontWeight: 700 }}>Last season ›</span>
+                    </button>
+                  )}
                   <div style={{ color: '#64748B', fontSize: '12px', marginBottom: '6px' }}>
                     {formatPrice(priceOf(coach))} a season{coach.contractEndSeason !== undefined ? ` · signed through ${coach.contractEndSeason}` : ''}
                   </div>
@@ -175,6 +211,16 @@ export const StaffView: React.FC = () => {
                   <button className="ui-btn" style={{ flex: '1 1 120px' }} aria-expanded={browsing} onClick={() => browse(info.role)}>
                     {browsing ? 'Close' : coach ? 'Find a replacement' : 'Find candidates'}
                   </button>
+                  {!coach && ['OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR'].includes(info.role) && eligiblePromotions(coachingStaff, currentYear, currentWeek).some((o) => o.to === info.role) && (
+                    <button className="ui-btn" style={{ flex: '0 0 auto', fontWeight: 800 }} onClick={() => setPage({ kind: 'PROMOTE' })}>
+                      Promote
+                    </button>
+                  )}
+                  {coach && coordinatorSeatFor(coach.role) && eligiblePromotions(coachingStaff, currentYear, currentWeek).some((o) => o.from === coach.role) && (
+                    <button className="ui-btn" style={{ flex: '0 0 auto' }} onClick={() => setPage({ kind: 'PROMOTE' })}>
+                      Promote
+                    </button>
+                  )}
                   {coach && (
                     <button className="ui-btn" style={{ flex: '0 0 auto' }} onClick={() => releaseCoach(info.role)}>
                       Release
@@ -211,9 +257,17 @@ export const StaffView: React.FC = () => {
           );
         })}
       </div>
+      </div>
+      ))}
     </div>
   );
 };
+
+const SECTIONS: { title: string; roles: CoachRole[] }[] = [
+  { title: 'Coordinators', roles: ['OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR', 'SPECIAL_TEAMS'] },
+  { title: 'Position coaches', roles: ['QUARTERBACKS', 'RUNNING_BACKS', 'WIDE_RECEIVERS', 'TIGHT_ENDS', 'OFFENSIVE_LINE', 'DEFENSIVE_LINE', 'LINEBACKERS', 'CORNERBACKS', 'SAFETIES'] },
+  { title: 'Support', roles: ['STRENGTH_CONDITIONING', 'FOOTBALL_OPERATIONS', 'JV_HEAD_COACH', 'JV_OFFENSIVE_COORDINATOR', 'JV_DEFENSIVE_COORDINATOR'] }
+];
 
 /** One candidate: grade, price a season, effects; tap to pick a contract length and hire. */
 const CandidateCard: React.FC<{

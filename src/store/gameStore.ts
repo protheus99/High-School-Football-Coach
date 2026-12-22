@@ -192,6 +192,9 @@ import {
 } from '../sim/coachPoints';
 import { BOARD_RESULT_DELTA, boardReview, pickSuspension, prestigeReversion } from '../sim/programMeters';
 import { rulesForState } from '../sim/stateRules';
+import { addCardLine, buildCardLine, hasCard, lastCard } from '../sim/coachReport';
+import { coordinatorSeatFor, promoteCoach, promoteInWorld } from '../sim/staffManagement';
+import { answerMeeting, MeetingLog, MeetingOutcome, meetingQuestion, MeetingQuestion, settlePromises } from '../sim/staffMeeting';
 
 const COMPLIANCE_SANCTION_THRESHOLD = 40;
 const MAX_COMPLIANCE_HINTS = 8;
@@ -228,7 +231,7 @@ function loadedCoachWorld(save: GameSaveRecord, teams: Team[], userTeamId: strin
     world = r.world;
     out = r.staff;
   }
-  return { coachingStaff: out, coachWorld: world, coachOffers: save.coachOffers ?? [], coachRecommended: save.coachRecommended ?? [] };
+  return { coachingStaff: out, coachWorld: world, coachOffers: save.coachOffers ?? [], coachRecommended: save.coachRecommended ?? [], staffMeetings: save.staffMeetings ?? [] };
 }
 
 /** An unanswered offer at the year turn: he stays, and the school fills the seat. */
@@ -507,6 +510,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     coachingStaff: state.coachingStaff,
     ...(state.coachWorld && { coachWorld: state.coachWorld }),
     ...(state.coachOffers.length > 0 && { coachOffers: state.coachOffers }),
+    ...(state.staffMeetings.length > 0 && { staffMeetings: state.staffMeetings }),
     ...(state.coachRecommended.length > 0 && { coachRecommended: state.coachRecommended }),
     career: state.career,
     careerHistory: state.careerHistory,
@@ -655,6 +659,12 @@ interface GameStoreState {
   coachingStaff: HiredCoach[]; // the coach's paid assistants (game-day edge, development, injuries, Coach Points)
   coachWorld: CoachWorld | null; // every tracked coach: AI heads, your staff and former staff, free agents (sim/coachWorld)
   coachOffers: CoachOffer[]; // this off-season's offers to your Coach Point coaches
+  staffMeetings: MeetingLog[]; // the staff meetings answered, newest last (the last 12)
+  staffPage: 'MEETING' | 'CARDS' | 'PROMOTE' | null; // a page the Staff screen should open at (set by a Hub card)
+  openStaffPage: (page: 'MEETING' | 'CARDS' | 'PROMOTE' | null) => void;
+  promoteStaffCoach: (from: HiredCoach['role'], effectIds: string[]) => string | null; // null when moved up, else why not
+  currentMeeting: () => MeetingQuestion | null; // the one question the staff has this week, if any
+  answerStaffMeeting: (choiceId: string) => MeetingOutcome | null;
   coachRecommended: { role: HiredCoach['role']; rating: number; by: string; year: number }[]; // replacements recommended by coaches who left on good terms
   candidatesForRole: (role: HiredCoach['role']) => Candidate[]; // the hiring list for a role (seeded: stable all week)
   answerOffer: (offerId: string, bonus: number, wishWell?: boolean) => string | null; // null when answered, else why not
@@ -956,6 +966,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   coachWorld: null,
   coachOffers: [],
   coachRecommended: [],
+  staffMeetings: [],
+  staffPage: null,
   compliance: initialCompliance(),
   pendingUserBan: false,
   onHotSeat: false,
@@ -1037,6 +1049,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       coachWorld: null,
       coachOffers: [],
       coachRecommended: [],
+      staffMeetings: [],
+      staffPage: null,
       feederEventsThisWeek: [],
       lastFeederResults: null,
       newsArticles: generateWeeklyNewsStream(1, userTeam),
@@ -1813,6 +1827,65 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     return null;
   },
 
+  openStaffPage: (page) => set({ staffPage: page }),
+
+  // Assistant management: a position coach moves up to an open coordinator seat. Price, grade, contract and what is paid stay;
+  // the player picks the effects. Loyalty, the history note and the shield from offers happen underneath.
+  promoteStaffCoach: (from, effectIds) => {
+    const { coachingStaff, currentYear, currentWeek, coachWorld } = get();
+    if (!staffWindowOpen(currentWeek)) return 'The staff is locked until the off-season.';
+    const to = coordinatorSeatFor(from);
+    const next = promoteCoach(coachingStaff, from, effectIds, currentYear);
+    const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
+    if (!to || !next) return 'That move is not possible right now.';
+    const moved = next.find((c) => c.role === to)!;
+    if (coachWorld && moved.coachId && team) promoteInWorld(coachWorld, moved.coachId, to, effectIds, schoolOf(team), currentYear);
+    get().setCoachingStaff(next);
+    set({
+      coachWorld,
+      newsArticles: [{ id: `news_promote_${currentYear}_${to}`, week: currentWeek, outlet: 'TOWN_JOURNAL', headline: `${moved.name} Moves Up to ${to === 'OFFENSIVE_COORDINATOR' ? 'Offensive' : 'Defensive'} Coordinator`, content: `${moved.name} steps up on the ${team?.name ?? 'program'} staff.`, impactSentiment: 'NEUTRAL' as const }, ...get().newsArticles]
+    });
+    track('coach_promoted', { from, to, grade: coachGrade(moved.rating), ...moment(get()) });
+    return null;
+  },
+
+  currentMeeting: () => {
+    const st = get();
+    const team = st.leagueTeams.find((t) => t.id === st.userTeamId);
+    if (!team) return null;
+    return meetingQuestion({ year: st.currentYear, week: st.currentWeek, staff: st.coachingStaff, world: st.coachWorld, roster: team.roster, prospects: st.scoutingPool, practice: st.practiceIntensity, minGpa: rulesForState(team.state).academics.minimumGpa, log: st.staffMeetings });
+  },
+
+  // One question, one answer, all free. The effect goes through an existing lever; the answer is logged (the last 12).
+  answerStaffMeeting: (choiceId) => {
+    const st = get();
+    const q = st.currentMeeting();
+    const team = st.leagueTeams.find((t) => t.id === st.userTeamId);
+    if (!q || !team) return null;
+    const out = answerMeeting(q, choiceId, st.currentYear, { roster: team.roster, prospects: st.scoutingPool, practice: st.practiceIntensity, staff: st.coachingStaff });
+    if (!out) return null;
+    if (out.practice) get().setPracticeIntensity(out.practice);
+    if (out.gpaChanges) {
+      out.gpaChanges.forEach((c) => {
+        const p = team.roster.find((x) => x.id === c.playerId);
+        if (p) p.academics.gpa = c.to;
+      });
+      set({ districtTeams: [...st.districtTeams] });
+    }
+    if (out.prospect) set({ scoutingPool: get().scoutingPool.map((p) => (p.id === out.prospect!.id ? out.prospect! : p)) });
+    if (out.loyalty && st.coachWorld) {
+      const rec = st.coachWorld.coaches[out.loyalty.coachId];
+      if (rec) {
+        rec.loyalty = Math.min(2, rec.loyalty + 1) as 0 | 1 | 2;
+        if (out.loyalty.promised) rec.promisedYear = st.currentYear;
+        set({ coachWorld: st.coachWorld });
+      }
+    }
+    set({ staffMeetings: [...get().staffMeetings, out.log].slice(-12), staffPage: out.openPromote ? 'PROMOTE' : get().staffPage });
+    track('staff_meeting', { kind: q.kind, choice: choiceId, ...moment(get()) });
+    return out;
+  },
+
   releaseCoach: (role) => {
     if (!staffWindowOpen(get().currentWeek)) return;
     const gone = get().coachingStaff.find((c) => c.role === role);
@@ -1908,7 +1981,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const year = get().currentYear;
       // The coach market runs first: ratings move, schools fill their vacancies and your Coach Point coaches may get offers
       const ensured = ensureCoachWorld(get().coachWorld, get().leagueTeams, get().userTeamId, get().coachingStaff, year);
-      const carousel = runCarousel(ensured.world, get().leagueTeams, get().userTeamId, ensured.staff, year);
+      // Report cards: one line a season for every coach with a unit, kept on the coach; promises not kept cost goodwill
+      const userNow = get().leagueTeams.find((t) => t.id === get().userTeamId);
+      const carded = ensured.staff.map((c) => {
+        const line = userNow && hasCard(c.role) ? buildCardLine(c.role, year, userNow, get().leagueTeams, lastCard(c.reportCards, c.role)) : null;
+        return line ? { ...c, reportCards: addCardLine(c.reportCards, line) } : c;
+      });
+      ensured.staff = carded;
+      settlePromises(ensured.world, carded, year);
+      const carousel = runCarousel(ensured.world, get().leagueTeams, get().userTeamId, carded, year);
       get().leagueTeams.forEach((t) => {
         const head = ensured.world.headOf[t.id];
         if (!head || t.id === get().userTeamId || !carousel.headChanged.includes(t.id)) return;
