@@ -34,7 +34,7 @@ import {
 import { formatDucats } from '../data/ducats';
 import { useAccount } from '../services/account';
 import { spendDucats, useDucats } from '../services/ducats';
-import { MeetingPage, PromotePage, ReportCardPage, VerdictChip } from './StaffManagementPages';
+import { CardHintLine, MeetingPage, PromotePage, ReportCardPage, VerdictChip } from './StaffManagementPages';
 import { lastCard } from '../sim/coachReport';
 import { coordinatorSeatFor, eligiblePromotions } from '../sim/staffManagement';
 import { DucatBalanceCard, DucatSheetKind, DucatSheets } from './DucatStore';
@@ -467,6 +467,7 @@ const SettlePanel: React.FC<{ due: HiredCoach[]; onOpen: (sheet: DucatSheetKind)
                 <div style={{ fontSize: '12px', color: '#64748B' }}>
                   {COACH_ROLES.find((r) => r.role === c.role)?.title} · {renewal ? 'contract is up' : `signed through ${c.contractEndSeason}`}
                 </div>
+                <CardHintLine coach={c} />
               </div>
               <strong style={{ color: price.currency === 'DUCATS' ? '#B45309' : '#1D4ED8', whiteSpace: 'nowrap' }}>
                 {formatPrice(price)}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { coachGrade, CoachRole, effectSlots } from '../sim/coachingStaff';
-import { factLabels, isCoordinatorCard, lastCard, Signal, VERDICT_WORD, Verdict } from '../sim/coachReport';
+import { coachGrade, CoachRole, effectSlots, HiredCoach } from '../sim/coachingStaff';
+import { cardHint, factLabels, isCoordinatorCard, lastCard, Signal, VERDICT_WORD, Verdict } from '../sim/coachReport';
 import { coordinatorEffects, effectsGivenUp, eligiblePromotions, promotionProblem, roleTitle } from '../sim/staffManagement';
 import { MeetingOutcome } from '../sim/staffMeeting';
 import { formatPrice, priceOf } from '../sim/staffContracts';
@@ -31,6 +31,18 @@ export const VerdictChip: React.FC<{ verdict: Verdict }> = ({ verdict }) => (
     {VERDICT_WORD[verdict]}
   </span>
 );
+
+/** The last report card as a one-line hint (information only). Renders nothing before the coach has a card. */
+export const CardHintLine: React.FC<{ coach: { role: HiredCoach['role']; reportCards?: HiredCoach['reportCards'] } }> = ({ coach }) => {
+  const hint = cardHint(coach.reportCards, coach.role);
+  if (!hint) return null;
+  return (
+    <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', marginTop: '3px', fontSize: '12px', color: '#475569' }}>
+      <VerdictChip verdict={hint.verdict} />
+      <span>{hint.text} Information only.</span>
+    </div>
+  );
+};
 
 // ---- promote ----------------------------------------------------------------------------------------------------------
 

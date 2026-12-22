@@ -7,6 +7,7 @@ import { trendOf } from '../sim/coachWorldGlue';
 import { formatPrice, priceOf, staffWindowOpen } from '../sim/staffContracts';
 import { formatCP } from '../sim/coachPoints';
 import { EffectList, GradeBadge } from './CoachBits';
+import { CardHintLine } from './StaffManagementPages';
 
 // ---------------------------------------------------------------------------
 // Full pages of the coach world (never pop-ups): a coach's profile, an offer to one of your coaches and the former
@@ -152,6 +153,11 @@ export const OfferPage: React.FC<{ offerId: string; onBack: () => void }> = ({ o
         </div>
         <GradeBadge grade={coachGrade(hired.rating)} />
       </div>
+      {priceOf(hired).currency === 'CP' && (
+        <div style={{ marginBottom: '8px' }}>
+          <CardHintLine coach={hired} />
+        </div>
+      )}
       <div style={card}>
         {offer.underContract ? `You heard ${localityText(offer)} asked about ${surname}. ${surname} asks to go. What do you do?` : `You heard ${localityText(offer)} made him an offer. What do you do?`}
       </div>
@@ -256,6 +262,7 @@ export const GradeChangeBanner: React.FC<{ staff: HiredCoach[] }> = ({ staff }) 
       {changed.map(({ c, t }) => (
         <div key={c.role} style={{ color: '#475569' }}>
           {c.name} is {t === 'Rising' ? 'rising' : 'slipping'}: renews at a new price. Nothing is charged until you renew.
+          <CardHintLine coach={c} />
         </div>
       ))}
     </div>

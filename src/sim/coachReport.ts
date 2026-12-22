@@ -139,3 +139,18 @@ export const addCardLine = (cards: CoachSeasonLine[] | undefined, line: CoachSea
 
 /** Last season's line for the role the coach holds now (a promoted coach starts a new card). */
 export const lastCard = (cards: CoachSeasonLine[] | undefined, role: CoachRole): CoachSeasonLine | undefined => [...(cards ?? [])].reverse().find((c) => c.role === role);
+
+/**
+ * The report card as a hint where a contract decision is made (settle panel, offers, grade preview). Information
+ * only: nothing here feeds a grade, a price or an answer. Null before the coach has a card.
+ */
+export interface CardHint {
+  verdict: Verdict;
+  text: string;
+}
+export function cardHint(cards: CoachSeasonLine[] | undefined, role: CoachRole): CardHint | null {
+  const line = lastCard(cards, role);
+  if (!line) return null;
+  const base = line.verdict === 'ABOVE' ? 'Beat expectations last season.' : line.verdict === 'BELOW' ? 'Fell short last season.' : 'Delivered what the grade promises last season.';
+  return { verdict: line.verdict, text: line.early ? `${base} One season is a small sample.` : base };
+}
