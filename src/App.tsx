@@ -42,6 +42,7 @@ import { loadLiveState } from './services/playedGames';
 import { lockKey } from './sim/gameLock';
 import { Sheet } from './components/ui/Sheet';
 import { CoachPointsBadge, DucatChip } from './components/CurrencyFloats';
+import { IncomeSheet } from './components/IncomeSheet';
 
 type AppTab = 'DASHBOARD' | 'TEAM' | 'RANKINGS' | 'LEADERS' | 'FEEDERS' | 'NEWS';
 
@@ -62,6 +63,7 @@ export const App: React.FC = () => {
   const [activeMatch, setActiveMatch] = useState<GameSimulationState | null>(null);
   const [showSaveLoadModal, setShowSaveLoadModal] = useState(false);
   const [showTalents, setShowTalents] = useState(false);
+  const [showIncome, setShowIncome] = useState(false);
   const [collegeFocusId, setCollegeFocusId] = useState<string | null>(null); // the College page opens on this player
   const [awardsRecord, setAwardsRecord] = useState<SeasonAwardsRecord | null>(null);
   const [awardsShownForYear, setAwardsShownForYear] = useState<number | null>(null);
@@ -356,6 +358,7 @@ export const App: React.FC = () => {
       )}
 
       {showTalents && <CoachRPGSkillTreeModal onClose={() => setShowTalents(false)} />}
+      {showIncome && <IncomeSheet onClose={() => setShowIncome(false)} />}
       <ComplianceDecisionSheet />
       {lockNotice && !lockNotice.seen && lockNotice.year === currentYear && lockNotice.week === currentWeek && (
         <Sheet title="This game was already played" onClose={dismissLockNotice} footer={<button className="ui-btn ui-btn-primary ui-btn-block" onClick={dismissLockNotice}>Got it</button>}>
@@ -376,6 +379,7 @@ export const App: React.FC = () => {
             resetKey={careerKey ?? ''}
             style={{ ...topBtn(coachPoints < 0 ? '#DC2626' : '#FACC15'), ...statStack, color: coachPoints < 0 ? '#fff' : '#0F172A', padding: '2px 5px', cursor: 'default' }}
             labelStyle={statLabel}
+            onClick={() => setShowIncome(true)}
           />
           {userTeam && (
             // Ducats have no badge: one slides in over Prestige and Rating while they're spent

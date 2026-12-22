@@ -42,6 +42,11 @@ import { playerRowProps } from './ui/playerRowProps';
 import { RIVALRY_WIN_PRESTIGE, isTrophyName, rivalryFor } from '../sim/rivalryEngine';
 import { rivalOf } from '../data/rivalries';
 import { shortName } from '../utils/shortName';
+import { PreseasonFlow } from './preseason/PreseasonFlow';
+import { MidseasonSheet } from './preseason/MidseasonSheet';
+import { GoalProgressList } from './preseason/GoalProgressList';
+import { PRESEASON_FIRST_WEEK, PRESEASON_LAST_WEEK, goalProgress, stepsFor } from '../sim/preseason';
+import { preseasonWorld } from '../store/gameStore';
 
 /** Screens the Hub can send the coach to. */
 export type AgendaTab =
@@ -222,6 +227,8 @@ export const WeeklyAgenda: React.FC<{
   // Confirmation for the last quick action; it belongs to the week it happened in
   // The dilemma opens to its options on Review; one tap on an option decides
   const [reviewing, setReviewing] = useState(false);
+  const [showPreseason, setShowPreseason] = useState(false);
+  const [showMidseason, setShowMidseason] = useState(false);
   const team = leagueTeams.find((t) => t.id === userTeamId);
   if (!team) return null;
 
@@ -764,6 +771,57 @@ export const WeeklyAgenda: React.FC<{
     });
   }
 
+  // Pre-season and goals (Phase 5): set up the season in weeks 3 to 7, a goals card in season, the mid-season check at week 14
+  const goalsNow = store.seasonGoals?.year === currentYear ? store.seasonGoals : null;
+  const preNow = store.preseason?.year === currentYear ? store.preseason : null;
+  const firstSeason = seasonRecap === null && (store.career?.seasons.length ?? 0) === 0;
+  const stepIds = stepsFor(firstSeason);
+  if (currentWeek >= PRESEASON_FIRST_WEEK && currentWeek <= PRESEASON_LAST_WEEK && stepIds.length > 0) {
+    const doneSteps = stepIds.filter((id) => preNow?.stepsDone.includes(id)).length;
+    extras.push({
+      id: 'preseason',
+      icon: '📋',
+      title: 'Set up your season',
+      detail: `${doneSteps} of ${stepIds.length} steps done. Anything you skip takes the usual choice when the season opens.`,
+      tone: doneSteps === stepIds.length ? 'done' : 'todo',
+      counted: true,
+      accent: 'race',
+      actions: [{ label: doneSteps === 0 ? 'Start pre-season' : 'Review pre-season', primary: doneSteps < stepIds.length, onClick: () => setShowPreseason(true) }]
+    });
+  }
+  if (goalsNow && !goalsNow.settled && currentWeek > PRESEASON_LAST_WEEK && currentWeek <= LAST_REGULAR_SEASON_WEEK + 6) {
+    const progress = goalProgress(preseasonWorld(store), goalsNow, { suspensions: goalsNow.suspensions ?? 0, warned: !!goalsNow.warned });
+    const all = [...progress.admin, ...progress.wishes];
+    const onTrack = all.filter((g) => g.status === 'On track').length;
+    if (currentWeek >= 14 && currentWeek <= LAST_REGULAR_SEASON_WEEK && !goalsNow.midDone) {
+      extras.push({
+        id: 'midseason',
+        icon: '🏫',
+        kicker: 'DUE',
+        title: 'Mid-season check',
+        detail: all.some((g) => g.status === 'Behind' || g.status === 'Out of reach') && progress.wishes.some((g) => g.status === 'Behind' || g.status === 'Out of reach') ? 'The school and the boosters want a word. A booster request is behind.' : 'The school and the boosters want a word.',
+        tone: 'todo',
+        counted: true,
+        accent: 'school',
+        actions: [{ label: 'Meet with them', primary: true, onClick: () => setShowMidseason(true) }]
+      });
+    }
+    extras.push({
+      id: 'goals',
+      icon: '🎯',
+      title: `Season goals: ${onTrack} of ${all.length} on track`,
+      tone: 'info',
+      accent: 'race',
+      content: (
+        <details style={{ marginTop: '4px' }}>
+          <summary style={{ cursor: 'pointer', fontSize: '12.5px', color: '#334155', fontWeight: 700 }}>Show every goal</summary>
+          <GoalProgressList items={all} />
+          {goalsNow.pledge.halved && <div style={{ fontSize: '12px', color: '#B45309' }}>Weekly pledge halved: the boosters are waiting for a turnaround.</div>}
+        </details>
+      )
+    });
+  }
+
   // ---------------------------------------------------------------- needs you
   const needs = [dilemmaCard(), complianceCard(), isGamePhase || currentWeek === LAST_TRAINING_CAMP_WEEK ? (game || !isGamePhase ? unavailableCard() : null) : null, warningsCard()].filter(
     (c): c is AgendaItem => c !== null
@@ -861,6 +919,8 @@ export const WeeklyAgenda: React.FC<{
         </details>
       )}
       <HubHeadlines onNavigate={onNavigate} />
+      {showPreseason && <PreseasonFlow onClose={() => setShowPreseason(false)} />}
+      {showMidseason && <MidseasonSheet onClose={() => setShowMidseason(false)} />}
       {/* A decision must be reviewed before the week can move on: the button takes the coach to it. Otherwise it
           shows what's still open, without stopping him */}
       <button

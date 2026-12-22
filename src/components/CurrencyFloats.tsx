@@ -101,11 +101,12 @@ function useCount() {
 }
 
 /** The Coach PTS badge in the top bar. resetKey changes with a new or loaded career: that jump isn't a spend. */
-export const CoachPointsBadge: React.FC<{ coachPoints: number; resetKey: string; style: React.CSSProperties; labelStyle: React.CSSProperties }> = ({
+export const CoachPointsBadge: React.FC<{ coachPoints: number; resetKey: string; style: React.CSSProperties; labelStyle: React.CSSProperties; onClick?: () => void }> = ({
   coachPoints,
   resetKey,
   style,
-  labelStyle
+  labelStyle,
+  onClick
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef({ cp: coachPoints, key: resetKey });
@@ -135,7 +136,13 @@ export const CoachPointsBadge: React.FC<{ coachPoints: number; resetKey: string;
 
   const value = count.shown ?? coachPoints;
   return (
-    <span ref={ref} aria-label={`Coach Points: ${coachPoints}`} title={`Coach Points: ${formatCP(coachPoints)}`} style={style}>
+    <span
+      ref={ref}
+      aria-label={`Coach Points: ${coachPoints}`}
+      title={onClick ? 'Where your Coach Points come from' : `Coach Points: ${formatCP(coachPoints)}`}
+      style={onClick ? { ...style, cursor: 'pointer' } : style}
+      {...(onClick && { role: 'button', tabIndex: 0, onClick, onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && onClick() })}
+    >
       {/* Five figures shorten (₡12.3k) so the bar stays one line on the narrowest phones */}
       {value >= 10000 ? `₡${(value / 1000).toFixed(1)}k` : formatCP(value)}
       <span style={labelStyle}>Coach PTS</span>

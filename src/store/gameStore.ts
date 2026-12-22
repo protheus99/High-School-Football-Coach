@@ -178,7 +178,8 @@ import {
   weeklyCpIncome,
   winBonus
 } from '../sim/coachPoints';
-import type { GoalHistoryEntry, PreseasonState, SeasonGoals } from '../sim/seasonGoals';
+import { bigYearAvailable, goalHistoryEntry, settleSeason, type GoalHistoryEntry, type PledgeTier, type PreseasonState, type ProgramGoalKind, type SeasonGoals } from '../sim/seasonGoals';
+import { DEFAULT_PLEDGE, DEFAULT_PROGRAM_GOAL, buildGoals, easeBehindWishes, goalPayFor, seasonOutcomeOf, teamGpa, type PreseasonWorld } from '../sim/preseason';
 import { BOARD_RESULT_DELTA, boardReview, pickSuspension, prestigeReversion } from '../sim/programMeters';
 import { rulesForState } from '../sim/stateRules';
 
@@ -642,6 +643,28 @@ interface GameStoreState {
   advancePlayoffGame: (userScore?: { homeScore: number; awayScore: number }) => void;
   finishBanquet: () => void; // banquet done: on to the off-season week
   transitionToNextYear: () => void;
+  // Phase 5: season goals and the pre-season steps
+  setSeasonGoals: (goals: SeasonGoals) => void; // the goals step: replaces this season's goals (until week 8)
+  ensureSeasonGoals: () => void; // Stay the course and the usual program goal, when the coach never chose
+  markPreseasonStep: (step: number) => void;
+  answerMidseason: (choice: 'stand' | 'smaller' | 'continue') => void;
+}
+
+/** The slice of the game the pre-season and goal helpers read. */
+export const preseasonWorld = (s: Pick<GameStoreState, 'seasonSchedule' | 'interstateGames' | 'leagueTeams' | 'districtTeams' | 'nationalLeagues' | 'userTeamId' | 'league'>): PreseasonWorld => ({
+  seasonSchedule: s.seasonSchedule,
+  interstateGames: s.interstateGames,
+  leagueTeams: s.leagueTeams,
+  districtTeams: s.districtTeams,
+  nationalLeagues: s.nationalLeagues,
+  userTeamId: s.userTeamId,
+  league: s.league
+});
+
+/** Wins in the season before this one, for the improvement goal (null in a first season). */
+export function lastYearWinsOf(s: Pick<GameStoreState, 'seasonRecap' | 'career' | 'currentYear'>): number | null {
+  if (s.seasonRecap?.year === s.currentYear - 1) return s.seasonRecap.wins;
+  return s.career?.seasons.find((x) => x.year === s.currentYear - 1)?.wins ?? null;
 }
 
 /** Feeder program events (clinics, 7-on-7, tryouts) run only in the off season. */
@@ -1207,10 +1230,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     if (userGame?.homeScore !== undefined) {
       meters.schoolBoardTrust = Math.max(0, Math.min(100, meters.schoolBoardTrust + (userWon ? BOARD_RESULT_DELTA.win : BOARD_RESULT_DELTA.loss)));
     }
+    // The booster pledge starts at week 4: a coach who never set goals gets Stay the course
+    if (nextWeek === 4) get().ensureSeasonGoals();
     set({
       coachPoints:
         get().coachPoints +
-        weeklyCpIncome(nextWeek, coachTalents, meters.schoolBoardTrust, { staff: staffBonuses(get().coachingStaff), win: userWon ? 'regular' : undefined }),
+        weeklyCpIncome(nextWeek, coachTalents, meters.schoolBoardTrust, { staff: staffBonuses(get().coachingStaff), win: userWon ? 'regular' : undefined, pledge: goalPayFor(get(), { currentWeek, nextWeek, game: undefined, homeGame: false }).pledge }),
       feederEventsThisWeek: [],
       programCooldowns: tickCooldowns(get().programCooldowns)
     });
@@ -1300,6 +1325,13 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         userTeam.programMeters.schoolBoardTrust = Math.min(100, userTeam.programMeters.schoolBoardTrust + BOARD_RESULT_DELTA.playoffWin);
         set({ coachPoints: get().coachPoints + winBonus(true, get().coachTalents) });
       }
+    }
+
+    // Sponsors and game fees: paid when the coach's game is played (the pledge went out with the weekly allowance)
+    {
+      const homeGame = playoffResult ? playoffResult.node.team1.id === userTeamId : finalGame?.homeTeamId === userTeamId;
+      const pay = goalPayFor(get(), { currentWeek, nextWeek, game: playoffResult ? undefined : finalGame, homeGame: !!homeGame && (!!playoffResult || finalGame?.homeScore !== undefined) });
+      if (pay.sponsors + pay.fees > 0) set({ coachPoints: get().coachPoints + pay.sponsors + pay.fees });
     }
 
     // A dilemma's Friday edge is used up by the coach's game this week (camp and bye weeks keep it for the next one)
@@ -1425,9 +1457,37 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       // The full year is in: score it for the career's Hall of Fame entry (#1 in the final national poll is a national title)
       const career = get().career;
       const nationalTitle = finalPolls.nationalTop25[0]?.teamId === userTeamId;
+      // The season's goals are settled now: Coach Points, board support and booster approval move before the board's review
+      let expectedWins: number | undefined;
+      const goals = get().seasonGoals;
+      if (goals && goals.year === get().currentYear && !goals.settled) {
+        const score = scoreSeason(userTeam, get().playoffBracket, get().currentYear, nationalTitle);
+        const stage = get().compliance.stage;
+        const outcome = seasonOutcomeOf(preseasonWorld(get()), {
+          madePlayoffs: !!get().playoffBracket?.divisions.some((d) => d.rounds.flat().some((n) => n.team1?.id === userTeamId || n.team2?.id === userTeamId)),
+          playoffWins: score.playoffWins,
+          stateTitle: score.stateTitle,
+          nationalTitle,
+          nationalTop10: (nationalRank.get(userTeamId) ?? 99) <= 10,
+          suspensions: goals.suspensions ?? 0,
+          stateWarning: !!goals.warned || stage === 'QUESTIONS' || stage === 'INQUIRY',
+          districtTitle: calculateDistrictStandings(get().districtTeams)[0]?.teamId === userTeamId
+        });
+        const settlement = settleSeason(goals, outcome);
+        const meters = userTeam.programMeters;
+        meters.schoolBoardTrust = Math.max(0, Math.min(100, meters.schoolBoardTrust + settlement.boardSupport));
+        meters.boosterApproval = Math.max(0, Math.min(100, meters.boosterApproval + settlement.boosterApproval));
+        expectedWins = goals.expectedWins;
+        set({
+          coachPoints: get().coachPoints + settlement.cp,
+          seasonGoals: { ...goals, settled: true, result: settlement, endGpa: teamGpa(userTeam) },
+          goalHistory: [...get().goalHistory, goalHistoryEntry(get().currentYear, userTeam.name, settlement)],
+          ...(settlement.lockBigYearNextSeason && { bigYearLockedSeason: get().currentYear + 1 })
+        });
+      }
       const scored =
         career && !isCareerComplete(career) && !career.seasons.some((s) => s.year === get().currentYear)
-          ? { ...career, seasons: [...career.seasons, scoreSeason(userTeam, get().playoffBracket, get().currentYear, nationalTitle)] }
+          ? { ...career, seasons: [...career.seasons, { ...scoreSeason(userTeam, get().playoffBracket, get().currentYear, nationalTitle), ...(expectedWins !== undefined && { expectedWins: Math.round(expectedWins * 10) / 10 }) }] }
           : career;
       if (scored && scored !== career) recordCareer(scored);
       track('season_end', {
@@ -1509,6 +1569,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const suspended = currentWeek < LAST_REGULAR_SEASON_WEEK + 6 ? pickSuspension(userTeam) : undefined;
     if (suspended) {
       Object.assign(suspended.condition, { injuryStatus: 'DINGED', injuryWeeksRemaining: 1, injuredInWeek: currentWeek, isSuspended: true });
+      const goalsNow = get().seasonGoals;
+      if (goalsNow?.year === get().currentYear) set({ seasonGoals: { ...goalsNow, suspensions: (goalsNow.suspensions ?? 0) + 1 } });
       set({
         newsArticles: [
           {
@@ -1673,6 +1735,39 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const { playoffBracket, userTeamId } = get();
     if (!playoffBracket || !userScore) return;
     set({ playoffBracket: recordPlayoffResult(playoffBracket, userTeamId, userScore) });
+  },
+
+  setSeasonGoals: (goals) => {
+    const locked = goals.pledge.tier === 'big' && !bigYearAvailable(goals.year, get().bigYearLockedSeason);
+    if (locked) return;
+    set({ seasonGoals: goals });
+  },
+
+  ensureSeasonGoals: () => {
+    const s = get();
+    if (s.seasonGoals?.year === s.currentYear) return;
+    const prev = s.seasonGoals;
+    set({
+      seasonGoals: buildGoals(preseasonWorld(s), s.currentYear, DEFAULT_PLEDGE as PledgeTier, DEFAULT_PROGRAM_GOAL as ProgramGoalKind, {
+        lastYearWins: lastYearWinsOf(s),
+        lastYearGpa: prev?.year === s.currentYear - 1 ? (prev.endGpa ?? null) : null
+      })
+    });
+  },
+
+  markPreseasonStep: (step) => {
+    const { preseason, currentYear } = get();
+    const done = preseason?.year === currentYear ? preseason.stepsDone : [];
+    set({ preseason: { ...(preseason?.year === currentYear ? preseason : {}), year: currentYear, stepsDone: done.includes(step) ? done : [...done, step] } });
+  },
+
+  answerMidseason: (choice) => {
+    const s = get();
+    const goals = s.seasonGoals;
+    if (!goals || goals.year !== s.currentYear || goals.midDone) return;
+    if (choice === 'stand') set({ seasonGoals: { ...goals, midDone: true, pledge: { ...goals.pledge, halved: true } } });
+    else if (choice === 'smaller') set({ seasonGoals: { ...goals, midDone: true, pledge: { ...goals.pledge, wishes: easeBehindWishes(preseasonWorld(s), goals) } } });
+    else set({ seasonGoals: { ...goals, midDone: true } });
   },
 
   finishBanquet: () => {

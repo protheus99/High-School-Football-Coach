@@ -275,6 +275,13 @@ export interface SeasonGoals {
   pledge: PledgeState;
   midDone: boolean;
   settled: boolean;
+  /** Suspensions this season and whether the state warned the program (read by the "clean program" goal). */
+  suspensions?: number;
+  warned?: boolean;
+  /** The banquet's review, once the season is settled. */
+  result?: Settlement;
+  /** The team GPA at the banquet: next season's GPA line. */
+  endGpa?: number;
 }
 
 export interface GoalHistoryEntry {
@@ -292,6 +299,13 @@ export interface PreseasonState {
   year: number;
   /** Steps finished (or skipped to their default), by step number. */
   stepsDone: number[];
+  /** The sponsors picked for the two field spots (sponsor ids; same one allowed twice). */
+  sponsors?: (string | null)[];
+  /** The non-district games' fees by game id, set when the games step closed. */
+  fees?: Record<string, number>;
+  /** Captains: player ids, and the perk each non-vote captain carries (see sim/captains). */
+  captains?: string[];
+  perks?: Record<string, string>;
 }
 
 export const newSeasonGoals = (year: number, games: GoalGame[], admin: AdminGoal[], pledge: PledgeState): SeasonGoals => ({

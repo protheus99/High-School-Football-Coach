@@ -109,6 +109,12 @@ export interface CpIncomeBreakdown {
   board: number;
   /** Staff: the Fundraiser and coaches' weekly CP, and the staff multiplier's share of the allowance. */
   staff: number;
+  /** The booster pledge, paid weekly in weeks 4 to 23. */
+  pledge: number;
+  /** Field sponsors, ₡10 a spot on home games in weeks 8 to 23. */
+  sponsors: number;
+  /** The stronger school's game fee for a non-district game. */
+  fees: number;
   total: number;
 }
 
@@ -117,6 +123,10 @@ export interface CpIncomeOptions {
   staff?: { weeklyCoachPoints: number; coachPointMultiplier: number };
   /** Add a win bonus for this week: 'regular' (₡10) or 'playoff' (₡20). */
   win?: 'regular' | 'playoff';
+  /** Pay from the season's goals, already worked out for the week (sim/seasonGoals). */
+  pledge?: number;
+  sponsors?: number;
+  fees?: number;
 }
 
 /**
@@ -132,7 +142,10 @@ export function weeklyCpBreakdown(week: number, owned: TalentId[], boardTrust = 
   const staff = Math.round(allowance * multiplier) - allowance + (opts.staff?.weeklyCoachPoints ?? 0);
   const wins = opts.win ? winBonus(opts.win === 'playoff', owned) : 0;
   const playoffs = opts.win === 'playoff' ? wins : 0;
-  return { base, wins, playoffs, board: allowance - base, staff, total: allowance + staff + wins };
+  const pledge = opts.pledge ?? 0;
+  const sponsors = opts.sponsors ?? 0;
+  const fees = opts.fees ?? 0;
+  return { base, wins, playoffs, board: allowance - base, staff, pledge, sponsors, fees, total: allowance + staff + wins + pledge + sponsors + fees };
 }
 
 /** Weekly CP: the allowance, Bigger Budget, and the school board's support (see programMeters); see `weeklyCpBreakdown` for options. */

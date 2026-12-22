@@ -22,6 +22,7 @@ import {
   type SeasonOutcome
 } from '../seasonGoals';
 import { weeklyCpBreakdown, weeklyCpIncome } from '../coachPoints';
+import { improvementReputation } from '../jobMarket';
 
 const season = (gaps: number[]): GoalGame[] =>
   gaps.map((gap, i) => goalGame({ gameId: `g${i}`, week: 8 + i, ratingGap: gap, home: i % 2 === 0, isDistrict: i >= 3 }));
@@ -197,5 +198,17 @@ describe('Coach point income breakdown', () => {
     expect(b.staff).toBe(Math.round(120 * 1.1) - 120 + 17);
     expect(b.total).toBe(b.base + b.board + b.wins + b.staff);
     expect(b.total).toBe(Math.round(120 * 1.1) + 17 + 40);
+  });
+});
+
+describe('Reputation from improvement', () => {
+  const season = (year: number, wins: number, expectedWins?: number) => ({ year, school: 'X', wins, losses: 10 - wins, playoffWins: 0, stateTitle: false, collegeSignees: 0, points: 0, ...(expectedWins !== undefined && { expectedWins }) });
+  const career = (seasons: ReturnType<typeof season>[]) => ({ seasons }) as never;
+  it('adds up to 6 for beating expectations and up to 3 for big jumps, and nothing for old careers', () => {
+    expect(improvementReputation(career([season(1, 5), season(2, 5)]))).toBe(0);
+    expect(improvementReputation(career([season(1, 9, 6)]))).toBeCloseTo(6, 6);
+    expect(improvementReputation(career([season(1, 2, 6)]))).toBeCloseTo(-6, 6);
+    expect(improvementReputation(career([season(1, 7, 6)]))).toBeCloseTo(2, 6);
+    expect(improvementReputation(career([season(1, 3), season(2, 6)]))).toBeCloseTo(1.5, 6);
   });
 });
