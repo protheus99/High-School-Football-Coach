@@ -100,7 +100,7 @@ export const GameRecap: React.FC<{
 
       {records.length > 0 && (
         <div style={{ marginTop: '10px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 800, margin: '0 0 2px' }}>Records broken</div>
+          <div style={{ fontSize: '13px', fontWeight: 800, margin: '0 0 2px' }}>👑 Records broken</div>
           <RecordLines falls={records} />
         </div>
       )}
