@@ -2,6 +2,14 @@
 
 Work that's decided but parked. Newest first.
 
+## Owner console: players, ducat balances and manual grants (owner, 2026-12-23)
+
+- **Why:** checking a player's purchase has now taken two hand-run database lookups. Adding ducats by hand is an older task with the same home.
+- **Build:** a page only the owner can open. Find a player by email or name. Show the balance and the ledger (purchases, spends, refunds, disputes, blocked cards, gifts). Grant ducats with a reason, recorded as a `gift` row in `ducat_ledger`, after a confirm step.
+- **Security:** the auth Worker checks every request on the server. The owner's account id is a Worker secret, never in the repo (it is public).
+- **Related:** gift codes (`ducat_codes`, `scripts/ducat-codes.mjs`) were built 2026-11-12 but are not committed or deployed; they sit in the main checkout's working tree. Until this console or the codes ship, the game has no built way to grant ducats.
+- **Size:** 1 to 2 days. Mockup first.
+
 ## Game-night badge on the match screens (owner, 2026-12-22)
 
 - **Seen:** a homecoming game gave no sign of it while playing.
