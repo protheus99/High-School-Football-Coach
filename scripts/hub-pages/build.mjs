@@ -309,8 +309,10 @@ function aboutClass(w, c, i) {
   const p = c.rules?.playoffs ?? {};
   const rounds = (p.rounds ?? []).filter(Boolean);
   const venue = cleanVenue(p.championshipVenue);
-  let title = c.districts.length > 1 ? `${cap(c.unit)} games decide each ${c.unit}. ` : '';
-  title += playoffLine(c, w);
+  let title = c.districts.length > 1 ? `In the game, ${c.unit} games decide each ${c.unit}. ` : '';
+  // playoffLine starts its own "In the game" when the class has no playoff rules of its own
+  const playoffs = playoffLine(c, w);
+  title += title ? playoffs.replace(/^In the game, the/, 'The') : `In the game, ${playoffs.replace(/^In the game, /, '').replace(/^(The|Teams) /, (m) => m.toLowerCase())}`;
   if (rounds.length >= 2) title += ` The playoffs run ${NUM[rounds.length] ?? rounds.length} rounds, from the ${rounds[0]} to the ${rounds[rounds.length - 1]}.`;
   if (venue) title += ` The title game is at ${venue}.`;
   return [
@@ -485,7 +487,7 @@ function footer(w, parts, pathName) {
   return `<footer>
 ${trail(parts, true)}
 <div class="others"><div class="label cond">Other states:</div><div>${others}</div></div>
-<p class="fine">Every prediction here comes from Football Coach playing the ${YEAR} season 10,000 times. They are results from the game, not real ones. Football Coach High School Edition is an independent game, not affiliated with or endorsed by the ${esc(bodiesFine(w.state, w.rules))} or any school.</p>
+<p class="fine">Every prediction here comes from Football Coach, a video game, playing its ${YEAR} season 10,000 times. They are results from the game, not real ones. Football Coach High School Edition is an independent game, not affiliated with or endorsed by the ${esc(bodiesFine(w.state, w.rules))} or any school.</p>
 </footer>`;
 }
 
@@ -508,10 +510,13 @@ function statePage(w) {
   const nUnits = w.classes.reduce((a, c) => a + c.districts.length, 0);
   const alt = first.alt ? ` (${first.alt})` : '';
   const title = `${w.state} High School Football ${YEAR} Predictions | Football Coach`;
-  const description = `Every ${w.body} school is in Football Coach. We played ${YEAR} 10,000 times: the top three in every class, from ${first.full}${alt} to ${last.full}.`;
+  const classWord = w.state === 'California' ? 'section' : 'class';
+  // Every description opens with "video game": the titles read like real coverage
+  const description = `High school football video game with every ${w.body} school. See each ${w.state} ${classWord}’s top three over 10,000 simulated ${YEAR} seasons.`;
   let hero;
-  if (w.state === 'California') hero = `Every CIF school is in Football Coach, across all ${w.classes.length} sections.`;
-  else hero = pub.length > 1 ? `Every ${w.body} school is in Football Coach, from ${first.full} down to ${last.full}${priv.length === 1 ? `, plus the ${priv[0].full}` : priv.length ? ', plus the private leagues' : ''}.` : `Every ${w.body} school is in Football Coach.`;
+  const inGame = 'Football Coach, a high school football video game';
+  if (w.state === 'California') hero = `Every CIF school is in ${inGame}, across all ${w.classes.length} sections.`;
+  else hero = pub.length > 1 ? `Every ${w.body} school is in ${inGame}, from ${first.full} down to ${last.full}${priv.length === 1 ? `, plus the ${priv[0].full}` : priv.length ? ', plus the private leagues' : ''}.` : `Every ${w.body} school is in ${inGame}.`;
 
   const sizes = w.classes.flatMap((c) => c.districts.map((d) => d.schools.length)).filter((x) => x > 0);
   let divide;
@@ -526,7 +531,7 @@ function statePage(w) {
     divide += hi <= 14 && lo < hi ? ` Every class is split into ${plural(w.unit, 2)} of ${lo} to ${hi} schools.` : ` Every class is split into ${plural(w.unit, 2)}.`;
   }
   const games = w.rules?.season?.games ?? 10;
-  let season = `How a season works in Football Coach: ${NUM[games] ?? games} games, and ${w.unit} games decide the ${w.unit}. `;
+  let season = `How a season works in the video game: ${NUM[games] ?? games} games, and ${w.unit} games decide the ${w.unit}. `;
   season += `In ${first.full}, ${playoffLine(first, w).replace(/^The /, 'the ').replace(/^In the game, the /, 'the ').replace(/^Teams /, 'teams ')}`;
   const venue = cleanVenue(first.rules?.playoffs?.championshipVenue);
   if (venue) season += ` State finals are at ${venue}.`;
@@ -577,7 +582,7 @@ ${trail(crumbs)}
 <main>
 <section class="hero">
 <h1 class="cond"><span class="big">${esc(w.state)}</span><span class="kicker">High school football ${YEAR}</span></h1>
-<p>${esc(hero)} We played the ${YEAR} season 10,000 times to see who comes out on top in each class.</p>
+<p>${esc(hero)} We played its ${YEAR} season 10,000 times to see who comes out on top in each class.</p>
 <div class="tiles"><div class="tile"><b class="cond">${w.total.toLocaleString('en-US')}</b><span>schools</span></div><div class="tile"><b class="cond">${w.classes.length}</b><span>${w.state === 'California' ? 'sections' : 'classes'}</span></div><div class="tile"><b class="cond">${nUnits}</b><span>${plural(w.unit, 2)}</span></div></div>
 </section>
 <section class="sec">
@@ -621,7 +626,9 @@ function classPage(w, c) {
   const statePath = `/${w.slug}/`;
   const alt = c.alt ? ` (${c.alt})` : '';
   const title = `${w.state} ${c.full}${alt} Football ${YEAR} Predictions & Top 25 | Football Coach`;
-  const description = `Who wins ${c.full} in ${YEAR}? Football Coach played the season 10,000 times: the top 25, every ${c.unit} race and who makes the playoffs.`;
+  const races = c.districts.length > 1 ? `, ${c.unit} races` : '';
+  const describe = (tail) => `High school football video game: ${w.state} ${c.full} over 10,000 simulated ${YEAR} seasons. The top ${Math.min(25, c.n)}${races} and playoff odds${tail}.`;
+  const description = [describe(', then coach a team'), describe('')].find((d) => d.length <= 155) ?? describe('');
   const info = w.info;
   const unitLabel = (d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}` : d.name);
 
@@ -718,7 +725,7 @@ ${trail(crumbs)}
 <main>
 <section class="hero">
 <h1 class="cond"><span class="kicker">${esc(w.state)} high school football ${YEAR}</span><span class="cls">${esc(c.full)}</span>${c.alt ? `<span class="alt">${esc(c.alt)}</span>` : ''}</h1>
-<p>Football Coach played the ${YEAR} season 10,000 times. Here is how ${esc(c.full)} plays out.</p>
+<p>Football Coach is a high school football video game. We played its ${YEAR} season 10,000 times: here is how ${esc(c.full)} plays out.</p>
 <div class="meta">${c.n} schools${multi ? ` in ${c.districts.length} ${plural(c.unit, c.districts.length)}` : ''}</div>
 </section>
 <section class="sec">
@@ -809,7 +816,7 @@ for (const w of WORLD) {
   const featured = FEATURED.map(S);
   const extra = HOME_EXTRA.map(S);
   const home = [T('Every state plays it its own way. Explore '), ...list(featured, ' and '), T(', then '), ...list(extra, ' and '), T('. '),
-    T('Football Coach plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. '),
+    T('Football Coach is a free high school football video game. It plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. '),
     T('The rest is your story: take over a program, call the plays on Friday night and build a legacy no one else will have.')
   ];
   // The title screen's pitch quotes the school count, rounded down to the hundred ("13,400+ real high schools")

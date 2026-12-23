@@ -42,7 +42,7 @@ const ASK = `(function () {
   window.schoolPage.data.catch(function () {}); // school.js shows the message
 })();`;
 const PREVIEW = 'Find your school in Football Coach High School Edition';
-const PREVIEW_LINE = 'Take over any high school football program in the country, call the plays on Friday night and win state.';
+const PREVIEW_LINE = 'A high school football video game: take over any program in the country, call the plays on Friday night and win state.';
 
 function shell(start) {
   const title = start ? 'Get ready to coach · Football Coach' : 'Football Coach High School Edition';
@@ -75,7 +75,7 @@ ${PRIMARY_IMAGE}
   <section class="hero wait">
     <p class="hold" role="status"><span>Loading the school…</span></p>
   </section>
-  <noscript><p class="why">This page needs JavaScript. <a href="/">Open Football Coach</a></p></noscript>
+  <noscript><p class="why">Football Coach is a high school football video game. This page needs JavaScript. <a href="/">Open Football Coach</a></p></noscript>
 </main>
 </body>
 </html>

@@ -106,6 +106,8 @@ describe('The shared school page, filled for every school', () => {
         // A number always says it's from the sim
         if (/\d (in|of) \d|10K|10,000/.test(m.title) && !/\bsim/i.test(m.title)) return m.title;
         if (!/\bsim\b/.test(m.description)) return m.description;
+        // A search result has to say it's a game, and its titles read like real news
+        if (!m.description.startsWith('High school football video game: ')) return m.description;
         if (!/high school/i.test(m.title) || !/\| Football Coach Game$|Football Coach High School Edition$/.test(m.title)) return m.title;
         if (m.canonical !== page.SITE + schoolPagePath(cls.state, s.id, s.name)) return m.canonical;
         if (m.noindex) return 'noindex';
@@ -127,6 +129,28 @@ describe('The shared school page, filled for every school', () => {
         if (careerArgs(program).scenario !== page.scenarioOf(s)) return 'another job';
       })
     ).toEqual([]);
+  });
+
+  it('says it is a video game in the text search engines quote', () => {
+    expect(
+      problems(({ html }) => {
+        if (!/<p class="legacy">In Football Coach, a high school football video game, /.test(html)) return 'the story';
+        if (!/<section class="where">\s*<h2>[^<]*<\/h2>\s*<p>In the video game, /.test(html)) return 'where they play';
+      })
+    ).toEqual([]);
+  });
+
+  it('every page a searcher can land on has a description that says it is a game', () => {
+    const description = (file: string) => /<meta name="description" content="([^"]*)"/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
+    const states = [...new Set(all.map(({ cls }) => cls.state.toLowerCase().replace(/ /g, '-')))];
+    const hubs = states.flatMap((st) => [
+      join(pub, st, 'index.html'),
+      ...readdirSync(join(pub, st), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join(pub, st, d.name, 'index.html'))
+    ]);
+    expect(hubs.length).toBeGreaterThan(300);
+    const others = [resolve(pub, '../index.html'), join(pub, 'about.html'), join(pub, 'team_page', 'index.html')];
+    expect([...hubs, ...others].filter((file) => !/video game/i.test(description(file))).slice(0, 10)).toEqual([]);
+    expect(new Set(hubs.map(description)).size).toBe(hubs.length);
   });
 
   it('never tells two schools in one class the same story', () => {
@@ -232,7 +256,7 @@ describe('The shared school page, filled for every school', () => {
     const gaps = find('Alabama', 'central-tuscaloosa');
     expect(text(gaps.html)).toContain('Where Central Tuscaloosa plays');
     expect(page.theme(gaps.s).field).toBe(page.theme({ ...gaps.s, colors: undefined }).field);
-    expect(text(find('Colorado', 'palisade').html)).toMatch(/plays in Colorado Class \dA\. In Football Coach’s 2027 forecast, the schools closest to them are ([^,.]+, ){3}[^,.]+ and [^,.]+\./);
+    expect(text(find('Colorado', 'palisade').html)).toMatch(/plays in Colorado Class \dA\. In its 2027 forecast, the schools closest to them are ([^,.]+, ){3}[^,.]+ and [^,.]+\./);
     expect(text(find('Ohio', 'springfield-holland').html)).toContain('Can you help Springfield High School in Holland win state?');
     expect(text(find('Virginia', 'freedom-south-riding').html)).toContain('Can you help Freedom High School in South Riding win state?');
     const long = all.find(({ html }) => / and \d+ more schools\./.test(text(html)))!;

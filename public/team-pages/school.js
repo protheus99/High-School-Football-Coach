@@ -11,7 +11,7 @@
 export const SITE = 'https://footballcoachgame.com';
 export const FINE = 'Football Coach High School Edition is an independent game, not affiliated with or endorsed by any school or athletic association. All players, games and results are fictional.';
 export const NOTE = 'Simulated results from Football Coach, these results are for entertainment only and are not linked to real games or any prediction.';
-export const NEUTRAL = { title: 'Find your school · Football Coach High School Edition', description: 'Find your school in Football Coach High School Edition, take over the program and win state.' };
+export const NEUTRAL = { title: 'Find your school · Football Coach High School Edition', description: 'A high school football video game: find your school, take over the program and win state.' };
 
 const MAX_MATES = 8; // a longer district names the 8 nearest in the forecast and counts the rest
 const GOLD = '#FBBF24';
@@ -112,9 +112,10 @@ function whereHtml(cls, s) {
   const name = esc(sayName(s));
   const inClass = link(cls.clsHref ?? cls.stateHref, cls.cls);
   const all = more ? [...names, `${more} more school${more === 1 ? '' : 's'}`] : names;
-  let text = `${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
+  // Search engines quote this paragraph, so it says it's a game
+  let text = `In the video game, ${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
   if (!names.length) text += '.';
-  else if (near) text += `. In Football Coach’s 2027 forecast, the school${names.length === 1 ? '' : 's'} closest to them ${names.length === 1 ? 'is' : 'are'} ${listWords(names)}.`;
+  else if (near) text += `. In its 2027 forecast, the school${names.length === 1 ? '' : 's'} closest to them ${names.length === 1 ? 'is' : 'are'} ${listWords(names)}.`;
   else text += `, with ${listWords(all)}.`;
   return `  <section class="where">
     <h2>${s.mascot ? `Where the ${esc(s.mascot)} play` : `Where ${name} plays`}</h2>
@@ -134,7 +135,7 @@ function previewHtml(cls, s) {
   const forecast = cls.clsHref ? `the ${link(cls.clsHref, `${cls.clsShort} forecast`)} has every school’s chances` : 'every school played every game';
   return `  <section class="preview">
     <div class="hd"><h2>2027 preview</h2><span class="tag">${esc(s.label)}</span></div>
-    <p class="lede">We played Football Coach’s 2027 season 10,000 times; ${forecast}. In the game, ${esc(sayName(s))}…</p>
+    <p class="lede">We played the video game’s 2027 season 10,000 times; ${forecast}. In the game, ${esc(sayName(s))}…</p>
     <div class="tiles">
 ${tiles.map(([big, small]) => `      <div class="tile"><b>${esc(big)}</b><span>${esc(small)}</span></div>`).join('\n')}
     </div>
@@ -142,7 +143,7 @@ ${tiles.map(([big, small]) => `      <div class="tile"><b>${esc(big)}</b><span>$
   </section>`;
 }
 
-const recruit = 'Find the best prospects and convince them to join your school. Call the plays on Friday night.';
+const recruit = 'In the game, you find the best prospects, convince them to join your school and call the plays on Friday night.';
 function closeLine(cls, s) {
   if (s.group === 'POWER') return `${recruit} Win state, win it again, and chase a national title.`;
   const venue = venueOf(cls, s);
@@ -158,7 +159,7 @@ export function schoolHtml(cls, s) {
   </section>
   <section class="story">
     <h2>${esc(s.story.h)}</h2>
-    <p class="legacy">${esc(s.story.l)}</p>
+    <p class="legacy">${esc(`In Football Coach, a high school football video game, you can coach ${s.mascot ? `the ${s.mascot}` : sayName(s).replace(/\.$/, '')}.`)} ${esc(s.story.l)}</p>
     <p class="push">${esc(s.story.p)}</p>
   </section>
   <section class="go">
@@ -226,18 +227,22 @@ export const titlesFor = (cls, s) => TITLES.map((t, i) => ({ t, i })).filter(({ 
 /** Every tag in the <head> that belongs to the school. */
 export function schoolMeta(cls, s) {
   const bare = sayName(s);
-  const name = s.twin ? `${bare} in ${s.city}` : bare;
-  const team = s.mascot ? `the ${s.mascot}` : 'the program';
-  const describe = (c) =>
-    s.title > 0
-      ? `Football Coach’s 2027 sim gives ${name} ${article(odds(s.title))} ${odds(s.title)} shot at the ${c} title. Take over ${team} and ${s.label === 'Favorite' ? 'make it happen' : 'change that'}.`
-      : `In 10,000 seasons of Football Coach’s 2027 sim, ${name} never won the ${c} title. Take over ${team} and change that.`;
-  const long = describe(cls.cls);
+  const team = `${s.mascot ? `the ${bare} ${s.mascot}` : bare}${s.twin ? ` of ${s.city}` : ''}`;
+  const them = s.mascot ? 'them' : 'the school';
+  // It opens with "video game": nothing else in a search result says so (Google drops the brand from the title)
+  const describe = (c, sim) =>
+    `High school football video game: coach ${team.replace(/\.$/, '')}. ${
+      s.title > 0
+        ? `${sim} gives ${them} ${article(odds(s.title))} ${odds(s.title)} shot at the ${c} title.`
+        : `In 10,000 seasons of ${sim.replace(/^Its/, 'its')}, ${s.mascot ? 'they' : 'the school'} never won the ${c} title.`
+    }`;
+  // About as much as a search result shows: the state goes first to make room, then the brand
+  const tries = [describe(cls.cls, 'Football Coach’s 2027 sim'), describe(cls.cls, 'Its 2027 sim'), describe(cls.clsShort, 'Its 2027 sim')];
   const canonical = SITE + pagePath(cls.state, s.a);
   const trail = [['Football Coach', `${SITE}/`], [cls.state, SITE + cls.stateHref], ...(cls.clsHref ? [[cls.clsShort, SITE + cls.clsHref]] : []), [bare, canonical]];
   return {
     title: TITLES[s.t].text(cls, s),
-    description: long.length <= 155 ? long : describe(cls.clsShort),
+    description: tries.find((d) => d.length <= 155) ?? tries[1],
     canonical,
     noindex: !!(s.noindex || cls.closed), // closed: scripts/hub-pages/closed.json
     breadcrumbs: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item })) }
