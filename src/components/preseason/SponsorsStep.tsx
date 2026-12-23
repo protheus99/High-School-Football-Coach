@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { DEFAULT_SPONSORS, SPONSORS, Sponsor, sponsorById } from '../../sim/sponsors';
+import { DEFAULT_SPONSORS, SPONSORS, SPONSOR_FIELD_OPACITY, Sponsor, sponsorById } from '../../sim/sponsors';
 import { SPONSOR_FIRST_WEEK, SPONSOR_LAST_WEEK, SPONSOR_WEEKLY_PER_SPOT } from '../../sim/seasonGoals';
 import { formatCP } from '../../sim/coachPoints';
 import { Sheet } from '../ui/Sheet';
@@ -54,7 +54,7 @@ const FieldPreview: React.FC<{ picks: (Sponsor | undefined)[]; initials: string;
       {word('mid', 50, WIDE / 2, 11, initials, 0, 0.55)}
       {picks.map((sp, i) =>
         [12.5, WIDE - 12.5].map((z) => (
-          <g key={`${i}-${z}`} transform={`translate(${i === 0 ? 25 : 75} ${z}) rotate(${z < WIDE / 2 ? 180 : 0}) translate(-7 -3.5)`}>
+          <g key={`${i}-${z}`} transform={`translate(${i === 0 ? 25 : 75} ${z}) rotate(${z < WIDE / 2 ? 180 : 0}) translate(-7 -3.5)`} opacity={sp ? SPONSOR_FIELD_OPACITY : 1}>
             {sp ? <SponsorLogo sponsor={sp} width={14} /> : <rect width="14" height="7" rx="1" fill="none" stroke="#fff" strokeWidth=".4" strokeDasharray="1 .8" />}
           </g>
         ))

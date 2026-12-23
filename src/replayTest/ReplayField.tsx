@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { addWalkBack, Pt } from './replayFlow';
 import { shortName } from '../utils/shortName';
 import { schoolInitials } from '../utils/teamColors';
-import { Sponsor, fieldSponsors } from '../sim/sponsors';
+import { SPONSOR_FIELD_OPACITY, Sponsor, fieldSponsors } from '../sim/sponsors';
 import { useGameStore } from '../store/gameStore';
 
 /** The coach's sponsors this season (none before the pre-season picks them). */
@@ -487,7 +487,7 @@ function drawField(g: Element, look: FieldLook, home: Team, away: Team, M: numbe
       if (!sp) return;
       const y = i === 0 ? -25 : -75;
       for (const left of [true, false]) {
-        const lgo = el('g', { transform: `translate(${left ? 12.5 : W - 12.5} ${y}) rotate(${left ? 90 : -90})`, opacity: 0.92 }, g);
+        const lgo = el('g', { transform: `translate(${left ? 12.5 : W - 12.5} ${y}) rotate(${left ? 90 : -90})`, opacity: SPONSOR_FIELD_OPACITY }, g);
         el('rect', { x: -7, y: -3.5, width: 14, height: 7, rx: 0.8, fill: sp.plate, stroke: sp.ink, 'stroke-width': 0.2 }, lgo);
         const mark = el('text', { x: 0, y: -0.6, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 3.4, 'font-weight': 900, fill: sp.ink }, lgo);
         mark.textContent = sp.mark;

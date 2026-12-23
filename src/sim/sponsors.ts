@@ -22,6 +22,9 @@ export const SPONSORS: Sponsor[] = [
   { id: 'lakeside', name: 'Lakeside Motors', plate: '#0E7490', ink: '#FFFFFF', mark: 'LM' }
 ];
 
+/** How solid a logo is painted on the grass (the match field and the picker's preview use the same). */
+export const SPONSOR_FIELD_OPACITY = 0.75;
+
 export const sponsorById = (id: string | null | undefined) => SPONSORS.find((s) => s.id === id);
 
 /** Who asks for each kind of request, so one pledge doesn't name the same business twice. */
