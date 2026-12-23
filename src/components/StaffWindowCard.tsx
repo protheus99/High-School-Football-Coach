@@ -30,16 +30,6 @@ export const StaffWindowCard: React.FC<{ onOpenStaff: () => void }> = ({ onOpenS
         </button>
       </Card>
     );
-  if (cardsDue)
-    return (
-      <Card edge="#0EA5E9" background="#F0F9FF">
-        <strong style={{ fontSize: '15px' }}>📋 Staff report cards: {cardsDue} {cardsDue === 1 ? 'coach' : 'coaches'}</strong>
-        <div style={line}>How each unit did last season. Information only.</div>
-        <button className="ui-btn ui-btn-block" style={{ marginTop: '8px' }} onClick={() => { openStaffPage('CARDS'); onOpenStaff(); }}>
-          Read ›
-        </button>
-      </Card>
-    );
   if (waiting > 0) {
     return (
       <Card edge="#4F46E5" background="#EEF2FF">
@@ -51,6 +41,16 @@ export const StaffWindowCard: React.FC<{ onOpenStaff: () => void }> = ({ onOpenS
       </Card>
     );
   }
+  if (cardsDue)
+    return (
+      <Card edge="#0EA5E9" background="#F0F9FF">
+        <strong style={{ fontSize: '15px' }}>📋 Staff report cards: {cardsDue} {cardsDue === 1 ? 'coach' : 'coaches'}</strong>
+        <div style={line}>How each unit did last season. Information only.</div>
+        <button className="ui-btn ui-btn-block" style={{ marginTop: '8px' }} onClick={() => { openStaffPage('CARDS'); onOpenStaff(); }}>
+          Read ›
+        </button>
+      </Card>
+    );
   if (due.length > 0) {
     const cost = seasonCost(due);
     return (

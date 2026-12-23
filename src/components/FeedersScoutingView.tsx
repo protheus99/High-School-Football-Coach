@@ -1,5 +1,5 @@
 import { rulesForLeague } from '../sim/leagueRules';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { feederEventsOpen, ProgramResult, useGameStore } from '../store/gameStore';
 import { SigningDayBoard } from './SigningDayBoard';
 import { ProgramResultSheet, ProspectPrograms } from './ProspectPrograms';
@@ -105,11 +105,11 @@ export const FeedersScoutingView: React.FC<{
   const [scope, setScopeState] = useState<PoolScope>('DISTRICT');
   const [filter, setFilterState] = useState<PoolFilter>(() => (recruitingNav.open ? 'TARGETS' : 'ALL'));
   // A target's own page (opened from the Top targets list or the Hub card)
-  const [targetId, setTargetId] = useState<string | null>(() => {
-    const id = recruitingNav.open === 'TARGET' ? (recruitingNav.prospectId ?? null) : null;
+  const [targetId, setTargetId] = useState<string | null>(() => (recruitingNav.open === 'TARGET' ? (recruitingNav.prospectId ?? null) : null));
+  // Cleared after the first render, not inside it: development renders a new screen twice
+  useEffect(() => {
     recruitingNav.open = null;
-    return id;
-  });
+  }, []);
   const [positionGroup, setPositionGroupState] = useState<string>('ALL');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const navRef = useRef<HTMLDivElement>(null);
@@ -217,9 +217,10 @@ export const FeedersScoutingView: React.FC<{
     const result = runFeederEvent(type, sport);
     if (result) setProgramResult(result);
   };
-  const cardFor = (p: FeederProspect) => (
+  const cardFor = (p: FeederProspect, embedded = false) => (
       <ProspectCard
         key={p.id}
+        embedded={embedded}
         prospect={p}
         chance={p.scope ? wideJoinProbability(p, userTeamId, userTeam) : userJoinProbability(p, userTeam.prestige, ctx)}
         coachPoints={coachPoints}
@@ -263,7 +264,7 @@ export const FeedersScoutingView: React.FC<{
             </button>
           ))}
         </div>
-        {section === 'STUDENTS' && (
+        {section === 'STUDENTS' && !targetId && (
           <>
             {/* Pool and list as two dropdowns: one row on a phone, nothing cut off */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' }}>
@@ -385,7 +386,7 @@ export const FeedersScoutingView: React.FC<{
             target={{ prospect: p, status }}
             closesIn={closesIn}
             onBack={() => setTargetId(null)}
-            contact={cardFor(p)}
+            contact={cardFor(p, true)}
           />
         );
       })()}
@@ -551,7 +552,8 @@ const ProspectCard: React.FC<{
   rank?: string;
   commitment: { name: string; isYou: boolean } | null;
   locked?: boolean; // off limits while the program is on recruiting probation
-}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, status, onOpenTarget, rank, commitment, locked, cases, week }) => {
+  embedded?: boolean; // inside his own page: no frame, and nothing the page already says (name, status, word)
+}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, status, onOpenTarget, rank, commitment, locked, cases, week, embedded }) => {
   const [pitchFor, setPitchFor] = useState<ContactAction | null>(null);
   const [shown, setShown] = useState<{ action: ContactAction; reaction: PitchReaction } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -573,19 +575,19 @@ const ProspectCard: React.FC<{
     <div
       style={{
         background: '#fff',
-        border: '1px solid #E2E8F0',
-        borderLeft: `4px solid ${WHERE_EDGE[where.kind]}`,
-        borderRadius: '12px',
-        padding: '12px',
+        border: embedded ? 'none' : '1px solid #E2E8F0',
+        borderLeft: embedded ? 'none' : `4px solid ${WHERE_EDGE[where.kind]}`,
+        borderRadius: embedded ? 0 : '12px',
+        padding: embedded ? 0 : '12px',
         fontSize: '13px',
         display: 'flex',
         flexDirection: 'column',
         gap: '8px',
-        boxShadow: '0 1px 2px rgba(15,23,42,.05)'
+        boxShadow: embedded ? 'none' : '0 1px 2px rgba(15,23,42,.05)'
       }}
     >
       {/* The buttons stay on the name's line: a long name or "North Carolina prospect" wraps instead */}
-      <div style={{ display: 'flex', flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+      {!embedded && <div style={{ display: 'flex', flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
         <div style={{ flex: '1 1 auto', minWidth: 0 }}>
           <div className="pl-line1">
             <PosChip pos={p.projectedPosition} />
@@ -611,7 +613,7 @@ const ProspectCard: React.FC<{
             </button>
           )}
         </span>
-      </div>
+      </div>}
       {pitchFor && (
         <PitchSheet
           prospect={p}
@@ -646,21 +648,21 @@ const ProspectCard: React.FC<{
           <span style={{ color: '#64748B' }}>Not evaluated yet · win him over and his potential shows</span>
         )}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
+      {!embedded && <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
         <span style={{ fontWeight: 800, borderRadius: '999px', padding: '2px 10px', color: STATUS_TONE[BATTLE_STATUS_TONE[status]].color, background: STATUS_TONE[BATTLE_STATUS_TONE[status]].background }}>{BATTLE_STATUS_LABELS[status]}</span>
         <span style={{ color: look.color, background: look.background, fontWeight: 800, fontSize: '11px', borderRadius: '999px', padding: '1px 8px', whiteSpace: 'nowrap' }}>{look.label}</span>
         <button onClick={onOpenTarget} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#1D4ED8', fontWeight: 800, fontSize: '12px', cursor: 'pointer', minHeight: '32px' }}>
           His page ›
         </button>
-      </div>
+      </div>}
       <WhatMatters prospect={p} />
-      <dl style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '4px 10px', fontSize: '12px', margin: 0, alignItems: 'baseline' }}>
+      {!embedded && <dl style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '4px 10px', fontSize: '12px', margin: 0, alignItems: 'baseline' }}>
         <dt style={{ color: '#64748B' }}>Word</dt>
         <dd style={{ margin: 0 }}>
           <div style={{ fontSize: '12px', color: '#334155' }}>{around ? around.text : 'Nothing heard lately.'}</div>
           {p.suitors.some((sc) => sc.inducement) && <div style={{ fontSize: '11.5px', color: '#9F1239', marginTop: '2px' }}>🚩 rumored booster money</div>}
         </dd>
-      </dl>
+      </dl>}
       {commitment && (
         <div
           style={{

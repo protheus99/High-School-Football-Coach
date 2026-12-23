@@ -129,7 +129,10 @@ export const OfferPage: React.FC<{ offerId: string; onBack: () => void }> = ({ o
   const { coachOffers, coachingStaff, coachWorld, coachPoints, answerOffer, currentYear } = useGameStore();
   const offer = coachOffers.find((o) => o.id === offerId);
   const index = coachOffers.findIndex((o) => o.id === offerId);
-  const hired = coachingStaff.find((c) => c.coachId === offer?.coachId);
+  const onStaff = coachingStaff.find((c) => c.coachId === offer?.coachId);
+  // Kept from the first look: a coach who leaves is off the staff, and his answer still has to show
+  const [asked] = useState(onStaff);
+  const hired = onStaff ?? (offer?.answer ? asked : undefined);
   const rec = offer ? coachWorld?.coaches[offer.coachId] : undefined;
   const [bonus, setBonus] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -149,7 +152,7 @@ export const OfferPage: React.FC<{ offerId: string; onBack: () => void }> = ({ o
         <Avatar name={fullName(rec)} />
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontWeight: 900, fontSize: '16px' }}>{fullName(rec)} {offer.underContract ? 'asks to go' : 'has an offer'}</div>
-          <div style={{ color: '#475569' }}>{roleTitle(hired)} · {ageOf(rec, currentYear)} · {offer.underContract ? `contract through ${hired.contractEndSeason}` : 'contract is up'}</div>
+          <div style={{ color: '#475569' }}>{roleTitle(hired)} · age {ageOf(rec, currentYear)} · {offer.underContract ? `contract through ${hired.contractEndSeason}` : 'contract is up'}</div>
         </div>
         <GradeBadge grade={coachGrade(hired.rating)} />
       </div>
@@ -244,7 +247,7 @@ export const FormerStaffPage: React.FC<{ onOpen: (coachId: string) => void }> = 
       </div>
       {former.length === 0 && <div style={card}>Nobody has left your staff yet. Coaches who leave on good terms, or are released, appear here.</div>}
       {section('Head coaches', heads, (c) => `${c.history[c.history.length - 1]?.teamName ?? ''} · head coach since ${c.job.since} · ${withYou(c)}`)}
-      {section('Coordinators elsewhere', elsewhere, (c) => `${COACH_ROLES.find((r) => r.role === c.job.job)?.title ?? ''} at ${c.history[c.history.length - 1]?.teamName ?? ''} · ${withYou(c)}`)}
+      {section('Coaching elsewhere', elsewhere, (c) => `${COACH_ROLES.find((r) => r.role === c.job.job)?.title ?? ''} at ${c.history[c.history.length - 1]?.teamName ?? ''} · ${withYou(c)}`)}
       {section('Looking for work', looking, (c) => `${ageOf(c, currentYear)} · ${withYou(c)} · can be hired back`)}
       {section('Retired', retired, (c) => `Retired ${c.retired} · ${withYou(c)}`)}
     </div>
