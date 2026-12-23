@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useScrollTopOnScreenChange } from './utils/pageScroll';
 import { coachTitle, useGameStore } from './store/gameStore';
 import { DashboardView } from './components/DashboardView';
@@ -46,6 +46,7 @@ import { loadLiveState } from './services/playedGames';
 import { lockKey } from './sim/gameLock';
 import { Sheet } from './components/ui/Sheet';
 import { CoachPointsBadge, DucatChip } from './components/CurrencyFloats';
+import { IncomeSheet } from './components/IncomeSheet';
 
 type AppTab = 'DASHBOARD' | 'TEAM' | 'RANKINGS' | 'LEADERS' | 'FEEDERS' | 'NEWS';
 
@@ -67,6 +68,7 @@ export const App: React.FC = () => {
   const [activeMatch, setActiveMatch] = useState<GameSimulationState | null>(null);
   const [showSaveLoadModal, setShowSaveLoadModal] = useState(false);
   const [showTalents, setShowTalents] = useState(false);
+  const [showIncome, setShowIncome] = useState(false);
   const [collegeFocusId, setCollegeFocusId] = useState<string | null>(null); // the College page opens on this player
   const [awardsRecord, setAwardsRecord] = useState<SeasonAwardsRecord | null>(null);
   const [parade, setParade] = useState<typeof awardsRecord>(null);
@@ -109,9 +111,17 @@ export const App: React.FC = () => {
     markNewsSeen,
     careerKey
   } = useGameStore();
-  // Every new screen opens at the top (a tab, a section, the menu, a game, the wrap-up pages)
+  // Advancing the week, from any screen, lands back on the Hub. Loading a save is another career arriving, not a
+  // week going by, so it keeps the screen it asked for (the return from checkout opens Staff)
+  const lastWeek = useRef({ careerKey, currentYear, currentWeek });
+  useLayoutEffect(() => {
+    const last = lastWeek.current;
+    lastWeek.current = { careerKey, currentYear, currentWeek };
+    if (last.careerKey === careerKey && (last.currentYear !== currentYear || last.currentWeek !== currentWeek)) setTab('DASHBOARD');
+  }, [careerKey, currentYear, currentWeek]);
+  // Every new screen opens at the top (a tab, a section, the menu, a game, the wrap-up pages), and so does a new week
   useScrollTopOnScreenChange(
-    [showMenu, tab, teamSection, rankingsSection, feederSection, !!activeMatch, isBanquetActive, signingCardOpen, !!awardsRecord, careerComplete, firedFrom].join('|')
+    [showMenu, currentYear, currentWeek, tab, teamSection, rankingsSection, feederSection, !!activeMatch, isBanquetActive, signingCardOpen, !!awardsRecord, careerComplete, firedFrom].join('|')
   );
   const openNews = () => {
     markNewsSeen();
@@ -395,6 +405,7 @@ export const App: React.FC = () => {
       )}
 
       {showTalents && <CoachRPGSkillTreeModal onClose={() => setShowTalents(false)} />}
+      {showIncome && <IncomeSheet onClose={() => setShowIncome(false)} />}
       <ComplianceDecisionSheet />
       {lockNotice && !lockNotice.seen && lockNotice.year === currentYear && lockNotice.week === currentWeek && (
         <Sheet title="This game was already played" onClose={dismissLockNotice} footer={<button className="ui-btn ui-btn-primary ui-btn-block" onClick={dismissLockNotice}>Got it</button>}>
@@ -415,6 +426,7 @@ export const App: React.FC = () => {
             resetKey={careerKey ?? ''}
             style={{ ...topBtn(coachPoints < 0 ? '#DC2626' : '#FACC15'), ...statStack, color: coachPoints < 0 ? '#fff' : '#0F172A', padding: '2px 5px', cursor: 'default' }}
             labelStyle={statLabel}
+            onClick={() => setShowIncome(true)}
           />
           {userTeam && (
             // Ducats have no badge: one slides in over Prestige and Rating while they're spent

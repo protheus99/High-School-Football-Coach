@@ -12,6 +12,7 @@ import { AlumniReport } from './AlumniReport';
 import { AlumPage } from './AlumPage';
 import type { Alum } from '../sim/alumni';
 import { useGameStore } from '../store/gameStore';
+import { GoalsReview } from './preseason/GoalsReview';
 
 /** Each college level's chip color in the graduating class list. */
 const TIER_COLORS: Record<CollegeTier, string> = {
@@ -71,6 +72,8 @@ export const OffSeasonBanquetView: React.FC<BanquetProps> = ({
       {step === 3 && <AlumniReport alumni={alumni} year={currentYear} onOpen={setAlum} />}
       {alum && <AlumPage alum={alum} onClose={() => setAlum(null)} />}
 
+      {/* The season's goals, settled before the banquet */}
+      {step === 2 && <GoalsReview />}
       {step === 2 && <CollegeSigningDayStep team={userTeam} seniors={graduatingSeniors} year={currentYear} onOpen={setViewed} />}
 
       {/* Graduating Senior Class Farewells */}

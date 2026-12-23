@@ -11,6 +11,15 @@ import { PenaltyFlagShape } from '../components/ui/PenaltyFlag';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { addWalkBack, Pt } from './replayFlow';
 import { shortName } from '../utils/shortName';
+import { schoolInitials } from '../utils/teamColors';
+import { Sponsor, fieldSponsors } from '../sim/sponsors';
+import { useGameStore } from '../store/gameStore';
+
+/** The coach's sponsors this season (none before the pre-season picks them). */
+const sponsorPicks = () => {
+  const s = useGameStore.getState();
+  return s.preseason?.year === s.currentYear ? s.preseason.sponsors : undefined;
+};
 
 // Action cues (add ?nocues to the address to compare without them)
 const CUES = typeof window === 'undefined' || !window.location.search.includes('nocues');
@@ -252,7 +261,6 @@ function fitEndZoneName(top: SVGElement, bottom: SVGElement, full: string, short
   bottom.textContent = text;
 }
 
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 /** The second half (and overtime): the head linesman, the line judge and the chain crew have switched sidelines */
 const isSecondHalf = (q?: number | string) => q === 3 || q === 4 || q === 'OT';
@@ -375,7 +383,7 @@ function drawStands(g: Element, home: Team, away: Team, withBand: boolean, rnd: 
 }
 
 /** The grass, lines and everything around them (world y = yards from the offense's own goal; screen y = -world y) */
-function drawField(g: Element, look: FieldLook, home: Team, away: Team, M: number) {
+function drawField(g: Element, look: FieldLook, home: Team, away: Team, M: number, sponsors: [Sponsor | null, Sponsor | null] = [null, null]) {
   const VW = W + 2 * M;
   const sides: Element[] = [], squads: Squad[] = [], stands: Element[] = [];
   if (look.style === 'now') {
@@ -473,7 +481,20 @@ function drawField(g: Element, look: FieldLook, home: Team, away: Team, M: numbe
     // The midfield logo
     el('circle', { cx: CX, cy: -50, r: 3.4, fill: home.primaryColor, stroke: '#fff', 'stroke-width': 0.3 }, g);
     const lg = el('text', { x: CX, y: -50, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 2.8, 'font-weight': 900, fill: '#fff' }, g);
-    lg.textContent = initials(home.name);
+    lg.textContent = schoolInitials(home.name);
+    // Sponsor logos near the 25-yard lines on both sides, 14 yards long by 7, turned to face the nearer sideline
+    sponsors.forEach((sp, i) => {
+      if (!sp) return;
+      const y = i === 0 ? -25 : -75;
+      for (const left of [true, false]) {
+        const lgo = el('g', { transform: `translate(${left ? 12.5 : W - 12.5} ${y}) rotate(${left ? 90 : -90})`, opacity: 0.92 }, g);
+        el('rect', { x: -7, y: -3.5, width: 14, height: 7, rx: 0.8, fill: sp.plate, stroke: sp.ink, 'stroke-width': 0.2 }, lgo);
+        const mark = el('text', { x: 0, y: -0.6, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 3.4, 'font-weight': 900, fill: sp.ink }, lgo);
+        mark.textContent = sp.mark;
+        const name = el('text', { x: 0, y: 2.15, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 1.25, 'font-weight': 800, fill: sp.ink, textLength: Math.min(12.4, sp.name.length * 0.66), lengthAdjust: 'spacingAndGlyphs' }, lgo);
+        name.textContent = sp.name.toUpperCase();
+      }
+    });
   }
   el('line', { x1: 0, x2: 0, y1: -110, y2: 10, stroke: '#fff', 'stroke-width': 0.35 }, g);
   el('line', { x1: W, x2: W, y1: -110, y2: 10, stroke: '#fff', 'stroke-width': 0.35 }, g);
@@ -641,7 +662,7 @@ export const ReplayField: React.FC<Props> = ({ event, board, caption, onDone, cl
     const L = layers.current;
     // Everything on the ground turns together when the field flips; names, cue tags and TOUCHDOWN! stay upright on top
     L.world = el('g', {}, svg) as SVGElement;
-    const { ezTop, ezBottom, sides, squads, stands } = drawField(el('g', {}, L.world), look, board.homeTeam, board.awayTeam, M);
+    const { ezTop, ezBottom, sides, squads, stands } = drawField(el('g', {}, L.world), look, board.homeTeam, board.awayTeam, M, fieldSponsors(board.homeTeam.id, useGameStore.getState().userTeamId, sponsorPicks()));
     sidesRef.current = sides;
     standsRef.current = stands;
     hypeRef.current = [false, false];

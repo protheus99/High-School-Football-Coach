@@ -4,9 +4,10 @@ import type { ChevronLevel, ChoiceEffects as Effects } from '../../sim/dilemmaEn
 
 /**
  * What a choice does, as the coach sees it (dilemmas and press answers alike): the combined Rating change, Coach
- * Points outside the pills, the Friday edge, then gains (green) and losses (red).
+ * Points outside the pills, the game edge, then gains (green) and losses (red). The edge counts in the coach's next
+ * game: with no game this week, `edgeLabel` says which one.
  */
-export const ChoiceEffects: React.FC<{ fx: Effects }> = ({ fx }) => (
+export const ChoiceEffects: React.FC<{ fx: Effects; edgeLabel?: string }> = ({ fx, edgeLabel = 'Friday edge' }) => (
   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 6px', marginTop: '6px' }}>
     <span style={ratingPill}>
       Rating <Chevrons level={fx.ratingLevel} />
@@ -18,7 +19,7 @@ export const ChoiceEffects: React.FC<{ fx: Effects }> = ({ fx }) => (
     )}
     {fx.fridayEdge !== 0 && (
       <span style={{ ...effectChip, display: 'inline-flex', alignItems: 'center', gap: '4px', ...(fx.fridayEdge > 0 ? GAIN : LOSS) }}>
-        Friday edge <Chevrons level={Math.max(-3, Math.min(3, fx.fridayEdge)) as ChevronLevel} />
+        {edgeLabel} <Chevrons level={Math.max(-3, Math.min(3, fx.fridayEdge)) as ChevronLevel} />
       </span>
     )}
     {fx.gains.map((g) => (

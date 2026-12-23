@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { OffensiveScheme, Team, WeatherType } from '../types/game';
 import { Chevrons } from './ui/Chevrons';
 import { coachPick } from '../sim/coachPick';
@@ -53,6 +53,18 @@ export const GamePlanPicker: React.FC<{
   const fits = fitsTheirOffense(opponent.schemeOffense);
   const pick = recommend && (oc || dc) ? coachPick(opponent, weather) : null;
   const usingPick = !!pick && (!oc || pick.offense === null || pick.offense === offense) && (!dc || pick.focus === focus);
+  const useButton = pick && (
+    <button
+      onClick={() => {
+        if (oc && pick.offense) onOffense(pick.offense);
+        if (dc) onFocus(pick.focus);
+      }}
+      disabled={usingPick}
+      style={{ ...recButton, opacity: usingPick ? 0.55 : 1 }}
+    >
+      {usingPick ? '✓ Set' : 'Use'}
+    </button>
+  );
   return (
     <>
       {pick && (
@@ -60,28 +72,15 @@ export const GamePlanPicker: React.FC<{
           <span aria-hidden="true" style={{ fontSize: '20px' }}>
             🧠
           </span>
+          {/* The text has the card's full width; the button shares the last, short reason line */}
           <div style={{ flex: 1, minWidth: 0, fontSize: '12.5px', lineHeight: 1.35 }}>
-            {oc && (
-              <div>
-                <b style={{ color: '#78350F' }}>{withRole('OC', oc)} recommends</b> {pick.offenseLine}
-              </div>
-            )}
+            {oc && <Recommendation role="OC" name={oc} call={pick.offenseCall} why={pick.offenseWhy} action={dc ? undefined : useButton} />}
             {dc && (
               <div style={{ marginTop: oc ? '4px' : 0 }}>
-                <b style={{ color: '#78350F' }}>{withRole('DC', dc)} recommends</b> {pick.defenseLine}
+                <Recommendation role="DC" name={dc} call={pick.defenseCall} why={pick.defenseWhy} action={useButton} />
               </div>
             )}
           </div>
-          <button
-            onClick={() => {
-              if (oc && pick.offense) onOffense(pick.offense);
-              if (dc) onFocus(pick.focus);
-            }}
-            disabled={usingPick}
-            style={{ ...recButton, opacity: usingPick ? 0.55 : 1 }}
-          >
-            {usingPick ? '✓ Set' : 'Use'}
-          </button>
         </div>
       )}
       <GroupLabel title="Offense" keyText={recommend || !oc ? `arrows: how it fares vs. their ${DEFENSE_NAMES[theirDefense]}` : '★ best vs. their defense'} compact={compact} />
@@ -125,6 +124,34 @@ export const GamePlanPicker: React.FC<{
       <div style={compact ? { ...note, marginTop: '4px', minHeight: 0 } : { ...shaded, background: '#F1F5F9' }}>{DEFENSE_FOCUS_NOTES[focus]}</div>
 
       {showBench && <SecondStringPicker bench={bench} onBench={onBench} />}
+    </>
+  );
+};
+
+/**
+ * One coordinator's advice, always two parts: "OC Luis Diaz recommends I Formation", then the reason in parentheses on
+ * its own line. A long name is shortened to "D. Washington III" when the first line would not fit, and only a screen
+ * too narrow even for that lets it wrap: nothing is cut off.
+ */
+const Recommendation: React.FC<{ role: 'OC' | 'DC'; name: string; call: string; why: string; action?: React.ReactNode }> = ({ role, name, call, why, action }) => {
+  const line = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<{ name: string; step: number }>({ name, step: 0 }); // 0 full name, 1 initial, 2 wrap
+  const step = fit.name === name ? fit.step : 0;
+  useLayoutEffect(() => {
+    const el = line.current;
+    if (el && step < 2 && el.scrollWidth > el.clientWidth) setFit({ name, step: step + 1 });
+  }, [call, name, step]);
+  const shown = step === 0 ? name : name.replace(/^(?!(?:OC|DC)\b)(\S)\S+\s+/, '$1. ');
+  return (
+    <>
+      <div ref={line} style={step < 2 ? { whiteSpace: 'nowrap', overflow: 'hidden' } : undefined}>
+        <b style={{ color: '#78350F' }}>{withRole(role, shown)} recommends</b> {call}
+      </div>
+      {/* (top-aligned: the taller button must not push the reason away from its call) */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '4px 8px' }}>
+        <span>({why})</span>
+        {action && <span style={{ marginLeft: 'auto' }}>{action}</span>}
+      </div>
     </>
   );
 };
@@ -242,4 +269,4 @@ const guideLine: React.CSSProperties = { display: 'block', color: '#0F172A', whi
 /** "OC Vance": a name the program's free staff already carries the role in is not given it twice. */
 const withRole = (role: 'OC' | 'DC', name: string) => (new RegExp(`^${role}\\b`, 'i').test(name) ? name : `${role} ${name}`);
 const recBar: React.CSSProperties = { display: 'flex', gap: '8px', alignItems: 'center', background: 'linear-gradient(90deg,#FEF3C7,#FFFBEB)', border: '1px solid #F59E0B', borderRadius: '12px', padding: '7px 10px', marginBottom: '8px', color: '#334155' };
-const recButton: React.CSSProperties = { flex: 'none', minHeight: '34px', padding: '4px 12px', borderRadius: '10px', border: '1px solid #2563EB', background: '#2563EB', color: '#fff', font: 'inherit', fontWeight: 800, fontSize: '12.5px', cursor: 'pointer' };
+const recButton: React.CSSProperties = { flex: 'none', minHeight: '34px', minWidth: '60px', padding: '4px 8px', borderRadius: '10px', border: '1px solid #2563EB', background: '#2563EB', color: '#fff', font: 'inherit', fontWeight: 800, fontSize: '12.5px', cursor: 'pointer' };

@@ -81,9 +81,8 @@ export const RosterDepthChartView: React.FC<{ onSection: (section: 'INJURIES' | 
             <>
               <span>{t.label}</span>
               <b>{Math.round(averages[t.id])}</b>
-              <small>
-                {ordinal(ranks.rank[t.id])} in {classLabel}
-              </small>
+              {/* The rank alone: the line under the tiles names the class, and a long name ran past the tile */}
+              <small>{ordinal(ranks.rank[t.id])}</small>
             </>
           );
           return t.unit ? (

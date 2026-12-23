@@ -71,8 +71,8 @@ export const NO_BENCH: CoachBench = { gamesLeft: 0, seasons: [] };
 export const isCoachBenched = (bench: CoachBench | undefined, year: number) => !!bench && (bench.gamesLeft > 0 || bench.seasons.includes(year));
 /** What the coach sees on this week's game while he sits. */
 export function benchNote(bench: CoachBench, year: number): string {
-  if (bench.seasons.includes(year)) return "You're suspended this season: your coordinator coaches every game, and you run everything else.";
-  return bench.gamesLeft === 1 ? "You're suspended for this game: your coordinator coaches it." : `You're suspended for ${bench.gamesLeft} games: your coordinator coaches them.`;
+  if (bench.seasons.includes(year)) return "You're suspended this season: a fill-in coach runs every game, and you run everything else.";
+  return bench.gamesLeft === 1 ? "You're suspended for this game: a fill-in coaches it." : `You're suspended for ${bench.gamesLeft} games: a fill-in coaches them.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -377,19 +377,19 @@ const RECKONINGS: Record<Reckoning, { title: string; story: string; accept: Opti
   SEASON: {
     title: "The District's Findings",
     story: "The district's findings are in, and Billy Martin was right about {deed}: you were warned twice and let it ride. You're suspended for the rest of the season, playoffs included.",
-    accept: { label: 'Accept the Suspension', description: 'Your coordinator coaches every game left this season. You still run practice, recruiting and the program.' },
+    accept: { label: 'Accept the Suspension', description: 'A fill-in coaches every game left this season. You still run practice, recruiting and the program.' },
     losses: ['Suspended: rest of the season']
   },
   NEXT_SEASON: {
     title: "The District's Findings",
     story: "The district's findings are in, and Billy Martin was right about {deed}: you were warned twice and let it ride. You're suspended for all of next season's games.",
-    accept: { label: 'Accept the Suspension', description: 'Your coordinator coaches every game next season. You still run practice, recruiting and the program.' },
+    accept: { label: 'Accept the Suspension', description: 'A fill-in coaches every game next season. You still run practice, recruiting and the program.' },
     losses: ['Suspended: next season']
   },
   BAN: {
     title: 'Banned for a Year',
     story: "It happened again. Billy Martin's complaint about {deed} went all the way to the state association, and with your record it has banned you from coaching for a full year.",
-    accept: { label: 'Accept the Ban', description: "You miss next season's games: your coordinator coaches them. You're back for the one after." },
+    accept: { label: 'Accept the Ban', description: "You miss next season's games: a fill-in coaches them. You're back for the one after." },
     losses: ['Banned: 1 year', '☠️ Invalid playthrough']
   },
   FIRED: {
@@ -437,7 +437,7 @@ export function buildThreadStep(thread: MisconductThread, team: Team, reckonings
     // The bigger way out: a game on the bench for serious and major calls, money for minor ones
     const second =
       cost.secondOut > 0
-        ? option('bm_sit', { label: 'Suspend Yourself for a Game', description: 'Your coordinator runs the team next Friday.' }, 'RESOLVE', 'COMPROMISE', {
+        ? option('bm_sit', { label: 'Suspend Yourself for a Game', description: 'A fill-in coach runs the team next Friday.' }, 'RESOLVE', 'COMPROMISE', {
             ...nothing,
             ...ratingCost(cost.secondOutRating),
             coachGamesOut: cost.secondOut
@@ -465,7 +465,7 @@ export function buildThreadStep(thread: MisconductThread, team: Team, reckonings
       title: text.seriousEnd.title,
       scenario: fill(text.seriousEnd.story, deed),
       choices: [
-        option('bm_accept', { label: 'Accept the Suspension', description: 'Your coordinator coaches the next game. You still run everything else.' }, 'ACCEPT', 'RISKY', {
+        option('bm_accept', { label: 'Accept the Suspension', description: 'A fill-in coaches the next game. You still run everything else.' }, 'ACCEPT', 'RISKY', {
           ...nothing,
           ...ratingCost(cost.end),
           coachGamesOut: 1

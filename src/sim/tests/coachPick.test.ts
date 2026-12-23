@@ -9,9 +9,9 @@ describe('Coach recommendation', () => {
       const pick = coachPick(opp);
       expect(pick.offense).toBe(bestOffense(opp.schemeDefense, 'CLEAR'));
       expect(pick.focus).toBe(fitsTheirOffense(opp.schemeOffense));
-      expect(pick.defenseLine).toMatch(/\(they (pass 68|run 74)%\)$/);
-      if (pick.offense) expect(pick.offenseLine).toMatch(/\((their .+ gives up passes|runs find room against their .+)\)$/);
-      else expect(pick.offenseLine).toContain('stay with your usual');
+      expect(pick.defenseWhy).toMatch(/^they (pass 68|run 74)%$/);
+      if (pick.offense) expect(pick.offenseWhy).toMatch(/^(their .+ gives up passes|runs find room against their .+)$/);
+      else expect(pick.offenseCall).toBe('your usual');
     }
   });
 });

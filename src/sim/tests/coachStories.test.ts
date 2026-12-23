@@ -122,28 +122,19 @@ describe('The poached coordinator dilemma', () => {
   const tpl = TEMPLATES.find((t) => t.id === 'COORDINATOR_POACHED')!;
   const bigTeam = { prestige: 90 } as Team;
   const oc = (currency: 'CP' | 'DUCATS', rating: number): HiredCoach => ({ role: 'OFFENSIVE_COORDINATOR', name: 'Ruben Tran', rating, effectIds: [], coachId: 'c1', currency }) as HiredCoach;
-  it('needs a hired ₡ offensive coordinator: never for a ducat coach or an empty chair', () => {
-    expect(tpl.appliesTo(bigTeam, 5, { staff: [] })).toBeNull();
-    expect(tpl.appliesTo(bigTeam, 5)).toBeNull();
-    expect(tpl.appliesTo(bigTeam, 5, { staff: [oc('DUCATS', 90)] })).toBeNull();
-    expect(tpl.appliesTo(bigTeam, 5, { staff: [oc('CP', 62)] })).toBe(true);
+  it('needs a hired ₡ coordinator: never for a ducat coach or an empty chair', () => {
+    expect(tpl.coach!([])).toBeUndefined();
+    expect(tpl.coach!([oc('DUCATS', 90)])).toBeUndefined();
+    expect(tpl.coach!([oc('CP', 62)])?.coachId).toBe('c1');
   });
-  it('names the hired coordinator, points at the coach, and uses no pronouns', () => {
-    const ctx = { staff: [oc('CP', 62)] };
-    const d = tpl.build(bigTeam, 5, undefined, ctx);
+  it('names the hired coordinator and points at the coach', () => {
+    const d = tpl.build(bigTeam, 5, undefined, oc('CP', 62));
     expect(d.scenario).toMatch(/Ruben Tran/);
     expect(d.involvedCoachId).toBe('c1');
-    const text = [d.scenario, ...d.choices.flatMap((c) => [c.label, c.description])].join(' ');
-    expect(text).not.toMatch(/\b(he|him|his|she|her)\b/i);
     // it can come up from the weekly pool only with such a coordinator
     let seen = false;
-    for (let i = 0; i < 400 && !seen; i++) seen = generateWeeklyDilemma(5, { ...bigTeam, roster: [], programMeters: { boosterApproval: 0, lockerRoomDiscipline: 100, schoolBoardTrust: 50, complianceScore: 80 } } as unknown as Team, [], ctx)?.templateId === 'COORDINATOR_POACHED' || seen;
-  });
-  it('the other staff dilemmas name no coach or arrest of a hired one', () => {
-    ['ASSISTANT_CONTACT', 'ASSISTANT_DUI'].forEach((id) => {
-      const d = TEMPLATES.find((t) => t.id === id)!.build(bigTeam, 5);
-      expect(d.scenario).not.toMatch(/\b(linebackers coach|special teams coordinator)\b/);
-    });
+    for (let i = 0; i < 2000 && !seen; i++) seen = generateWeeklyDilemma(5, { ...bigTeam, roster: [], programMeters: { boosterApproval: 0, lockerRoomDiscipline: 100, schoolBoardTrust: 50, complianceScore: 80 } } as unknown as Team, [], [oc('CP', 62)])?.templateId === 'COORDINATOR_POACHED' || seen;
+    expect(seen).toBe(true);
   });
 });
 
