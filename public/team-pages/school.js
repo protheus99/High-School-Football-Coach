@@ -11,7 +11,7 @@
 export const SITE = 'https://footballcoachgame.com';
 export const FINE = 'Football Coach High School Edition is an independent game, not affiliated with or endorsed by any school or athletic association. All players, games and results are fictional.';
 export const NOTE = 'Simulated results from Football Coach, these results are for entertainment only and are not linked to real games or any prediction.';
-export const NEUTRAL = { title: 'Find your school · Football Coach High School Edition', description: 'Find your school in Football Coach High School Edition, take over the program and win state.' };
+export const NEUTRAL = { title: 'Find your school · Football Coach High School Edition', description: 'A high school football game: find your school, take over the program and win state.' };
 
 const MAX_MATES = 8; // a longer district names the 8 nearest in the forecast and counts the rest
 const GOLD = '#FBBF24';
@@ -112,7 +112,8 @@ function whereHtml(cls, s) {
   const name = esc(sayName(s));
   const inClass = link(cls.clsHref ?? cls.stateHref, cls.cls);
   const all = more ? [...names, `${more} more school${more === 1 ? '' : 's'}`] : names;
-  let text = `${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
+  // Level 3 of the wording test says it's a game here too: search engines quote this paragraph
+  let text = `${variantOf(cls.state, s.a).level ? 'In the game, ' : ''}${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
   if (!names.length) text += '.';
   else if (near) text += `. In Football Coach’s 2027 forecast, the school${names.length === 1 ? '' : 's'} closest to them ${names.length === 1 ? 'is' : 'are'} ${listWords(names)}.`;
   else text += `, with ${listWords(all)}.`;
@@ -149,6 +150,12 @@ function closeLine(cls, s) {
   return `${recruit} Win the playoffs and lift the ${isTitle(cls, s) ? 'trophy' : 'state trophy'}${venue ? ` at ${venue}` : ''}.`;
 }
 
+/** The story card opens like the page's description (search engines often quote it): the level's opener and lead. */
+function leadIn(cls, s) {
+  const who = s.mascot ? the(s.mascot) : sayName(s).replace(/\.$/, '');
+  return `${leadSentence(variantOf(cls.state, s.a), who)} `;
+}
+
 /** The school page's <main>. */
 export function schoolHtml(cls, s) {
   const button = (spot) => `<a class="play" data-spot="${spot}" href="${esc(startPath(cls.state, s.a))}">🏈 Coach ${esc(s.btn)} now</a>`;
@@ -158,7 +165,7 @@ export function schoolHtml(cls, s) {
   </section>
   <section class="story">
     <h2>${esc(s.story.h)}</h2>
-    <p class="legacy">${esc(s.story.l)}</p>
+    <p class="legacy">${esc(leadIn(cls, s))}${esc(s.story.l)}</p>
     <p class="push">${esc(s.story.p)}</p>
   </section>
   <section class="go">
@@ -200,44 +207,85 @@ ${steps.map(([b, line], i) => `      <li><span class="n">${i + 1}</span><div><b>
 
 // ---------- What search engines read ----------
 
-const GAME = ' | Football Coach Game';
 const EDITION = 'Football Coach High School Edition';
+
+// The wording test (docs/SEO-TEST.md, which gives the variants their numbers): 2 levels, "plain" and "says game", and
+// at each the same 3 title patterns and 3 description patterns. A school page has one level for both, one title and
+// one description, picked by its address alone, so they never change while the test runs and a Search Console export
+// can be sorted by them. Don't change any words until the results are read.
+/** step: added to a pattern's first number (the numbers in between were the dropped "Coach Mode" level). */
+export const LEVELS = [
+  { step: 0, title: '', desc: '' },
+  { step: 2, title: 'Football Game: ', desc: 'High school football game: ' }
+];
+export const TITLES = [
+  { first: 1, text: (school, goal) => `Can you help ${school} ${goal}?` },
+  { first: 7, text: (school, goal) => `Can ${school} ${goal}?` },
+  { first: 10, text: (school, goal) => `At ${school}, think you can ${goal}?` }
+];
+export const DESCRIPTIONS = [
+  { first: 1, lead: (team) => `Take over ${team}`, close: 'Can you do better?' },
+  // "Can you change that?" reads backwards after good odds
+  { first: 4, lead: (team) => `Coach ${team}`, close: 'Can you change that?', favorite: 'Can you finish the job?' },
+  { first: 10, lead: (team) => `Build ${team} your way`, close: 'Make it happen.' }
+];
+const GOOD_ODDS = 0.35; // shown as "4 in 10" or better
+
+/** A school's variants: level 0 or 1, t and d the places in TITLES and DESCRIPTIONS, title and desc their numbers. */
+export function variantOf(state, address) {
+  let h = 2166136261;
+  for (const ch of `${slugify(state)}/${address}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  // Mixed once more, so the three picks don't move together
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  const cell = ((h ^ (h >>> 13)) >>> 0) % (LEVELS.length * TITLES.length * DESCRIPTIONS.length);
+  const d = cell % DESCRIPTIONS.length;
+  const t = Math.floor(cell / DESCRIPTIONS.length) % TITLES.length;
+  const level = Math.floor(cell / (DESCRIPTIONS.length * TITLES.length));
+  const number = (letter, pattern) => `${letter}${String(pattern.first + LEVELS[level].step).padStart(2, '0')}`;
+  return { level, t, d, title: number('T', TITLES[t]), desc: number('D', DESCRIPTIONS[d]) };
+}
+
 /** The school in a title. A name other states use too ("Lincoln High School") says its state, so no two titles match. */
 const titleName = (cls, s) => (s.shared ? `${s.head}${s.twin ? ',' : ' in'} ${cls.state}` : s.head);
 
-/** The six title lines (decided 2026-12-14, docs/DYNAMIC-SCHOOL-PAGES-PLAN.md §3.4): which schools each fits, and its words. */
-export const TITLES = [
-  {
-    fits: () => true,
-    text: (cls, s) => `Can you help ${s.head} win ${article(cls.state)} ${cls.state} ${isTitle(cls, s) || cls.state === 'District of Columbia' ? 'title' : 'state title'}?${GAME}`
-  },
-  { fits: (cls, s) => s.title === 0, text: (cls, s) => `${s.head} hasn’t won ${cls.cls} in 10K simulated seasons. Can you help?${GAME}` },
-  {
-    fits: (cls, s) => s.group === 'POWER' || s.label === 'Favorite',
-    text: (cls, s) => `${s.head} is ${article(cls.state)} ${cls.state} powerhouse. Can you help them win a national title?${GAME}`
-  },
-  { fits: (cls, s) => s.title > 0, text: (cls, s) => `In the sim, ${titleName(cls, s)} ${isTitle(cls, s) ? 'wins the title' : 'wins state'} ${odds(s.title)} times. Can you do better?${GAME}` },
-  { edition: true, fits: () => true, text: (cls, s) => `Can you help ${titleName(cls, s)} ${winOf(cls, s)}? · ${EDITION}` },
-  { edition: true, fits: () => true, text: (cls, s) => `Coach ${titleName(cls, s)} to ${isTitle(cls, s) ? 'the title' : 'a state title'}? | ${EDITION}` }
-];
-/** The title lines a school can use. "Faith Academy" needs the ending that says "High School". */
-export const titlesFor = (cls, s) => TITLES.map((t, i) => ({ t, i })).filter(({ t }) => t.fits(cls, s) && (t.edition || /\bhigh school\b/i.test(s.head))).map(({ i }) => i);
+/** The level's opener and the pattern, with no site name after it (owner, 2026-12-23: Google drops it anyway). */
+function titleText(cls, s, v) {
+  return `${LEVELS[v.level].title}${TITLES[v.t].text(titleName(cls, s), winOf(cls, s))}`;
+}
+
+const the = (name) => (/^the /i.test(name) ? name : `the ${name}`);
+
+/** The first sentence says it's a game at every level: "High school football game:" already has. */
+const leadSentence = (v, team) => `${LEVELS[v.level].desc}${DESCRIPTIONS[v.d].lead(team)}${v.level ? '' : ' in this game'}.`;
+
+/** What you do, the sim's odds in words, and a closing line. A number always says it's from the sim. */
+function descriptionText(cls, s, v) {
+  const pattern = DESCRIPTIONS[v.d];
+  const bare = sayName(s);
+  const team = `${s.mascot ? the(`${bare} ${s.mascot}`) : bare}${s.twin ? ` of ${s.city}` : ''}`.replace(/\.$/, '');
+  const close = s.title >= GOOD_ODDS ? pattern.favorite ?? pattern.close : pattern.close;
+  const chance = s.title > 0 ? odds(s.title) : null;
+  const make = (c, year) => {
+    const fact = chance
+      ? `Our ${year}sim gives ${s.mascot ? 'them' : 'the school'} ${/^(8|11|18)\b/.test(chance) ? 'an' : 'a'} ${chance} shot at the ${c} title.`
+      : `In 10,000 runs of our ${year}sim, ${s.mascot ? 'they' : 'the school'} never won the ${c} title.`;
+    return `${leadSentence(v, team)} ${fact} ${close}`;
+  };
+  // About as much as a search result shows: a long one drops the state from the class (a shared name keeps it), then the year
+  const short = s.shared ? cls.cls : cls.clsShort;
+  const tries = [make(cls.cls, '2027 '), make(short, '2027 '), make(short, '')];
+  return tries.find((x) => x.length <= 155) ?? tries[2];
+}
 
 /** Every tag in the <head> that belongs to the school. */
 export function schoolMeta(cls, s) {
   const bare = sayName(s);
-  const name = s.twin ? `${bare} in ${s.city}` : bare;
-  const team = s.mascot ? `the ${s.mascot}` : 'the program';
-  const describe = (c) =>
-    s.title > 0
-      ? `Football Coach’s 2027 sim gives ${name} ${article(odds(s.title))} ${odds(s.title)} shot at the ${c} title. Take over ${team} and ${s.label === 'Favorite' ? 'make it happen' : 'change that'}.`
-      : `In 10,000 seasons of Football Coach’s 2027 sim, ${name} never won the ${c} title. Take over ${team} and change that.`;
-  const long = describe(cls.cls);
+  const variant = variantOf(cls.state, s.a);
   const canonical = SITE + pagePath(cls.state, s.a);
   const trail = [['Football Coach', `${SITE}/`], [cls.state, SITE + cls.stateHref], ...(cls.clsHref ? [[cls.clsShort, SITE + cls.clsHref]] : []), [bare, canonical]];
   return {
-    title: TITLES[s.t].text(cls, s),
-    description: long.length <= 155 ? long : describe(cls.clsShort),
+    title: titleText(cls, s, variant),
+    description: descriptionText(cls, s, variant),
     canonical,
     noindex: !!(s.noindex || cls.closed), // closed: scripts/hub-pages/closed.json
     breadcrumbs: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item })) }
@@ -318,7 +366,8 @@ async function fill() {
   const look = theme(s);
   document.body.setAttribute('style', look.style);
   setTag('meta[name="theme-color"]', 'meta', { name: 'theme-color', content: look.field });
-  Object.assign(document.body.dataset, { state: cls.state, school: s.a, scenario: scenarioOf(s), game: gamePath(cls.state, s.a), page: start ? 'start' : 'team' });
+  const variant = variantOf(cls.state, s.a);
+  Object.assign(document.body.dataset, { wording: `${variant.title}-${variant.desc}`, state: cls.state, school: s.a, scenario: scenarioOf(s), game: gamePath(cls.state, s.a), page: start ? 'start' : 'team' });
   if (start) document.title = `Welcome to ${s.head}, Coach · ${EDITION}`;
   else {
     const meta = schoolMeta(cls, s);
