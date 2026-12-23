@@ -98,6 +98,9 @@ export const programGoalLabel = (kind: ProgramGoalKind, gpaLine = 0): string =>
     strongFinish: `Strong finish: win ${STRONG_FINISH_WINS} of the last ${STRONG_FINISH_GAMES} games`
   })[kind];
 
+/** "1 game", "4 games", "2 district games". */
+const gamesText = (n: number, what = '') => `${n} ${what}game${n === 1 ? '' : 's'}`;
+
 /** The administration's win target: the most wins the team still reaches 3 times in 4 (at least 1). */
 export function adminWinTarget(chances: number[]): number {
   return Math.max(1, winsAtChance(chances, ADMIN_CHANCE));
@@ -110,7 +113,7 @@ export const gpaLine = (lastYearGpa: number | null, currentGpa: number) => Math.
 export function adminGoals(chances: number[], programKind: ProgramGoalKind, opts: { lastYearWins: number | null; gpaLine: number }): AdminGoal[] {
   const wins = adminWinTarget(chances);
   const goals: AdminGoal[] = [
-    { kind: 'wins', target: wins, label: `Win at least ${wins} games` },
+    { kind: 'wins', target: wins, label: `Win at least ${gamesText(wins)}` },
     { kind: 'program', programKind, target: programKind === 'gpa' ? opts.gpaLine : 0, label: programGoalLabel(programKind, opts.gpaLine) }
   ];
   if (opts.lastYearWins !== null) {
@@ -174,25 +177,29 @@ const lastFive = (games: GoalGame[]) => [...games].sort((a, b) => a.week - b.wee
 /**
  * The wishes a pledge offers: win-count wishes worked out from the schedule, plus any single-game or finish candidates
  * whose chance fits the pledge. The likeliest comes first and the hardest last, and the rewards go in that order.
- * A candidate is offered only when its chance is at least the pledge's own chance.
+ * A candidate is offered only when its chance is at least the pledge's own chance. A team too weak for enough of those
+ * still gets a full list: the likeliest of the rest (one win, or a finish) fill it.
  */
 export function buildWishes(tier: PledgeTier, games: GoalGame[], candidates: WishCandidate[] = []): Wish[] {
   const info = PLEDGE_TIERS[tier];
   if (info.rewards.length === 0) return [];
   const all = games.map((g) => g.chance);
   const pool: Omit<Wish, 'reward'>[] = [];
+  const longShots: Omit<Wish, 'reward'>[] = [];
   const winWish = (id: string, kind: WishKind, label: (n: number) => string, chances: number[]) => {
+    if (chances.length === 0) return;
     const n = winsAtChance(chances, info.chance);
-    if (n >= 1) pool.push({ id, kind, label: label(n), target: n, chance: chanceToReach(n, 0, chances) });
+    const target = Math.max(1, n);
+    (n >= 1 ? pool : longShots).push({ id, kind, label: label(target), target, chance: chanceToReach(target, 0, chances) });
   };
-  winWish('wins', 'wins', (n) => `Win at least ${n} games`, all);
-  winWish('districtWins', 'districtWins', (n) => `Win at least ${n} district games`, games.filter((g) => g.isDistrict).map((g) => g.chance));
+  winWish('wins', 'wins', (n) => `Win at least ${gamesText(n)}`, all);
+  winWish('districtWins', 'districtWins', (n) => `Win at least ${gamesText(n, 'district ')}`, games.filter((g) => g.isDistrict).map((g) => g.chance));
   winWish('lastFiveWins', 'lastFiveWins', (n) => `Win at least ${n} of the last 5 games`, lastFive(games).map((g) => g.chance));
   for (const c of candidates) {
-    if (c.chance >= info.chance - 1e-9) pool.push({ id: c.id, kind: c.kind, label: c.label, target: c.target ?? 1, gameId: c.gameId, chance: c.chance });
+    (c.chance >= info.chance - 1e-9 ? pool : longShots).push({ id: c.id, kind: c.kind, label: c.label, target: c.target ?? 1, gameId: c.gameId, chance: c.chance });
   }
-  pool.sort((a, b) => b.chance - a.chance);
-  return pool.slice(0, info.rewards.length).map((w, i) => ({ ...w, reward: info.rewards[i] }));
+  const likeliest = (a: { chance: number }, b: { chance: number }) => b.chance - a.chance;
+  return [...pool.sort(likeliest), ...longShots.sort(likeliest)].slice(0, info.rewards.length).map((w, i) => ({ ...w, reward: info.rewards[i] }));
 }
 
 export interface PledgeState {
@@ -226,7 +233,7 @@ export function easeWish(wish: Wish, winsSoFar: number, remaining: number[]): Wi
     }
   }
   target = Math.max(1, Math.min(wish.target, target));
-  return { ...wish, target, label: `Win at least ${target} games`, reward: Math.floor(wish.reward * EASED_REWARD_SHARE), eased: true };
+  return { ...wish, target, label: `Win at least ${gamesText(target)}`, reward: Math.floor(wish.reward * EASED_REWARD_SHARE), eased: true };
 }
 
 // --- Mid-season check -------------------------------------------------------------------------------------------
@@ -440,10 +447,12 @@ export function settleSeason(goals: SeasonGoals, o: SeasonOutcome): Settlement {
   });
   const info = PLEDGE_TIERS[goals.pledge.tier];
   const wishesMet = wishes.filter((w) => w.met).length;
+  // Seasons saved before every pledge had its full list can hold fewer wishes: a coach is judged on those he was given
+  const needed = Math.min(info.needed, wishes.length);
   let boosterApproval = 0;
-  if (info.rewards.length > 0) boosterApproval = wishesMet >= info.needed ? info.approvalIfMet : info.approvalIfMissed;
+  if (wishes.length > 0) boosterApproval = wishesMet >= needed ? info.approvalIfMet : info.approvalIfMissed;
   // Solid: only missing both costs approval; one of two is neither
-  if (goals.pledge.tier === 'solid') boosterApproval = wishesMet === 2 ? info.approvalIfMet : wishesMet === 0 ? info.approvalIfMissed : 0;
+  if (goals.pledge.tier === 'solid') boosterApproval = wishes.length === 0 ? 0 : wishesMet === wishes.length ? info.approvalIfMet : wishesMet === 0 ? info.approvalIfMissed : 0;
   const cp = [...admin, ...wishes].reduce((s, g) => s + g.cp, 0);
   const all = [...admin, ...wishes];
   return {
@@ -452,7 +461,7 @@ export function settleSeason(goals: SeasonGoals, o: SeasonOutcome): Settlement {
     cp,
     boardSupport,
     boosterApproval,
-    lockBigYearNextSeason: goals.pledge.tier === 'big' && wishesMet < info.needed,
+    lockBigYearNextSeason: goals.pledge.tier === 'big' && wishesMet < needed,
     met: all.filter((g) => g.met).length,
     set: all.length,
     history: { expectedWins: Math.round(goals.expectedWins * 10) / 10, wins: winsOf(o.results), met: all.filter((g) => g.met).length, set: all.length, tier: goals.pledge.tier }

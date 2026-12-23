@@ -51,6 +51,14 @@ describe('Season goals reach coach points in a real season', () => {
     expect(pledgeWeeks).toBeGreaterThan(15);
   });
 
+  it('offers every school in the league the full list of wishes', () => {
+    store.getState().newGame('MEDIUM', 'Georgia');
+    const s = store.getState();
+    for (const team of s.leagueTeams)
+      for (const [tier, count] of [['solid', 2], ['big', 3]] as const)
+        expect(buildGoals(preseasonWorld({ ...s, userTeamId: team.id }), s.currentYear, tier, 'ineligible', { lastYearWins: null, lastYearGpa: null }).pledge.wishes, team.name).toHaveLength(count);
+  });
+
   it('gives a coach who never set goals Stay the course at week 4', () => {
     store.getState().newGame('MEDIUM', 'Georgia');
     while (store.getState().currentWeek < 3) store.getState().advanceWeek();

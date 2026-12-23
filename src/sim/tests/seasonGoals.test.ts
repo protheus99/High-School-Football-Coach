@@ -11,6 +11,7 @@ import {
   goalStatus,
   newPledge,
   newSeasonGoals,
+  PLEDGE_TIERS,
   pledgeWeeklyCp,
   seasonFees,
   settleSeason,
@@ -112,6 +113,28 @@ describe('Admin goals, pledges and wishes', () => {
     const big = buildWishes('big', games);
     expect(big.map((w) => w.reward)).toEqual([100, 100, 150]);
     big.forEach((w) => expect(w.chance).toBeGreaterThanOrEqual(0.25 - 1e-9));
+  });
+  it('gives the weakest team a full list: one win or the likeliest finish, never fewer wishes than the pledge has', () => {
+    const hopeless = games.map((g) => ({ ...g, chance: 0.01 }));
+    for (const [tier, count] of [['solid', 2], ['big', 3]] as const) {
+      const wishes = buildWishes(tier, hopeless, [{ id: 'po', kind: 'playoffs', label: 'Make the playoffs', chance: 0.02 }]);
+      expect(wishes).toHaveLength(count);
+      expect(wishes.map((w) => w.reward)).toEqual(PLEDGE_TIERS[tier].rewards);
+      wishes.forEach((w, i) => expect(w.chance).toBeLessThanOrEqual(wishes[Math.max(0, i - 1)].chance));
+      expect(wishes.find((w) => w.kind === 'wins')?.label).toBe('Win at least 1 game');
+    }
+  });
+  it('judges a season saved with a short wish list on the wishes it has', () => {
+    const lost = { results: [], playoffWins: 0 } as unknown as Parameters<typeof settleSeason>[1];
+    for (const tier of ['solid', 'big'] as const) {
+      const none = newSeasonGoals(2027, games, [], { ...newPledge(tier, games), wishes: [] });
+      const settled = settleSeason(none, lost);
+      expect(settled.boosterApproval).toBe(0);
+      expect(settled.lockBigYearNextSeason).toBe(false);
+      const one = { ...none, pledge: { ...none.pledge, wishes: [{ ...newPledge(tier, games).wishes[0], kind: 'wins' as const, target: 0 }] } };
+      expect(settleSeason(one, lost).boosterApproval).toBe(PLEDGE_TIERS[tier].approvalIfMet);
+      expect(settleSeason(one, lost).lockBigYearNextSeason).toBe(false);
+    }
   });
   it('offers a finish wish only when its chance fits', () => {
     const cands = [
