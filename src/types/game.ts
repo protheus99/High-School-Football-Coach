@@ -176,6 +176,7 @@ export interface Player {
   careerStats?: PlayerStats; // previous seasons at this school (this season is added when shown)
   recruiting: RecruitingProfile;
   parent: ParentProfile;
+  lastMajorInjury?: { year: number; week: number }; // a season-ending injury: the year turn heals everyone, this keeps the story (sim/coachStories)
   gameBalls?: number; // Player of the Game awards, career
   gameBallsThisSeason?: number;
   gameBallYear?: number; // the season gameBallsThisSeason counts
@@ -197,8 +198,8 @@ export interface CoachingStaff {
   headCoachId: string;
   headCoachName: string;
   reputation: number;
-  offensiveCoordinator: { name: string; playCalling: number; qbWhispering: number };
-  defensiveCoordinator: { name: string; schemeDiscipline: number; tacklingTech: number };
+  offensiveCoordinator: { playCalling: number; qbWhispering: number };
+  defensiveCoordinator: { schemeDiscipline: number; tacklingTech: number };
   strengthCoach: { name: string; conditioningRating: number };
 }
 
@@ -485,6 +486,7 @@ export interface NarrativeDilemma {
   title: string;
   scenario: string;
   involvedPlayerId?: string;
+  involvedCoachId?: string; // the hired coach the scenario is about (a blessing raises his chance of an offer in the off-season)
   choices: DilemmaChoice[];
   threadId?: string; // a Billy Martin step (MisconductThread), not a dilemma of its own
   threadStep?: 1 | 2 | 3;
@@ -504,7 +506,17 @@ export type ProspectSource =
 /** The coach's booster offers to a prospect, smallest to largest (see sim/compliance). */
 export type BoosterOffer = 'GIFT' | 'TRIP' | 'PAYOFF';
 
-export type RecruitingFactor = 'PLAYING_TIME' | 'WINNING' | 'HOME' | 'RELATIONSHIP' | 'BOOSTERS';
+export type RecruitingFactor = 'PLAYING_TIME' | 'WINNING' | 'HOME' | 'RELATIONSHIP' | 'BOOSTERS' | 'ACADEMICS';
+
+/** The four things a coach can pitch (relationship comes from contact, boosters from offers). */
+export type PitchTopic = 'PLAYING_TIME' | 'WINNING' | 'ACADEMICS' | 'HOME';
+
+/** What the coach has learned about a prospect from pitching (hidden wants are found out by reactions). */
+export interface ProspectPitchState {
+  learned: Partial<Record<PitchTopic, 'TOP' | 'SECOND' | 'NONE'>>;
+  weeks: Partial<Record<PitchTopic, number[]>>; // the weeks each topic was pitched (repeats pay less, recovering after about 3 weeks)
+  bonus: number; // positive pitch points paid so far this season (capped)
+}
 
 /** A rival program recruiting a prospect. */
 export interface ProspectSuitor {
@@ -512,6 +524,20 @@ export interface ProspectSuitor {
   teamName: string;
   effort: number; // 0-100 relationship built by that program's coaches
   inducement: boolean; // boosters made an illegal offer
+}
+
+/** One line of a prospect's recruiting story (kept short: at most 8 per prospect). k: YOU = your contact, TOUCH = a rival visited, PUSH = a rival made a push. */
+export interface BattleEntry {
+  w: number; // week
+  k: 'YOU' | 'TOUCH' | 'PUSH';
+  a?: string; // YOU: the contact used
+  o?: 'LOCAL' | 'DISTRICT' | 'STATE'; // rival entries: where the school is from (never which school)
+}
+
+/** The recruiting story of a prospect the coach chases (resets with the pool every signing day). */
+export interface ProspectBattle {
+  lastPushWeek?: number;
+  log: BattleEntry[];
 }
 
 export interface FeederProspect {
@@ -532,7 +558,8 @@ export interface FeederProspect {
   interestScore: number; // 0-100: how likely they are to come play for the program
   coachContacts: number; // visits / pitches so far (diminishing returns)
   isTransferRisk: boolean; // family may leave the area before next season
-  priorities: Record<RecruitingFactor, number>; // weights summing to 1
+  priorities: Record<Exclude<RecruitingFactor, 'ACADEMICS'>, number> & { ACADEMICS?: number }; // weights summing to 1 (older saves have no ACADEMICS: counts as 0)
+  pitch?: ProspectPitchState; // Phase 6: what pitching has taught the coach
   suitors: ProspectSuitor[]; // rival programs also recruiting this player
   homeTeamId?: string; // the school the player is zoned to, when it isn't the user's
   userInducement?: boolean; // older saves: the user's boosters made an illegal offer
@@ -541,6 +568,7 @@ export interface FeederProspect {
   actionsThisWeek?: string[]; // recruiting contacts the user already made this week (each once a week)
   scope?: 'STATE' | 'NATIONAL'; // a wide-pool prospect: elsewhere in the state, or in another state
   homeState?: string; // NATIONAL: the state he lives in
+  battle?: ProspectBattle; // Phase 6: the recruiting story (your contacts, rival touches and pushes)
 }
 
 export type FeederOutcomeType = 'JOINED' | 'JV_TEAM' | 'NOT_PLAYING' | 'LEFT_AREA' | 'OTHER_SCHOOL';
@@ -557,6 +585,7 @@ export interface FeederOutcome {
   potential?: PotentialGrade; // as the coach knew it at signing (evaluated prospects only)
   destinationTeamId?: string; // OTHER_SCHOOL: the program they chose, when known
   destinationName?: string;
+  beat?: string; // JOINED: the school he chose us over (the runner-up), when a rival was after him
 }
 
 /** An AI program's feeder approach and hidden integrity (no prospect lists are kept for AI teams). */

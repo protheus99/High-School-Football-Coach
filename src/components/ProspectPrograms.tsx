@@ -1,3 +1,4 @@
+import { originLabel } from '../sim/recruitingBattle';
 import React, { useState } from 'react';
 import { FEEDER_EVENTS, FeederEventType, ONCE_A_YEAR, TRYOUT_SPORTS, TryoutSport } from '../sim/feederEngine';
 import type { ProgramResult } from '../store/gameStore';
@@ -140,11 +141,11 @@ export const ProspectPrograms: React.FC<{
         {card(position, COLORS.interest, {
           title: 'Position Program',
           tag: '',
-          description: '+6–10 interest for every prospect at the position you pick. Each position comes back in 8 weeks.',
+          description: 'Warms up every prospect at the position you pick. Each position comes back in 8 weeks.',
           picker: positionPicker
         })}
         {card('FAMILY_NIGHT', COLORS.interest, {
-          description: `+10 interest for every prospect on your list (${familyCount} now).`
+          description: `Warms up every prospect on your list (${familyCount} now).`
         })}
       </section>
     </>
@@ -208,7 +209,7 @@ export const ProgramResultSheet: React.FC<{
         {result.discovered.length > 0 ? (
           <>
             <div className="program-result-head">Who joined</div>
-            {result.discovered.map((p) => row(p, null, p.middleSchool))}
+            {result.discovered.map((p) => row(p, null, originLabel(p)))}
           </>
         ) : (
           <p className="program-result-none">{miss}</p>
@@ -222,7 +223,7 @@ export const ProgramResultSheet: React.FC<{
         {result.scouted.length > 0 ? (
           <>
             <div className="program-result-head">Scouted</div>
-            {result.scouted.map((p) => row(p, <span className="program-result-grade">{p.revealedPotential}</span>, p.middleSchool))}
+            {result.scouted.map((p) => row(p, <span className="program-result-grade">{p.revealedPotential}</span>, originLabel(p)))}
           </>
         ) : (
           <p className="program-result-none">Every prospect in your pool has already been scouted.</p>
@@ -233,7 +234,7 @@ export const ProgramResultSheet: React.FC<{
     const who = isFamily ? `${result.warmed.length} on your list` : `${result.warmed.length} ${result.warmed.length === 1 ? 'prospect' : 'prospects'} at ${positionsTag(result.type)}`;
     body = (
       <>
-        {summary(null, who, `${isFamily ? '+10' : '+6–10'} interest`)}
+        {summary(null, who, 'warmer')}
         {result.warmed.length > 0 ? (
           <>
             <div className="program-result-head">Interest</div>
@@ -241,7 +242,7 @@ export const ProgramResultSheet: React.FC<{
               row(
                 prospect,
                 <span className="program-result-gain">
-                  {before} → <b>{after}</b>
+                  <b>{after > before ? 'Warmer' : 'No change'}</b>
                 </span>
               )
             )}

@@ -28,6 +28,8 @@ export type CoachRole =
   | 'JV_OFFENSIVE_COORDINATOR'
   | 'JV_DEFENSIVE_COORDINATOR';
 
+import type { CoachSeasonLine } from './coachReport';
+
 export type EffectKind = 'GAME_DAY' | 'DEVELOPMENT' | 'INJURY' | 'COACH_POINTS' | 'RECRUITING' | 'PROGRAM' | 'RECOVERY';
 
 export interface CoachEffect {
@@ -266,6 +268,14 @@ export interface HiredCoach {
   effectIds: string[];
   contractEndSeason?: number; // the last season the contract covers (see sim/staffContracts)
   paidThroughSeason?: number; // seasons are paid one at a time: the last one paid for
+  // Coach world (sim/coachWorld): all optional, older saves get them on load
+  coachId?: string; // the coach's record in the coach world
+  currency?: 'CP' | 'DUCATS'; // fixed when hired: a coach who improves stays in his currency
+  signedGrade?: CoachGrade; // the grade the contract was signed at: price and effects stay there until it ends
+  hiredSeason?: number; // first season served
+  promotedFrom?: CoachRole; // moved up from this position seat (Assistant management)
+  promotedSeason?: number;
+  reportCards?: CoachSeasonLine[]; // one line a season, the last five (sim/coachReport)
 }
 
 /** A coach's level, from his grade's letter: D 1, C 2, B 3, A 4, S 5. */
@@ -395,16 +405,6 @@ export function coachGameDayEdge(coach: HiredCoach): number {
   if (!info) return 0;
   const edge = info.effects.filter((e) => coach.effectIds.includes(e.id) && e.kind === 'GAME_DAY').reduce((s, e) => s + (e.gameDayEdge ?? 0), 0);
   return Math.min(info.edgeCap, edge * GAME_DAY_PER_LEVEL * Math.min(GAME_DAY_LEVEL_CAP, coachLevel(coach.rating)));
-}
-
-/** Candidates for a role: two Coach Point coaches (D to C+), a strong one and an elite one, with effects drawn from the role's list. */
-export function generateCandidates(role: CoachRole, randomName: () => string): HiredCoach[] {
-  const info = COACH_ROLES.find((r) => r.role === role)!;
-  const roll = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
-  return [roll(93, 99), roll(76, 86), roll(61, 69), roll(50, 60)].map((rating) => {
-    const shuffled = [...info.effects].sort(() => Math.random() - 0.5);
-    return { role, name: randomName(), rating, effectIds: shuffled.slice(0, effectSlots(rating)).map((e) => e.id) };
-  });
 }
 
 export type CoachGrade = 'S+' | 'S' | 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C' | 'D+' | 'D';

@@ -34,378 +34,378 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
-| `/` | Football Coach High School Football Sim | game | yes | yes |
+| `/` | Football Coach Game \| High School Football Sim | game | yes | yes |
 | `/about` | About the Game | info | yes | yes |
 | `/privacy` | Privacy Policy | legal | yes | no |
 | `/terms` | Terms of Service | legal | yes | no |
 | `/start/` | Get ready to coach · Football Coach | start | no | no |
 | `/replay-data/` | Match field play data | private | no | no |
 | `/playtest/` | Playtest pages | private | no | no |
-| `/alabama/` | Alabama High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/alabama/class-1a/` | Alabama Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/class-2a/` | Alabama Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/class-3a/` | Alabama Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/class-4a/` | Alabama Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/class-5a/` | Alabama Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/class-6a/` | Alabama Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/private-class-a/` | Alabama Private Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alabama/private-class-aa/` | Alabama Private Class AA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alaska/` | Alaska High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/alaska/division-i/` | Alaska Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/alaska/division-ii/` | Alaska Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arizona/` | Arizona High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/arizona/class-1a/` | Arizona Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arizona/class-2a/` | Arizona Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arizona/class-3a/` | Arizona Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arizona/class-4a/` | Arizona Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arizona/class-5a/` | Arizona Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arizona/class-6a/` | Arizona Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arkansas/` | Arkansas High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/arkansas/class-2a/` | Arkansas Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arkansas/class-3a/` | Arkansas Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arkansas/class-4a/` | Arkansas Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arkansas/class-5a/` | Arkansas Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arkansas/class-6a/` | Arkansas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/arkansas/class-7a/` | Arkansas Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/` | California High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/california/cif-central-coast-section/` | California CIF Central Coast Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-central-section/` | California CIF Central Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-los-angeles-city-section/` | California CIF Los Angeles City Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-north-coast-section/` | California CIF North Coast Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-northern-section/` | California CIF Northern Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-oakland-section/` | California CIF Oakland Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-sac-joaquin-section/` | California CIF Sac-Joaquin Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-san-diego-section/` | California CIF San Diego Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-san-francisco-section/` | California CIF San Francisco Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/california/cif-southern-section/` | California CIF Southern Section Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/colorado/` | Colorado High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/colorado/class-1a/` | Colorado Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/colorado/class-2a/` | Colorado Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/colorado/class-3a/` | Colorado Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/colorado/class-4a/` | Colorado Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/colorado/class-5a/` | Colorado Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/connecticut/` | Connecticut High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/connecticut/class-l/` | Connecticut Class L Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/connecticut/class-ll/` | Connecticut Class LL Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/connecticut/class-m/` | Connecticut Class M Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/connecticut/class-mm/` | Connecticut Class MM Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/connecticut/class-s/` | Connecticut Class S Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/connecticut/class-ss/` | Connecticut Class SS Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/delaware/` | Delaware High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/delaware/class-1a/` | Delaware Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/delaware/class-2a/` | Delaware Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/delaware/class-3a/` | Delaware Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/district-of-columbia/` | District of Columbia High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/district-of-columbia/private-charter/` | District of Columbia Private/Charter Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/district-of-columbia/stars/` | District of Columbia Stars Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/district-of-columbia/stripes/` | District of Columbia Stripes Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/` | Florida High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/florida/class-1a/` | Florida Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/class-2a/` | Florida Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/class-3a/` | Florida Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/class-4a/` | Florida Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/class-5a/` | Florida Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/class-6a/` | Florida Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/independent-no-league/` | Florida Independent (No League) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/independent-pool-a/` | Florida Independent Pool A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/independent-pool-b/` | Florida Independent Pool B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/ssaa-11-man/` | Florida SSAA 11-Man Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/florida/ssaa-atlantic/` | Florida SSAA Atlantic Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/` | Georgia High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/georgia/class-2a/` | Georgia Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/class-3a/` | Georgia Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/class-4a/` | Georgia Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/class-5a/` | Georgia Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/class-6a/` | Georgia Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/class-7a/` | Georgia Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/class-a/` | Georgia Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/georgia/private-class/` | Georgia Private Class Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/hawaii/` | Hawaii High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/hawaii/division-i/` | Hawaii Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/hawaii/division-ii/` | Hawaii Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/hawaii/open-division/` | Hawaii Open Division Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/idaho/` | Idaho High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/idaho/class-3a/` | Idaho Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/idaho/class-4a/` | Idaho Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/idaho/class-5a/` | Idaho Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/idaho/class-6a/` | Idaho Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/` | Illinois High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/illinois/class-1a/` | Illinois Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-2a/` | Illinois Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-3a/` | Illinois Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-4a/` | Illinois Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-5a/` | Illinois Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-6a/` | Illinois Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-7a/` | Illinois Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/illinois/class-8a/` | Illinois Class 8A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/indiana/` | Indiana High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/indiana/class-1a/` | Indiana Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/indiana/class-2a/` | Indiana Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/indiana/class-3a/` | Indiana Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/indiana/class-4a/` | Indiana Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/indiana/class-5a/` | Indiana Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/indiana/class-6a/` | Indiana Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/iowa/` | Iowa High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/iowa/class-1a/` | Iowa Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/iowa/class-2a/` | Iowa Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/iowa/class-3a/` | Iowa Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/iowa/class-4a/` | Iowa Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/iowa/class-5a/` | Iowa Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/iowa/class-a/` | Iowa Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kansas/` | Kansas High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/kansas/class-1a/` | Kansas Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kansas/class-2a/` | Kansas Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kansas/class-3a/` | Kansas Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kansas/class-4a/` | Kansas Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kansas/class-5a/` | Kansas Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kansas/class-6a/` | Kansas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kentucky/` | Kentucky High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/kentucky/class-1a/` | Kentucky Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kentucky/class-2a/` | Kentucky Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kentucky/class-3a/` | Kentucky Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kentucky/class-4a/` | Kentucky Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kentucky/class-5a/` | Kentucky Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/kentucky/class-6a/` | Kentucky Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/louisiana/` | Louisiana High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/louisiana/class-1a/` | Louisiana Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/louisiana/class-2a/` | Louisiana Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/louisiana/class-3a/` | Louisiana Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/louisiana/class-4a/` | Louisiana Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/louisiana/class-5a/` | Louisiana Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maine/` | Maine High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/maine/class-a/` | Maine Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maine/class-b/` | Maine Class B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maine/class-c/` | Maine Class C Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maine/class-d/` | Maine Class D Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/` | Maryland High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/maryland/class-1a/` | Maryland Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/class-2a-1a/` | Maryland Class 2A/1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/class-2a/` | Maryland Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/class-3a/` | Maryland Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/class-4a-3a/` | Maryland Class 4A/3A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/class-4a/` | Maryland Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/miaa-a/` | Maryland MIAA A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/maryland/miaa-b/` | Maryland MIAA B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/` | Massachusetts High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/massachusetts/division-1/` | Massachusetts Division 1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-2/` | Massachusetts Division 2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-3/` | Massachusetts Division 3 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-4/` | Massachusetts Division 4 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-5/` | Massachusetts Division 5 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-6/` | Massachusetts Division 6 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-7/` | Massachusetts Division 7 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/massachusetts/division-8/` | Massachusetts Division 8 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/` | Michigan High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/michigan/division-1/` | Michigan Division 1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-2/` | Michigan Division 2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-3/` | Michigan Division 3 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-4/` | Michigan Division 4 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-5/` | Michigan Division 5 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-6/` | Michigan Division 6 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-7/` | Michigan Division 7 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/michigan/division-8/` | Michigan Division 8 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/minnesota/` | Minnesota High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/minnesota/class-1a/` | Minnesota Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/minnesota/class-2a/` | Minnesota Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/minnesota/class-3a/` | Minnesota Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/minnesota/class-4a/` | Minnesota Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/minnesota/class-5a/` | Minnesota Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/minnesota/class-6a/` | Minnesota Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/` | Mississippi High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/mississippi/class-1a/` | Mississippi Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/class-2a/` | Mississippi Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/class-3a/` | Mississippi Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/class-4a/` | Mississippi Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/class-5a/` | Mississippi Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/class-6a/` | Mississippi Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/mississippi/class-7a/` | Mississippi Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/missouri/` | Missouri High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/missouri/class-1/` | Missouri Class 1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/missouri/class-2/` | Missouri Class 2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/missouri/class-3/` | Missouri Class 3 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/missouri/class-4/` | Missouri Class 4 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/missouri/class-5/` | Missouri Class 5 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/missouri/class-6/` | Missouri Class 6 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/montana/` | Montana High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/montana/class-a/` | Montana Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/montana/class-aa/` | Montana Class AA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/montana/class-b/` | Montana Class B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nebraska/` | Nebraska High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/nebraska/class-a/` | Nebraska Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nebraska/class-b/` | Nebraska Class B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nebraska/class-c-1/` | Nebraska Class C-1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nebraska/class-c-2/` | Nebraska Class C-2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nevada/` | Nevada High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/nevada/class-2a/` | Nevada Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nevada/class-3a/` | Nevada Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nevada/class-4a/` | Nevada Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nevada/class-5a/` | Nevada Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/nevada/independent/` | Nevada Independent Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-hampshire/` | New Hampshire High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/new-hampshire/division-i/` | New Hampshire Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-hampshire/division-ii/` | New Hampshire Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-hampshire/division-iii/` | New Hampshire Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-hampshire/division-iv/` | New Hampshire Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/` | New Jersey High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/new-jersey/group-1/` | New Jersey Group 1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/group-2/` | New Jersey Group 2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/group-3/` | New Jersey Group 3 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/group-4/` | New Jersey Group 4 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/group-5/` | New Jersey Group 5 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/non-public-a/` | New Jersey Non-Public A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-jersey/non-public-b/` | New Jersey Non-Public B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-mexico/` | New Mexico High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/new-mexico/class-2a/` | New Mexico Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-mexico/class-3a/` | New Mexico Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-mexico/class-4a/` | New Mexico Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-mexico/class-5a/` | New Mexico Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-mexico/class-6a/` | New Mexico Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/` | New York High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/new-york/class-1a/` | New York Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-2a/` | New York Class 2A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-3a/` | New York Class 3A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-4a/` | New York Class 4A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-a/` | New York Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-aa-i/` | New York Class AA-I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-aa/` | New York Class AA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-aaa/` | New York Class AAA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-b/` | New York Class B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-c/` | New York Class C Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-d/` | New York Class D Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-i/` | New York Class I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-ii/` | New York Class II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-iii/` | New York Class III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-iv/` | New York Class IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/class-mmaa/` | New York Class MMAA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/new-york/prep/` | New York Prep Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/` | North Carolina High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/north-carolina/class-1a/` | North Carolina Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-2a/` | North Carolina Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-3a/` | North Carolina Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-4a/` | North Carolina Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-5a/` | North Carolina Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-6a/` | North Carolina Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-7a/` | North Carolina Class 7A (AAAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-carolina/class-8a/` | North Carolina Class 8A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-dakota/` | North Dakota High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/north-dakota/class-a/` | North Dakota Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-dakota/class-aa/` | North Dakota Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/north-dakota/class-aaa/` | North Dakota Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/` | Ohio High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/ohio/division-i/` | Ohio Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/division-ii/` | Ohio Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/division-iii/` | Ohio Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/division-iv/` | Ohio Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/division-v/` | Ohio Division V Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/division-vi/` | Ohio Division VI Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/ohio/division-vii/` | Ohio Division VII Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/` | Oklahoma High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/oklahoma/class-2a-division-i/` | Oklahoma Class 2A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-2a-division-ii/` | Oklahoma Class 2A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-3a/` | Oklahoma Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-4a/` | Oklahoma Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-5a/` | Oklahoma Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-6a-division-i/` | Oklahoma Class 6A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-6a-division-ii/` | Oklahoma Class 6A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-a-division-i/` | Oklahoma Class A Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oklahoma/class-a-division-ii/` | Oklahoma Class A Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oregon/` | Oregon High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/oregon/class-3a/` | Oregon Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oregon/class-4a/` | Oregon Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oregon/class-5a/` | Oregon Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/oregon/class-6a/` | Oregon Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/pennsylvania/` | Pennsylvania High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/pennsylvania/class-1a/` | Pennsylvania Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/pennsylvania/class-2a/` | Pennsylvania Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/pennsylvania/class-3a/` | Pennsylvania Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/pennsylvania/class-4a/` | Pennsylvania Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/pennsylvania/class-5a/` | Pennsylvania Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/pennsylvania/class-6a/` | Pennsylvania Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/rhode-island/` | Rhode Island High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/rhode-island/division-i/` | Rhode Island Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/rhode-island/division-ii/` | Rhode Island Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/rhode-island/division-iii/` | Rhode Island Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/rhode-island/division-iv/` | Rhode Island Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-carolina/` | South Carolina High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/south-carolina/class-a/` | South Carolina Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-carolina/class-aa/` | South Carolina Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-carolina/class-aaa/` | South Carolina Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-carolina/class-aaaa/` | South Carolina Class AAAA (4A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-carolina/class-aaaaa/` | South Carolina Class AAAAA (5A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-dakota/` | South Dakota High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/south-dakota/class-11a/` | South Dakota Class 11A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-dakota/class-11aa/` | South Dakota Class 11AA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-dakota/class-11aaa/` | South Dakota Class 11AAA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/south-dakota/class-11b/` | South Dakota Class 11B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/` | Tennessee High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/tennessee/class-1a/` | Tennessee Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/class-2a/` | Tennessee Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/class-3a/` | Tennessee Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/class-4a/` | Tennessee Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/class-5a/` | Tennessee Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/class-6a/` | Tennessee Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/division-ii-a/` | Tennessee Division II-A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/division-ii-aa/` | Tennessee Division II-AA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/tennessee/division-ii-aaa/` | Tennessee Division II-AAA Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/` | Texas High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/texas/class-2a-division-i/` | Texas Class 2A Division I (AA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-2a-division-ii/` | Texas Class 2A Division II (AA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-3a-division-i/` | Texas Class 3A Division I (AAA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-3a-division-ii/` | Texas Class 3A Division II (AAA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-4a-division-i/` | Texas Class 4A Division I (AAAA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-4a-division-ii/` | Texas Class 4A Division II (AAAA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-5a-division-i/` | Texas Class 5A Division I (AAAAA Division I) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-5a-division-ii/` | Texas Class 5A Division II (AAAAA Division II) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/class-6a/` | Texas Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/spc-3a/` | Texas SPC 3A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/spc-4a/` | Texas SPC 4A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/tapps-division-i/` | Texas TAPPS Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/tapps-division-ii/` | Texas TAPPS Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/tapps-division-iii/` | Texas TAPPS Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/texas/tapps-division-iv/` | Texas TAPPS Division IV Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/utah/` | Utah High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/utah/class-1a/` | Utah Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/utah/class-2a/` | Utah Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/utah/class-3a/` | Utah Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/utah/class-4a/` | Utah Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/utah/class-5a/` | Utah Class 5A (AAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/utah/class-6a/` | Utah Class 6A (AAAAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/vermont/` | Vermont High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/vermont/division-i/` | Vermont Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/vermont/division-ii/` | Vermont Division II Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/vermont/division-iii/` | Vermont Division III Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/` | Virginia High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/virginia/class-1/` | Virginia Class 1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/class-2/` | Virginia Class 2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/class-3/` | Virginia Class 3 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/class-4/` | Virginia Class 4 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/class-5/` | Virginia Class 5 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/class-6/` | Virginia Class 6 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/visaa-division-i/` | Virginia VISAA Division I Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/virginia/visaa-division-ii-a/` | Virginia VISAA Division II-A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/washington/` | Washington High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/washington/class-1a/` | Washington Class 1A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/washington/class-2a/` | Washington Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/washington/class-2b/` | Washington Class 2B Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/washington/class-3a/` | Washington Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/washington/class-4a/` | Washington Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/west-virginia/` | West Virginia High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/west-virginia/class-a/` | West Virginia Class A Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/west-virginia/class-aa/` | West Virginia Class AA (2A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/west-virginia/class-aaa/` | West Virginia Class AAA (3A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/west-virginia/class-aaaa/` | West Virginia Class AAAA (4A) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/` | Wisconsin High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/wisconsin/division-1/` | Wisconsin Division 1 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/division-2/` | Wisconsin Division 2 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/division-3/` | Wisconsin Division 3 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/division-4/` | Wisconsin Division 4 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/division-5/` | Wisconsin Division 5 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/division-6/` | Wisconsin Division 6 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wisconsin/division-7/` | Wisconsin Division 7 Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wyoming/` | Wyoming High School Football 2027 Predictions \| Football Coach | state | yes | yes |
-| `/wyoming/class-2a/` | Wyoming Class 2A (AA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wyoming/class-3a/` | Wyoming Class 3A (AAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
-| `/wyoming/class-4a/` | Wyoming Class 4A (AAAA) Football 2027 Predictions & Top 25 \| Football Coach | class | yes | yes |
+| `/alabama/` | Football Game: Alabama high school – can you win state? | state | yes | yes |
+| `/alabama/class-1a/` | Alabama Class 1A football – think you can win state? | class | yes | yes |
+| `/alabama/class-2a/` | Alabama Class 2A football – can you win state? | class | yes | yes |
+| `/alabama/class-3a/` | Football Game: Alabama Class 3A – think you can win state? | class | yes | yes |
+| `/alabama/class-4a/` | Football Game: Alabama Class 4A – think you can win state? | class | yes | yes |
+| `/alabama/class-5a/` | Football Game: Alabama Class 5A – can you win state? | class | yes | yes |
+| `/alabama/class-6a/` | Alabama Class 6A football – think you can win state? | class | yes | yes |
+| `/alabama/private-class-a/` | Football Game: Alabama Private Class A – think you can win the title? | class | yes | yes |
+| `/alabama/private-class-aa/` | Football Game: Alabama Private Class AA – can you win the title? | class | yes | yes |
+| `/alaska/` | Football Game: Alaska high school – can you win state? | state | yes | yes |
+| `/alaska/division-i/` | Alaska Division I football – can you win state? | class | yes | yes |
+| `/alaska/division-ii/` | Football Game: Alaska Division II – can you win state? | class | yes | yes |
+| `/arizona/` | Football Game: Arizona high school – can you win state? | state | yes | yes |
+| `/arizona/class-1a/` | Arizona Class 1A football – think you can win state? | class | yes | yes |
+| `/arizona/class-2a/` | Football Game: Arizona Class 2A – think you can win state? | class | yes | yes |
+| `/arizona/class-3a/` | Arizona Class 3A football – think you can win state? | class | yes | yes |
+| `/arizona/class-4a/` | Football Game: Arizona Class 4A – think you can win state? | class | yes | yes |
+| `/arizona/class-5a/` | Arizona Class 5A football – think you can win state? | class | yes | yes |
+| `/arizona/class-6a/` | Arizona Class 6A football – can you win state? | class | yes | yes |
+| `/arkansas/` | Football Game: Arkansas high school – can you win state? | state | yes | yes |
+| `/arkansas/class-2a/` | Football Game: Arkansas Class 2A – can you win state? | class | yes | yes |
+| `/arkansas/class-3a/` | Football Game: Arkansas Class 3A – can you win state? | class | yes | yes |
+| `/arkansas/class-4a/` | Arkansas Class 4A football – think you can win state? | class | yes | yes |
+| `/arkansas/class-5a/` | Arkansas Class 5A football – can you win state? | class | yes | yes |
+| `/arkansas/class-6a/` | Football Game: Arkansas Class 6A – think you can win state? | class | yes | yes |
+| `/arkansas/class-7a/` | Arkansas Class 7A football – think you can win state? | class | yes | yes |
+| `/california/` | Football Game: California high school – can you win the title? | state | yes | yes |
+| `/california/cif-central-coast-section/` | California CIF Central Coast Section football – can you win the title? | class | yes | yes |
+| `/california/cif-central-section/` | California CIF Central Section football – think you can win the title? | class | yes | yes |
+| `/california/cif-los-angeles-city-section/` | Football Game: California CIF Los Angeles City Section – think you can win the title? | class | yes | yes |
+| `/california/cif-north-coast-section/` | California CIF North Coast Section football – can you win the title? | class | yes | yes |
+| `/california/cif-northern-section/` | California CIF Northern Section football – can you win the title? | class | yes | yes |
+| `/california/cif-oakland-section/` | Football Game: California CIF Oakland Section – think you can win the title? | class | yes | yes |
+| `/california/cif-sac-joaquin-section/` | Football Game: California CIF Sac-Joaquin Section – think you can win the title? | class | yes | yes |
+| `/california/cif-san-diego-section/` | California CIF San Diego Section football – think you can win the title? | class | yes | yes |
+| `/california/cif-san-francisco-section/` | Football Game: California CIF San Francisco Section – can you win the title? | class | yes | yes |
+| `/california/cif-southern-section/` | Football Game: California CIF Southern Section – can you win the title? | class | yes | yes |
+| `/colorado/` | Football Game: Colorado high school – can you win state? | state | yes | yes |
+| `/colorado/class-1a/` | Colorado Class 1A football – can you win state? | class | yes | yes |
+| `/colorado/class-2a/` | Colorado Class 2A football – can you win state? | class | yes | yes |
+| `/colorado/class-3a/` | Football Game: Colorado Class 3A – think you can win state? | class | yes | yes |
+| `/colorado/class-4a/` | Colorado Class 4A football – can you win state? | class | yes | yes |
+| `/colorado/class-5a/` | Football Game: Colorado Class 5A – think you can win state? | class | yes | yes |
+| `/connecticut/` | Connecticut high school football – can you win state? | state | yes | yes |
+| `/connecticut/class-l/` | Connecticut Class L football – think you can win state? | class | yes | yes |
+| `/connecticut/class-ll/` | Football Game: Connecticut Class LL – think you can win state? | class | yes | yes |
+| `/connecticut/class-m/` | Football Game: Connecticut Class M – can you win state? | class | yes | yes |
+| `/connecticut/class-mm/` | Connecticut Class MM football – think you can win state? | class | yes | yes |
+| `/connecticut/class-s/` | Connecticut Class S football – think you can win state? | class | yes | yes |
+| `/connecticut/class-ss/` | Connecticut Class SS football – think you can win state? | class | yes | yes |
+| `/delaware/` | Delaware high school football – can you win state? | state | yes | yes |
+| `/delaware/class-1a/` | Football Game: Delaware Class 1A – think you can win state? | class | yes | yes |
+| `/delaware/class-2a/` | Delaware Class 2A football – think you can win state? | class | yes | yes |
+| `/delaware/class-3a/` | Football Game: Delaware Class 3A – can you win state? | class | yes | yes |
+| `/district-of-columbia/` | District of Columbia high school football – can you win state? | state | yes | yes |
+| `/district-of-columbia/private-charter/` | District of Columbia Private/Charter football – think you can win the title? | class | yes | yes |
+| `/district-of-columbia/stars/` | District of Columbia Stars football – think you can win state? | class | yes | yes |
+| `/district-of-columbia/stripes/` | Football Game: District of Columbia Stripes – can you win state? | class | yes | yes |
+| `/florida/` | Florida high school football – can you win state? | state | yes | yes |
+| `/florida/class-1a/` | Football Game: Florida Class 1A – can you win state? | class | yes | yes |
+| `/florida/class-2a/` | Football Game: Florida Class 2A – can you win state? | class | yes | yes |
+| `/florida/class-3a/` | Football Game: Florida Class 3A – think you can win state? | class | yes | yes |
+| `/florida/class-4a/` | Football Game: Florida Class 4A – can you win state? | class | yes | yes |
+| `/florida/class-5a/` | Florida Class 5A football – can you win state? | class | yes | yes |
+| `/florida/class-6a/` | Florida Class 6A football – can you win state? | class | yes | yes |
+| `/florida/independent-no-league/` | Florida Independent (No League) football – can you win the title? | class | yes | yes |
+| `/florida/independent-pool-a/` | Football Game: Florida Independent Pool A – think you can win the title? | class | yes | yes |
+| `/florida/independent-pool-b/` | Football Game: Florida Independent Pool B – can you win the title? | class | yes | yes |
+| `/florida/ssaa-11-man/` | Florida SSAA 11-Man football – think you can win the title? | class | yes | yes |
+| `/florida/ssaa-atlantic/` | Florida SSAA Atlantic football – can you win the title? | class | yes | yes |
+| `/georgia/` | Football Game: Georgia high school – can you win state? | state | yes | yes |
+| `/georgia/class-2a/` | Georgia Class 2A football – can you win state? | class | yes | yes |
+| `/georgia/class-3a/` | Georgia Class 3A football – can you win state? | class | yes | yes |
+| `/georgia/class-4a/` | Football Game: Georgia Class 4A – think you can win state? | class | yes | yes |
+| `/georgia/class-5a/` | Georgia Class 5A football – can you win state? | class | yes | yes |
+| `/georgia/class-6a/` | Georgia Class 6A football – can you win state? | class | yes | yes |
+| `/georgia/class-7a/` | Football Game: Georgia Class 7A – think you can win state? | class | yes | yes |
+| `/georgia/class-a/` | Georgia Class A football – can you win state? | class | yes | yes |
+| `/georgia/private-class/` | Football Game: Georgia Private Class – think you can win the title? | class | yes | yes |
+| `/hawaii/` | Football Game: Hawaii high school – can you win state? | state | yes | yes |
+| `/hawaii/division-i/` | Football Game: Hawaii Division I – think you can win state? | class | yes | yes |
+| `/hawaii/division-ii/` | Hawaii Division II football – can you win state? | class | yes | yes |
+| `/hawaii/open-division/` | Hawaii Open Division football – think you can win state? | class | yes | yes |
+| `/idaho/` | Idaho high school football – can you win state? | state | yes | yes |
+| `/idaho/class-3a/` | Football Game: Idaho Class 3A – think you can win state? | class | yes | yes |
+| `/idaho/class-4a/` | Football Game: Idaho Class 4A – can you win state? | class | yes | yes |
+| `/idaho/class-5a/` | Football Game: Idaho Class 5A – can you win state? | class | yes | yes |
+| `/idaho/class-6a/` | Football Game: Idaho Class 6A – think you can win state? | class | yes | yes |
+| `/illinois/` | Illinois high school football – can you win state? | state | yes | yes |
+| `/illinois/class-1a/` | Football Game: Illinois Class 1A – can you win state? | class | yes | yes |
+| `/illinois/class-2a/` | Football Game: Illinois Class 2A – think you can win state? | class | yes | yes |
+| `/illinois/class-3a/` | Football Game: Illinois Class 3A – think you can win state? | class | yes | yes |
+| `/illinois/class-4a/` | Football Game: Illinois Class 4A – can you win state? | class | yes | yes |
+| `/illinois/class-5a/` | Illinois Class 5A football – think you can win state? | class | yes | yes |
+| `/illinois/class-6a/` | Football Game: Illinois Class 6A – think you can win state? | class | yes | yes |
+| `/illinois/class-7a/` | Illinois Class 7A football – think you can win state? | class | yes | yes |
+| `/illinois/class-8a/` | Football Game: Illinois Class 8A – can you win state? | class | yes | yes |
+| `/indiana/` | Football Game: Indiana high school – can you win state? | state | yes | yes |
+| `/indiana/class-1a/` | Indiana Class 1A football – think you can win state? | class | yes | yes |
+| `/indiana/class-2a/` | Indiana Class 2A football – can you win state? | class | yes | yes |
+| `/indiana/class-3a/` | Football Game: Indiana Class 3A – think you can win state? | class | yes | yes |
+| `/indiana/class-4a/` | Football Game: Indiana Class 4A – think you can win state? | class | yes | yes |
+| `/indiana/class-5a/` | Indiana Class 5A football – think you can win state? | class | yes | yes |
+| `/indiana/class-6a/` | Football Game: Indiana Class 6A – can you win state? | class | yes | yes |
+| `/iowa/` | Iowa high school football – can you win state? | state | yes | yes |
+| `/iowa/class-1a/` | Football Game: Iowa Class 1A – think you can win state? | class | yes | yes |
+| `/iowa/class-2a/` | Football Game: Iowa Class 2A – think you can win state? | class | yes | yes |
+| `/iowa/class-3a/` | Iowa Class 3A football – think you can win state? | class | yes | yes |
+| `/iowa/class-4a/` | Iowa Class 4A football – think you can win state? | class | yes | yes |
+| `/iowa/class-5a/` | Iowa Class 5A football – think you can win state? | class | yes | yes |
+| `/iowa/class-a/` | Football Game: Iowa Class A – think you can win state? | class | yes | yes |
+| `/kansas/` | Kansas high school football – can you win state? | state | yes | yes |
+| `/kansas/class-1a/` | Kansas Class 1A football – think you can win state? | class | yes | yes |
+| `/kansas/class-2a/` | Football Game: Kansas Class 2A – can you win state? | class | yes | yes |
+| `/kansas/class-3a/` | Kansas Class 3A football – can you win state? | class | yes | yes |
+| `/kansas/class-4a/` | Football Game: Kansas Class 4A – can you win state? | class | yes | yes |
+| `/kansas/class-5a/` | Football Game: Kansas Class 5A – can you win state? | class | yes | yes |
+| `/kansas/class-6a/` | Football Game: Kansas Class 6A – think you can win state? | class | yes | yes |
+| `/kentucky/` | Football Game: Kentucky high school – can you win state? | state | yes | yes |
+| `/kentucky/class-1a/` | Kentucky Class 1A football – can you win state? | class | yes | yes |
+| `/kentucky/class-2a/` | Football Game: Kentucky Class 2A – think you can win state? | class | yes | yes |
+| `/kentucky/class-3a/` | Kentucky Class 3A football – think you can win state? | class | yes | yes |
+| `/kentucky/class-4a/` | Kentucky Class 4A football – think you can win state? | class | yes | yes |
+| `/kentucky/class-5a/` | Football Game: Kentucky Class 5A – can you win state? | class | yes | yes |
+| `/kentucky/class-6a/` | Kentucky Class 6A football – think you can win state? | class | yes | yes |
+| `/louisiana/` | Louisiana high school football – can you win state? | state | yes | yes |
+| `/louisiana/class-1a/` | Football Game: Louisiana Class 1A – think you can win state? | class | yes | yes |
+| `/louisiana/class-2a/` | Louisiana Class 2A football – can you win state? | class | yes | yes |
+| `/louisiana/class-3a/` | Louisiana Class 3A football – think you can win state? | class | yes | yes |
+| `/louisiana/class-4a/` | Louisiana Class 4A football – can you win state? | class | yes | yes |
+| `/louisiana/class-5a/` | Louisiana Class 5A football – think you can win state? | class | yes | yes |
+| `/maine/` | Football Game: Maine high school – can you win state? | state | yes | yes |
+| `/maine/class-a/` | Football Game: Maine Class A – can you win state? | class | yes | yes |
+| `/maine/class-b/` | Football Game: Maine Class B – can you win state? | class | yes | yes |
+| `/maine/class-c/` | Maine Class C football – think you can win state? | class | yes | yes |
+| `/maine/class-d/` | Football Game: Maine Class D – think you can win state? | class | yes | yes |
+| `/maryland/` | Football Game: Maryland high school – can you win state? | state | yes | yes |
+| `/maryland/class-1a/` | Football Game: Maryland Class 1A – think you can win state? | class | yes | yes |
+| `/maryland/class-2a-1a/` | Football Game: Maryland Class 2A/1A – think you can win state? | class | yes | yes |
+| `/maryland/class-2a/` | Maryland Class 2A football – can you win state? | class | yes | yes |
+| `/maryland/class-3a/` | Football Game: Maryland Class 3A – think you can win state? | class | yes | yes |
+| `/maryland/class-4a-3a/` | Maryland Class 4A/3A football – can you win state? | class | yes | yes |
+| `/maryland/class-4a/` | Maryland Class 4A football – think you can win state? | class | yes | yes |
+| `/maryland/miaa-a/` | Football Game: Maryland MIAA A – can you win the title? | class | yes | yes |
+| `/maryland/miaa-b/` | Maryland MIAA B football – can you win the title? | class | yes | yes |
+| `/massachusetts/` | Football Game: Massachusetts high school – can you win state? | state | yes | yes |
+| `/massachusetts/division-1/` | Massachusetts Division 1 football – think you can win state? | class | yes | yes |
+| `/massachusetts/division-2/` | Football Game: Massachusetts Division 2 – think you can win state? | class | yes | yes |
+| `/massachusetts/division-3/` | Massachusetts Division 3 football – can you win state? | class | yes | yes |
+| `/massachusetts/division-4/` | Football Game: Massachusetts Division 4 – can you win state? | class | yes | yes |
+| `/massachusetts/division-5/` | Massachusetts Division 5 football – think you can win state? | class | yes | yes |
+| `/massachusetts/division-6/` | Football Game: Massachusetts Division 6 – think you can win state? | class | yes | yes |
+| `/massachusetts/division-7/` | Massachusetts Division 7 football – can you win state? | class | yes | yes |
+| `/massachusetts/division-8/` | Massachusetts Division 8 football – think you can win state? | class | yes | yes |
+| `/michigan/` | Football Game: Michigan high school – can you win state? | state | yes | yes |
+| `/michigan/division-1/` | Michigan Division 1 football – can you win state? | class | yes | yes |
+| `/michigan/division-2/` | Football Game: Michigan Division 2 – can you win state? | class | yes | yes |
+| `/michigan/division-3/` | Michigan Division 3 football – can you win state? | class | yes | yes |
+| `/michigan/division-4/` | Michigan Division 4 football – can you win state? | class | yes | yes |
+| `/michigan/division-5/` | Football Game: Michigan Division 5 – think you can win state? | class | yes | yes |
+| `/michigan/division-6/` | Michigan Division 6 football – can you win state? | class | yes | yes |
+| `/michigan/division-7/` | Football Game: Michigan Division 7 – think you can win state? | class | yes | yes |
+| `/michigan/division-8/` | Michigan Division 8 football – can you win state? | class | yes | yes |
+| `/minnesota/` | Minnesota high school football – can you win state? | state | yes | yes |
+| `/minnesota/class-1a/` | Minnesota Class 1A football – can you win state? | class | yes | yes |
+| `/minnesota/class-2a/` | Football Game: Minnesota Class 2A – think you can win state? | class | yes | yes |
+| `/minnesota/class-3a/` | Minnesota Class 3A football – think you can win state? | class | yes | yes |
+| `/minnesota/class-4a/` | Minnesota Class 4A football – can you win state? | class | yes | yes |
+| `/minnesota/class-5a/` | Minnesota Class 5A football – can you win state? | class | yes | yes |
+| `/minnesota/class-6a/` | Football Game: Minnesota Class 6A – can you win state? | class | yes | yes |
+| `/mississippi/` | Mississippi high school football – can you win state? | state | yes | yes |
+| `/mississippi/class-1a/` | Mississippi Class 1A football – think you can win state? | class | yes | yes |
+| `/mississippi/class-2a/` | Football Game: Mississippi Class 2A – can you win state? | class | yes | yes |
+| `/mississippi/class-3a/` | Football Game: Mississippi Class 3A – think you can win state? | class | yes | yes |
+| `/mississippi/class-4a/` | Football Game: Mississippi Class 4A – can you win state? | class | yes | yes |
+| `/mississippi/class-5a/` | Football Game: Mississippi Class 5A – think you can win state? | class | yes | yes |
+| `/mississippi/class-6a/` | Mississippi Class 6A football – think you can win state? | class | yes | yes |
+| `/mississippi/class-7a/` | Football Game: Mississippi Class 7A – think you can win state? | class | yes | yes |
+| `/missouri/` | Missouri high school football – can you win state? | state | yes | yes |
+| `/missouri/class-1/` | Football Game: Missouri Class 1 – think you can win state? | class | yes | yes |
+| `/missouri/class-2/` | Football Game: Missouri Class 2 – can you win state? | class | yes | yes |
+| `/missouri/class-3/` | Missouri Class 3 football – think you can win state? | class | yes | yes |
+| `/missouri/class-4/` | Football Game: Missouri Class 4 – think you can win state? | class | yes | yes |
+| `/missouri/class-5/` | Football Game: Missouri Class 5 – think you can win state? | class | yes | yes |
+| `/missouri/class-6/` | Missouri Class 6 football – think you can win state? | class | yes | yes |
+| `/montana/` | Montana high school football – can you win state? | state | yes | yes |
+| `/montana/class-a/` | Football Game: Montana Class A – think you can win state? | class | yes | yes |
+| `/montana/class-aa/` | Montana Class AA football – can you win state? | class | yes | yes |
+| `/montana/class-b/` | Montana Class B football – think you can win state? | class | yes | yes |
+| `/nebraska/` | Nebraska high school football – can you win state? | state | yes | yes |
+| `/nebraska/class-a/` | Nebraska Class A football – can you win state? | class | yes | yes |
+| `/nebraska/class-b/` | Nebraska Class B football – can you win state? | class | yes | yes |
+| `/nebraska/class-c-1/` | Football Game: Nebraska Class C-1 – think you can win state? | class | yes | yes |
+| `/nebraska/class-c-2/` | Football Game: Nebraska Class C-2 – think you can win state? | class | yes | yes |
+| `/nevada/` | Football Game: Nevada high school – can you win state? | state | yes | yes |
+| `/nevada/class-2a/` | Nevada Class 2A football – can you win state? | class | yes | yes |
+| `/nevada/class-3a/` | Football Game: Nevada Class 3A – can you win state? | class | yes | yes |
+| `/nevada/class-4a/` | Nevada Class 4A football – can you win state? | class | yes | yes |
+| `/nevada/class-5a/` | Football Game: Nevada Class 5A – think you can win state? | class | yes | yes |
+| `/nevada/independent/` | Nevada Independent football – think you can win the title? | class | yes | yes |
+| `/new-hampshire/` | New Hampshire high school football – can you win state? | state | yes | yes |
+| `/new-hampshire/division-i/` | New Hampshire Division I football – think you can win state? | class | yes | yes |
+| `/new-hampshire/division-ii/` | New Hampshire Division II football – think you can win state? | class | yes | yes |
+| `/new-hampshire/division-iii/` | New Hampshire Division III football – think you can win state? | class | yes | yes |
+| `/new-hampshire/division-iv/` | Football Game: New Hampshire Division IV – think you can win state? | class | yes | yes |
+| `/new-jersey/` | Football Game: New Jersey high school – can you win state? | state | yes | yes |
+| `/new-jersey/group-1/` | Football Game: New Jersey Group 1 – think you can win state? | class | yes | yes |
+| `/new-jersey/group-2/` | Football Game: New Jersey Group 2 – think you can win state? | class | yes | yes |
+| `/new-jersey/group-3/` | New Jersey Group 3 football – can you win state? | class | yes | yes |
+| `/new-jersey/group-4/` | New Jersey Group 4 football – think you can win state? | class | yes | yes |
+| `/new-jersey/group-5/` | New Jersey Group 5 football – can you win state? | class | yes | yes |
+| `/new-jersey/non-public-a/` | New Jersey Non-Public A football – think you can win the title? | class | yes | yes |
+| `/new-jersey/non-public-b/` | New Jersey Non-Public B football – think you can win the title? | class | yes | yes |
+| `/new-mexico/` | Football Game: New Mexico high school – can you win state? | state | yes | yes |
+| `/new-mexico/class-2a/` | Football Game: New Mexico Class 2A – can you win state? | class | yes | yes |
+| `/new-mexico/class-3a/` | New Mexico Class 3A football – can you win state? | class | yes | yes |
+| `/new-mexico/class-4a/` | New Mexico Class 4A football – think you can win state? | class | yes | yes |
+| `/new-mexico/class-5a/` | New Mexico Class 5A football – can you win state? | class | yes | yes |
+| `/new-mexico/class-6a/` | Football Game: New Mexico Class 6A – can you win state? | class | yes | yes |
+| `/new-york/` | New York high school football – can you win state? | state | yes | yes |
+| `/new-york/class-1a/` | Football Game: New York Class 1A – can you win state? | class | yes | yes |
+| `/new-york/class-2a/` | New York Class 2A football – can you win state? | class | yes | yes |
+| `/new-york/class-3a/` | Football Game: New York Class 3A – think you can win state? | class | yes | yes |
+| `/new-york/class-4a/` | New York Class 4A football – can you win state? | class | yes | yes |
+| `/new-york/class-a/` | Football Game: New York Class A – can you win state? | class | yes | yes |
+| `/new-york/class-aa-i/` | Football Game: New York Class AA-I – think you can win state? | class | yes | yes |
+| `/new-york/class-aa/` | New York Class AA football – think you can win state? | class | yes | yes |
+| `/new-york/class-aaa/` | Football Game: New York Class AAA – can you win state? | class | yes | yes |
+| `/new-york/class-b/` | New York Class B football – can you win state? | class | yes | yes |
+| `/new-york/class-c/` | Football Game: New York Class C – can you win state? | class | yes | yes |
+| `/new-york/class-d/` | New York Class D football – can you win state? | class | yes | yes |
+| `/new-york/class-i/` | Football Game: New York Class I – can you win state? | class | yes | yes |
+| `/new-york/class-ii/` | New York Class II football – think you can win state? | class | yes | yes |
+| `/new-york/class-iii/` | New York Class III football – think you can win state? | class | yes | yes |
+| `/new-york/class-iv/` | New York Class IV football – think you can win state? | class | yes | yes |
+| `/new-york/class-mmaa/` | New York Class MMAA football – can you win the title? | class | yes | yes |
+| `/new-york/prep/` | New York Prep football – think you can win the title? | class | yes | yes |
+| `/north-carolina/` | Football Game: North Carolina high school – can you win state? | state | yes | yes |
+| `/north-carolina/class-1a/` | North Carolina Class 1A football – think you can win state? | class | yes | yes |
+| `/north-carolina/class-2a/` | Football Game: North Carolina Class 2A – can you win state? | class | yes | yes |
+| `/north-carolina/class-3a/` | North Carolina Class 3A football – think you can win state? | class | yes | yes |
+| `/north-carolina/class-4a/` | Football Game: North Carolina Class 4A – can you win state? | class | yes | yes |
+| `/north-carolina/class-5a/` | Football Game: North Carolina Class 5A – think you can win state? | class | yes | yes |
+| `/north-carolina/class-6a/` | North Carolina Class 6A football – think you can win state? | class | yes | yes |
+| `/north-carolina/class-7a/` | North Carolina Class 7A football – can you win state? | class | yes | yes |
+| `/north-carolina/class-8a/` | North Carolina Class 8A football – think you can win state? | class | yes | yes |
+| `/north-dakota/` | Football Game: North Dakota high school – can you win state? | state | yes | yes |
+| `/north-dakota/class-a/` | Football Game: North Dakota Class A – think you can win state? | class | yes | yes |
+| `/north-dakota/class-aa/` | Football Game: North Dakota Class AA – think you can win state? | class | yes | yes |
+| `/north-dakota/class-aaa/` | North Dakota Class AAA football – think you can win state? | class | yes | yes |
+| `/ohio/` | Football Game: Ohio high school – can you win state? | state | yes | yes |
+| `/ohio/division-i/` | Ohio Division I football – can you win state? | class | yes | yes |
+| `/ohio/division-ii/` | Football Game: Ohio Division II – think you can win state? | class | yes | yes |
+| `/ohio/division-iii/` | Football Game: Ohio Division III – think you can win state? | class | yes | yes |
+| `/ohio/division-iv/` | Ohio Division IV football – can you win state? | class | yes | yes |
+| `/ohio/division-v/` | Football Game: Ohio Division V – can you win state? | class | yes | yes |
+| `/ohio/division-vi/` | Ohio Division VI football – can you win state? | class | yes | yes |
+| `/ohio/division-vii/` | Football Game: Ohio Division VII – think you can win state? | class | yes | yes |
+| `/oklahoma/` | Oklahoma high school football – can you win state? | state | yes | yes |
+| `/oklahoma/class-2a-division-i/` | Oklahoma Class 2A Division I football – can you win state? | class | yes | yes |
+| `/oklahoma/class-2a-division-ii/` | Football Game: Oklahoma Class 2A Division II – can you win state? | class | yes | yes |
+| `/oklahoma/class-3a/` | Football Game: Oklahoma Class 3A – think you can win state? | class | yes | yes |
+| `/oklahoma/class-4a/` | Oklahoma Class 4A football – can you win state? | class | yes | yes |
+| `/oklahoma/class-5a/` | Football Game: Oklahoma Class 5A – can you win state? | class | yes | yes |
+| `/oklahoma/class-6a-division-i/` | Oklahoma Class 6A Division I football – can you win state? | class | yes | yes |
+| `/oklahoma/class-6a-division-ii/` | Football Game: Oklahoma Class 6A Division II – can you win state? | class | yes | yes |
+| `/oklahoma/class-a-division-i/` | Oklahoma Class A Division I football – can you win state? | class | yes | yes |
+| `/oklahoma/class-a-division-ii/` | Oklahoma Class A Division II football – can you win state? | class | yes | yes |
+| `/oregon/` | Football Game: Oregon high school – can you win state? | state | yes | yes |
+| `/oregon/class-3a/` | Football Game: Oregon Class 3A – think you can win state? | class | yes | yes |
+| `/oregon/class-4a/` | Football Game: Oregon Class 4A – can you win state? | class | yes | yes |
+| `/oregon/class-5a/` | Oregon Class 5A football – think you can win state? | class | yes | yes |
+| `/oregon/class-6a/` | Oregon Class 6A football – think you can win state? | class | yes | yes |
+| `/pennsylvania/` | Football Game: Pennsylvania high school – can you win state? | state | yes | yes |
+| `/pennsylvania/class-1a/` | Football Game: Pennsylvania Class 1A – think you can win state? | class | yes | yes |
+| `/pennsylvania/class-2a/` | Pennsylvania Class 2A football – can you win state? | class | yes | yes |
+| `/pennsylvania/class-3a/` | Football Game: Pennsylvania Class 3A – think you can win state? | class | yes | yes |
+| `/pennsylvania/class-4a/` | Football Game: Pennsylvania Class 4A – think you can win state? | class | yes | yes |
+| `/pennsylvania/class-5a/` | Football Game: Pennsylvania Class 5A – can you win state? | class | yes | yes |
+| `/pennsylvania/class-6a/` | Pennsylvania Class 6A football – can you win state? | class | yes | yes |
+| `/rhode-island/` | Football Game: Rhode Island high school – can you win state? | state | yes | yes |
+| `/rhode-island/division-i/` | Football Game: Rhode Island Division I – think you can win state? | class | yes | yes |
+| `/rhode-island/division-ii/` | Football Game: Rhode Island Division II – can you win state? | class | yes | yes |
+| `/rhode-island/division-iii/` | Rhode Island Division III football – think you can win state? | class | yes | yes |
+| `/rhode-island/division-iv/` | Rhode Island Division IV football – think you can win state? | class | yes | yes |
+| `/south-carolina/` | South Carolina high school football – can you win state? | state | yes | yes |
+| `/south-carolina/class-a/` | South Carolina Class A football – think you can win state? | class | yes | yes |
+| `/south-carolina/class-aa/` | Football Game: South Carolina Class AA – think you can win state? | class | yes | yes |
+| `/south-carolina/class-aaa/` | Football Game: South Carolina Class AAA – think you can win state? | class | yes | yes |
+| `/south-carolina/class-aaaa/` | South Carolina Class AAAA football – can you win state? | class | yes | yes |
+| `/south-carolina/class-aaaaa/` | South Carolina Class AAAAA football – can you win state? | class | yes | yes |
+| `/south-dakota/` | South Dakota high school football – can you win state? | state | yes | yes |
+| `/south-dakota/class-11a/` | Football Game: South Dakota Class 11A – can you win state? | class | yes | yes |
+| `/south-dakota/class-11aa/` | South Dakota Class 11AA football – can you win state? | class | yes | yes |
+| `/south-dakota/class-11aaa/` | South Dakota Class 11AAA football – can you win state? | class | yes | yes |
+| `/south-dakota/class-11b/` | Football Game: South Dakota Class 11B – can you win state? | class | yes | yes |
+| `/tennessee/` | Football Game: Tennessee high school – can you win state? | state | yes | yes |
+| `/tennessee/class-1a/` | Tennessee Class 1A football – think you can win state? | class | yes | yes |
+| `/tennessee/class-2a/` | Tennessee Class 2A football – think you can win state? | class | yes | yes |
+| `/tennessee/class-3a/` | Football Game: Tennessee Class 3A – can you win state? | class | yes | yes |
+| `/tennessee/class-4a/` | Tennessee Class 4A football – can you win state? | class | yes | yes |
+| `/tennessee/class-5a/` | Football Game: Tennessee Class 5A – think you can win state? | class | yes | yes |
+| `/tennessee/class-6a/` | Tennessee Class 6A football – can you win state? | class | yes | yes |
+| `/tennessee/division-ii-a/` | Tennessee Division II-A football – think you can win the title? | class | yes | yes |
+| `/tennessee/division-ii-aa/` | Tennessee Division II-AA football – can you win the title? | class | yes | yes |
+| `/tennessee/division-ii-aaa/` | Football Game: Tennessee Division II-AAA – can you win the title? | class | yes | yes |
+| `/texas/` | Football Game: Texas high school – can you win state? | state | yes | yes |
+| `/texas/class-2a-division-i/` | Texas Class 2A Division I football – can you win state? | class | yes | yes |
+| `/texas/class-2a-division-ii/` | Texas Class 2A Division II football – think you can win state? | class | yes | yes |
+| `/texas/class-3a-division-i/` | Football Game: Texas Class 3A Division I – think you can win state? | class | yes | yes |
+| `/texas/class-3a-division-ii/` | Texas Class 3A Division II football – can you win state? | class | yes | yes |
+| `/texas/class-4a-division-i/` | Texas Class 4A Division I football – can you win state? | class | yes | yes |
+| `/texas/class-4a-division-ii/` | Football Game: Texas Class 4A Division II – can you win state? | class | yes | yes |
+| `/texas/class-5a-division-i/` | Texas Class 5A Division I football – think you can win state? | class | yes | yes |
+| `/texas/class-5a-division-ii/` | Football Game: Texas Class 5A Division II – think you can win state? | class | yes | yes |
+| `/texas/class-6a/` | Texas Class 6A football – can you win state? | class | yes | yes |
+| `/texas/spc-3a/` | Football Game: Texas SPC 3A – can you win the title? | class | yes | yes |
+| `/texas/spc-4a/` | Football Game: Texas SPC 4A – can you win the title? | class | yes | yes |
+| `/texas/tapps-division-i/` | Football Game: Texas TAPPS Division I – can you win the title? | class | yes | yes |
+| `/texas/tapps-division-ii/` | Texas TAPPS Division II football – think you can win the title? | class | yes | yes |
+| `/texas/tapps-division-iii/` | Texas TAPPS Division III football – think you can win the title? | class | yes | yes |
+| `/texas/tapps-division-iv/` | Texas TAPPS Division IV football – can you win the title? | class | yes | yes |
+| `/utah/` | Utah high school football – can you win state? | state | yes | yes |
+| `/utah/class-1a/` | Football Game: Utah Class 1A – can you win state? | class | yes | yes |
+| `/utah/class-2a/` | Football Game: Utah Class 2A – think you can win state? | class | yes | yes |
+| `/utah/class-3a/` | Football Game: Utah Class 3A – can you win state? | class | yes | yes |
+| `/utah/class-4a/` | Utah Class 4A football – can you win state? | class | yes | yes |
+| `/utah/class-5a/` | Football Game: Utah Class 5A – think you can win state? | class | yes | yes |
+| `/utah/class-6a/` | Football Game: Utah Class 6A – think you can win state? | class | yes | yes |
+| `/vermont/` | Football Game: Vermont high school – can you win state? | state | yes | yes |
+| `/vermont/division-i/` | Football Game: Vermont Division I – think you can win state? | class | yes | yes |
+| `/vermont/division-ii/` | Vermont Division II football – think you can win state? | class | yes | yes |
+| `/vermont/division-iii/` | Vermont Division III football – can you win state? | class | yes | yes |
+| `/virginia/` | Football Game: Virginia high school – can you win state? | state | yes | yes |
+| `/virginia/class-1/` | Virginia Class 1 football – think you can win state? | class | yes | yes |
+| `/virginia/class-2/` | Football Game: Virginia Class 2 – think you can win state? | class | yes | yes |
+| `/virginia/class-3/` | Virginia Class 3 football – think you can win state? | class | yes | yes |
+| `/virginia/class-4/` | Football Game: Virginia Class 4 – can you win state? | class | yes | yes |
+| `/virginia/class-5/` | Virginia Class 5 football – think you can win state? | class | yes | yes |
+| `/virginia/class-6/` | Virginia Class 6 football – can you win state? | class | yes | yes |
+| `/virginia/visaa-division-i/` | Football Game: Virginia VISAA Division I – can you win the title? | class | yes | yes |
+| `/virginia/visaa-division-ii-a/` | Football Game: Virginia VISAA Division II-A – think you can win the title? | class | yes | yes |
+| `/washington/` | Football Game: Washington high school – can you win state? | state | yes | yes |
+| `/washington/class-1a/` | Washington Class 1A football – can you win state? | class | yes | yes |
+| `/washington/class-2a/` | Washington Class 2A football – think you can win state? | class | yes | yes |
+| `/washington/class-2b/` | Football Game: Washington Class 2B – can you win state? | class | yes | yes |
+| `/washington/class-3a/` | Football Game: Washington Class 3A – can you win state? | class | yes | yes |
+| `/washington/class-4a/` | Washington Class 4A football – can you win state? | class | yes | yes |
+| `/west-virginia/` | Football Game: West Virginia high school – can you win state? | state | yes | yes |
+| `/west-virginia/class-a/` | West Virginia Class A football – think you can win state? | class | yes | yes |
+| `/west-virginia/class-aa/` | Football Game: West Virginia Class AA – think you can win state? | class | yes | yes |
+| `/west-virginia/class-aaa/` | Football Game: West Virginia Class AAA – think you can win state? | class | yes | yes |
+| `/west-virginia/class-aaaa/` | West Virginia Class AAAA football – think you can win state? | class | yes | yes |
+| `/wisconsin/` | Wisconsin high school football – can you win state? | state | yes | yes |
+| `/wisconsin/division-1/` | Football Game: Wisconsin Division 1 – can you win state? | class | yes | yes |
+| `/wisconsin/division-2/` | Football Game: Wisconsin Division 2 – think you can win state? | class | yes | yes |
+| `/wisconsin/division-3/` | Wisconsin Division 3 football – can you win state? | class | yes | yes |
+| `/wisconsin/division-4/` | Wisconsin Division 4 football – think you can win state? | class | yes | yes |
+| `/wisconsin/division-5/` | Football Game: Wisconsin Division 5 – think you can win state? | class | yes | yes |
+| `/wisconsin/division-6/` | Wisconsin Division 6 football – can you win state? | class | yes | yes |
+| `/wisconsin/division-7/` | Football Game: Wisconsin Division 7 – can you win state? | class | yes | yes |
+| `/wyoming/` | Wyoming high school football – can you win state? | state | yes | yes |
+| `/wyoming/class-2a/` | Wyoming Class 2A football – can you win state? | class | yes | yes |
+| `/wyoming/class-3a/` | Wyoming Class 3A football – can you win state? | class | yes | yes |
+| `/wyoming/class-4a/` | Football Game: Wyoming Class 4A – think you can win state? | class | yes | yes |
 
 ## School pages by state (13,487)
 

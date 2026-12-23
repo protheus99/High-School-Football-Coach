@@ -107,6 +107,7 @@ describe('numbers, heights and weights in the game and its saves', () => {
     expect(userTeam().record.wins).toBe(winsBefore);
     expect(first.almanac.since).toBe(year);
     expect(first.almanac.seasons).toEqual([]);
+    expect(first.alumni).toEqual([]); // no back-fill: graduates were not kept
     first.leagueTeams.forEach((t) => {
       expect(t.roster.every((p) => p.num !== undefined && p.heightIn !== undefined && p.weightLb !== undefined), t.name).toBe(true);
       expect(new Set(numbers(t.roster)).size, t.name).toBe(t.roster.length);

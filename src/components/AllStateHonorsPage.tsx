@@ -161,14 +161,14 @@ const SchoolLine: React.FC<{ school: string; record: string }> = ({ school, reco
 );
 
 /** The season wrap-up's two steps: the honors, then the banquet. */
-export const Steps: React.FC<{ step: 1 | 2 }> = ({ step }) => (
+export const Steps: React.FC<{ step: 1 | 2 | 3 }> = ({ step }) => (
   <>
     <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '10px' }} aria-hidden="true">
-      {[1, 2].map((s) => (
+      {[1, 2, 3].map((s) => (
         <span key={s} style={{ width: '26px', height: '4px', borderRadius: '2px', background: s === step ? '#F59E0B' : '#334155' }} />
       ))}
     </div>
-    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', letterSpacing: '0.06em' }}>SEASON WRAP-UP · {step} OF 2</div>
+    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', letterSpacing: '0.06em' }}>SEASON WRAP-UP · {step} OF 3</div>
   </>
 );
 

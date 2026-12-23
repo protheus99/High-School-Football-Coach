@@ -26,6 +26,7 @@ import { CoachRPGSkillTreeModal } from './components/CoachRPGSkillTreeModal';
 import { programRating } from './sim/programMeters';
 import { SplashScreen } from './components/SplashScreen';
 import { OffSeasonBanquetView } from './components/OffSeasonBanquetView';
+import { ProspectSigningDayPage } from './components/ProspectSigningDayPage';
 import { DevelopmentReportScreen } from './components/DevelopmentReportScreen';
 import { AllStateHonorsPage } from './components/AllStateHonorsPage';
 import { ParadeScreen } from './components/ParadeScreen';
@@ -90,6 +91,7 @@ export const App: React.FC = () => {
     playerRankings,
     playoffBracket,
     isBanquetActive,
+    signingCardOpen,
     developmentReport,
     firedFrom,
     firedForMisconduct,
@@ -119,7 +121,7 @@ export const App: React.FC = () => {
   }, [careerKey, currentYear, currentWeek]);
   // Every new screen opens at the top (a tab, a section, the menu, a game, the wrap-up pages), and so does a new week
   useScrollTopOnScreenChange(
-    [showMenu, currentYear, currentWeek, tab, teamSection, rankingsSection, feederSection, !!activeMatch, isBanquetActive, !!awardsRecord, careerComplete, firedFrom].join('|')
+    [showMenu, currentYear, currentWeek, tab, teamSection, rankingsSection, feederSection, !!activeMatch, isBanquetActive, signingCardOpen, !!awardsRecord, careerComplete, firedFrom].join('|')
   );
   const openNews = () => {
     markNewsSeen();
@@ -337,6 +339,9 @@ export const App: React.FC = () => {
       />
     );
   }
+
+  // Prospect signing day (pre season week 2): the class card, once; the Hub card opens it again
+  if (signingCardOpen && userTeam && !activeMatch) return <ProspectSigningDayPage team={userTeam} />;
 
   // The new season opens on the development report (and Team › Practice brings it back)
   if (developmentReport && !developmentReport.seen && userTeam) {

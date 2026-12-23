@@ -195,6 +195,15 @@ describe('Shared pool and commitments', () => {
     });
   });
 
+  it('keeps the runner-up on a win: "Beat <school>" only when a rival that was really after him lost', () => {
+    const won = resolveFeederClass([contested(90, 85)], user, ctx).outcomes[0];
+    expect(won.outcome).toBe('JOINED');
+    expect(won.beat).toBe(rival.name);
+    const cold = resolveFeederClass([contested(90, 30)], user, ctx).outcomes[0];
+    expect(cold.outcome).toBe('JOINED');
+    expect(cold.beat).toBeUndefined();
+  });
+
   it('signs the highest committed school: 90 beats 85, whoever holds it', () => {
     for (let i = 0; i < 20; i++) {
       expect(resolveFeederClass([contested(90, 85)], user, ctx).joined).toHaveLength(1);
@@ -234,7 +243,7 @@ describe("A prospect's wants", () => {
     const tops = new Map<string, number>();
     for (let i = 0; i < 2000; i++) {
       const p = rollPriorities('FEEDER_MIDDLE_SCHOOL');
-      const top = RECRUITING_FACTORS.reduce((best, f) => (p[f] > p[best] ? f : best), RECRUITING_FACTORS[0]);
+      const top = RECRUITING_FACTORS.reduce((best, f) => ((p[f] ?? 0) > (p[best] ?? 0) ? f : best), RECRUITING_FACTORS[0]);
       tops.set(top, (tops.get(top) ?? 0) + 1);
     }
     expect(Math.max(...tops.values()) / 2000).toBeLessThan(0.7);

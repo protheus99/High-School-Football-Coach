@@ -8,6 +8,7 @@ import { COACH_ROLES, CoachRole, HiredCoach } from './coachingStaff';
 import { randomInt } from './math/variance';
 import { playerMention, shortName } from '../utils/playerFormat';
 import { boosterPower } from './compliance';
+import { priceOf } from './staffContracts';
 
 // ---------------------------------------------------------------------------
 // The weekly dilemma library (design spec 12-13): 79 scenarios with Good / Compromise / Risky /
@@ -38,6 +39,7 @@ export interface DilemmaTemplate {
   build: (team: Team, week: number, player?: Player, coach?: HiredCoach) => Omit<NarrativeDilemma, 'id' | 'weekTriggered' | 'templateId'>;
 }
 
+
 export const pick = <T,>(items: T[]): T | undefined => items[randomInt(0, items.length - 1)];
 /** What an assistant is called in a sentence: "offensive coordinator", "linebackers coach", "JV head coach". */
 const jobOf = (coach: HiredCoach) => {
@@ -46,6 +48,9 @@ const jobOf = (coach: HiredCoach) => {
   return coach.role === 'FOOTBALL_OPERATIONS' || /(coach|coordinator)$/.test(title) ? title : `${title} coach`;
 };
 const hired = (...roles: CoachRole[]) => (staff: HiredCoach[]) => pick(staff.filter((c) => roles.includes(c.role)));
+/** A hired coordinator another school could approach: paid in Coach Points (ducat coaches are never approached). */
+const approachableCoordinator = (staff: HiredCoach[]) =>
+  pick(staff.filter((c) => (c.role === 'OFFENSIVE_COORDINATOR' || c.role === 'DEFENSIVE_COORDINATOR') && priceOf(c).currency === 'CP'));
 const anyAssistant = (staff: HiredCoach[]) => pick(staff);
 /** A varsity coach: not the JV staff or the operations director. */
 const varsityCoach = (staff: HiredCoach[]) => pick(staff.filter((c) => !c.role.startsWith('JV_') && c.role !== 'FOOTBALL_OPERATIONS'));
@@ -725,13 +730,13 @@ export const TEMPLATES: DilemmaTemplate[] = [
       title: 'Assistant Coach Contacting Prospects',
       scenario: `Your ${jobOf(coach!)}, ${coach!.name}, has been showing up at a rival district's middle school games and talking to players' parents about "opportunities" at your school.`,
       choices: [
-        { id: 'opt_stop', label: 'Order Him to Stop and Self-Report', description: 'Clean slate, frustrated assistant, cooler prospects.', tier: 'GOOD',
+        { id: 'opt_stop', label: 'Order a Stop and Self-Report', description: 'Clean slate, frustrated assistant, cooler prospects.', tier: 'GOOD',
           impact: impact(5, -4, 4, 8, { coachPointsDelta: -20 }) },
-        { id: 'opt_jv', label: 'Reassign Him to Coach the JV', description: 'He stops without a report. You lose his recruiting legwork.', tier: 'COMPROMISE',
+        { id: 'opt_jv', label: 'Reassign to the JV Staff', description: 'It stops without a report. You lose the recruiting legwork.', tier: 'COMPROMISE',
           impact: impact(3, -2, 2, 2, { coachPointsDelta: -10 }) },
-        { id: 'opt_warn', label: 'Warn Him Privately', description: 'It stops, and the families he met stay interested. Unless someone already noticed.', tier: 'RISKY',
+        { id: 'opt_warn', label: 'Warn Privately', description: 'It stops, and the families he met stay interested. Unless someone already noticed.', tier: 'RISKY',
           impact: impact(0, 0, 0, -10, { coachPointsDelta: 80 }) },
-        { id: 'opt_keep_going', label: 'Tell Him to Keep at It, Discreetly', description: 'More talent may enroll. Undue influence is a violation.', tier: 'CORRUPT',
+        { id: 'opt_keep_going', label: 'Tell the Assistant to Keep at It, Discreetly', description: 'More talent may enroll. Undue influence is a violation.', tier: 'CORRUPT',
           impact: impact(-6, 8, -4, -20, { coachPointsDelta: 245 }) }
       ]
     })
@@ -740,18 +745,19 @@ export const TEMPLATES: DilemmaTemplate[] = [
     id: 'COORDINATOR_POACHED',
     severity: 'MAJOR',
     appliesTo: (team, week) => when(week >= 3 && team.prestige >= 65),
-    coach: hired('OFFENSIVE_COORDINATOR', 'DEFENSIVE_COORDINATOR'),
+    coach: approachableCoordinator,
     build: (_team, _week, _player, coach) => ({
       title: 'Rival Tries to Poach Your Coordinator',
       scenario: `A district rival offered your ${jobOf(coach!)}, ${coach!.name}, a head-coaching job starting next season. He asks whether he should finish the year here.`,
+      involvedCoachId: coach!.coachId,
       choices: [
-        { id: 'opt_bless', label: 'Give Him Your Blessing and Let Him Finish the Season', description: 'Loyalty earns loyalty. You start a quiet search for his replacement.', tier: 'GOOD',
+        { id: 'opt_bless', label: 'Give a Blessing and Let the Season Finish', description: 'Loyalty earns loyalty. You start a quiet search for a replacement.', tier: 'GOOD',
           impact: impact(5, 0, 4, 0, { coachPointsDelta: -15 }) },
-        { id: 'opt_raise', label: 'Fund a Counteroffer From Your Budget', description: 'He stays. The money has to come from somewhere.', tier: 'COMPROMISE',
+        { id: 'opt_raise', label: 'Fund a Counteroffer From Your Budget', description: 'The coordinator stays. The money has to come from somewhere.', tier: 'COMPROMISE',
           impact: impact(2, -4, 4, 0, { coachPointsDelta: -25 }) },
-        { id: 'opt_bad_mouth', label: 'Quietly Badmouth Him to the Rival AD', description: 'The offer cools and you skip the search. Petty, and it could get back to him.', tier: 'RISKY',
+        { id: 'opt_bad_mouth', label: 'Quietly Badmouth Your Coordinator to the Rival AD', description: 'The offer cools and you skip the search. Petty, and it could get back to your coordinator.', tier: 'RISKY',
           impact: impact(-6, 2, -8, 0, { coachPointsDelta: 80 }) },
-        { id: 'opt_booster_pay', label: 'Have a Booster Pay Him Under the Table to Stay', description: 'He stays, and the booster funds your staff budget too. Unreported pay is a violation.', tier: 'CORRUPT',
+        { id: 'opt_booster_pay', label: 'Have a Booster Pay Under the Table to Keep the Coordinator', description: 'Your coordinator stays, and the booster funds your staff budget too. Unreported pay is a violation.', tier: 'CORRUPT',
           impact: impact(-8, 10, -2, -18, { coachPointsDelta: 205 }) }
       ]
     })
@@ -765,13 +771,13 @@ export const TEMPLATES: DilemmaTemplate[] = [
       title: 'Assistant Coach Arrested for DUI',
       scenario: `Your ${jobOf(coach!)}, ${coach!.name}, was arrested for DUI on Saturday night. He also drives the equipment truck to away games.`,
       choices: [
-        { id: 'opt_leave', label: 'Place Him on Leave Pending the Case', description: 'Follow district policy. You pay a substitute and take on his duties.', tier: 'GOOD',
+        { id: 'opt_leave', label: 'Place the Volunteer on Leave Pending the Case', description: 'Follow district policy. You pay a substitute and take on the duties.', tier: 'GOOD',
           impact: impact(8, -2, 4, 4, { coachPointsDelta: -25 }) },
-        { id: 'opt_no_driving', label: 'Keep Him On, but Off the Equipment Truck', description: 'A second chance with limits, and no substitute to pay.', tier: 'COMPROMISE',
+        { id: 'opt_no_driving', label: 'Keep the Volunteer On, but Off the Equipment Truck', description: 'A second chance with limits, and no substitute to pay.', tier: 'COMPROMISE',
           impact: impact(-4, 0, 0, 0, { coachPointsDelta: 10 }) },
-        { id: 'opt_hide', label: 'Keep It From the Administration', description: 'He is a good coach and stays on budget. The news always gets out.', tier: 'RISKY',
+        { id: 'opt_hide', label: 'Keep It From the Administration', description: 'The volunteer is useful and stays on budget. The news always gets out.', tier: 'RISKY',
           impact: impact(-12, 0, -4, -10, { coachPointsDelta: 80 }) },
-        { id: 'opt_keep_driving', label: 'Keep It Quiet and Let Him Keep Driving the Truck', description: 'Nothing changes and nothing costs extra. Until something happens on the highway.', tier: 'CORRUPT',
+        { id: 'opt_keep_driving', label: 'Keep It Quiet and Let the Volunteer Keep Driving the Truck', description: 'Nothing changes and nothing costs extra. Until something happens on the highway.', tier: 'CORRUPT',
           impact: impact(-16, 0, -6, -18, { coachPointsDelta: 205 }) }
       ]
     })

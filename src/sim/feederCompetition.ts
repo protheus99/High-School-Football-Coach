@@ -11,19 +11,23 @@ import type { LeagueStructure } from './league';
 // boosters). Programs that bend the rules build "heat" that may or may not catch up with them.
 // ============================================================================
 
-export const RECRUITING_FACTORS: RecruitingFactor[] = ['PLAYING_TIME', 'WINNING', 'HOME', 'RELATIONSHIP', 'BOOSTERS'];
+export const RECRUITING_FACTORS: RecruitingFactor[] = ['PLAYING_TIME', 'WINNING', 'HOME', 'RELATIONSHIP', 'BOOSTERS', 'ACADEMICS'];
+
+/** A prospect's weight on a want (older saves have no academics weight). */
+export const wantWeight = (p: Pick<FeederProspect, 'priorities'>, f: RecruitingFactor): number => p.priorities[f] ?? 0;
 
 export const FACTOR_LABELS: Record<RecruitingFactor, string> = {
   PLAYING_TIME: 'Playing time',
   WINNING: 'Winning',
   HOME: 'Staying home',
   RELATIONSHIP: 'Coach relationship',
-  BOOSTERS: 'Boosters & facilities'
+  BOOSTERS: 'Boosters & facilities',
+  ACADEMICS: 'Academics'
 };
 
 // Home still leads on average for local kids, but every want comes up often enough to matter (balance review
 // 2026-10-14: "Staying home" used to top nine prospects in ten)
-const BASE_PRIORITIES: Record<ProspectSource, Record<RecruitingFactor, number>> = {
+const BASE_PRIORITIES: Record<ProspectSource, Record<Exclude<RecruitingFactor, 'ACADEMICS'>, number>> = {
   FEEDER_MIDDLE_SCHOOL: { HOME: 0.28, RELATIONSHIP: 0.24, PLAYING_TIME: 0.22, WINNING: 0.16, BOOSTERS: 0.1 },
   SEVEN_ON_SEVEN: { PLAYING_TIME: 0.28, RELATIONSHIP: 0.24, WINNING: 0.24, HOME: 0.14, BOOSTERS: 0.1 },
   MOVE_IN: { WINNING: 0.26, PLAYING_TIME: 0.24, HOME: 0.2, RELATIONSHIP: 0.18, BOOSTERS: 0.12 },
@@ -34,18 +38,28 @@ const BASE_PRIORITIES: Record<ProspectSource, Record<RecruitingFactor, number>> 
 };
 
 /** Each prospect's own priorities: the source's typical weights, individually shuffled. */
-export function rollPriorities(source: ProspectSource): Record<RecruitingFactor, number> {
-  const raw = RECRUITING_FACTORS.map((f) => [f, BASE_PRIORITIES[source][f] * (0.4 + Math.random() * 1.2)] as const);
+export const ACADEMICS_BASE_WEIGHT = 0.12;
+/** Academics is a want of its own; it comes mostly out of Winning and Boosters (the two wants strong schools win). */
+const baseWeight = (source: ProspectSource, f: RecruitingFactor): number => {
+  const base = BASE_PRIORITIES[source];
+  if (f === 'ACADEMICS') return ACADEMICS_BASE_WEIGHT;
+  if (f === 'WINNING') return Math.max(0.05, base.WINNING - 0.05);
+  if (f === 'BOOSTERS') return Math.max(0.04, base.BOOSTERS - 0.04);
+  return base[f];
+};
+
+export function rollPriorities(source: ProspectSource): FeederProspect['priorities'] {
+  const raw = RECRUITING_FACTORS.map((f) => [f, baseWeight(source, f) * (0.4 + Math.random() * 1.2)] as const);
   const total = raw.reduce((s, [, w]) => s + w, 0);
-  return Object.fromEntries(raw.map(([f, w]) => [f, w / total])) as Record<RecruitingFactor, number>;
+  return Object.fromEntries(raw.map(([f, w]) => [f, w / total])) as FeederProspect['priorities'];
 }
 
 export function topPriority(p: FeederProspect): RecruitingFactor {
-  return RECRUITING_FACTORS.reduce((best, f) => (p.priorities[f] > p.priorities[best] ? f : best), RECRUITING_FACTORS[0]);
+  return RECRUITING_FACTORS.reduce((best, f) => (wantWeight(p, f) > wantWeight(p, best) ? f : best), RECRUITING_FACTORS[0]);
 }
 
 /** A prospect's two biggest wants, biggest first. */
-export const topPriorities = (p: FeederProspect): RecruitingFactor[] => [...RECRUITING_FACTORS].sort((a, b) => p.priorities[b] - p.priorities[a]).slice(0, 2);
+export const topPriorities = (p: FeederProspect): RecruitingFactor[] => [...RECRUITING_FACTORS].sort((a, b) => wantWeight(p, b) - wantWeight(p, a)).slice(0, 2);
 
 // ---------------------------------------------------------------------------
 // Context
@@ -76,7 +90,7 @@ export function buildRecruitingContext(league: LeagueStructure, teams: Team[], u
 // Pull: how strongly a program attracts a specific prospect
 // ---------------------------------------------------------------------------
 
-function homeScore(p: FeederProspect, team: Team, ctx: RecruitingContext): number {
+export function homeScore(p: FeederProspect, team: Team, ctx: RecruitingContext): number {
   const home = p.homeTeamId ?? (p.source === 'STAR_RECRUIT' ? undefined : ctx.userTeamId);
   if (!home) return 30; // relocating from out of state: nowhere is home yet
   if (team.id === home) return 100;
@@ -85,7 +99,7 @@ function homeScore(p: FeederProspect, team: Team, ctx: RecruitingContext): numbe
   return 15;
 }
 
-function playingTimeScore(p: FeederProspect, team: Team): number {
+export function playingTimeScore(p: FeederProspect, team: Team): number {
   const position: Position = p.projectedPosition;
   const returning = team.roster.filter((pl) => pl.position === position && pl.depthChartTier === 1 && pl.classYear !== 'Senior');
   if (returning.length < DEPTH_TEMPLATE[position].starters) return 90; // a starting job is open
@@ -128,9 +142,29 @@ export function factorFit(factor: RecruitingFactor, p: FeederProspect, team: Tea
     const score = winningScore(team);
     return { text: honors || (score >= 70 ? 'a winner' : score >= 45 ? 'fair' : 'not yet'), tone: tone(score) };
   }
+  if (factor === 'ACADEMICS') {
+    const score = academicsScore(team, team.id);
+    return { text: score >= 70 ? 'strong' : score >= 45 ? 'fair' : 'weak', tone: tone(score) };
+  }
   if (factor === 'RELATIONSHIP') return { text: relationship >= 70 ? 'strong' : relationship >= 40 ? 'building' : 'barely knows you', tone: tone(relationship) };
   const score = boosterScore(team, false);
   return { text: score >= 70 ? 'strong backing' : score >= 45 ? 'fair' : 'thin', tone: tone(score) };
+}
+
+/**
+ * How a program looks on academics, 0-100. The coach's team: its GPA and eligibility (study hall and tutoring help).
+ * Every other school: a fixed value from a hash of its id (nothing is saved).
+ */
+export function academicsScore(team: Team, userTeamId?: string): number {
+  if (team.id === userTeamId) {
+    const gpas = team.roster.map((pl) => pl.academics.gpa);
+    const gpa = gpas.length ? gpas.reduce((s, g) => s + g, 0) / gpas.length : 3;
+    const ineligible = team.roster.filter((pl) => !pl.academics.isEligible).length;
+    return clamp(50 + (gpa - 3) * 150 - 8 * ineligible, 0, 100);
+  }
+  let h = 0;
+  for (const c of team.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return 35 + (h % 56);
 }
 
 const boosterScore = (team: Team, inducement: boolean) => Math.min(100, team.programMeters.boosterApproval + (inducement ? 45 : 0));
@@ -152,9 +186,10 @@ export function programPull(p: FeederProspect, team: Team, relationship: number,
     WINNING: winningScore(team),
     HOME: homeScore(p, team, ctx),
     RELATIONSHIP: relationship,
-    BOOSTERS: boosterScore(team, inducement)
+    BOOSTERS: boosterScore(team, inducement),
+    ACADEMICS: academicsScore(team, ctx.userTeamId)
   };
-  return awareness(p, team, relationship) * RECRUITING_FACTORS.reduce((sum, f) => sum + p.priorities[f] * scores[f], 0);
+  return awareness(p, team, relationship) * RECRUITING_FACTORS.reduce((sum, f) => sum + wantWeight(p, f) * scores[f], 0);
 }
 
 const PULL_SHARPNESS = 4; // higher = the strongest pull wins more decisively

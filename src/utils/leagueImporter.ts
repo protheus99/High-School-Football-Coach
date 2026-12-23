@@ -56,8 +56,8 @@ export function importCustomDistrictJSON(jsonString: string): { success: boolean
         headCoachId: `coach_${i}`,
         headCoachName: school.headCoachName || `Coach ${school.name}`,
         reputation: school.prestige || 75,
-        offensiveCoordinator: { name: 'OC Smith', playCalling: 75, qbWhispering: 72 },
-        defensiveCoordinator: { name: 'DC Miller', schemeDiscipline: 75, tacklingTech: 72 },
+        offensiveCoordinator: { playCalling: 75, qbWhispering: 72 },
+        defensiveCoordinator: { schemeDiscipline: 75, tacklingTech: 72 },
         strengthCoach: { name: 'Trainer Jackson', conditioningRating: 80 }
       },
       roster: generateCompleteTeamRoster(),

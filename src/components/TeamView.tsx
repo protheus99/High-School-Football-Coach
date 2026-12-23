@@ -1,7 +1,7 @@
 import React from 'react';
 import { RosterDepthChartView } from './RosterDepthChartView';
 import { PracticePlan } from './PracticePlan';
-import { CollegeRecruitingView } from './CollegeRecruitingView';
+import { CollegeSection } from './CollegeSection';
 import { PageHeader } from './ui/PageHeader';
 import { StaffView } from './StaffView';
 import { ScheduleView } from './ScheduleView';
@@ -98,7 +98,7 @@ export const TeamView: React.FC<{ section: TeamSection; onSection: (section: Tea
         <PracticePlan />
       </div>
     )}
-    {section === 'COLLEGE' && <CollegeRecruitingView focusPlayerId={collegeFocusId} />}
+    {section === 'COLLEGE' && <CollegeSection focusPlayerId={collegeFocusId} />}
     {section === 'STAFF' && <StaffView />}
     {section === 'SCHEDULE' && (
       <div className="ui-screen">

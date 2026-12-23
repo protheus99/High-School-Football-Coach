@@ -19,7 +19,7 @@ const choice = (impact: Partial<DilemmaChoice['impact']>): DilemmaChoice => ({
   impact: { schoolBoardTrustDelta: 0, boosterApprovalDelta: 0, lockerRoomDisciplineDelta: 0, complianceScoreDelta: 0, ...impact }
 });
 
-const coach = (role: CoachRole, name = `Pat ${role}`): HiredCoach => ({ role, name, rating: 75, effectIds: [] });
+const coach = (role: CoachRole, name = `Pat ${role}`): HiredCoach => ({ role, name, rating: 75, effectIds: [], currency: 'CP' });
 const fullStaff = COACH_ROLES.map((r) => coach(r.role));
 
 describe('Dilemmas about assistants', () => {
@@ -101,6 +101,7 @@ describe('Dilemma library', () => {
     expect(TEMPLATES.map((t) => t.id)).not.toContain('RUNNING_UP_SCORE');
 
     const built = new Set<string>();
+    // a hired coordinator paid in Coach Points: the poaching scenario only exists for one
     for (let attempt = 0; attempt < 30 && built.size < TEMPLATES.length; attempt++) {
       for (const [i, team] of generateDistrictTeams().entries()) {
         if (i % 2 === 1) Object.assign(team.record, { wins: 1, losses: 4 }); // a losing season, for the sponsors' ultimatum

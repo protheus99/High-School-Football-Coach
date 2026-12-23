@@ -80,4 +80,21 @@ describe('the banquet archive', () => {
     expect(returning.length).toBeGreaterThan(0);
     returning.forEach((p) => expect(p.rows[1].ovr0).toBe(p.rows[0].ovr));
   }, 400_000);
+
+  it('saves the coach\'s signees as alumni at the banquet and gives last year\'s class its first yearly line at the next one', () => {
+    const s = store.getState();
+    const year = s.currentYear;
+    const signedNow = s.alumni.filter((a) => a.cy === year);
+    // the class that signs at this banquet starts next year: no line yet, and the school is kept with the alum
+    signedNow.forEach((a) => {
+      expect(a.seasons).toEqual([]);
+      expect(a.sn).toBe(s.leagueTeams.find((t) => t.id === s.userTeamId)!.name);
+    });
+    // the first banquet's class has one line, written at this banquet
+    const earlier = s.alumni.filter((a) => a.cy === year - 1);
+    expect(earlier.length).toBeGreaterThan(0);
+    earlier.forEach((a) => expect(a.seasons.map((x) => x.y)).toEqual([year]));
+    // every alum is a signee, nobody twice
+    expect(new Set(s.alumni.map((a) => a.id)).size).toBe(s.alumni.length);
+  }, 60_000);
 });

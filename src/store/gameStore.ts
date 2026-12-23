@@ -4,6 +4,7 @@ import {
   GameSimulationState,
   NarrativeDilemma,
   FeederProspect,
+  PitchTopic,
   DilemmaChoice,
   DepthChartTier,
   Player,
@@ -69,6 +70,8 @@ import {
   scoutProspect,
   visitProspect,
   boostProspect,
+  COMMIT_THRESHOLD,
+  currentCommitment,
   generateStatewideElite,
   resolveStatewideElite,
   RivalSigning
@@ -91,6 +94,8 @@ import {
   weeklyDetectionChance,
   yearEndDetectionChance
 } from '../sim/feederCompetition';
+import { advanceRivalMoves, battleNews, recordContact, verbalCommitNews } from '../sim/recruitingBattle';
+import { PitchReaction, pitchContact } from '../sim/recruitingPitch';
 import { simulateMacroMatch, rollGameInjuries, teamStarterRating } from '../sim/macroSim';
 import {
   evaluateAcademicReport,
@@ -132,7 +137,12 @@ import {
   boosterCashOwed
 } from '../sim/compliance';
 import { JobOffer, jobOffers, newContract } from '../sim/jobMarket';
-import { coachPrice, contractTerms, ContractYears, FIRST_OFF_SEASON_WEEK, needsSettling, seasonCost, settled, settleKind, staffWindowOpen, withContract } from '../sim/staffContracts';
+import { candidatesFor, CoachWorld, hireFromWorld, leaveStaff, Candidate, meetingNews, recordMeeting } from '../sim/coachWorld';
+import { CoachOffer } from '../sim/coachOffers';
+import { answerArc, arcDecision, DEFAULT_CHOICE, noteMajorInjuries, startArcs, StoryArc, tickArcs } from '../sim/coachStories';
+import { applyAnswer } from '../sim/coachOffers';
+import { answerCoachOffer, commitRenewal, ensureCoachWorld, recommendedCandidate, renewalOf, runCarousel, schoolOf } from '../sim/coachWorldGlue';
+import { priceOf, contractTerms, firstContractSeason, ContractYears, FIRST_OFF_SEASON_WEEK, needsSettling, seasonCost, settled, settleKind, staffWindowOpen, withContract } from '../sim/staffContracts';
 import { ScenarioId, scenarioById } from '../data/scenarios';
 import { recordCareer } from '../services/leaderboard';
 import { computeRaces, raceInputOf, raceRanks, RACES_OPEN_WEEK } from '../sim/races';
@@ -160,6 +170,7 @@ import { PepRallyRecord, rallyById } from '../sim/pepRally';
 import { pickHighlights, WeekReel } from '../sim/highlights';
 import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
 import type { GameSaveRecord } from '../services/db';
+import { Alum, alumniReport, recordSignees, rollAlumniSeason, toggleFollow } from '../sim/alumni';
 import { Almanac, SAVE_SCHEMA_V, almanacForLoad, emptyAlmanac, isNewerSave, retiredNumbers, schoolKeyOf } from '../sim/almanac';
 import { fillRosterBios, planNumberChange } from '../sim/playerBio';
 import { DevelopmentReport, buildDevelopmentReport } from '../sim/developmentReport';
@@ -190,13 +201,16 @@ import {
   winBonus
 } from '../sim/coachPoints';
 import { bigYearAvailable, goalHistoryEntry, settleSeason, type GoalHistoryEntry, type PledgeTier, type PreseasonState, type ProgramGoalKind, type SeasonGoals } from '../sim/seasonGoals';
-import { SLOT_WEEKS, applySwap, candidatesFor, feesFor, redoSwap, undoSwap, withinEaseLimit } from '../sim/scheduleChoice';
+import { SLOT_WEEKS, applySwap, candidatesFor as opponentsFor, feesFor, redoSwap, undoSwap, withinEaseLimit } from '../sim/scheduleChoice';
 import { DEFAULT_SPONSORS } from '../sim/sponsors';
 import { snapshotTeam, type PreseasonPrior } from '../sim/seasonPreview';
 import { CAPTAIN_COUNT, CAPTAIN_DILEMMA_TEMPLATE, PERK_BOARD, PERK_CP_NOW, PERK_FINE_MAX, PERK_PROGRAM_MAX, PERK_WEEKLY_CP, PERK_WEEKLY_WEEKS, canBeCaptain, captainDecision, captainDilemma, captainSteady, captainsAfter, perkFor, votedCaptains, type PerkKind } from '../sim/captains';
 import { DEFAULT_PLEDGE, DEFAULT_PROGRAM_GOAL, buildGoals, userGoalGames, easeBehindWishes, goalPayFor, seasonOutcomeOf, teamGpa, type PreseasonWorld } from '../sim/preseason';
 import { BOARD_RESULT_DELTA, boardReview, pickSuspension, prestigeReversion } from '../sim/programMeters';
 import { rulesForState } from '../sim/stateRules';
+import { addCardLine, buildCardLine, hasCard, lastCard } from '../sim/coachReport';
+import { coordinatorSeatFor, promoteCoach, promoteInWorld } from '../sim/staffManagement';
+import { answerMeeting, MeetingLog, MeetingOutcome, meetingQuestion, MeetingQuestion, settlePromises } from '../sim/staffMeeting';
 
 const COMPLIANCE_SANCTION_THRESHOLD = 40;
 const MAX_COMPLIANCE_HINTS = 8;
@@ -223,6 +237,24 @@ export interface SeasonRecap {
 const CAMP_MORALE = 2; // training camp brings the team together: morale a week
 
 /** The coach's training boosts (talents and paid staff), for the week's practice and its preview. */
+/** The coach world and staff of a loaded save: old saves get records for the hired staff (no world is built for an empty staff until needed). */
+function loadedCoachWorld(save: GameSaveRecord, teams: Team[], userTeamId: string, year: number) {
+  const staff = (save.coachingStaff ?? []).map((c) => withContract(c, year));
+  let world = save.coachWorld ?? null;
+  let out = staff;
+  if (world || staff.length > 0) {
+    const r = ensureCoachWorld(world, teams, userTeamId, staff, year);
+    world = r.world;
+    out = r.staff;
+  }
+  return { coachingStaff: out, coachWorld: world, coachOffers: save.coachOffers ?? [], coachRecommended: save.coachRecommended ?? [], staffMeetings: save.staffMeetings ?? [], storyArcs: save.storyArcs ?? [] };
+}
+
+/** An unanswered offer at the year turn: he stays, and the school fills the seat. */
+function answerDefault(world: CoachWorld, offer: CoachOffer, from: Team, year: number) {
+  applyAnswer(world, offer, schoolOf(from), true, year, () => 0.5);
+}
+
 export const userTrainingBoosts = (state: Pick<GameStoreState, 'coachTalents' | 'coachingStaff'>, team: Team): TrainingBoosts =>
   trainingBoosts(team, state.coachTalents.includes('ASSISTANT_UPGRADE'), staffBonuses(state.coachingStaff));
 
@@ -485,6 +517,7 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     rivalryLog: state.rivalryLog,
     schemaV: SAVE_SCHEMA_V,
     almanac: state.almanac,
+    ...(state.alumni.length > 0 && { alumni: state.alumni }),
     ...(state.gradesReviewed && { gradesReviewed: state.gradesReviewed }),
     bookedGradeFixes: state.bookedGradeFixes,
     pressLog: state.pressLog,
@@ -497,6 +530,11 @@ function buildSaveRecord(state: GameStoreState, id: string, saveName: string): G
     ...(state.raceBoard && { raceBoard: state.raceBoard }),
     interstateGames: state.interstateGames,
     coachingStaff: state.coachingStaff,
+    ...(state.coachWorld && { coachWorld: state.coachWorld }),
+    ...(state.coachOffers.length > 0 && { coachOffers: state.coachOffers }),
+    ...(state.staffMeetings.length > 0 && { staffMeetings: state.staffMeetings }),
+    ...(state.storyArcs.length > 0 && { storyArcs: state.storyArcs }),
+    ...(state.coachRecommended.length > 0 && { coachRecommended: state.coachRecommended }),
     career: state.career,
     careerHistory: state.careerHistory,
     userProbationUntil: state.userProbationUntil,
@@ -612,6 +650,10 @@ interface GameStoreState {
   dilemmaLog: DilemmaRecord[];
   misconductThreads: MisconductThread[]; // shady calls that can still come back (the Billy Martin rule, sim/billyMartin.ts)
   coachBench: CoachBench; // games and seasons the coach sits out (his coordinator coaches them)
+  alumni: Alum[]; // former players who signed with a college: one yearly line each (sim/alumni.ts); old saves start empty
+  followAlum: (id: string) => void;
+  formerPlayersOpen: boolean; // the Hub card asked for Team › College › Former players (read once by the screen)
+  setFormerPlayersOpen: (open: boolean) => void;
   almanac: Almanac; // what the game remembers about the past (sim/almanac.ts); empty until the writers land
   rivalryLog: RivalryResult[]; // the coach's rivalry games: series records and the Trophy Case (sim/rivalryEngine.ts)
   coachReckonings: number; // reckonings in this coach's career: each one's penalty is bigger
@@ -635,6 +677,8 @@ interface GameStoreState {
   feederEventsThisWeek: FeederEventType[];
   programCooldowns: Partial<Record<FeederEventType, number>>; // weeks before each program can run again
   lastFeederResults: FeederOutcome[] | null; // how last year's class turned out
+  signingCardOpen: boolean; // the Prospect signing day class card is on screen (shown once after the day; the Hub card reopens it)
+  setSigningCardOpen: (open: boolean) => void;
   statewideRecruits: FeederProspect[]; // elite out-of-area recruits contested by the top AI programs
   widePool: FeederProspect[]; // prospects beyond the region: the rest of the state (Texas) and the other states
   weekStars: WeekStars | null; // the Players of the Week of the week just ended
@@ -642,6 +686,20 @@ interface GameStoreState {
   weekResults: WeekResults | null; // this week's other games, simulated ahead (shown live during the coach's game)
   interstateGames: ScheduledGame[]; // the season's out-of-state games, every state (the league's are also in its schedule)
   coachingStaff: HiredCoach[]; // the coach's paid assistants (game-day edge, development, injuries, Coach Points)
+  coachWorld: CoachWorld | null; // every tracked coach: AI heads, your staff and former staff, free agents (sim/coachWorld)
+  coachOffers: CoachOffer[]; // this off-season's offers to your Coach Point coaches
+  staffMeetings: MeetingLog[]; // the staff meetings answered, newest last (the last 12)
+  storyArcs: StoryArc[]; // open storylines: at most three (sim/coachStories)
+  answerStory: (arcId: string, choiceId: string) => string | null; // null when answered, else why not
+  tickStories: (week: number) => void; // the week's storyline steps: defaults, news, new arcs
+  staffPage: 'MEETING' | 'CARDS' | 'PROMOTE' | null; // a page the Staff screen should open at (set by a Hub card)
+  openStaffPage: (page: 'MEETING' | 'CARDS' | 'PROMOTE' | null) => void;
+  promoteStaffCoach: (from: HiredCoach['role'], effectIds: string[]) => string | null; // null when moved up, else why not
+  currentMeeting: () => MeetingQuestion | null; // the one question the staff has this week, if any
+  answerStaffMeeting: (choiceId: string) => MeetingOutcome | null;
+  coachRecommended: { role: HiredCoach['role']; rating: number; by: string; year: number }[]; // replacements recommended by coaches who left on good terms
+  candidatesForRole: (role: HiredCoach['role']) => Candidate[]; // the hiring list for a role (seeded: stable all week)
+  answerOffer: (offerId: string, bonus: number, wishWell?: boolean) => string | null; // null when answered, else why not
   setCoachingStaff: (staff: HiredCoach[]) => void;
   hireCoach: (coach: HiredCoach, years: ContractYears, ducatsPaid?: boolean) => string | null; // null when hired, else why not (ducat coaches: paid on the account first)
   releaseCoach: (role: HiredCoach['role']) => void;
@@ -722,7 +780,7 @@ interface GameStoreState {
   visitFeederProspect: (prospectId: string) => void;
   removeFeederProspect: (prospectId: string) => void;
   toggleShortlist: (prospectId: string) => void; // "+ Add to List" / "✓ On List" // drop a prospect the program doesn't want (frees a pipeline spot)
-  contactFeederProspect: (prospectId: string, action: ContactAction) => void; // text, email, call, visit, invite, wine & dine
+  contactFeederProspect: (prospectId: string, action: ContactAction, topic?: PitchTopic) => PitchReaction | null; // text, email, call, visit, invite, wine & dine
   pitchFeederStar: (prospectId: string) => void;
   makeBoosterOffer: (prospectId: string, offer: BoosterOffer) => void; // free interest now, evidence for later
   holdComplianceTraining: () => void; // CP: suspicion cools (once a season)
@@ -1002,6 +1060,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   misconductThreads: [],
   coachBench: NO_BENCH,
   almanac: emptyAlmanac(2026, ''),
+  alumni: [],
+  formerPlayersOpen: false,
+  setFormerPlayersOpen: (open) => set({ formerPlayersOpen: open }),
+  followAlum: (id) => set({ alumni: toggleFollow(get().alumni, id) }),
   rivalryLog: [],
   coachReckonings: 0,
   firedForMisconduct: false,
@@ -1020,6 +1082,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   feederEventsThisWeek: [],
   programCooldowns: {},
   lastFeederResults: null,
+  signingCardOpen: false,
+  setSigningCardOpen: (open) => set({ signingCardOpen: open }),
   statewideRecruits: [],
   widePool: [],
   weekResults: null,
@@ -1027,6 +1091,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
   raceBoard: null,
   interstateGames: [],
   coachingStaff: [],
+  coachWorld: null,
+  coachOffers: [],
+  coachRecommended: [],
+  staffMeetings: [],
+  storyArcs: [],
+  staffPage: null,
   compliance: initialCompliance(),
   pendingUserBan: false,
   onHotSeat: false,
@@ -1114,8 +1184,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       userProbationUntil: null,
       lightCalibration,
       coachingStaff: [], // a new program starts without assistants
+      coachWorld: null,
+      coachOffers: [],
+      coachRecommended: [],
+      staffMeetings: [],
+      storyArcs: [],
+      staffPage: null,
       feederEventsThisWeek: [],
       lastFeederResults: null,
+      signingCardOpen: false,
       newsArticles: generateWeeklyNewsStream(1, userTeam),
       nationalLeagues,
       polls: generateNationalAndStatePolls(everyone, null, 1, [], league.state ?? 'Texas'),
@@ -1128,6 +1205,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       misconductThreads: [],
       coachBench: NO_BENCH,
       almanac: emptyAlmanac(get().currentYear, schoolKeyOf(league.state, userTeamId)),
+      alumni: [],
       rivalryLog: [],
       coachReckonings: 0,
       firedForMisconduct: false,
@@ -1230,7 +1308,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       // The league's out-of-state games are the same objects as the national list's
       seasonSchedule: save.league && save.seasonSchedule ? relinkInterstate(save.seasonSchedule, save.interstateGames ?? []) : leagueSchedule(world.league, world.teams, year),
       interstateGames: save.interstateGames ?? [],
-      coachingStaff: (save.coachingStaff ?? []).map((c) => withContract(c, year)),
+      ...loadedCoachWorld(save, world.teams, userTeam.id, year),
       career: save.career ?? null,
       careerHistory: save.careerHistory ?? [],
       playoffBracket: save.league && save.playoffBracket ? relinkBracketTeams(save.playoffBracket, world.teams) : null,
@@ -1250,6 +1328,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       dilemmaLog: save.dilemmaLog ?? [],
       misconductThreads: save.misconductThreads ?? pendingExposureThreads(save.dilemmaLog ?? [], year, save.currentWeek, userTeam),
       coachBench: save.coachBench ?? NO_BENCH,
+      alumni: save.alumni ?? [],
       almanac: repairAfterMove(almanacForLoad(save.almanac, year, schoolKeyOf(world.league.state, userTeam.id)), schoolKeyOf(world.league.state, userTeam.id)),
       rivalryLog: save.rivalryLog ?? [],
       // Older saves: the reckonings their careers recorded (each one made the career invalid, and still does)
@@ -1284,6 +1363,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       activeDilemma: save.activeDilemma && dilemmaFitsStaff(save.activeDilemma, save.coachingStaff ?? []) ? save.activeDilemma : null,
       activeGame: null,
       isBanquetActive: false,
+      signingCardOpen: false,
       graduatingSeniors: [],
       seasonAwards: null,
       feederEventsThisWeek: [],
@@ -1340,6 +1420,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const opponents = weekOpponents(get(), currentWeek);
     // Fixes booked for players who have since left the program come back
     get().settleGradeFixes();
+    // A season-ending injury is remembered (the year turn heals everyone)
+    const hurtTeam = get().districtTeams.find((t) => t.id === userTeamId);
+    if (hurtTeam) noteMajorInjuries(hurtTeam.roster, get().currentYear, currentWeek);
     // A week closer to each open warning (they carry across seasons)
     if (get().misconductThreads.length > 0) set({ misconductThreads: get().misconductThreads.map((t) => ({ ...t, weeksLeft: t.weeksLeft - 1 })) });
     // Advancing out of the off-season week starts next year
@@ -1463,10 +1546,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
 
     // Rival programs keep working their recruiting targets (and some bend the rules)
     if (ctx) {
+      const poolBefore = get().scoutingPool;
+      const poolAfter = advanceRivalMoves(advanceRivalRecruiting(poolBefore, ctx, nextWeek), ctx, nextWeek);
       set({
-        scoutingPool: advanceRivalRecruiting(get().scoutingPool, ctx, nextWeek),
+        scoutingPool: poolAfter,
         statewideRecruits: advanceRivalRecruiting(get().statewideRecruits, ctx, nextWeek)
       });
+      // Recruiting stories for top talent (at most two a week)
+      const stories = battleNews(poolBefore, poolAfter, ctx, userTeam.name, nextWeek);
+      if (stories.length > 0) set({ newsArticles: [...stories, ...get().newsArticles] });
     }
     // The State and National lists: zoned schools keep working their kids, contacts reset
     set({ widePool: advanceWidePool(get().widePool) });
@@ -1721,14 +1809,27 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const myState = league?.state;
       const stateTeams = [...leagueTeams, ...get().nationalLeagues.filter((l) => l.state === myState).flatMap((l) => l.teams)];
       almanac.records = updateRecordBook(almanac, { year: get().currentYear, userTeamId, stateTeams, classTeams: leagueTeams, everyone });
+      // Former players: this class is saved as alumni, and last year's classes get their yearly line (sim/alumni.ts; own seeded
+      // numbers, nothing else in the game is read or changed)
+      const alumni = rollAlumniSeason(recordSignees(get().alumni, seniors, { id: userTeam.id, name: userTeam.name }, get().currentYear), get().currentYear);
+      const alumniNews: NewsArticle[] = alumniReport(alumni, get().currentYear).headlines.slice(0, 2).map((h, i) => ({
+        id: `news_alumni_${get().currentYear}_${i}`,
+        week: nextWeek,
+        outlet: i === 0 ? 'TOWN_JOURNAL' : 'PREP_GRIDIRON_TALK',
+        headline: h.title,
+        content: h.text,
+        impactSentiment: 'POSITIVE',
+        featuredTeamName: h.alum.sn
+      }));
       set({
         career: scored,
         seasonAwards,
+        alumni,
         almanac,
         currentWeek: nextWeek,
         graduatingSeniors: seniors,
         isBanquetActive: true,
-        newsArticles: [...news, ...get().newsArticles],
+        newsArticles: [...alumniNews, ...news, ...get().newsArticles],
         polls: finalPolls,
         playerRankings: generatePlayerRankingsAndLeaderboards(everyone, nextWeek),
         leagueTeams: [...leagueTeams]
@@ -1814,6 +1915,17 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     }
     const pollStory = rankingNews(polls, updatedPolls, userTeam, league?.state ?? 'Texas', nextWeek, userRecord);
     if (pollStory) headlineNews.push(pollStory);
+    // A former assistant on the other sideline: the series and the old-boss stories
+    const rivalWorld = get().coachWorld;
+    if (rivalWorld) {
+      const g = userGame?.homeScore !== undefined && userGame.awayScore !== undefined ? userGame : undefined;
+      const meetOpp = g ? everyone.find((t) => t.id === (g.homeTeamId === userTeamId ? g.awayTeamId : g.homeTeamId)) : playoffResult ? (playoffResult.node.team1.id === userTeamId ? playoffResult.node.team2 : playoffResult.node.team1) : undefined;
+      const mine = g ? (g.homeTeamId === userTeamId ? g.homeScore! : g.awayScore!) : playoffResult ? (playoffResult.node.team1.id === userTeamId ? playoffResult.node.team1Score : playoffResult.node.team2Score) ?? 0 : 0;
+      const theirs = g ? (g.homeTeamId === userTeamId ? g.awayScore! : g.homeScore!) : playoffResult ? (playoffResult.node.team1.id === userTeamId ? playoffResult.node.team2Score : playoffResult.node.team1Score) ?? 0 : 0;
+      const meet = meetOpp && (g || playoffResult) ? recordMeeting(rivalWorld, userTeamId, meetOpp.id, mine > theirs, get().currentYear, currentWeek) : null;
+      const line = meet && meetingNews(meet, userTeam.name, meetOpp!.name, nextWeek, get().currentYear);
+      if (line) headlineNews.push(line);
+    }
 
     // 3. Recalculate Player Stats Leaderboards & Positional Prospect Rankings
     const updatedPlayerRankings = generatePlayerRankingsAndLeaderboards(everyone, nextWeek);
@@ -1899,6 +2011,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     };
 
     set({ ...updatedState, weekResults: null });
+    get().tickStories(nextWeek);
 
     // Next week's game, if this career already played it (an older save): its final stands
     get().applyLockedGame();
@@ -1919,39 +2032,201 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ coachingStaff: staff, weekResults: null });
   },
 
+  // The hiring list for a role: free agents and made-up coaches in all four grades, seeded so it is stable all week
+  candidatesForRole: (role) => {
+    const st = get();
+    const { world, staff } = ensureCoachWorld(st.coachWorld, st.leagueTeams, st.userTeamId, st.coachingStaff, st.currentYear);
+    if (world !== st.coachWorld || staff !== st.coachingStaff) set({ coachWorld: world, coachingStaff: staff });
+    const team = st.leagueTeams.find((t) => t.id === st.userTeamId);
+    const seed = `${st.userTeamId}:${st.currentYear}:${st.currentWeek}`;
+    const list = candidatesFor(world, role, seed, st.currentYear, team?.city);
+    // Recommended by a coach who left on good terms: one more card at his grade
+    st.coachRecommended
+      .filter((r) => r.role === role && r.year === st.currentYear)
+      .forEach((r) => list.push(recommendedCandidate(role, r.rating, r.by, seed, st.currentYear)));
+    return list;
+  },
+
   // Hiring: only while the staff window is open; the first season is paid now (in ducats, by the account beforehand)
   hireCoach: (coach, years, ducatsPaid = false) => {
     const { currentWeek, currentYear, coachPoints, coachingStaff } = get();
     if (!staffWindowOpen(currentWeek)) return 'The staff is locked until the off-season.';
-    const price = coachPrice(coach.rating);
+    const price = priceOf(coach);
     if (price.currency === 'DUCATS') {
       if (!ducatsPaid) return 'Pay the first season in ducats first.';
     } else {
       if (coachPoints < price.amount) return `Needs ${formatCP(price.amount)}`;
       set({ coachPoints: coachPoints - price.amount });
     }
-    get().setCoachingStaff([...coachingStaff.filter((c) => c.role !== coach.role), { ...coach, ...contractTerms(currentWeek, currentYear, years) }]);
+    // The coach joins the world: his record gets this school as his job (older callers hire without one)
+    const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
+    let hired: HiredCoach = { ...coach, currency: coach.currency ?? price.currency, ...contractTerms(currentWeek, currentYear, years) };
+    if (team) {
+      const { world } = ensureCoachWorld(get().coachWorld, get().leagueTeams, get().userTeamId, get().coachingStaff, currentYear);
+      const rec = (coach.coachId && world.coaches[coach.coachId]) || get().candidatesForRole(coach.role).find((c) => c.record.id === coach.coachId)?.record;
+      if (rec) {
+        rec.effectsByRole = { ...rec.effectsByRole, [coach.role]: coach.effectIds };
+        const first = firstContractSeason(currentWeek, currentYear);
+        const made = hireFromWorld(world, rec, coach.role, schoolOf(team), first, () => 0.5);
+        hired = { ...hired, coachId: rec.id, currency: coach.currency ?? made.currency, signedGrade: coachGrade(coach.rating), hiredSeason: first };
+      }
+      set({ coachWorld: world });
+    }
+    get().setCoachingStaff([...coachingStaff.filter((c) => c.role !== coach.role), hired]);
     track('coach_hired', { role: coach.role, grade: coachGrade(coach.rating), currency: price.currency === 'DUCATS' ? 'ducats' : 'coach_points', price: price.amount, years, ...moment(get()) });
     return null;
   },
 
+  openStaffPage: (page) => set({ staffPage: page }),
+
+  // Assistant management: a position coach moves up to an open coordinator seat. Price, grade, contract and what is paid stay;
+  // the player picks the effects. Loyalty, the history note and the shield from offers happen underneath.
+  promoteStaffCoach: (from, effectIds) => {
+    const { coachingStaff, currentYear, currentWeek, coachWorld } = get();
+    if (!staffWindowOpen(currentWeek)) return 'The staff is locked until the off-season.';
+    const to = coordinatorSeatFor(from);
+    const next = promoteCoach(coachingStaff, from, effectIds, currentYear);
+    const team = get().leagueTeams.find((t) => t.id === get().userTeamId);
+    if (!to || !next) return 'That move is not possible right now.';
+    const moved = next.find((c) => c.role === to)!;
+    if (coachWorld && moved.coachId && team) promoteInWorld(coachWorld, moved.coachId, to, effectIds, schoolOf(team), currentYear);
+    get().setCoachingStaff(next);
+    set({
+      coachWorld,
+      newsArticles: [{ id: `news_promote_${currentYear}_${to}`, week: currentWeek, outlet: 'TOWN_JOURNAL', headline: `${moved.name} Moves Up to ${to === 'OFFENSIVE_COORDINATOR' ? 'Offensive' : 'Defensive'} Coordinator`, content: `${moved.name} steps up on the ${team?.name ?? 'program'} staff.`, impactSentiment: 'NEUTRAL' as const }, ...get().newsArticles]
+    });
+    track('coach_promoted', { from, to, grade: coachGrade(moved.rating), ...moment(get()) });
+    return null;
+  },
+
+  currentMeeting: () => {
+    const st = get();
+    const team = st.leagueTeams.find((t) => t.id === st.userTeamId);
+    if (!team) return null;
+    return meetingQuestion({ year: st.currentYear, week: st.currentWeek, staff: st.coachingStaff, world: st.coachWorld, roster: team.roster, prospects: st.scoutingPool, practice: st.practiceIntensity, minGpa: rulesForState(team.state).academics.minimumGpa, log: st.staffMeetings });
+  },
+
+  // One question, one answer, all free. The effect goes through an existing lever; the answer is logged (the last 12).
+  answerStaffMeeting: (choiceId) => {
+    const st = get();
+    const q = st.currentMeeting();
+    const team = st.leagueTeams.find((t) => t.id === st.userTeamId);
+    if (!q || !team) return null;
+    const out = answerMeeting(q, choiceId, st.currentYear, { roster: team.roster, prospects: st.scoutingPool, practice: st.practiceIntensity, staff: st.coachingStaff });
+    if (!out) return null;
+    if (out.practice) get().setPracticeIntensity(out.practice);
+    if (out.gpaChanges) {
+      out.gpaChanges.forEach((c) => {
+        const p = team.roster.find((x) => x.id === c.playerId);
+        if (p) p.academics.gpa = c.to;
+      });
+      set({ districtTeams: [...st.districtTeams] });
+    }
+    if (out.prospect) set({ scoutingPool: get().scoutingPool.map((p) => (p.id === out.prospect!.id ? out.prospect! : p)) });
+    if (out.loyalty && st.coachWorld) {
+      const rec = st.coachWorld.coaches[out.loyalty.coachId];
+      if (rec) {
+        rec.loyalty = Math.min(2, rec.loyalty + 1) as 0 | 1 | 2;
+        if (out.loyalty.promised) rec.promisedYear = st.currentYear;
+        set({ coachWorld: st.coachWorld });
+      }
+    }
+    set({ staffMeetings: [...get().staffMeetings, out.log].slice(-12), staffPage: out.openPromote ? 'PROMOTE' : get().staffPage });
+    track('staff_meeting', { kind: q.kind, choice: choiceId, ...moment(get()) });
+    return out;
+  },
+
   releaseCoach: (role) => {
     if (!staffWindowOpen(get().currentWeek)) return;
+    const gone = get().coachingStaff.find((c) => c.role === role);
+    if (gone?.coachId && get().coachWorld) leaveStaff(get().coachWorld!, gone.coachId, get().currentYear);
     get().setCoachingStaff(get().coachingStaff.filter((c) => c.role !== role));
     track('coach_released', { role, ...moment(get()) });
   },
 
-  // The off-season: pay next season for the coaches kept (renewals add a season at the same price) and let the rest go
+  // The off-season: pay next season for the coaches kept (a renewal applies the coach's growth: a Coach Point coach costs a
+  // little more Coach Points, in his own currency) and let the rest go
   settleStaff: (keep, letGo, ducatsPaid = false) => {
-    const { coachingStaff, currentWeek, currentYear, coachPoints } = get();
-    const kept = coachingStaff.filter((c) => keep.includes(c.role) && needsSettling(c, currentWeek, currentYear));
+    const { coachingStaff, currentWeek, currentYear, coachPoints, coachWorld } = get();
+    const kept = coachingStaff.filter((c) => keep.includes(c.role) && needsSettling(c, currentWeek, currentYear)).map((c) => (settleKind(c, currentYear) === 'RENEWAL' ? renewalOf(c, coachWorld) : c));
     const cost = seasonCost(kept);
     if (cost.ducats > 0 && !ducatsPaid) return 'Pay the ducats first.';
     if (cost.cp > coachPoints) return `Needs ${formatCP(cost.cp)}`;
     set({ coachPoints: coachPoints - cost.cp });
-    get().setCoachingStaff(coachingStaff.filter((c) => !letGo.includes(c.role)).map((c) => (kept.includes(c) ? settled(c, currentYear) : c)));
+    const settledStaff = coachingStaff
+      .filter((c) => !letGo.includes(c.role))
+      .map((c) => {
+        const k = kept.find((x) => x.role === c.role);
+        if (!k) return c;
+        return settled(commitRenewal(coachWorld, c, currentYear), currentYear);
+      });
+    letGo.forEach((role) => {
+      const gone = coachingStaff.find((c) => c.role === role);
+      if (gone?.coachId && coachWorld) leaveStaff(coachWorld, gone.coachId, currentYear);
+    });
+    get().setCoachingStaff(settledStaff);
     track('staff_settled', { kept: kept.length, let_go: letGo.length, cp: cost.cp, ducats: cost.ducats, ...moment(get()) });
     return null;
+  },
+
+  // The player answers an offer to one of his Coach Point coaches with a retention bonus (paid only if he stays)
+  answerOffer: (offerId, bonus, wishWell = false) => {
+    const st = get();
+    if (!st.coachWorld) return 'No offers right now.';
+    const out = answerCoachOffer(st.coachWorld, st.coachOffers, offerId, bonus, wishWell, st.leagueTeams, st.userTeamId, st.coachingStaff, st.coachPoints, st.currentYear);
+    if (!out.ok) return out.why ?? 'Could not answer.';
+    const offer = st.coachOffers.find((o) => o.id === offerId)!;
+    const gone = st.coachingStaff.find((c) => c.coachId === offer.coachId);
+    const user = st.leagueTeams.find((t) => t.id === st.userTeamId);
+    let coachPointsNow = st.coachPoints - out.charged;
+    const news = [...st.newsArticles];
+    if (!out.stayed && gone) {
+      // He leaves on good terms: former staff, a little from the alumni, the board is proud of a head job, and a recommended replacement
+      const yearGift = st.coachOffers.some((o) => o.answer && !o.answer.stayed && o.id !== offerId);
+      if (!yearGift) coachPointsNow += 50;
+      if (user && offer.type === 'HEAD_JOB') user.programMeters.schoolBoardTrust = Math.min(100, user.programMeters.schoolBoardTrust + 2);
+      set({ coachRecommended: [...st.coachRecommended, { role: gone.role, rating: gone.rating, by: gone.name, year: st.currentYear }] });
+      get().setCoachingStaff(st.coachingStaff.filter((c) => c.coachId !== offer.coachId));
+    }
+    if (out.line) news.unshift({ id: `news_offer_${offerId}_${st.currentYear}`, week: 1, outlet: 'TOWN_JOURNAL', headline: out.stayed ? 'An Assistant Turns Down a Job' : 'An Assistant Moves On', content: out.line, impactSentiment: 'NEUTRAL', featuredTeamName: user?.name });
+    set({ coachOffers: out.offers, coachPoints: coachPointsNow, newsArticles: news });
+    return null;
+  },
+
+  // A storyline decision: a choice with its effects, then the arc moves on (news in the next season)
+  answerStory: (arcId, choiceId) => {
+    const st = get();
+    const arc = st.storyArcs.find((a) => a.id === arcId);
+    const team = st.districtTeams.find((t) => t.id === st.userTeamId);
+    if (!arc || arc.step !== 1 || !team) return 'This story is already settled.';
+    const decision = arcDecision(arc, st.coachingStaff.some((c) => c.role === 'STRENGTH_CONDITIONING'));
+    const picked = decision.choices.find((c) => c.id === choiceId);
+    if (!picked) return 'Pick one of the choices.';
+    const cost = -(picked.impact.coachPointsDelta ?? 0);
+    if (cost > st.coachPoints) return 'Not enough Coach Points for that.';
+    executeDilemmaDecision(team, picked, retiredNumbers(st.almanac));
+    if (picked.impact.removePlayerId) get().settleGradeFixes();
+    const next = answerArc(arc, choiceId, team, st.currentWeek);
+    set({
+      districtTeams: [...st.districtTeams],
+      coachPoints: Math.max(0, st.coachPoints + (picked.impact.coachPointsDelta ?? 0)),
+      storyArcs: st.storyArcs.flatMap((a) => (a.id !== arcId ? [a] : next.arc ? [next.arc] : [])),
+      newsArticles: [...next.news, ...st.newsArticles]
+    });
+    return null;
+  },
+
+  // Each week: storylines nobody answered take their safe choice, next season's news runs, new arcs start
+  tickStories: (week) => {
+    const st = get();
+    const team = st.districtTeams.find((t) => t.id === st.userTeamId);
+    if (!team) return;
+    st.storyArcs.filter((a) => a.step === 1 && (a.year < st.currentYear || week > a.dueWeek)).forEach((a) => get().answerStory(a.id, DEFAULT_CHOICE[a.kind]));
+    const now = get();
+    const ticked = tickArcs(now.storyArcs, team, now.currentYear, week);
+    const started = startArcs(ticked.arcs, team, now.currentYear, week, now.userTeamId);
+    if (started.length === 0 && ticked.news.length === 0 && ticked.arcs.length === now.storyArcs.length) return;
+    set({ storyArcs: [...ticked.arcs, ...started], newsArticles: [...ticked.news, ...now.newsArticles] });
   },
 
   runAhead: () => {
@@ -2057,7 +2332,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // Judge the pick against the schedule without the pick it replaces
     if (previous) undoSwap(world, previous);
     const dealtChance = previous?.dealtChance ?? userGoalGames(world).find((g) => g.week === week)?.chance ?? 0.5;
-    const candidate = candidatesFor(world, week).will.find((c) => c.team.id === opponentId);
+    const candidate = opponentsFor(world, week).will.find((c) => c.team.id === opponentId);
     // The ease limit: all picks together may make the schedule at most 0.5 expected wins easier than dealt
     if (!candidate || !withinEaseLimit(world, others, dealtChance, candidate)) {
       if (previous) redoSwap(world, previous);
@@ -2110,10 +2385,32 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // (and every ducat coach: real money is only spent on a tap) wait for the coach
     if (get().currentWeek === FIRST_OFF_SEASON_WEEK) {
       const year = get().currentYear;
+      // The coach market runs first: ratings move, schools fill their vacancies and your Coach Point coaches may get offers
+      const ensured = ensureCoachWorld(get().coachWorld, get().leagueTeams, get().userTeamId, get().coachingStaff, year);
+      // Report cards: one line a season for every coach with a unit, kept on the coach; promises not kept cost goodwill
+      const userNow = get().leagueTeams.find((t) => t.id === get().userTeamId);
+      const carded = ensured.staff.map((c) => {
+        const line = userNow && hasCard(c.role) ? buildCardLine(c.role, year, userNow, get().leagueTeams, lastCard(c.reportCards, c.role)) : null;
+        return line ? { ...c, reportCards: addCardLine(c.reportCards, line) } : c;
+      });
+      ensured.staff = carded;
+      settlePromises(ensured.world, carded, year);
+      const carousel = runCarousel(ensured.world, get().leagueTeams, get().userTeamId, carded, year);
+      get().leagueTeams.forEach((t) => {
+        const head = ensured.world.headOf[t.id];
+        if (!head || t.id === get().userTeamId || !carousel.headChanged.includes(t.id)) return;
+        const c = ensured.world.coaches[head];
+        t.staff.headCoachName = `Coach ${c.first} ${c.last}`;
+        if (t.feederProfile) t.feederProfile.ethics = initialFeederProfile().ethics; // a new head coach brings his own integrity
+      });
+      get().tickStories(FIRST_OFF_SEASON_WEEK);
+      set({ coachWorld: ensured.world, coachOffers: carousel.offers, coachRecommended: [], coachingStaff: ensured.staff, ...(carousel.news.length > 0 && { newsArticles: [...carousel.news, ...get().newsArticles] }) });
       let cp = get().coachPoints;
+      const offered = new Set(carousel.offers.map((o) => o.coachId));
       const staff = get().coachingStaff.map((c) => {
         if (!needsSettling(c, FIRST_OFF_SEASON_WEEK, year) || settleKind(c, year) !== 'PAYMENT') return c;
-        const price = coachPrice(c.rating);
+        if (c.coachId && offered.has(c.coachId)) return c; // an open offer: autopay waits for the answer
+        const price = priceOf(c);
         if (price.currency === 'DUCATS' || price.amount > cp) return c;
         cp -= price.amount;
         return settled(c, year);
@@ -2224,6 +2521,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       set({ firedFrom: userTeam.name, misconductThreads: [] });
       return;
     }
+    // Offers nobody answered: skipping changes nothing (the coach stays and the school fills the seat from the pool)
+    const worldNow = get().coachWorld;
+    if (worldNow) {
+      get().coachOffers.filter((o) => !o.answer).forEach((o) => {
+        const from = leagueTeams.find((t) => t.id === o.fromTeamId);
+        if (from) answerDefault(worldNow, o, from, currentYear);
+      });
+      set({ coachOffers: [], coachRecommended: [] });
+    }
     // Assistants nobody paid for next season leave the staff
     const leaving = get().coachingStaff.filter((c) => (c.paidThroughSeason ?? currentYear) <= currentYear);
     if (leaving.length > 0) get().setCoachingStaff(get().coachingStaff.filter((c) => !leaving.includes(c)));
@@ -2288,7 +2594,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const profile = team.feederProfile;
       if (!profile || team.id === userTeamId) return;
       // Coaching changes: a new head coach brings his own integrity (a cleaned-up program can slip again)
-      if (Math.random() < COACHING_CHANGE_CHANCE) {
+      if (!get().coachWorld?.headOf[team.id] && Math.random() < COACHING_CHANGE_CHANCE) {
         profile.ethics = initialFeederProfile().ethics;
         team.staff.headCoachName = `Coach ${randomSurname(team.nameProfile)}`;
       }
@@ -2415,6 +2721,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const involved = userTeam.roster.find((p) => p.id === activeDilemma?.involvedPlayerId);
     const before = new Set(userTeam.roster.map((p) => p.id));
     executeDilemmaDecision(userTeam, choice, retiredNumbers(get().almanac));
+    // A blessing for a coordinator another school wants: that school remembers it in the off-season
+    const blessed = activeDilemma?.involvedCoachId && choice.id === 'opt_bless' ? get().coachWorld?.coaches[activeDilemma.involvedCoachId] : undefined;
+    if (blessed) blessed.blessedYear = currentYear;
     // A transfer who joins is a newcomer this season
     userTeam.roster.filter((p) => !before.has(p.id)).forEach((p) => (p.joinedYear = currentYear));
 
@@ -2867,19 +3176,41 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({ shortlist: shortlist.includes(prospectId) ? shortlist.filter((id) => id !== prospectId) : [...shortlist, prospectId] });
   },
 
-  contactFeederProspect: (prospectId, action) => {
+  contactFeederProspect: (prospectId, action, topic) => {
     const { coachPoints, scoutingPool, widePool } = get();
     const prospect = scoutingPool.find((p) => p.id === prospectId) ?? widePool.find((p) => p.id === prospectId);
     const { cost } = CONTACT_ACTIONS[action];
-    if (!prospect || coachPoints < cost || prospect.actionsThisWeek?.includes(action)) return;
-    if (onProbation(get().userProbationUntil, get().currentYear) && restrictedOnProbation(prospect)) return;
+    if (!prospect || coachPoints < cost || prospect.actionsThisWeek?.includes(action)) return null;
+    if (onProbation(get().userProbationUntil, get().currentYear) && restrictedOnProbation(prospect)) return null;
     const staff = staffBonuses(get().coachingStaff);
     const bonus = staff.feederInterest + (staff.feederInterestByPosition[prospect.projectedPosition] ?? 0);
-    const contact = (p: FeederProspect) => (p.id === prospectId ? contactProspect(p, action, bonus) : p);
+    const week = get().currentWeek;
+    // A pitch needs the league (your case against his wants); without one the contact is a plain check-in
+    const userTeam = get().leagueTeams.find((t) => t.id === get().userTeamId);
+    const league = get().league;
+    let reaction: PitchReaction | null = null;
+    const contact = (p: FeederProspect) => {
+      if (p.id !== prospectId) return p;
+      if (topic && userTeam && league) {
+        const ctx = buildRecruitingContext(league, get().leagueTeams, get().userTeamId);
+        const result = pitchContact(p, action, topic, userTeam, ctx, week, bonus);
+        reaction = result.reaction;
+        return recordContact(result.prospect, week, action);
+      }
+      return recordContact(contactProspect(p, action, bonus), week, action);
+    };
     const before = prospectParams(prospect, prospect.scope ? widePool : scoutingPool, get().userTeamId);
     set({ coachPoints: coachPoints - cost, ...(prospect.scope ? { widePool: widePool.map(contact) } : { scoutingPool: scoutingPool.map(contact) }) });
     spendCaptainCredit(get, set, 'contact', cost);
-    track('prospect_contact', { method: action, cost, ...before, ...prospectAfter(findProspect(get(), prospectId), get().userTeamId), ...moment(get()) });
+    track('prospect_contact', { method: action, cost, ...(topic && { pitch_topic: topic }), ...before, ...prospectAfter(findProspect(get(), prospectId), get().userTeamId), ...moment(get()) });
+    // A verbal commitment from top talent is news
+    const after = findProspect(get(), prospectId);
+    if (after && prospect.interestScore < COMMIT_THRESHOLD && currentCommitment(after, get().userTeamId)?.teamId === get().userTeamId) {
+      const userName = get().leagueTeams.find((t) => t.id === get().userTeamId)?.name ?? 'your school';
+      const story = verbalCommitNews(after, userName, week);
+      if (story) set({ newsArticles: [story, ...get().newsArticles] });
+    }
+    return reaction;
   },
 
   visitFeederProspect: (prospectId) => {
@@ -3132,6 +3463,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       statewideRecruits: ctx ? generateStatewideElite(ctx) : [],
       widePool: ctx ? generateWidePool(ctx, get().league?.state ?? 'Texas', get().nationalLeagues) : [],
       lastFeederResults: outcomes,
+      signingCardOpen: outcomes.some((o) => o.outcome === 'JOINED'),
       feederClassYear: currentYear + 1,
       newsArticles: [classArticle, ...eliteNews, ...get().newsArticles],
       districtTeams: [...districtTeams],
