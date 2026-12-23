@@ -7,6 +7,7 @@ import { PlayerRow } from './ui/PlayerRow';
 import { playerRowProps } from './ui/playerRowProps';
 import { SeasonScorecard } from './SeasonScorecard';
 import { Steps } from './AllStateHonorsPage';
+import { GoalsReview } from './preseason/GoalsReview';
 
 /** Each college level's chip color in the graduating class list. */
 const TIER_COLORS: Record<CollegeTier, string> = {
@@ -56,6 +57,9 @@ export const OffSeasonBanquetView: React.FC<BanquetProps> = ({
         </p>
         <Steps step={2} />
       </div>
+
+      {/* The season's goals, settled before the banquet */}
+      <GoalsReview />
 
       {/* National Signing Day (NLI) Showcase */}
       <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '14px', marginBottom: '16px' }}>

@@ -62,6 +62,11 @@ export interface GameSaveRecord {
   difficulty?: Difficulty;
   feederClassYear?: number;
   seasonRecap?: import('../store/gameStore').SeasonRecap | null;
+  preseason?: import('../sim/seasonGoals').PreseasonState | null; // Phase 5: pre-season steps done (older saves: none)
+  seasonGoals?: import('../sim/seasonGoals').SeasonGoals | null;
+  goalHistory?: import('../sim/seasonGoals').GoalHistoryEntry[];
+  bigYearLockedSeason?: number;
+  preseasonPrior?: import('../sim/seasonPreview').PreseasonPrior | null; // the team as last season ended (the season preview)
   shortlist?: string[]; // the coach's recruiting list (prospect ids)
   programCooldowns?: Partial<Record<import('../sim/feederEngine').FeederEventType, number>>; // weeks before each program runs again
   practiceSeason?: import('../sim/training').PracticeSeason | null; // what practice has added up to this year

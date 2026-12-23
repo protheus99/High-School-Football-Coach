@@ -31,7 +31,19 @@ export function coachReputation(career: Career): number {
   const winPct = wins / Math.max(1, wins + losses);
   const playoffWins = career.seasons.reduce((s, x) => s + x.playoffWins, 0) / n;
   const titles = career.seasons.filter((x) => x.stateTitle).length / n;
-  return Math.round(Math.max(50, Math.min(99, 45 + winPct * 40 + playoffWins * 3 + titles * 20)));
+  return Math.round(Math.max(50, Math.min(99, 45 + winPct * 40 + playoffWins * 3 + titles * 20 + improvementReputation(career))));
+}
+
+/**
+ * What beating expectations adds to a coach's reputation (job offers only, never Hall of Fame points): up to +-6 from
+ * how far seasons beat or missed their expected wins (3 wins is the full amount), and up to +3 for the share of
+ * seasons that won 3 or more games more than the year before.
+ */
+export function improvementReputation(career: Pick<Career, 'seasons'>): number {
+  const judged = career.seasons.filter((x) => x.expectedWins !== undefined);
+  const beat = judged.length ? Math.max(-1, Math.min(1, judged.reduce((s, x) => s + (x.wins - x.expectedWins!), 0) / judged.length / 3)) * 6 : 0;
+  const improved = career.seasons.filter((x, i) => i > 0 && x.wins - career.seasons[i - 1].wins >= 3).length;
+  return beat + (career.seasons.length > 1 ? (improved / career.seasons.length) * 3 : 0);
 }
 
 const pick = <T,>(xs: T[]): T | undefined => xs[Math.floor(Math.random() * xs.length)];

@@ -33,6 +33,7 @@ export interface CareerSeason {
   playoffWins: number; // games won on the field (byes don't count)
   stateTitle: boolean;
   nationalTitle?: boolean; // #1 in the final national poll
+  expectedWins?: number; // what the season's schedule predicted (sim/seasonGoals): beating it counts toward reputation
   collegeSignees: number;
   points: number;
   vacated?: { wins: number; playoffWins: number; stateTitle: boolean; nationalTitle: boolean }; // taken away by the final review (booster violations)
