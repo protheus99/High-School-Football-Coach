@@ -11,6 +11,7 @@ import { PenaltyFlagShape } from '../components/ui/PenaltyFlag';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { addWalkBack, Pt } from './replayFlow';
 import { shortName } from '../utils/shortName';
+import { schoolInitials } from '../utils/teamColors';
 
 // Action cues (add ?nocues to the address to compare without them)
 const CUES = typeof window === 'undefined' || !window.location.search.includes('nocues');
@@ -252,7 +253,6 @@ function fitEndZoneName(top: SVGElement, bottom: SVGElement, full: string, short
   bottom.textContent = text;
 }
 
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 /** The second half (and overtime): the head linesman, the line judge and the chain crew have switched sidelines */
 const isSecondHalf = (q?: number | string) => q === 3 || q === 4 || q === 'OT';
@@ -473,7 +473,7 @@ function drawField(g: Element, look: FieldLook, home: Team, away: Team, M: numbe
     // The midfield logo
     el('circle', { cx: CX, cy: -50, r: 3.4, fill: home.primaryColor, stroke: '#fff', 'stroke-width': 0.3 }, g);
     const lg = el('text', { x: CX, y: -50, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 2.8, 'font-weight': 900, fill: '#fff' }, g);
-    lg.textContent = initials(home.name);
+    lg.textContent = schoolInitials(home.name);
   }
   el('line', { x1: 0, x2: 0, y1: -110, y2: 10, stroke: '#fff', 'stroke-width': 0.35 }, g);
   el('line', { x1: W, x2: W, y1: -110, y2: 10, stroke: '#fff', 'stroke-width': 0.35 }, g);

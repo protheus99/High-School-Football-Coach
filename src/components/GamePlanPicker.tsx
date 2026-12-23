@@ -147,7 +147,8 @@ const Recommendation: React.FC<{ role: 'OC' | 'DC'; name: string; call: string; 
       <div ref={line} style={step < 2 ? { whiteSpace: 'nowrap', overflow: 'hidden' } : undefined}>
         <b style={{ color: '#78350F' }}>{withRole(role, shown)} recommends</b> {call}
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px' }}>
+      {/* (top-aligned: the taller button must not push the reason away from its call) */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '4px 8px' }}>
         <span>({why})</span>
         {action && <span style={{ marginLeft: 'auto' }}>{action}</span>}
       </div>

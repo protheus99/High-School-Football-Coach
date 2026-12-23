@@ -74,13 +74,21 @@ export const AllStateHonorsPage: React.FC<{
             {performers.map((p) => (
               <PlayerRow
                 key={p.player.id}
-                {...playerRowProps(p.player, { noString: true, noPotential: true, extra: [<b style={{ color: '#0F172A' }}>{p.statHeadline}</b>] })}
+                {...playerRowProps(p.player, {
+                  noString: true,
+                  noPotential: true,
+                  extra: [
+                    <>
+                      <b style={{ color: '#0F172A' }}>{p.statHeadline}</b>
+                      <span style={{ display: 'block', marginTop: '3px' }}>
+                        <span style={rankPill}>
+                          {ordinal(p.positionRank)} of {p.player.position}s
+                        </span>
+                      </span>
+                    </>
+                  ]
+                })}
                 trouble={null}
-                right={
-                  <span style={rankPill}>
-                    {ordinal(p.positionRank)} of {p.player.position}s
-                  </span>
-                }
               />
             ))}
           </div>
@@ -101,10 +109,8 @@ export const AllStateHonorsPage: React.FC<{
         <span style={{ minWidth: 0 }}>
           <div style={{ fontSize: '11.5px', color: '#1E40AF', fontWeight: 800 }}>STATE COACH OF THE YEAR</div>
           <div style={{ fontWeight: 800 }}>{awards.coachOfTheYear.coachName}</div>
-          <div style={{ fontSize: '12px', color: '#64748B' }}>
-            {awards.coachOfTheYear.teamName} · {awards.coachOfTheYear.record}
-            {awards.coachOfTheYear.note && ` · ${awards.coachOfTheYear.note}`}
-          </div>
+          <SchoolLine school={awards.coachOfTheYear.teamName} record={awards.coachOfTheYear.record} />
+          {awards.coachOfTheYear.note && <div style={statLine}>{awards.coachOfTheYear.note}</div>}
         </span>
       </div>
 
@@ -140,10 +146,17 @@ const AwardCard: React.FC<{ icon: string; label: string; w: AwardWinner; mine: b
         <span className="pl-name">{fullName(w.player)}</span>
         {w.player.recruiting.starRating > 0 && <span className="pl-stars">{starsLabel(w.player.recruiting.starRating)}</span>}
       </div>
-      <div style={{ fontSize: '12px', color: '#64748B' }}>
-        {w.teamName} · {w.teamRecord} · <span style={{ color: '#2563EB' }}>{w.statHeadline}</span>
-      </div>
+      <SchoolLine school={w.teamName} record={w.teamRecord} />
+      <div style={statLine}>{w.statHeadline}</div>
     </span>
+  </div>
+);
+
+/** "Poly (Sun Valley) · 10-1" on one line: a very long school name is cut, never the record. */
+const SchoolLine: React.FC<{ school: string; record: string }> = ({ school, record }) => (
+  <div style={{ display: 'flex', whiteSpace: 'pre', fontSize: '12px', color: '#64748B' }}>
+    <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{school}</span>
+    <span style={{ flex: 'none' }}> · {record}</span>
   </div>
 );
 
@@ -164,6 +177,7 @@ const joinList = (items: string[]) => (items.length <= 1 ? items.join('') : `${i
 const hero: React.CSSProperties = { background: '#0F172A', color: '#fff', padding: '20px 16px', borderRadius: '14px', textAlign: 'center', marginBottom: '12px' };
 const card: React.CSSProperties = { background: '#fff', borderRadius: '12px', boxShadow: '0 1px 2px rgba(15,23,42,.08), 0 2px 8px rgba(15,23,42,.06)', padding: '12px', marginBottom: '10px' };
 const section: React.CSSProperties = { fontSize: '16px', fontWeight: 900, margin: '16px 2px 8px' };
+const statLine: React.CSSProperties = { fontSize: '12px', color: '#2563EB' };
 const award: React.CSSProperties = { display: 'flex', gap: '10px', alignItems: 'center', background: '#fff', borderRadius: '12px', padding: '10px 12px', marginBottom: '8px', boxShadow: '0 1px 2px rgba(15,23,42,.08), 0 2px 8px rgba(15,23,42,.06)', borderLeft: '5px solid #F59E0B' };
 const awardIcon: React.CSSProperties = { flex: '0 0 40px', height: '40px', borderRadius: '10px', background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' };
 // The coach's players: a soft blue fill and edge, no label
