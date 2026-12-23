@@ -87,7 +87,8 @@ export const TargetPage: React.FC<{ target: TopTarget; closesIn: number; onBack:
           <PosChip pos={p.projectedPosition} />
           {pot && <PotentialGrade grade={pot} />}
           <span>
-            {CLASS_SHORT[p.incomingClass]} next season · {originLabel(p)}
+            {p.incomingClass !== 'Freshman' && `${CLASS_SHORT[p.incomingClass]} transfer · `}
+            {originLabel(p)}
           </span>
         </div>
       </div>

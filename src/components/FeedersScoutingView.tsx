@@ -592,10 +592,10 @@ const ProspectCard: React.FC<{
             <span className="pl-name">{p.name}</span>
           </div>
           <div className="pl-details" style={{ marginTop: '2px' }}>
-            {CLASS_SHORT[p.incomingClass]} next season
+            {p.incomingClass !== 'Freshman' && `${CLASS_SHORT[p.incomingClass]} transfer`}
             {rank && (
               <>
-                {' · '}
+                {p.incomingClass !== 'Freshman' && ' · '}
                 <b style={{ color: '#334155' }}>{rank}</b>
               </>
             )}

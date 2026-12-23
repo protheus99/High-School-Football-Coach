@@ -350,7 +350,7 @@ export const PositionSeatsSheet: React.FC<{
           <span>
             <b>{p.name}</b>
             <small>
-              {yr(p.incomingClass)} next season{p.revealedPotential !== 'UNKNOWN' && ` · ${p.revealedPotential}`} ›
+              {[p.incomingClass !== 'Freshman' ? `${yr(p.incomingClass)} transfer` : null, p.revealedPotential !== 'UNKNOWN' ? p.revealedPotential : null].filter(Boolean).join(' · ')} ›
             </small>
           </span>
           <span className="seat-bar">
