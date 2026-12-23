@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { forecastClass, rng } from './forecast.mjs';
 import { bracketTown, buttonName, cityName, headlineName, jobGroup, readLegends, readLevels, sayName } from '../lib/schoolWords.mjs';
 import { classStories, readStories } from '../lib/schoolStories.mjs';
+import { hubWording } from './wording.mjs';
 import {
   BIG, NEIGHBORS, NUM, bodiesFine, bodyShort, chance, className, classOrder, esc, isPrivate, listWords, of10k, ordinal, slugify, unitWord
 } from './names.mjs';
@@ -508,12 +509,21 @@ function statePage(w) {
   const last = pub[pub.length - 1] ?? first;
   const nUnits = w.classes.reduce((a, c) => a + c.districts.length, 0);
   const alt = first.alt ? ` (${first.alt})` : '';
-  const title = `${w.state} High School Football ${YEAR} Predictions | Football Coach`;
-  const classWord = w.state === 'California' ? 'section' : 'class';
-  // Every description opens with "game": the titles read like real coverage
-  const description = `High school football game with every ${w.body} school. See each ${w.state} ${classWord}’s top three over 10,000 simulated ${YEAR} seasons.`;
+  // The wording test (wording.mjs): the sim's favorite in the first class card
+  const favorite = first.ranked[0];
+  const { title, description, lead, level } = hubWording({
+    kind: 'state',
+    pathName,
+    state: w.state,
+    favClass: first.full,
+    goal: w.state === 'California' ? 'win the title' : 'win state',
+    fav: favorite.show,
+    chance: chance(favorite.title),
+    year: YEAR
+  });
   let hero;
-  const inGame = 'Football Coach, a high school football game';
+  // A "says game" page has said so in its first words
+  const inGame = level ? 'Football Coach' : 'Football Coach, a high school football game';
   if (w.state === 'California') hero = `Every CIF school is in ${inGame}, across all ${w.classes.length} sections.`;
   else hero = pub.length > 1 ? `Every ${w.body} school is in ${inGame}, from ${first.full} down to ${last.full}${priv.length === 1 ? `, plus the ${priv[0].full}` : priv.length ? ', plus the private leagues' : ''}.` : `Every ${w.body} school is in ${inGame}.`;
 
@@ -581,7 +591,7 @@ ${trail(crumbs)}
 <main>
 <section class="hero">
 <h1 class="cond"><span class="big">${esc(w.state)}</span><span class="kicker">High school football ${YEAR}</span></h1>
-<p>${esc(hero)} We played its ${YEAR} season 10,000 times to see who comes out on top in each class.</p>
+<p>${esc(lead)} ${esc(hero)} We played its ${YEAR} season 10,000 times to see who comes out on top in each class.</p>
 <div class="tiles"><div class="tile"><b class="cond">${w.total.toLocaleString('en-US')}</b><span>schools</span></div><div class="tile"><b class="cond">${w.classes.length}</b><span>${w.state === 'California' ? 'sections' : 'classes'}</span></div><div class="tile"><b class="cond">${nUnits}</b><span>${plural(w.unit, 2)}</span></div></div>
 </section>
 <section class="sec">
@@ -624,10 +634,18 @@ function classPage(w, c) {
   const index = INDEXED.includes(w.state);
   const statePath = `/${w.slug}/`;
   const alt = c.alt ? ` (${c.alt})` : '';
-  const title = `${w.state} ${c.full}${alt} Football ${YEAR} Predictions & Top 25 | Football Coach`;
-  const races = c.districts.length > 1 ? `, ${c.unit} races` : '';
-  const describe = (tail) => `High school football game: ${w.state} ${c.full} over 10,000 simulated ${YEAR} seasons. The top ${Math.min(25, c.n)}${races} and playoff odds${tail}.`;
-  const description = [describe(', then coach a team'), describe('')].find((d) => d.length <= 155) ?? describe('');
+  // The wording test (wording.mjs): the sim's favorite for the class title
+  const { title, description, lead, level } = hubWording({
+    kind: 'class',
+    pathName,
+    state: w.state,
+    cls: c.full,
+    alt: c.alt,
+    goal: titleWord(w, c) === 'Title' ? 'win the title' : 'win state',
+    fav: c.ranked[0].show,
+    chance: chance(c.ranked[0].title),
+    year: YEAR
+  });
   const info = w.info;
   const unitLabel = (d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}` : d.name);
 
@@ -724,7 +742,7 @@ ${trail(crumbs)}
 <main>
 <section class="hero">
 <h1 class="cond"><span class="kicker">${esc(w.state)} high school football ${YEAR}</span><span class="cls">${esc(c.full)}</span>${c.alt ? `<span class="alt">${esc(c.alt)}</span>` : ''}</h1>
-<p>Football Coach is a high school football game. We played its ${YEAR} season 10,000 times: here is how ${esc(c.full)} plays out.</p>
+<p>${esc(lead)} ${level ? 'We played the' : 'Football Coach is a high school football game. We played its'} ${YEAR} season 10,000 times: here is how ${esc(c.full)} plays out.</p>
 <div class="meta">${c.n} schools${multi ? ` in ${c.districts.length} ${plural(c.unit, c.districts.length)}` : ''}</div>
 </section>
 <section class="sec">

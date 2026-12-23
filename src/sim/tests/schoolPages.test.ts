@@ -41,13 +41,30 @@ interface Index {
   schools: Record<string, string>;
   clashes: Record<string, { a: string; name: string }[]>;
 }
+interface Variant {
+  level: number;
+  t: number;
+  d: number;
+  title: string;
+  desc: string;
+}
+interface Level {
+  step: number;
+  title: string;
+  desc: string;
+}
+interface Wording {
+  LEVELS: Level[];
+  TESTS: Record<'state' | 'class', { titles: unknown[]; descriptions: { close: string }[] }>;
+  variantOf(kind: string, pathName: string): Variant;
+}
 interface Page {
   SITE: string;
   schoolHtml(cls: Cls, s: School): string;
   startHtml(cls: Cls, s: School): string;
   schoolMeta(cls: Cls, s: School): { title: string; description: string; canonical: string; noindex: boolean; breadcrumbs: { itemListElement: { item: string }[] } };
-  variantOf(state: string, address: string): { level: number; t: number; d: number; title: string; desc: string };
-  LEVELS: { title: string; desc: string }[];
+  variantOf(state: string, address: string): Variant;
+  LEVELS: Level[];
   TITLES: { first: number; text(school: string, goal: string): string }[];
   DESCRIPTIONS: { first: number; close: string; favorite?: string }[];
   notFoundHtml(index: Index | null, address: string): string;
@@ -134,31 +151,58 @@ describe('The shared school page, filled for every school', () => {
 
   it('splits the schools evenly into the wording test, each page in its own variants', () => {
     const cells = new Map<string, number>();
-    const levels = [0, 0, 0];
+    const levels = [0, 0];
     expect(
       problems(({ cls, s, html }) => {
         const v = page.variantOf(cls.state, s.a);
         cells.set(`${v.title} ${v.desc}`, (cells.get(`${v.title} ${v.desc}`) ?? 0) + 1);
-        levels[v.level - 1]++;
+        levels[v.level]++;
         const m = page.schoolMeta(cls, s);
-        const level = page.LEVELS[v.level - 1];
+        const level = page.LEVELS[v.level];
         // The title's own words, before and after the school's name
         const [before, after] = page.TITLES[v.t].text('#', s.goal ?? cls.win).split('#');
         if (!m.title.startsWith(level.title + before) || !m.title.endsWith(after)) return `${v.title}: ${m.title}`;
-        if (!m.description.startsWith(level.desc)) return `${v.desc}: ${m.description}`;
+        if (!m.description.startsWith(level.desc) || !/ shot at the | never won the /.test(m.description)) return `${v.desc}: ${m.description}`;
         const pattern = page.DESCRIPTIONS[v.d];
         const close = s.title >= 0.35 ? (pattern.favorite ?? pattern.close) : pattern.close;
         if (!m.description.endsWith(close)) return `${v.desc}: ${m.description}`;
-        // The story card opens with the description's first sentence, naming the team by its mascot
-        const lead = /<p class="legacy">(.*?[.?]) /.exec(html)?.[1] ?? '';
-        if (!lead.startsWith(level.desc)) return 'the story lead';
-        if (/<section class="where">\s*<h2>[^<]*<\/h2>\s*<p>In the game, /.test(html) !== (v.level === 3)) return 'where they play';
+        // The story card opens like the description, and both say it's a game at either level
+        const legacy = /<p class="legacy">([^]*?)<\/p>/.exec(html)![1];
+        if (!legacy.startsWith(level.desc)) return 'the story lead';
+        for (const words of [m.description, legacy]) if (!(v.level ? /^High school football game: / : / in this game\. /).test(words)) return `no game: ${words}`;
+        if (/<section class="where">\s*<h2>[^<]*<\/h2>\s*<p>In the game, /.test(html) !== (v.level === 1)) return 'where they play';
       })
     ).toEqual([]);
-    // 12 titles and 15 descriptions, a level shared: 60 pairs
-    expect(cells.size).toBe(60);
-    for (const n of cells.values()) expect(Math.abs(n / (all.length / 60) - 1)).toBeLessThan(0.25);
-    for (const n of levels) expect(Math.abs(n / (all.length / 3) - 1)).toBeLessThan(0.05);
+    // 6 titles and 6 descriptions, a level shared: 18 pairs
+    expect(cells.size).toBe(18);
+    for (const n of cells.values()) expect(Math.abs(n / (all.length / 18) - 1)).toBeLessThan(0.15);
+    for (const n of levels) expect(Math.abs(n / (all.length / 2) - 1)).toBeLessThan(0.05);
+  });
+
+  it('gives every state and class page its own variants of the test, in title, description and text', async () => {
+    const wording = (await import(/* @vite-ignore */ resolve(pub, '../scripts/hub-pages/wording.mjs').replace(/\\/g, '/'))) as Wording;
+    const states = [...new Set(all.map(({ cls }) => cls.state.toLowerCase().replace(/ /g, '-')))];
+    const paths = states.flatMap((st) => [`/${st}/`, ...readdirSync(join(pub, st), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${st}/${d.name}/`)]);
+    const seen = new Set<string>();
+    const cells = { state: new Set<string>(), class: new Set<string>() };
+    const wrong = paths.filter((path) => {
+      const html = readFileSync(join(pub, path, 'index.html'), 'utf8');
+      const kind = /<meta name="page-kind" content="(state|class)"/.exec(html)![1] as 'state' | 'class';
+      const v = wording.variantOf(kind, path);
+      cells[kind].add(`${v.title} ${v.desc}`);
+      const level = wording.LEVELS[v.level];
+      const title = /<title>(.*?)<\/title>/.exec(html)![1];
+      const description = /<meta name="description" content="([^"]*)"/.exec(html)![1];
+      const hero = /<section class="hero">[^]*?<p>([^]*?)<\/p>/.exec(html)![1];
+      const close = wording.TESTS[kind].descriptions[v.d].close;
+      const unique = !seen.has(title) && !seen.has(description);
+      seen.add(title).add(description);
+      return !unique || !title.startsWith(level.title) || !title.endsWith('?') || !description.startsWith(level.desc) || !/\bsim\b/.test(description) || !description.endsWith(close) || !hero.startsWith(level.desc);
+    });
+    expect(wrong.slice(0, 10)).toEqual([]);
+    // Both levels of one pattern on the state pages; 2 title and 2 description patterns at both on the class pages
+    expect(cells.state.size).toBe(2);
+    expect(cells.class.size).toBe(8);
   });
 
   it('every page a searcher can land on outside the test has a description that says it is a game', () => {

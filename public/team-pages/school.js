@@ -113,7 +113,7 @@ function whereHtml(cls, s) {
   const inClass = link(cls.clsHref ?? cls.stateHref, cls.cls);
   const all = more ? [...names, `${more} more school${more === 1 ? '' : 's'}`] : names;
   // Level 3 of the wording test says it's a game here too: search engines quote this paragraph
-  let text = `${variantOf(cls.state, s.a).level === 3 ? 'In the game, ' : ''}${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
+  let text = `${variantOf(cls.state, s.a).level ? 'In the game, ' : ''}${name} plays in ${inClass}${district ? `, ${esc(district)}` : ''}`;
   if (!names.length) text += '.';
   else if (near) text += `. In Football Coach’s 2027 forecast, the school${names.length === 1 ? '' : 's'} closest to them ${names.length === 1 ? 'is' : 'are'} ${listWords(names)}.`;
   else text += `, with ${listWords(all)}.`;
@@ -152,9 +152,8 @@ function closeLine(cls, s) {
 
 /** The story card opens like the page's description (search engines often quote it): the level's opener and lead. */
 function leadIn(cls, s) {
-  const v = variantOf(cls.state, s.a);
   const who = s.mascot ? the(s.mascot) : sayName(s).replace(/\.$/, '');
-  return `${LEVELS[v.level - 1].desc}${DESCRIPTIONS[v.d].lead(who)} `;
+  return `${leadSentence(variantOf(cls.state, s.a), who)} `;
 }
 
 /** The school page's <main>. */
@@ -210,33 +209,29 @@ ${steps.map(([b, line], i) => `      <li><span class="n">${i + 1}</span><div><b>
 
 const EDITION = 'Football Coach High School Edition';
 
-// The wording test (docs/SEO-TEST.md, which gives the variants their numbers): 3 levels, and at each the same 4 title
-// patterns and 5 description patterns. A school page has one level for both, one title and one description, picked by
-// its address alone, so they never change while the test runs and a Search Console export can be sorted by them.
-// Level 1 is the plainest; each level up says "game" more openly. Don't change any words until the results are read.
+// The wording test (docs/SEO-TEST.md, which gives the variants their numbers): 2 levels, "plain" and "says game", and
+// at each the same 3 title patterns and 3 description patterns. A school page has one level for both, one title and
+// one description, picked by its address alone, so they never change while the test runs and a Search Console export
+// can be sorted by them. Don't change any words until the results are read.
+/** step: added to a pattern's first number (the numbers in between were the dropped "Coach Mode" level). */
 export const LEVELS = [
-  { title: '', desc: '' },
-  { title: 'Coach Mode: ', desc: 'Coach Mode: ' },
-  { title: 'Football Game: ', desc: 'High school football game: ' }
+  { step: 0, title: '', desc: '' },
+  { step: 2, title: 'Football Game: ', desc: 'High school football game: ' }
 ];
-/** first: the pattern's number at level 1 (the next two numbers are the same words at levels 2 and 3). */
 export const TITLES = [
   { first: 1, text: (school, goal) => `Can you help ${school} ${goal}?` },
   { first: 7, text: (school, goal) => `Can ${school} ${goal}?` },
-  { first: 10, text: (school, goal) => `At ${school}, think you can ${goal}?` },
-  { first: 13, text: (school) => `How far can you take ${school}?` }
+  { first: 10, text: (school, goal) => `At ${school}, think you can ${goal}?` }
 ];
 export const DESCRIPTIONS = [
-  { first: 1, lead: (team) => `Take over ${team}.`, close: 'Can you do better?' },
+  { first: 1, lead: (team) => `Take over ${team}`, close: 'Can you do better?' },
   // "Can you change that?" reads backwards after good odds
-  { first: 4, lead: (team) => `Take the headset for ${team}.`, close: 'Can you change that?', favorite: 'Can you finish the job?' },
-  { first: 7, lead: (team) => `Call the plays for ${team}.`, close: 'Write your own ending.' },
-  { first: 10, lead: (team) => `Build ${team} your way.`, close: 'Make it happen.' },
-  { first: 13, lead: (team) => `Lead ${team} on Friday night.`, close: 'Your move, Coach.' }
+  { first: 4, lead: (team) => `Coach ${team}`, close: 'Can you change that?', favorite: 'Can you finish the job?' },
+  { first: 10, lead: (team) => `Build ${team} your way`, close: 'Make it happen.' }
 ];
 const GOOD_ODDS = 0.35; // shown as "4 in 10" or better
 
-/** A school's variants: level 1–3, t and d the places in TITLES and DESCRIPTIONS, title and desc their numbers. */
+/** A school's variants: level 0 or 1, t and d the places in TITLES and DESCRIPTIONS, title and desc their numbers. */
 export function variantOf(state, address) {
   let h = 2166136261;
   for (const ch of `${slugify(state)}/${address}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -245,8 +240,8 @@ export function variantOf(state, address) {
   const cell = ((h ^ (h >>> 13)) >>> 0) % (LEVELS.length * TITLES.length * DESCRIPTIONS.length);
   const d = cell % DESCRIPTIONS.length;
   const t = Math.floor(cell / DESCRIPTIONS.length) % TITLES.length;
-  const level = Math.floor(cell / (DESCRIPTIONS.length * TITLES.length)) + 1;
-  const number = (letter, pattern) => `${letter}${String(pattern.first + level - 1).padStart(2, '0')}`;
+  const level = Math.floor(cell / (DESCRIPTIONS.length * TITLES.length));
+  const number = (letter, pattern) => `${letter}${String(pattern.first + LEVELS[level].step).padStart(2, '0')}`;
   return { level, t, d, title: number('T', TITLES[t]), desc: number('D', DESCRIPTIONS[d]) };
 }
 
@@ -255,24 +250,31 @@ const titleName = (cls, s) => (s.shared ? `${s.head}${s.twin ? ',' : ' in'} ${cl
 
 /** The level's opener and the pattern, with no site name after it (owner, 2026-12-23: Google drops it anyway). */
 function titleText(cls, s, v) {
-  return `${LEVELS[v.level - 1].title}${TITLES[v.t].text(titleName(cls, s), winOf(cls, s))}`;
+  return `${LEVELS[v.level].title}${TITLES[v.t].text(titleName(cls, s), winOf(cls, s))}`;
 }
 
 const the = (name) => (/^the /i.test(name) ? name : `the ${name}`);
 
-/** The level's opener, a lead sentence, the sim's odds and a closing line. A number always says it's from the sim. */
+/** The first sentence says it's a game at every level: "High school football game:" already has. */
+const leadSentence = (v, team) => `${LEVELS[v.level].desc}${DESCRIPTIONS[v.d].lead(team)}${v.level ? '' : ' in this game'}.`;
+
+/** What you do, the sim's odds in words, and a closing line. A number always says it's from the sim. */
 function descriptionText(cls, s, v) {
   const pattern = DESCRIPTIONS[v.d];
   const bare = sayName(s);
   const team = `${s.mascot ? the(`${bare} ${s.mascot}`) : bare}${s.twin ? ` of ${s.city}` : ''}`.replace(/\.$/, '');
   const close = s.title >= GOOD_ODDS ? pattern.favorite ?? pattern.close : pattern.close;
-  const describe = (c) => {
-    const chance = s.title > 0 ? `Sim odds of the ${c} title: ${odds(s.title)}.` : `10,000 sim seasons, no ${c} title yet.`;
-    return `${LEVELS[v.level - 1].desc}${pattern.lead(team)} ${chance} ${close}`;
+  const chance = s.title > 0 ? odds(s.title) : null;
+  const make = (c, year) => {
+    const fact = chance
+      ? `Our ${year}sim gives ${s.mascot ? 'them' : 'the school'} ${/^(8|11|18)\b/.test(chance) ? 'an' : 'a'} ${chance} shot at the ${c} title.`
+      : `In 10,000 runs of our ${year}sim, ${s.mascot ? 'they' : 'the school'} never won the ${c} title.`;
+    return `${leadSentence(v, team)} ${fact} ${close}`;
   };
-  // About as much as a search result shows: a long one drops the state from the class (a shared name keeps it)
-  const long = describe(cls.cls);
-  return long.length <= 155 || s.shared ? long : describe(cls.clsShort);
+  // About as much as a search result shows: a long one drops the state from the class (a shared name keeps it), then the year
+  const short = s.shared ? cls.cls : cls.clsShort;
+  const tries = [make(cls.cls, '2027 '), make(short, '2027 '), make(short, '')];
+  return tries.find((x) => x.length <= 155) ?? tries[2];
 }
 
 /** Every tag in the <head> that belongs to the school. */

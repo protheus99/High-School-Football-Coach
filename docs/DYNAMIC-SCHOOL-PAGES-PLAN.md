@@ -334,8 +334,8 @@ Dropped: the other proposed lines, and "needs a coach". Names with their own sch
 lines 5 and 6, whose ending says "High School". Tests: every school has at least two lines it qualifies for, and
 the drought line never names real years.
 
-**Changed 2026-12-23 (owner):** the title lines and description above are replaced by a wording test, 12 titles and
-15 descriptions at 3 levels, so results show how openly the pages should say "game". Titles carry no site name after
+**Changed 2026-12-23 (owner):** the title lines and description above are replaced by a wording test at 2 levels
+(school, state and class pages), so results show how openly the pages should say "game". Titles carry no site name after
 them. See `docs/SEO-TEST.md`.
 
 Every metadata choice is decided (2026-12-14).

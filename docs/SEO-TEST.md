@@ -1,113 +1,123 @@
-# School pages: the title and description test
+# School, state and class pages: the title and description test
 
-Which wording do people click? The school pages carry 12 titles and 15 descriptions, built from templates.
-The templates are in `public/team-pages/school.js`; the owner approved them on 2026-12-23, out of 30 + 30.
+Which wording do people click? Every school, state and class page has a title and description built from templates.
+The owner picked the set on 2026-12-23. The templates are in `public/team-pages/school.js` (school pages) and
+`scripts/hub-pages/wording.mjs` (state and class pages).
 
 The data export (Search Console to BigQuery) is a separate task.
 
-## The templates
+## 2 levels
 
-- Title = **level opener** + **title pattern**, with no site name after it (owner, 2026-12-23: Google was already
-  dropping "| Football Coach Game", and it repeated "game"). 433 school names don't say "High School", so their
-  titles don't either.
-- Description = **level opener** + **lead sentence** + **odds sentence** + **closing line**
+| Level | Title opener | Description opener | And |
+| --- | --- | --- | --- |
+| Plain | (none) | (none) | the first sentence ends "in this game." |
+| Says game | `Football Game: ` | `High school football game: ` | |
 
-### 3 levels
+A page has **one level**, used by its title, its description and the sentence its text opens with. Titles carry no
+site name after them. (A third level, "Coach Mode:", was dropped; the variant numbers keep their places.)
 
-| Level | Title opener | Description opener |
-| --- | --- | --- |
-| 1 Plain | (none) | (none) |
-| 2 Implied | `Coach Mode: ` | `Coach Mode: ` |
-| 3 Says game | `Football Game: ` | `High school football game: ` |
+## School pages (13,487)
 
-### 4 title patterns, at each level
+Description = opener + lead + odds sentence + closing line.
 
-| Levels 1, 2, 3 | Pattern |
+| Plain, Says game | Title |
 | --- | --- |
-| T01, T02, T03 | Can you help {School} {goal}? |
-| T07, T08, T09 | Can {School} {goal}? |
-| T10, T11, T12 | At {School}, think you can {goal}? |
-| T13, T14, T15 | How far can you take {School}? |
+| T01, T03 | Can you help {School} {goal}? |
+| T07, T09 | Can {School} {goal}? |
+| T10, T12 | At {School}, think you can {goal}? |
 
-T10–T12 were "Think you can {goal} at {School}?" when picked: that cut the school's name on most pages at level 3.
-
-### 5 description patterns, at each level
-
-| Levels 1, 2, 3 | Lead sentence | Closing line |
+| Plain, Says game | Lead | Closing line |
 | --- | --- | --- |
-| D01, D02, D03 | Take over {team}. | Can you do better? |
-| D04, D05, D06 | Take the headset for {team}. | Can you change that? (4 in 10 or better: Can you finish the job?) |
-| D07, D08, D09 | Call the plays for {team}. | Write your own ending. |
-| D10, D11, D12 | Build {team} your way. | Make it happen. |
-| D13, D14, D15 | Lead {team} on Friday night. | Your move, Coach. |
+| D01, D03 | Take over {team} | Can you do better? |
+| D04, D06 | Coach {team} | Can you change that? (4 in 10 or better: Can you finish the job?) |
+| D10, D12 | Build {team} your way | Make it happen. |
 
-The numbers are those of the 30 + 30 the owner chose from, so some are skipped.
+Odds sentence: "Our 2027 sim gives them a {odds} shot at the {class} title." A school that never won: "In 10,000 runs
+of our 2027 sim, they never won the {class} title." A description over 155 characters drops the state from the class,
+then the year.
 
-**Odds sentence**, the same everywhere:
-"Sim odds of the {class} title: {odds}." A school that never won in the sim: "10,000 sim seasons, no {class} title yet."
+The story card under the button opens with the same opener and lead (naming the team by its mascot), and on "Says
+game" pages "Where they play" starts "In the game,".
 
-### The blanks
+## State pages (51) and class pages (314)
 
-| Blank | Example | Rule |
+| Page | Plain, Says game | Title |
 | --- | --- | --- |
-| {School} | Padua Franciscan High School | A name other states use too adds its state |
-| {team} | the Padua Franciscan Bruins | Name and mascot, plus "of {city}" for a name the state has twice |
-| {goal} | win state | "win the title" for California sections and private leagues |
-| {class} | Ohio Division III | Drops the state if the description passes 155 characters |
-| {odds} | 1 in 3,300 | From the 10,000-season run |
+| State and class | T07, T09 | {Name} – can you {goal}? |
+| Class only | T10, T12 | {Name} – think you can {goal}? |
+
+{Name} is "Florida high school football" or "Florida Class 6A football"; after "Football Game:" the word "football"
+is left out.
+
+| Page | Plain, Says game | Lead | Closing line |
+| --- | --- | --- | --- |
+| State and class | D01, D03 | Take over any {who} team | Can you beat them? |
+| Class only | D04, D06 | Coach any {who} team | Can you change that? |
+
+Odds sentence: "Our 2027 sim gives {favorite} a {odds} shot at the {class} title." (class pages: "at the title"). The
+page's opening paragraph starts with the same opener and lead.
+
+No state or class page keeps the earlier "... Football 2027 Predictions" title, so there is no group to compare the
+new titles with. Watch these pages' positions for "{state} high school football" after the release.
 
 ## Who gets what
 
-Each school page has **one level**, used by its title and its description, one of the 4 title patterns and one of the
-5 description patterns: 60 combinations, about 225 pages each. All three are picked from the page's address, so a page
-never changes while the test runs. Per variant that is about 1,100 pages a title and 900 a description.
+Picked from each page's address, so a page never changes while the test runs, through the weekly rebuilds too.
 
-Google often quotes the page instead of the description, so the story card opens with the same level opener and lead
-sentence (naming the team by its mascot), and level 3 starts "Where they play" with "In the game,".
+| Pages | Combinations | Pages in each, about |
+| --- | --- | --- |
+| School | 2 levels x 3 titles x 3 descriptions = 18 | 750 |
+| Class | 2 levels x 2 titles x 2 descriptions = 8 | 39 |
+| State | 2 levels = 2 | 22 and 29 |
 
 ## Running it
 
 - **Don't change any words until the results are read.** A changed variant starts again from zero.
 - Count from 2 weeks after the release, for at least 4 weeks: Google takes time to read the pages again.
-- Wait for about 200 impressions on every variant: about 3,000 school-page impressions in all.
-
-| Compared | Impressions each | Can tell apart, roughly |
-| --- | --- | --- |
-| The 3 levels | 1,000 | a 4% click rate from 7% |
-| Title patterns (4) | 750 | 4% from 8% |
-| Description patterns (5) | 600 | 4% from 8% |
-| Single variants | 200 to 250 | 4% from 11% |
-
-- Judge levels first, then patterns. A single variant that leads is one to test again, not a proven winner.
-- The split is even by pages, not by traffic: cap how much one school can count (say 5% of a variant's impressions),
-  so a famous school doesn't decide it.
-- The page's own headline ("Can you help … win state?") is the same on every page. Google can show a headline instead
-  of the title, so check a few real search results before reading the title patterns.
+- Wait for about 200 impressions on every variant.
+- Read the three page types apart. Judge levels first, then patterns. A single variant that leads is one to test
+  again, not a proven winner.
+- The split is even by pages, not by traffic: cap how much one page can count (say 5% of a variant's impressions).
+- A school page's own headline ("Can you help ... win state?") is the same on every page. Google can show a headline
+  instead of the title, so check a few real search results before reading the title patterns.
 
 ## Reading it from BigQuery
 
-A page's variants follow from its address, so the export needs nothing extra. This function repeats `variantOf`:
+A page's variants follow from its address, so the export needs nothing extra. This function repeats both `variantOf`s:
 
 ```sql
-CREATE TEMP FUNCTION variant(url STRING) RETURNS STRUCT<level INT64, title STRING, description STRING>
+CREATE TEMP FUNCTION variant(url STRING) RETURNS STRUCT<page STRING, level STRING, title STRING, description STRING>
 LANGUAGE js AS r"""
   const q = (name) => ((new RegExp('[?&]' + name + '=([^&#]+)')).exec(url) || [])[1];
-  if (!q('state') || !q('school')) return null;
-  let h = 2166136261;
-  for (const ch of q('state') + '/' + q('school')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  h = Math.imul(h ^ (h >>> 15), 2246822519);
-  const cell = ((h ^ (h >>> 13)) >>> 0) % 60;
-  const level = Math.floor(cell / 20) + 1;
-  const id = (letter, first) => letter + String(first + level - 1).padStart(2, '0');
-  return { level: level, title: id('T', [1, 7, 10, 13][Math.floor(cell / 5) % 4]), description: id('D', [1, 4, 7, 10, 13][cell % 5]) };
+  const mix = (text) => {
+    let h = 2166136261;
+    for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822519);
+    return (h ^ (h >>> 13)) >>> 0;
+  };
+  const path = url.replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '');
+  let page, key, titles, descriptions;
+  if (path.indexOf('/team_page') === 0) {
+    if (!q('state') || !q('school')) return null;
+    page = 'school'; key = q('state') + '/' + q('school'); titles = [1, 7, 10]; descriptions = [1, 4, 10];
+  } else if (/^\/[a-z-]+\/$/.test(path)) {
+    page = 'state'; key = path; titles = [7]; descriptions = [1];
+  } else if (/^\/[a-z-]+\/[a-z0-9-]+\/$/.test(path)) {
+    page = 'class'; key = path; titles = [7, 10]; descriptions = [1, 4];
+  } else return null;
+  const cell = mix(key) % (2 * titles.length * descriptions.length);
+  const level = Math.floor(cell / (titles.length * descriptions.length));
+  const id = (letter, first) => letter + String(first + 2 * level).padStart(2, '0');
+  return { page: page, level: level ? 'says game' : 'plain', title: id('T', titles[Math.floor(cell / descriptions.length) % titles.length]), description: id('D', descriptions[cell % descriptions.length]) };
 """;
 
-SELECT variant(url).title AS title, SUM(impressions) AS impressions, SUM(clicks) AS clicks,
+SELECT variant(url).page AS page, variant(url).title AS title, SUM(impressions) AS impressions, SUM(clicks) AS clicks,
   SAFE_DIVIDE(SUM(clicks), SUM(impressions)) AS click_rate
 FROM `searchconsole.searchdata_url_impression`
-WHERE url LIKE '%/team_page/%' AND search_type = 'WEB' AND data_date >= @start
-GROUP BY title ORDER BY title;
+WHERE variant(url) IS NOT NULL AND search_type = 'WEB' AND data_date >= @start
+GROUP BY page, title ORDER BY page, title;
 ```
 
-The same pair of ids is sent to Google Analytics as `wording` (for example `T07-D04`) on `team_page_view` and
-`team_page_click`.
+The query also counts other one-folder pages, if any, as state pages: keep to the 51 states' addresses when reading.
+School pages also send the pair of ids to Google Analytics as `wording` (for example `T07-D04`) on `team_page_view`
+and `team_page_click`.
