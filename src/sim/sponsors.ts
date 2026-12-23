@@ -23,7 +23,7 @@ export const SPONSORS: Sponsor[] = [
 ];
 
 /** How solid a logo is painted on the grass (the match field and the picker's preview use the same). */
-export const SPONSOR_FIELD_OPACITY = 0.75;
+export const SPONSOR_FIELD_OPACITY = 0.6;
 
 export const sponsorById = (id: string | null | undefined) => SPONSORS.find((s) => s.id === id);
 
