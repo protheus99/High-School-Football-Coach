@@ -39,10 +39,10 @@ const thread = (severity: DilemmaSeverity, step: 1 | 2 | 3 = 1, over: Partial<Mi
 });
 
 describe('Severity: every dilemma has one', () => {
-  it('gives every template a severity, as approved (17 major, 27 serious, 28 minor, and the 6 added by analogy)', () => {
+  it('gives every template a severity, as approved (17 major, 27 serious, 28 minor, the 6 added by analogy, and the empty-budget envelope)', () => {
     TEMPLATES.forEach((t) => expect({ id: t.id, ok: ['MINOR', 'SERIOUS', 'MAJOR'].includes(t.severity) }).toEqual({ id: t.id, ok: true }));
     const count = (s: DilemmaSeverity) => TEMPLATES.filter((t) => t.severity === s).length;
-    expect([count('MAJOR'), count('SERIOUS'), count('MINOR')]).toEqual([17, 31, 30]);
+    expect([count('MAJOR'), count('SERIOUS'), count('MINOR')]).toEqual([18, 31, 30]);
     const severity = (id: string) => TEMPLATES.find((t) => t.id === id)!.severity;
     // The user's two changes
     expect(severity('ELIGIBILITY_PAPERWORK')).toBe('SERIOUS');

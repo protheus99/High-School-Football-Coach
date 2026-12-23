@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { formatCP } from '../sim/coachPoints';
-import { BOOSTER_OFFERS, COMPLIANCE_TRAINING, ComplianceStage, RECORDS_CLEANUP, SELF_REPORT, STAGE_LABELS, STAGE_ORDER } from '../sim/compliance';
+import { BOOSTER_OFFERS, COMPLIANCE_TRAINING, ComplianceStage, RECORDS_CLEANUP, SELF_REPORT, boosterCashOwed, STAGE_LABELS, STAGE_ORDER } from '../sim/compliance';
 import { STAGE_COLORS, selfReportSummary, stageDescription } from '../utils/complianceText';
 
 /** The stage meter: Quiet, Whispers, Questions, Inquiry, filled up to the current stage. */
@@ -36,7 +36,8 @@ export const ComplianceView: React.FC = () => {
   const { stage } = compliance;
   const trainingDone = compliance.trainingSeason === currentYear;
   const cleanupDone = compliance.cleanupSeason === currentYear;
-  const fine = SELF_REPORT[stage].fine;
+  const boosterMoney = boosterCashOwed(compliance);
+  const fine = SELF_REPORT[stage].fine + boosterMoney;
 
   return (
     <div className="ui-screen">
@@ -127,7 +128,7 @@ export const ComplianceView: React.FC = () => {
 
       <div style={{ ...card, background: '#FEF2F2', border: '1px solid #FCA5A5' }}>
         <div style={{ ...cardTitle, color: '#991B1B' }}>📄 Self-report</div>
-        <div style={{ fontSize: '13px', color: '#7F1D1D', lineHeight: 1.5 }}>{selfReportSummary(stage)} Reporting earlier always costs less.</div>
+        <div style={{ fontSize: '13px', color: '#7F1D1D', lineHeight: 1.5 }}>{selfReportSummary(stage, boosterMoney)} Reporting earlier always costs less.</div>
         {confirm ? (
           <div style={{ marginTop: '8px', padding: '8px', background: '#fff', border: '1px solid #FCA5A5', borderRadius: '8px', fontSize: '13px', color: '#7F1D1D' }}>
             Self-report to the state association now?{coachPoints - fine < 0 ? ` The fine takes your Coach Points to ${formatCP(coachPoints - fine)}.` : ''}

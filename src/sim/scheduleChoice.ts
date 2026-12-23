@@ -3,7 +3,7 @@ import { teamStarterRating } from './macroSim';
 import { FIRST_NON_DISTRICT_WEEK } from './scheduleEngine';
 import { rivalryFor } from './rivalryEngine';
 import { expectedWins, gameFee, winChance } from './seasonGoals';
-import { userGoalGames, type PreseasonWorld } from './preseason';
+import { effectiveGap, userGoalGames, type PreseasonWorld } from './preseason';
 
 // ---------------------------------------------------------------------------
 // Choosing non-district games (pre-season step 4). Weeks 8, 9 and 10 can be changed where the coach's game is a
@@ -103,9 +103,8 @@ export function candidatesFor(w: PreseasonWorld, week: number): { will: Candidat
   const a = teams.get(other(uGame, w.userTeamId))!;
   const met = new Set(games.map((g) => pairKey(g.homeTeamId, g.awayTeamId)));
   const userHome = uGame.homeTeamId === w.userTeamId;
-  const mine = teamStarterRating(user);
   const base = scheduleExpectedWins(w);
-  const dealtChance = winChance(mine - teamStarterRating(a), userHome);
+  const dealtChance = winChance(effectiveGap(user, a), userHome);
   const pool = week === FIRST_NON_DISTRICT_WEEK ? w.nationalLeagues.flatMap((l) => l.teams) : w.leagueTeams.filter((t) => t.id !== w.userTeamId);
   for (const b of pool) {
     if (b.id === a.id || b.id === w.userTeamId) continue;
@@ -133,7 +132,7 @@ export function candidatesFor(w: PreseasonWorld, week: number): { will: Candidat
     }
     if (week > FIRST_NON_DISTRICT_WEEK && (a.state !== user.state || !w.leagueTeams.some((t) => t.id === a.id))) continue; // the displaced school must be in your league
     const rating = teamStarterRating(b);
-    const chance = winChance(mine - rating, userHome);
+    const chance = winChance(effectiveGap(user, b), userHome);
     if (chance < FAIR_MIN || chance > FAIR_MAX) {
       decline(chance > FAIR_MAX ? 'They will not travel for a mismatch' : 'They want a game that counts');
       continue;
@@ -164,7 +163,7 @@ const listsOf = (w: PreseasonWorld) => [w.seasonSchedule, w.interstateGames, ...
 export function applySwap(w: PreseasonWorld, week: number, candidate: Team): SwapRecord {
   const { uGame, bGame, newU, newA } = swapGames(w, week, candidate);
   const user = teamsById(w).get(w.userTeamId)!;
-  const dealtChance = winChance(teamStarterRating(user) - teamStarterRating(teamsById(w).get(other(uGame, w.userTeamId))!), uGame.homeTeamId === w.userTeamId);
+  const dealtChance = winChance(effectiveGap(user, teamsById(w).get(other(uGame, w.userTeamId))!), uGame.homeTeamId === w.userTeamId);
   const lists = listsOf(w);
   replaceEverywhere(lists, uGame.gameId, newU);
   replaceEverywhere(lists, bGame.gameId, newA);

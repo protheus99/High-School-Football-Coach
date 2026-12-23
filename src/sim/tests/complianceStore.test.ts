@@ -26,6 +26,7 @@ function setup() {
   store.getState().newGame('MEDIUM', 'Maryland');
   const prospect = store.getState().scoutingPool.find((p) => p.source !== 'TRYOUT' && p.source !== 'STAR_RECRUIT' && p.interestScore <= 30)!;
   const me = store.getState().leagueTeams.find((t) => t.id === store.getState().userTeamId)!;
+  me.prestige = 80; // an ordinary program: its booster offers bring no Coach Points
   return { prospect, me };
 }
 

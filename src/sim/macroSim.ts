@@ -1,6 +1,7 @@
 import { Team, CompactBoxScore, WeatherType, Player, PlayerStats, InjurySeverity } from '../types/game';
 import { randomInt, clamp, calculateGaussianVariance } from './math/variance';
 import { getPositionGroup } from './matchEngine';
+import { riseEdge } from './opponentsRise';
 import { addPlayerStats } from './playerStats';
 import { disciplineTurnoverPoints } from './programMeters';
 import { fatigueInjuryMultiplier } from './training';
@@ -211,8 +212,11 @@ export function simulateMacroMatch(
   weather: WeatherType = 'CLEAR'
 ): CompactBoxScore {
   // A quote from the coach's post-game press can fire up his next opponent
-  const homeOvr = teamStarterRating(homeTeam) + (awayTeam.opponentEdge ?? 0);
-  const awayOvr = teamStarterRating(awayTeam) + (homeTeam.opponentEdge ?? 0);
+  // (and a dominant program gets everyone's best shot: see opponentsRise)
+  const homeRating = teamStarterRating(homeTeam);
+  const awayRating = teamStarterRating(awayTeam);
+  const homeOvr = homeRating + (awayTeam.opponentEdge ?? 0) + riseEdge(awayTeam.riseLevel, awayRating - homeRating);
+  const awayOvr = awayRating + (homeTeam.opponentEdge ?? 0) + riseEdge(homeTeam.riseLevel, homeRating - awayRating);
   // Flags: each side's penalty yards push the game toward the other
   const homeFlags = simulateTeamPenalties(homeTeam, false);
   const awayFlags = simulateTeamPenalties(awayTeam, true);

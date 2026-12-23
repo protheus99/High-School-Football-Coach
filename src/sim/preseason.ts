@@ -3,6 +3,7 @@ import type { LeagueStructure } from './league';
 import { playoffRoundCount } from './league';
 import { leaguePlayoffRace } from './leagueRules';
 import { teamStarterRating } from './macroSim';
+import { riseEdge } from './opponentsRise';
 import { FIRST_NON_DISTRICT_WEEK, LAST_REGULAR_SEASON_WEEK } from './scheduleEngine';
 import { rivalryFor } from './rivalryEngine';
 import {
@@ -55,11 +56,17 @@ export function userScheduledGames(w: PreseasonWorld): ScheduledGame[] {
     .sort((a, b) => a.week - b.week);
 }
 
-/** Starter rating of the user's team minus an opponent's. */
+/** The user's rating edge in a game, less what an opponent makes up against a team on a long winning streak. */
+export function effectiveGap(user: Team, opp: Team): number {
+  const gap = teamStarterRating(user) - teamStarterRating(opp);
+  return gap - riseEdge(user.riseLevel, gap);
+}
+
+/** Starter rating of the user's team minus an opponent's (see effectiveGap). */
 export function ratingGapFor(w: PreseasonWorld, game: ScheduledGame): number {
   const user = findTeam(w, w.userTeamId);
   const opp = findTeam(w, game.homeTeamId === w.userTeamId ? game.awayTeamId : game.homeTeamId);
-  return user && opp ? teamStarterRating(user) - teamStarterRating(opp) : 0;
+  return user && opp ? effectiveGap(user, opp) : 0;
 }
 
 /** The user's regular-season games with their win chances (worked out from the starters as they are now). */

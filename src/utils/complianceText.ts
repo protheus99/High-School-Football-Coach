@@ -14,8 +14,8 @@ export function stageDescription(stage: ComplianceStage, inquiryWeeks: number): 
 }
 
 /** What self-reporting costs at a stage, in a sentence. */
-export function selfReportSummary(stage: ComplianceStage): string {
+export function selfReportSummary(stage: ComplianceStage, boosterMoney = 0): string {
   const t = SELF_REPORT[stage];
   const players = t.ineligible ? 'the paid players are ruled ineligible' : `the paid players sit ${t.gamesOut} games`;
-  return `Fine ${formatCP(t.fine)}, ${players}${t.probationSeasons ? `, ${t.probationSeasons} season of probation` : ', no probation'}. No playoff ban.`;
+  return `Fine ${formatCP(t.fine)}${boosterMoney > 0 ? ` plus the ${formatCP(boosterMoney)} the boosters gave you` : ''}, ${players}${t.probationSeasons ? `, ${t.probationSeasons} season of probation` : ', no probation'}. No playoff ban.`;
 }

@@ -18,6 +18,8 @@ import { compareDepth } from './depthChart';
 import { disciplinePlayQualityPenalty } from './programMeters';
 import { enforcedYards, rollFoul } from './penalties';
 import { fatigueInjuryMultiplier } from './training';
+import { riseEdge } from './opponentsRise';
+import { teamStarterRating } from './macroSim';
 
 /**
  * PLAYTEST ONLY: the replay test's switches, set from the live screen through the sim worker. `injuries`: how often a
@@ -107,7 +109,9 @@ export function calculateMatchupDelta(
   // The coach's paid staff: its game-day edge (team-rating points, capped at +2) helps every snap, on offense
   // and on defense, the same amount it adds in simulated games; so does a dilemma's Friday edge
   // (and a quote from the post-game press that fired up the other side)
-  const edgeOf = (t: Team, other: Team) => (t.gameDayEdge ?? 0) + (t.fridayEdge ?? 0) + (t.rallyEdge ?? 0) + (other.opponentEdge ?? 0);
+  // and so does an opponent rising to the occasion against a team on a run (see opponentsRise)
+  const rise = (t: Team, other: Team) => (other.riseLevel ? riseEdge(other.riseLevel, teamStarterRating(other) - teamStarterRating(t)) : 0);
+  const edgeOf = (t: Team, other: Team) => (t.gameDayEdge ?? 0) + (t.fridayEdge ?? 0) + (t.rallyEdge ?? 0) + (other.opponentEdge ?? 0) + rise(t, other);
   const staffEdge = LIVE_EDGE_SCALE * (edgeOf(offense, defense) - edgeOf(defense, offense));
   const withEdge = <T extends { delta: number }>(result: T): T => ({ ...result, delta: result.delta + staffEdge });
   let delta = 0;

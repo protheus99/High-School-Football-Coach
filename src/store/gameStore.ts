@@ -127,7 +127,9 @@ import {
   finalReviewChance,
   foundPenalty,
   initialCompliance,
-  offerEvidence
+  offerTerms,
+  boosterCashPaid,
+  boosterCashOwed
 } from '../sim/compliance';
 import { JobOffer, jobOffers, newContract } from '../sim/jobMarket';
 import { coachPrice, contractTerms, ContractYears, FIRST_OFF_SEASON_WEEK, needsSettling, seasonCost, settled, settleKind, staffWindowOpen, withContract } from '../sim/staffContracts';
@@ -153,6 +155,7 @@ import { persistSaveGame } from '../services/db';
 import { finalRecord, liveRecord, lockKey, newCareerKey, PlayedGame, snapshotStats, statLines } from '../sim/gameLock';
 import { loadPlayedGames, storeFinal, storeLive } from '../services/playedGames';
 import { getUserMatchup, UserMatchup } from '../sim/userMatchup';
+import { riseLevel } from '../sim/opponentsRise';
 import { PepRallyRecord, rallyById } from '../sim/pepRally';
 import { pickHighlights, WeekReel } from '../sim/highlights';
 import type { HurtPlayer, InjurySeverity, PostGamePending } from '../types/game';
@@ -772,6 +775,17 @@ function grantCaptainPerks(get: () => GameStoreState, set: (p: Partial<GameStore
   set({ preseason: { ...pre, perksGranted: true, credits, weeklyPerk: weekly }, coachPoints: get().coachPoints + cp, leagueTeams: [...get().leagueTeams] });
 }
 
+/** How hard the coach's opponent plays in `week`: by his team's winning streak and, in the playoffs, the round (sim/opponentsRise). */
+function setRiseLevel(get: () => GameStoreState, week: number) {
+  const { leagueTeams, userTeamId, playoffBracket } = get();
+  const team = leagueTeams.find((t) => t.id === userTeamId);
+  if (!team) return;
+  // Older saves don't have the streak: an unbeaten season so far counts
+  team.winRun ??= team.record.losses === 0 ? team.record.wins : 0;
+  const round = playoffBracket?.isPlayoffsActive ? bracketRoundForWeek(playoffBracket, week) : -1;
+  team.riseLevel = riseLevel(team.winRun, round >= 0 ? { round, rounds: playoffBracket!.roundNames.length } : null);
+}
+
 /** A weak captain pick is a decision: show it as soon as no other decision is waiting. */
 function queueCaptainDilemma(get: () => GameStoreState, set: (p: Partial<GameStoreState>) => void) {
   const s = get();
@@ -913,6 +927,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const report = (p: FeederProspect) => (activeBoosterOffers(p) ? { ...p, boosterReported: true } : p);
     set({
       userProbationUntil: probationUntil,
+      ...(boosterCashOwed(compliance) > 0 && { coachPoints: get().coachPoints - boosterCashOwed(compliance) }), // the boosters' money goes back
       compliance: clearedCompliance(compliance),
       scoutingPool: get().scoutingPool.map(report),
       widePool: get().widePool.map(report),
@@ -949,6 +964,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     set({
       career: updated,
       compliance: { ...clearedCompliance(compliance), finalReview },
+      ...(found && boosterCashOwed(compliance) > 0 && { coachPoints: get().coachPoints - boosterCashOwed(compliance) }),
       ...(found && { userProbationUntil: Math.max(get().userProbationUntil ?? 0, currentYear + 1) }),
       ...(found && {
         newsArticles: [
@@ -1284,6 +1300,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // before this get a new key, so they start counting now
     const careerKey = save.careerKey ?? newCareerKey();
     set({ careerKey, playedGames: careerKey === get().careerKey ? get().playedGames : {}, lockNotice: null });
+    setRiseLevel(get, get().currentWeek);
     get().applyLockedGame();
     void loadPlayedGames(careerKey).then((games) => {
       if (get().careerKey !== careerKey || games.length === 0) return;
@@ -1312,6 +1329,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
 
   advanceWeek: () => {
     const { currentWeek, districtTeams, leagueTeams, seasonSchedule, userTeamId, practiceIntensity, polls, league } = get();
+    const coachPointsBefore = get().coachPoints; // what the week left the coach, before the new allowance
     // Everything reported from here on is next week's news (the Hub's headlines)
     set({ newsMark: get().newsArticles.length, postGame: null });
     // The pep rally was for this week's game
@@ -1524,6 +1542,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const userPlayed =
       currentWeek > LAST_REGULAR_SEASON_WEEK ||
       [...seasonSchedule, ...get().interstateGames].some((g) => g.week === currentWeek && (g.homeTeamId === userTeamId || g.awayTeamId === userTeamId));
+    // The winning streak, and how hard next week's opponent plays because of it
+    const userWonPlayoff = playoffResult && !playoffResult.node.isBye ? playoffResult.node.winnerTeamId === userTeamId : undefined;
+    const homeWon = finalGame?.homeScore !== undefined ? finalGame.homeScore > finalGame.awayScore! : undefined;
+    const wonThisWeek = userWonPlayoff ?? (homeWon === undefined ? undefined : homeWon === (finalGame!.homeTeamId === userTeamId));
+    if (wonThisWeek !== undefined) userTeam.winRun = wonThisWeek ? (userTeam.winRun ?? 0) + 1 : 0;
+    setRiseLevel(get, nextWeek);
     if (userPlayed) {
       userTeam.fridayEdge = 0;
       userTeam.opponentEdge = 0;
@@ -1807,7 +1831,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     // A warning that's due comes before the week's dilemma (it waits for a week the Hub can show it); otherwise the dilemma
     const due = get().careerComplete ? undefined : get().misconductThreads.find((t) => t.weeksLeft <= 0);
     const warning = due && { ...buildThreadStep(due, userTeam, get().coachReckonings, gamesLeftThisSeason(nextWeek, get().playoffBracket, userTeamId)), weekTriggered: nextWeek };
-    const dilemma = warning || (seasonOver ? null : generateWeeklyDilemma(nextWeek, userTeam, recentTemplates, get().coachingStaff));
+    const dilemma = warning || (seasonOver ? null : generateWeeklyDilemma(nextWeek, userTeam, recentTemplates, get().coachingStaff, coachPointsBefore));
     // The second warning is the story going public: the Town Journal runs it
     if (due?.step === 2) {
       const story = exposureNews({ templateId: due.templateId, title: due.title, year: due.year, week: due.week, tier: 'RISKY', choiceLabel: due.choiceLabel, playerName: due.playerName }, userTeam.name);
@@ -1948,6 +1972,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     ];
     const bracket = classPlayoffs(league, leagueTeams, get().seasonSchedule, excludeTeamIds);
     set({ currentWeek: LAST_REGULAR_SEASON_WEEK + 1, playoffBracket: bracket });
+    setRiseLevel(get, LAST_REGULAR_SEASON_WEEK + 1);
     track('playoffs_start', { made: !!findUserNode(bracket, userTeamId), season: get().currentYear - 2025 });
   },
 
@@ -2127,6 +2152,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     delete oldTeam.opponentEdge;
     delete oldTeam.pendingOpponentEdge;
     delete oldTeam.pressNote;
+    delete oldTeam.winRun;
+    delete oldTeam.riseLevel;
     delete oldTeam.returnerId;
     // The new school: the coach's name, a board that gives him time, and any probation it is already serving
     const probation = team.feederProfile?.probationUntil;
@@ -2871,7 +2898,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const { scoutingPool, widePool, compliance, currentYear } = get();
     const prospect = scoutingPool.find((p) => p.id === prospectId) ?? widePool.find((p) => p.id === prospectId);
     if (!prospect || prospect.source === 'TRYOUT' || prospect.source === 'MULTI_SPORT' || prospect.boosterOffers?.includes(offer) || onProbation(get().userProbationUntil, currentYear)) return;
-    const boost = (p: FeederProspect) => (p.id === prospectId ? boostProspect(p, offer) : p);
+    const prestige = get().leagueTeams.find((t) => t.id === get().userTeamId)?.prestige ?? 0;
+    const paid = boosterCashPaid(compliance, currentYear);
+    const terms = offerTerms(offer, prestige, prospect.source === 'STAR_RECRUIT', paid);
+    const boost = (p: FeederProspect) => (p.id === prospectId ? boostProspect(p, offer, terms.interest) : p);
     track('booster_offer', { offer, stage: compliance.stage, ...prospectParams(prospect, prospect.scope ? widePool : scoutingPool, get().userTeamId), ...moment(get()) });
     const record = compliance.offers.find((r) => r.prospectId === prospectId);
     const offers = record
@@ -2879,9 +2909,11 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       : [{ prospectId, name: prospect.name, position: prospect.projectedPosition, offers: [offer], season: currentYear }, ...compliance.offers];
     set({
       ...(prospect.scope ? { widePool: widePool.map(boost) } : { scoutingPool: scoutingPool.map(boost) }),
+      ...(terms.cash > 0 && { coachPoints: get().coachPoints + terms.cash }),
       compliance: {
         ...compliance,
-        evidence: compliance.evidence + offerEvidence(offer, prospect.source === 'STAR_RECRUIT'),
+        evidence: compliance.evidence + terms.evidence,
+        ...(terms.cash > 0 && { boosterCash: { season: currentYear, paid: paid + terms.cash, owed: boosterCashOwed(compliance) + terms.cash } }),
         offers,
         offerSeasons: compliance.offerSeasons.includes(currentYear) ? compliance.offerSeasons : [...compliance.offerSeasons, currentYear]
       }
@@ -2939,7 +2971,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     };
     spendCaptainCredit(get, set, 'fine', terms.fine);
     set({
-      coachPoints: get().coachPoints - terms.fine,
+      coachPoints: get().coachPoints - terms.fine - boosterCashOwed(compliance), // the boosters' money goes back too
       compliance: { ...clearedCompliance(compliance), hints: [] },
       scoutingPool: scoutingPool.map(report),
       widePool: widePool.map(report),

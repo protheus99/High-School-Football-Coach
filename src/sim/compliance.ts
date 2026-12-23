@@ -19,6 +19,34 @@ export const BOOSTER_OFFERS: Record<BoosterOffer, { label: string; interest: num
 /** Stars draw more attention: their offers leave half again as much evidence. */
 export const STAR_EVIDENCE_FACTOR = 1.5;
 
+// A program that already wins doesn't need the boosters, so theirs try harder: from 85 prestige up to 99 the offers
+// pull more, bring Coach Points with them, and leave more behind for the state to find.
+const BIG_MONEY_FROM = 85;
+const BIG_MONEY_FULL = 99;
+const BIG_MONEY_INTEREST = 0.35;
+const BIG_MONEY_EVIDENCE = 0.25;
+const BIG_MONEY_CASH: Record<BoosterOffer, number> = { GIFT: 50, TRIP: 125, PAYOFF: 300 };
+/** The most Coach Points the boosters' offers bring in one season. */
+export const BOOSTER_CASH_SEASON_CAP = 900;
+/** How big the boosters think: 0 at 85 prestige and below, 1 at 99. */
+export const boosterPower = (prestige: number) => Math.max(0, Math.min(1, (prestige - BIG_MONEY_FROM) / (BIG_MONEY_FULL - BIG_MONEY_FROM)));
+const toFive = (n: number) => Math.round(n / 5) * 5;
+
+export interface OfferTerms {
+  interest: number;
+  cash: number;
+  evidence: number;
+}
+/** What an offer is worth to this program: its interest, the Coach Points it brings, and the evidence it leaves. */
+export function offerTerms(offer: BoosterOffer, prestige: number, star: boolean, paidThisSeason = 0): OfferTerms {
+  const power = boosterPower(prestige);
+  return {
+    interest: toFive(BOOSTER_OFFERS[offer].interest * (1 + BIG_MONEY_INTEREST * power)),
+    cash: Math.max(0, Math.min(BOOSTER_CASH_SEASON_CAP - paidThisSeason, toFive(BIG_MONEY_CASH[offer] * power))),
+    evidence: offerEvidence(offer, star) * (1 + BIG_MONEY_EVIDENCE * power)
+  };
+}
+
 export type ComplianceStage = 'QUIET' | 'WHISPERS' | 'QUESTIONS' | 'INQUIRY';
 export const STAGE_ORDER: ComplianceStage[] = ['QUIET', 'WHISPERS', 'QUESTIONS', 'INQUIRY'];
 export const STAGE_LABELS: Record<ComplianceStage, string> = { QUIET: 'Quiet', WHISPERS: 'Whispers', QUESTIONS: 'Questions', INQUIRY: 'Inquiry' };
@@ -92,6 +120,7 @@ export interface ComplianceState {
   offerSeasons: number[]; // seasons with booster offers (their wins are vacated if the final review finds them)
   trainingSeason: number | null; // the season compliance training was last held
   cleanupSeason: number | null; // the season the records were last cleaned up
+  boosterCash?: { season: number; paid: number; owed: number }; // Coach Points the boosters' offers brought: this season, and in all since the last clean slate
   hints: ComplianceHint[]; // what people are saying, newest first
   finalReview: FinalReview | null; // the last contract's review, until the coach has seen it
 }
@@ -117,6 +146,11 @@ export const activeBoosterOffers = (p: Pick<FeederProspect, 'boosterOffers' | 'b
 
 /** Evidence one booster offer leaves. */
 export const offerEvidence = (offer: BoosterOffer, star: boolean) => BOOSTER_OFFERS[offer].evidence * (star ? STAR_EVIDENCE_FACTOR : 1);
+
+/** Coach Points the boosters' offers have brought in `season` (they stop at the season's cap). */
+export const boosterCashPaid = (state: Pick<ComplianceState, 'boosterCash'>, season: number) => (state.boosterCash?.season === season ? state.boosterCash.paid : 0);
+/** Booster money that goes back when the program self-reports or is caught. */
+export const boosterCashOwed = (state: Pick<ComplianceState, 'boosterCash'>) => state.boosterCash?.owed ?? 0;
 
 /** The stage a level of suspicion reaches (an open inquiry stays open until it closes). */
 export function stageFor(suspicion: number): ComplianceStage {
@@ -185,7 +219,8 @@ export const clearedCompliance = (state: ComplianceState): ComplianceState => ({
   asked: { questions: false, inquiry: false },
   pendingDecision: null,
   decisionDeferred: false,
-  offerSeasons: []
+  offerSeasons: [],
+  boosterCash: state.boosterCash && { ...state.boosterCash, owed: 0 } // the season's cap still stands
 });
 
 const HINTS: Record<Exclude<ComplianceStage, 'QUIET'>, string[]> = {

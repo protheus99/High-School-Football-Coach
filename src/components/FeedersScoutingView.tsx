@@ -4,7 +4,7 @@ import { feederEventsOpen, ProgramResult, useGameStore } from '../store/gameStor
 import { SigningDayBoard } from './SigningDayBoard';
 import { ProgramResultSheet, ProspectPrograms } from './ProspectPrograms';
 import { weeksUntilRegistrationsClose } from '../sim/scheduleEngine';
-import { feederEventCost, weeklyCpIncome } from '../sim/coachPoints';
+import { feederEventCost, formatCP, weeklyCpIncome } from '../sim/coachPoints';
 import { FeederProspect, Player, Position, ProspectSource, Team } from '../types/game';
 import { PositionNeed, needLabel, priorityNeeds, seniorsStillHere, teamNeeds } from '../sim/teamNeeds';
 import { PageHeader } from './ui/PageHeader';
@@ -32,7 +32,7 @@ import {
 } from '../sim/feederEngine';
 import { FACTOR_LABELS, buildRecruitingContext, onProbation, factorFit, restrictedOnProbation, topPriorities } from '../sim/feederCompetition';
 import { wideJoinProbability } from '../sim/widePool';
-import { BOOSTER_OFFERS, BOOSTER_ORDER, BoosterOffer } from '../sim/compliance';
+import { BOOSTER_OFFERS, BOOSTER_ORDER, BoosterOffer, boosterCashPaid, offerTerms, OfferTerms } from '../sim/compliance';
 import { staffBonuses } from '../sim/coachingStaff';
 import { pageScrollTop, scrollPageTo } from '../utils/pageScroll';
 import { OFFENSE_GROUPS, POSITION_GROUPS } from '../data/positionGroups';
@@ -93,7 +93,8 @@ export const FeedersScoutingView: React.FC<{
     leagueTeams,
     currentYear,
     feederClassYear,
-    userProbationUntil
+    userProbationUntil,
+    compliance
   } = useGameStore();
   const probation = onProbation(userProbationUntil, currentYear);
   const ctx = useMemo(() => (league ? buildRecruitingContext(league, leagueTeams, userTeamId) : undefined), [league, leagueTeams, userTeamId]);
@@ -404,6 +405,7 @@ export const FeedersScoutingView: React.FC<{
                 coachPoints={coachPoints}
                 onContact={(action) => contactFeederProspect(p.id, action)}
                 onBooster={(offer) => makeBoosterOffer(p.id, offer)}
+                boosterTerms={(offer) => offerTerms(offer, userTeam.prestige, p.source === 'STAR_RECRUIT', boosterCashPaid(compliance, currentYear))}
                 boostersLocked={probation}
                 locked={probation && restrictedOnProbation(p)}
                 interestBonus={interestBonus + (staff.feederInterestByPosition[p.projectedPosition] ?? 0)}
@@ -526,6 +528,7 @@ const ProspectCard: React.FC<{
   coachPoints: number;
   onContact: (action: ContactAction) => void;
   onBooster: (offer: BoosterOffer) => void;
+  boosterTerms: (offer: BoosterOffer) => OfferTerms; // what each offer is worth to this program
   boostersLocked?: boolean; // no booster offers at all while on probation
   positionFilled: boolean;
   onRemove: () => void;
@@ -538,7 +541,7 @@ const ProspectCard: React.FC<{
   commitment: { name: string; interest: number; isYou: boolean; tied: boolean } | null;
   interestBonus: number; // the staff's Feeder Pipeline
   locked?: boolean; // off limits while the program is on recruiting probation
-}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, homeName, rank, schools, commitment, interestBonus, locked }) => {
+}> = ({ prospect: p, chance, coachPoints, onContact, onBooster, boosterTerms, boostersLocked, positionFilled, onRemove, onList, onToggleList, userTeam, homeName, rank, schools, commitment, interestBonus, locked }) => {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [boosterAsk, setBoosterAsk] = useState<BoosterOffer | null>(null);
   // Evaluated once scouted or at 50+ interest: his potential, speed and strength show
@@ -700,6 +703,7 @@ const ProspectCard: React.FC<{
             {BOOSTER_ORDER.map((offer) => {
               const made = p.boosterOffers?.includes(offer);
               const disabled = made || !!boostersLocked;
+              const terms = boosterTerms(offer);
               return (
                 <button
                   key={offer}
@@ -714,7 +718,7 @@ const ProspectCard: React.FC<{
                   }}
                 >
                   {BOOSTER_OFFERS[offer].label}
-                  <span style={{ display: 'block', fontSize: '12px', fontWeight: 'normal' }}>{boostersLocked ? 'probation' : made ? 'done' : `Free · +${BOOSTER_OFFERS[offer].interest}`}</span>
+                  <span style={{ display: 'block', fontSize: '12px', fontWeight: 'normal' }}>{boostersLocked ? 'probation' : made ? 'done' : terms.cash > 0 ? `+${terms.interest} · +${formatCP(terms.cash)}` : `Free · +${terms.interest}`}</span>
                 </button>
               );
             })}
@@ -722,7 +726,7 @@ const ProspectCard: React.FC<{
           {boosterAsk && (
             <div role="alert" style={{ marginTop: '8px', padding: '8px', background: '#fff', border: '1px solid #FDA4AF', borderRadius: '6px', fontSize: '12px', lineHeight: 1.5, color: '#7F1D1D' }}>
               <b>
-                {BOOSTER_OFFERS[boosterAsk].label} for {p.name}: +{BOOSTER_OFFERS[boosterAsk].interest} interest, {BOOSTER_OFFERS[boosterAsk].risk} evidence.
+                {BOOSTER_OFFERS[boosterAsk].label} for {p.name}: +{boosterTerms(boosterAsk).interest} interest{boosterTerms(boosterAsk).cash > 0 ? ` and ${formatCP(boosterTerms(boosterAsk).cash)} for you` : ''}, {BOOSTER_OFFERS[boosterAsk].risk} evidence.
               </b>
               <br />
               If it comes out, every player signed this way is ruled ineligible, and you get up to 2 seasons of probation.

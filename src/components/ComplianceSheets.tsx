@@ -3,7 +3,7 @@ import { useGameStore } from '../store/gameStore';
 import { track } from '../services/analytics';
 import { moment } from '../services/analyticsParams';
 import { formatCP } from '../sim/coachPoints';
-import { SELF_REPORT } from '../sim/compliance';
+import { boosterCashOwed, SELF_REPORT } from '../sim/compliance';
 import { Sheet } from './ui/Sheet';
 import { StageMeter } from './ComplianceView';
 
@@ -75,7 +75,7 @@ export const ComplianceDecisionSheet: React.FC = () => {
         accent="#2563EB"
         onClick={selfReport}
         lines={[
-          [false, `Fine ${formatCP(terms.fine)}`],
+          [false, `Fine ${formatCP(terms.fine)}${boosterCashOwed(compliance) > 0 ? ` plus the ${formatCP(boosterCashOwed(compliance))} the boosters gave you` : ''}`],
           [false, terms.ineligible ? 'Paid players ruled ineligible' : `Paid players sit ${terms.gamesOut} games`],
           ...(terms.probationSeasons ? ([[false, `${terms.probationSeasons} season of probation`]] as [boolean, string][]) : []),
           [true, inquiry ? 'No playoff ban, evidence cleared' : 'All evidence cleared']

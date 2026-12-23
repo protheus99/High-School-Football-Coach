@@ -18,6 +18,7 @@ export const EXPOSURES: Record<string, { headline: string; story: string }> = {
   BOOSTER_PLAYCALLING: { headline: 'Booster Calling Plays at {team}?', story: 'Assistant coaches say the booster club president has a say in the game plan. The athletic director calls it improper influence.' },
   ENERGY_DRINK_SPONSOR: { headline: 'Energy Drink Deal Draws Parent Complaints', story: 'Parents and the school nurse say {team} players were handed energy drinks at practice. The school board is reviewing the sponsorship.' },
   SUPPLEMENT_SPONSOR: { headline: 'Watch-List Supplements Found in {team} Weight Room', story: 'Products on the state watch list were supplied through a sponsorship. The state association may order testing.' },
+  BROKE_PROGRAM: { headline: 'Cash in the Parking Lot at {team}?', story: 'A booster says money he handed the {team} coach never reached the school. The state association wants to know where it went.' },
   BOOSTER_CASH_HANDSHAKE: { headline: 'Video Shows Cash for {team} Players', story: "A parent's video of a booster handing cash to {player} and other starters is now public. The state association has opened an improper-benefits case." },
   // Player conduct
   TRASH_TALK: { headline: 'Sportsmanship Complaint Filed Against {team}', story: "The rival school sent the state association a file of {team}'s online taunts, starting with {player}'s video. A sportsmanship review is underway." },

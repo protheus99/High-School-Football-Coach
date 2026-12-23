@@ -424,10 +424,10 @@ export const EVALUATION_INTEREST = 50;
 /** Evaluated: scouted (e.g. at a combine) or interested enough (50+). */
 export const isEvaluated = (p: FeederProspect) => p.revealedPotential !== 'UNKNOWN' || p.interestScore >= EVALUATION_INTEREST;
 /** Records the evaluation once he reaches 50 interest, so it stays if his interest later falls. */
-/** A booster offer from the coach: its interest right away (each offer once per prospect). */
-export function boostProspect(p: FeederProspect, offer: BoosterOffer): FeederProspect {
+/** A booster offer from the coach: its interest right away (each offer once per prospect; a strong program's pull more). */
+export function boostProspect(p: FeederProspect, offer: BoosterOffer, interest = BOOSTER_OFFERS[offer].interest): FeederProspect {
   if (p.boosterOffers?.includes(offer)) return p;
-  return withEvaluation({ ...p, interestScore: Math.min(100, p.interestScore + BOOSTER_OFFERS[offer].interest), boosterOffers: [...(p.boosterOffers ?? []), offer] });
+  return withEvaluation({ ...p, interestScore: Math.min(100, p.interestScore + interest), boosterOffers: [...(p.boosterOffers ?? []), offer] });
 }
 
 export const withEvaluation = (p: FeederProspect) => (p.revealedPotential === 'UNKNOWN' && p.interestScore >= EVALUATION_INTEREST ? scoutProspect(p) : p);

@@ -93,9 +93,9 @@ describe('Weekly dilemma selection', () => {
 });
 
 describe('Dilemma library', () => {
-  it('has 78 distinct scenarios, each well-formed and playable', () => {
-    expect(TEMPLATES).toHaveLength(78);
-    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(78);
+  it('has 79 distinct scenarios, each well-formed and playable', () => {
+    expect(TEMPLATES).toHaveLength(79);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(79);
     // In-game moments the weekly hub can't ask about during a game
     expect(TEMPLATES.map((t) => t.id)).not.toContain('LIGHTNING_DELAY');
     expect(TEMPLATES.map((t) => t.id)).not.toContain('RUNNING_UP_SCORE');
@@ -154,9 +154,11 @@ describe('Dilemma library', () => {
       t.build(team, 10, subject, t.coach?.(fullStaff)).choices.forEach((c) => {
         const cp = c.impact.coachPointsDelta ?? 0;
         const where = `${t.id}/${c.id}`;
-        if (c.tier === 'CORRUPT') expect({ where, ok: cp >= 150 && cp <= 300 }).toEqual({ where, ok: true });
+        // The boosters' envelope grows with the program: up to ₡600 (₡200 as a loan) at 99 prestige
+        const [riskyMax, corruptMax] = t.id === 'BROKE_PROGRAM' ? [200, 600] : [120, 300];
+        if (c.tier === 'CORRUPT') expect({ where, ok: cp >= 150 && cp <= corruptMax }).toEqual({ where, ok: true });
         // A risky call pays unless its story spends money (restitution from the team account)
-        if (c.tier === 'RISKY') expect({ where, ok: (cp >= 60 && cp <= 120) || cp < 0 }).toEqual({ where, ok: true });
+        if (c.tier === 'RISKY') expect({ where, ok: (cp >= 60 && cp <= riskyMax) || cp < 0 }).toEqual({ where, ok: true });
         if (c.tier === 'COMPROMISE') expect({ where, ok: cp >= -30 && cp <= 30 }).toEqual({ where, ok: true });
         if (c.tier === 'GOOD') expect({ where, ok: cp >= -30 && cp <= -10 }).toEqual({ where, ok: true });
       })

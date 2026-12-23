@@ -10,23 +10,31 @@ import { playerMention } from '../utils/playerFormat';
 
 // Design spec 12-13: weekly narrative dilemmas with Good / Compromise / Risky / Corrupt choices (library in dilemmaTemplates.ts)
 const DILEMMA_CHANCE = 0.3; // not every week brings a crisis: about 3 weeks in 10
+/** The boosters' envelope: only for a coach who ends a week nearly out of Coach Points, about one such week in four. */
+export const BROKE_COACH_POINTS = 100;
+const BROKE_TEMPLATE = 'BROKE_PROGRAM';
+const BROKE_CHANCE = 0.25;
 export const DILEMMA_COOLDOWN_WEEKS = 28; // with dozens of scenarios, none repeats within a season
 
 /**
  * Picks this week's dilemma (if any): about 30% of weeks, never repeating a scenario used earlier
  * in the season. The academic check (every third week) takes priority when a starter is failing.
  */
-export function generateWeeklyDilemma(week: number, userTeam: Team, recentTemplateIds: string[] = [], staff: HiredCoach[] = []): NarrativeDilemma | null {
+export function generateWeeklyDilemma(week: number, userTeam: Team, recentTemplateIds: string[] = [], staff: HiredCoach[] = [], coachPoints = Infinity): NarrativeDilemma | null {
+  const broke = coachPoints < BROKE_COACH_POINTS;
   const eligible = TEMPLATES
-    .filter((t) => !recentTemplateIds.includes(t.id))
+    .filter((t) => !recentTemplateIds.includes(t.id) && (broke || t.id !== BROKE_TEMPLATE))
     .map((t) => ({ template: t, subject: t.appliesTo(userTeam, week), coach: t.coach?.(staff) }))
     // A scenario about an assistant needs that assistant on the hired staff
     .filter((c) => c.subject !== null && (!c.template.coach || c.coach !== undefined));
 
   const forced = eligible.find((c) => c.template.id === 'GRADE_CRISIS');
-  if (!forced && Math.random() > DILEMMA_CHANCE) return null;
+  // The boosters notice an empty budget: their offer comes on its own odds, ahead of the week's ordinary roll
+  const envelope = forced ? undefined : eligible.find((c) => c.template.id === BROKE_TEMPLATE);
+  const tempted = envelope && Math.random() < BROKE_CHANCE ? envelope : undefined;
+  if (!forced && !tempted && Math.random() > DILEMMA_CHANCE) return null;
 
-  const chosen = forced ?? pick(eligible);
+  const chosen = forced ?? tempted ?? pick(eligible.filter((c) => c !== envelope));
   if (!chosen) return null;
 
   const player = chosen.subject === true ? undefined : (chosen.subject as Player);

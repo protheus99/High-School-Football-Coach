@@ -7,9 +7,10 @@ import { randomPlayerName } from '../generators/names';
 import { COACH_ROLES, CoachRole, HiredCoach } from './coachingStaff';
 import { randomInt } from './math/variance';
 import { playerMention, shortName } from '../utils/playerFormat';
+import { boosterPower } from './compliance';
 
 // ---------------------------------------------------------------------------
-// The weekly dilemma library (design spec 12-13): 49 scenarios with Good / Compromise / Risky /
+// The weekly dilemma library (design spec 12-13): 79 scenarios with Good / Compromise / Risky /
 // Corrupt choices. Each template decides when it can occur (week, roster, program meters) and
 // which player it involves.
 // ---------------------------------------------------------------------------
@@ -794,6 +795,30 @@ export const TEMPLATES: DilemmaTemplate[] = [
           impact: impact(-8, 10, 4, -20, { coachPointsDelta: 255 }) }
       ]
     })
+  },
+
+  {
+    // Only for a coach who is nearly out of Coach Points (see generateWeeklyDilemma); a strong program is offered more
+    id: 'BROKE_PROGRAM',
+    severity: 'MAJOR',
+    appliesTo: (team, week) => when(week >= 2 && team.programMeters.boosterApproval >= 40),
+    build: (team) => {
+      const more = boosterPower(team.prestige);
+      return {
+        title: 'An Envelope for an Empty Budget',
+        scenario: `Your budget is nearly gone, and word got around. A booster catches you alone in the parking lot with an envelope. "${team.shortName ?? team.name} doesn't go without. Nobody has to know."`,
+        choices: [
+          { id: 'opt_refuse', label: 'Hand It Back and Tell the Principal', description: 'Clean, and on the record. You stay broke, and he remembers.', tier: 'GOOD',
+            impact: impact(8, -6, 2, 8, { coachPointsDelta: -10 }) },
+          { id: 'opt_car_wash', label: 'Ask Him to Fund a Team Car Wash Instead', description: 'A little money, all of it on the books. He takes it as an insult.', tier: 'COMPROMISE',
+            impact: impact(2, -10, 0, 2, { coachPointsDelta: 30 }) },
+          { id: 'opt_loan', label: 'Call It a Loan', description: "You'll pay him back after the season. Nothing is written down.", tier: 'RISKY',
+            impact: impact(-4, 4, 0, -10, { coachPointsDelta: 120 + 5 * Math.round(16 * more) }) },
+          { id: 'opt_take_it', label: 'Take the Envelope', description: 'The whole recruiting budget, in cash. Now he owns a piece of your program.', tier: 'CORRUPT',
+            impact: impact(-10, 10, -2, -22, { coachPointsDelta: 300 + 5 * Math.round(60 * more) }) }
+        ]
+      };
+    }
   },
 
   // -------------------------------------------------------------------------

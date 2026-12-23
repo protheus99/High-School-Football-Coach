@@ -139,7 +139,8 @@ describe('Competition through the store', () => {
     store.getState().advanceWeek();
     expect(cheater.feederProfile!.bannedSeason).toBe(store.getState().currentYear);
 
-    // A booster offer from the coach: free, and it leaves hidden evidence
+    // A booster offer from the coach: free (a program this size gets no Coach Points with it), and it leaves hidden evidence
+    leagueTeams.find((t) => t.id === userTeamId)!.prestige = 80;
     const prospect = store.getState().scoutingPool.find((p) => p.source !== 'TRYOUT')!;
     const cp = store.getState().coachPoints;
     store.getState().makeBoosterOffer(prospect.id, 'GIFT');
