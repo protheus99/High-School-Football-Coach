@@ -89,15 +89,15 @@ describe('The stay check', () => {
     const out = { head0: share(0, 'HEAD_JOB'), head200: share(200, 'HEAD_JOB'), coord0: share(0, 'COORDINATOR'), coord200: share(200, 'COORDINATOR') };
     console.log('stay shares', JSON.stringify(out));
     expect(out.head200).toBeGreaterThan(out.head0);
-    // measured with HEAD_JOB_PULL 25: head 0.13 / 0.72, coordinator 0.13 / 0.72 (owner target 1 in 4 / 1 in 2 needs a smaller bonus weight, see report)
-    expect(out.head0).toBeGreaterThan(0.08);
-    expect(out.head0).toBeLessThan(0.2);
-    expect(out.head200).toBeGreaterThan(0.62);
-    expect(out.head200).toBeLessThan(0.82);
-    expect(out.coord0).toBeGreaterThan(0.08);
-    expect(out.coord0).toBeLessThan(0.2);
-    expect(out.coord200).toBeGreaterThan(0.62);
-    expect(out.coord200).toBeLessThan(0.82);
+    // measured with both pulls 15 and bonus / 8: head and coordinator about 0.23 / 0.54 (owner's choice 2026-12-23)
+    expect(out.head0).toBeGreaterThan(0.18);
+    expect(out.head0).toBeLessThan(0.29);
+    expect(out.head200).toBeGreaterThan(0.47);
+    expect(out.head200).toBeLessThan(0.61);
+    expect(out.coord0).toBeGreaterThan(0.18);
+    expect(out.coord0).toBeLessThan(0.29);
+    expect(out.coord200).toBeGreaterThan(0.47);
+    expect(out.coord200).toBeLessThan(0.61);
   });
 });
 
