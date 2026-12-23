@@ -334,11 +334,9 @@ Dropped: the other proposed lines, and "needs a coach". Names with their own sch
 lines 5 and 6, whose ending says "High School". Tests: every school has at least two lines it qualifies for, and
 the drought line never names real years.
 
-**Changed 2026-12-23 (owner: the description must clearly show this is a game).** Google drops the brand from the
-title in results, so the description now opens with it: "High school football video game: coach the Padua Franciscan
-Bruins. Football Coach's 2027 sim gives them a 1 in 3,300 shot at the Ohio Division III title." The story card and
-"Where they play" also say video game, since Google quotes them. State, class, home and about descriptions follow
-the same rule.
+**Changed 2026-12-23 (owner):** the title lines and description above are replaced by a wording test, 12 titles and
+15 descriptions at 3 levels, so results show how openly the pages should say "game". Titles carry no site name after
+them. See `docs/SEO-TEST.md`.
 
 Every metadata choice is decided (2026-12-14).
 (build step 5): every title, description and canonical is unique per school, and none has "undefined", a number

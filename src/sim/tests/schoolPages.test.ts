@@ -20,10 +20,10 @@ interface School {
   colors?: [string, string];
   label: string;
   title: number;
+  goal?: string;
   d: number;
   noindex?: boolean;
   story: { h: string; l: string; p: string };
-  t: number;
 }
 interface Cls {
   state: string;
@@ -32,6 +32,7 @@ interface Cls {
   clsHref: string | null;
   closed?: 1;
   venue?: string;
+  win: string;
   districts: { name: string; phrase: string | null }[];
   schools: School[];
 }
@@ -45,7 +46,10 @@ interface Page {
   schoolHtml(cls: Cls, s: School): string;
   startHtml(cls: Cls, s: School): string;
   schoolMeta(cls: Cls, s: School): { title: string; description: string; canonical: string; noindex: boolean; breadcrumbs: { itemListElement: { item: string }[] } };
-  titlesFor(cls: Cls, s: School): number[];
+  variantOf(state: string, address: string): { level: number; t: number; d: number; title: string; desc: string };
+  LEVELS: { title: string; desc: string }[];
+  TITLES: { first: number; text(school: string, goal: string): string }[];
+  DESCRIPTIONS: { first: number; close: string; favorite?: string }[];
   notFoundHtml(index: Index | null, address: string): string;
   failedHtml(state: string, address: string): string;
   theme(s: School): { field: string; accent: string; edge: string; style: string };
@@ -105,14 +109,11 @@ describe('The shared school page, filled for every school', () => {
         }
         // A number always says it's from the sim
         if (/\d (in|of) \d|10K|10,000/.test(m.title) && !/\bsim/i.test(m.title)) return m.title;
-        if (!/\bsim\b/.test(m.description)) return m.description;
-        // A search result has to say it's a game, and its titles read like real news
-        if (!m.description.startsWith('High school football video game: ')) return m.description;
-        if (!/high school/i.test(m.title) || !/\| Football Coach Game$|Football Coach High School Edition$/.test(m.title)) return m.title;
+        if (!/\bsim\b/i.test(m.description)) return m.description;
+        // The school's full name, and no site name after the title
+        if (!m.title.includes(s.head) || m.title.includes('|')) return m.title;
         if (m.canonical !== page.SITE + schoolPagePath(cls.state, s.id, s.name)) return m.canonical;
         if (m.noindex) return 'noindex';
-        const lines = page.titlesFor(cls, s);
-        if (lines.length < 2 || !lines.includes(s.t)) return `title line ${s.t} of ${lines}`;
       })
     ).toEqual([]);
   });
@@ -131,16 +132,36 @@ describe('The shared school page, filled for every school', () => {
     ).toEqual([]);
   });
 
-  it('says it is a video game in the text search engines quote', () => {
+  it('splits the schools evenly into the wording test, each page in its own variants', () => {
+    const cells = new Map<string, number>();
+    const levels = [0, 0, 0];
     expect(
-      problems(({ html }) => {
-        if (!/<p class="legacy">In Football Coach, a high school football video game, /.test(html)) return 'the story';
-        if (!/<section class="where">\s*<h2>[^<]*<\/h2>\s*<p>In the video game, /.test(html)) return 'where they play';
+      problems(({ cls, s, html }) => {
+        const v = page.variantOf(cls.state, s.a);
+        cells.set(`${v.title} ${v.desc}`, (cells.get(`${v.title} ${v.desc}`) ?? 0) + 1);
+        levels[v.level - 1]++;
+        const m = page.schoolMeta(cls, s);
+        const level = page.LEVELS[v.level - 1];
+        // The title's own words, before and after the school's name
+        const [before, after] = page.TITLES[v.t].text('#', s.goal ?? cls.win).split('#');
+        if (!m.title.startsWith(level.title + before) || !m.title.endsWith(after)) return `${v.title}: ${m.title}`;
+        if (!m.description.startsWith(level.desc)) return `${v.desc}: ${m.description}`;
+        const pattern = page.DESCRIPTIONS[v.d];
+        const close = s.title >= 0.35 ? (pattern.favorite ?? pattern.close) : pattern.close;
+        if (!m.description.endsWith(close)) return `${v.desc}: ${m.description}`;
+        // The story card opens with the description's first sentence, naming the team by its mascot
+        const lead = /<p class="legacy">(.*?[.?]) /.exec(html)?.[1] ?? '';
+        if (!lead.startsWith(level.desc)) return 'the story lead';
+        if (/<section class="where">\s*<h2>[^<]*<\/h2>\s*<p>In the game, /.test(html) !== (v.level === 3)) return 'where they play';
       })
     ).toEqual([]);
+    // 12 titles and 15 descriptions, a level shared: 60 pairs
+    expect(cells.size).toBe(60);
+    for (const n of cells.values()) expect(Math.abs(n / (all.length / 60) - 1)).toBeLessThan(0.25);
+    for (const n of levels) expect(Math.abs(n / (all.length / 3) - 1)).toBeLessThan(0.05);
   });
 
-  it('every page a searcher can land on has a description that says it is a game', () => {
+  it('every page a searcher can land on outside the test has a description that says it is a game', () => {
     const description = (file: string) => /<meta name="description" content="([^"]*)"/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
     const states = [...new Set(all.map(({ cls }) => cls.state.toLowerCase().replace(/ /g, '-')))];
     const hubs = states.flatMap((st) => [
@@ -149,7 +170,7 @@ describe('The shared school page, filled for every school', () => {
     ]);
     expect(hubs.length).toBeGreaterThan(300);
     const others = [resolve(pub, '../index.html'), join(pub, 'about.html'), join(pub, 'team_page', 'index.html')];
-    expect([...hubs, ...others].filter((file) => !/video game/i.test(description(file))).slice(0, 10)).toEqual([]);
+    expect([...hubs, ...others].filter((file) => !/\bgame\b/i.test(description(file))).slice(0, 10)).toEqual([]);
     expect(new Set(hubs.map(description)).size).toBe(hubs.length);
   });
 
@@ -256,7 +277,7 @@ describe('The shared school page, filled for every school', () => {
     const gaps = find('Alabama', 'central-tuscaloosa');
     expect(text(gaps.html)).toContain('Where Central Tuscaloosa plays');
     expect(page.theme(gaps.s).field).toBe(page.theme({ ...gaps.s, colors: undefined }).field);
-    expect(text(find('Colorado', 'palisade').html)).toMatch(/plays in Colorado Class \dA\. In its 2027 forecast, the schools closest to them are ([^,.]+, ){3}[^,.]+ and [^,.]+\./);
+    expect(text(find('Colorado', 'palisade').html)).toMatch(/plays in Colorado Class \dA\. In Football Coach’s 2027 forecast, the schools closest to them are ([^,.]+, ){3}[^,.]+ and [^,.]+\./);
     expect(text(find('Ohio', 'springfield-holland').html)).toContain('Can you help Springfield High School in Holland win state?');
     expect(text(find('Virginia', 'freedom-south-riding').html)).toContain('Can you help Freedom High School in South Riding win state?');
     const long = all.find(({ html }) => / and \d+ more schools\./.test(text(html)))!;

@@ -34,7 +34,7 @@ Exceptions (`OVERRIDES` in `pages.mjs`): none.
 
 | Address | Title | Kind | Index | Vendors |
 | --- | --- | --- | --- | --- |
-| `/` | Football Coach High School Football Sim | game | yes | yes |
+| `/` | Football Coach Game \| High School Football Sim | game | yes | yes |
 | `/about` | About the Game | info | yes | yes |
 | `/privacy` | Privacy Policy | legal | yes | no |
 | `/terms` | Terms of Service | legal | yes | no |

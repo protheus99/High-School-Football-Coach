@@ -20,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 import { forecastClass, rng } from './forecast.mjs';
 import { bracketTown, buttonName, cityName, headlineName, jobGroup, readLegends, readLevels, sayName } from '../lib/schoolWords.mjs';
 import { classStories, readStories } from '../lib/schoolStories.mjs';
-import { titlesFor } from '../../public/team-pages/school.js';
 import {
   BIG, NEIGHBORS, NUM, bodiesFine, bodyShort, chance, className, classOrder, esc, isPrivate, listWords, of10k, ordinal, slugify, unitWord
 } from './names.mjs';
@@ -487,7 +486,7 @@ function footer(w, parts, pathName) {
   return `<footer>
 ${trail(parts, true)}
 <div class="others"><div class="label cond">Other states:</div><div>${others}</div></div>
-<p class="fine">Every prediction here comes from Football Coach, a video game, playing its ${YEAR} season 10,000 times. They are results from the game, not real ones. Football Coach High School Edition is an independent game, not affiliated with or endorsed by the ${esc(bodiesFine(w.state, w.rules))} or any school.</p>
+<p class="fine">Every prediction here comes from Football Coach, a game, playing its ${YEAR} season 10,000 times. They are results from the game, not real ones. Football Coach High School Edition is an independent game, not affiliated with or endorsed by the ${esc(bodiesFine(w.state, w.rules))} or any school.</p>
 </footer>`;
 }
 
@@ -511,10 +510,10 @@ function statePage(w) {
   const alt = first.alt ? ` (${first.alt})` : '';
   const title = `${w.state} High School Football ${YEAR} Predictions | Football Coach`;
   const classWord = w.state === 'California' ? 'section' : 'class';
-  // Every description opens with "video game": the titles read like real coverage
-  const description = `High school football video game with every ${w.body} school. See each ${w.state} ${classWord}’s top three over 10,000 simulated ${YEAR} seasons.`;
+  // Every description opens with "game": the titles read like real coverage
+  const description = `High school football game with every ${w.body} school. See each ${w.state} ${classWord}’s top three over 10,000 simulated ${YEAR} seasons.`;
   let hero;
-  const inGame = 'Football Coach, a high school football video game';
+  const inGame = 'Football Coach, a high school football game';
   if (w.state === 'California') hero = `Every CIF school is in ${inGame}, across all ${w.classes.length} sections.`;
   else hero = pub.length > 1 ? `Every ${w.body} school is in ${inGame}, from ${first.full} down to ${last.full}${priv.length === 1 ? `, plus the ${priv[0].full}` : priv.length ? ', plus the private leagues' : ''}.` : `Every ${w.body} school is in ${inGame}.`;
 
@@ -531,7 +530,7 @@ function statePage(w) {
     divide += hi <= 14 && lo < hi ? ` Every class is split into ${plural(w.unit, 2)} of ${lo} to ${hi} schools.` : ` Every class is split into ${plural(w.unit, 2)}.`;
   }
   const games = w.rules?.season?.games ?? 10;
-  let season = `How a season works in the video game: ${NUM[games] ?? games} games, and ${w.unit} games decide the ${w.unit}. `;
+  let season = `How a season works in the game: ${NUM[games] ?? games} games, and ${w.unit} games decide the ${w.unit}. `;
   season += `In ${first.full}, ${playoffLine(first, w).replace(/^The /, 'the ').replace(/^In the game, the /, 'the ').replace(/^Teams /, 'teams ')}`;
   const venue = cleanVenue(first.rules?.playoffs?.championshipVenue);
   if (venue) season += ` State finals are at ${venue}.`;
@@ -627,7 +626,7 @@ function classPage(w, c) {
   const alt = c.alt ? ` (${c.alt})` : '';
   const title = `${w.state} ${c.full}${alt} Football ${YEAR} Predictions & Top 25 | Football Coach`;
   const races = c.districts.length > 1 ? `, ${c.unit} races` : '';
-  const describe = (tail) => `High school football video game: ${w.state} ${c.full} over 10,000 simulated ${YEAR} seasons. The top ${Math.min(25, c.n)}${races} and playoff odds${tail}.`;
+  const describe = (tail) => `High school football game: ${w.state} ${c.full} over 10,000 simulated ${YEAR} seasons. The top ${Math.min(25, c.n)}${races} and playoff odds${tail}.`;
   const description = [describe(', then coach a team'), describe('')].find((d) => d.length <= 155) ?? describe('');
   const info = w.info;
   const unitLabel = (d) => (/^\d/.test(d.name) ? `${cap(c.unit)} ${d.name}` : d.name);
@@ -725,7 +724,7 @@ ${trail(crumbs)}
 <main>
 <section class="hero">
 <h1 class="cond"><span class="kicker">${esc(w.state)} high school football ${YEAR}</span><span class="cls">${esc(c.full)}</span>${c.alt ? `<span class="alt">${esc(c.alt)}</span>` : ''}</h1>
-<p>Football Coach is a high school football video game. We played its ${YEAR} season 10,000 times: here is how ${esc(c.full)} plays out.</p>
+<p>Football Coach is a high school football game. We played its ${YEAR} season 10,000 times: here is how ${esc(c.full)} plays out.</p>
 <div class="meta">${c.n} schools${multi ? ` in ${c.districts.length} ${plural(c.unit, c.districts.length)}` : ''}</div>
 </section>
 <section class="sec">
@@ -816,7 +815,7 @@ for (const w of WORLD) {
   const featured = FEATURED.map(S);
   const extra = HOME_EXTRA.map(S);
   const home = [T('Every state plays it its own way. Explore '), ...list(featured, ' and '), T(', then '), ...list(extra, ' and '), T('. '),
-    T('Football Coach is a free high school football video game. It plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. '),
+    T('Football Coach is a free high school football game. It plays every game snap by snap, with each state’s real schools, classes and playoff formats, and tuned to match real high school stats. '),
     T('The rest is your story: take over a program, call the plays on Friday night and build a legacy no one else will have.')
   ];
   // The title screen's pitch quotes the school count, rounded down to the hundred ("13,400+ real high schools")
@@ -862,7 +861,7 @@ const stadium = (c) => {
 //   public/school-data/<state>/<class>.json   the class, its districts and every school's words and numbers
 //   public/school-data/<state>/index.json     address -> class file, and any class closed to search engines
 //   public/school-data/meta.json              the build day
-// Each school also carries its story card (h, l, p) and its title line (t, one of TITLES in public/team-pages/school.js).
+// Each school also carries its story card (h, l, p); its title and description are picked in the browser.
 {
   const dataDir = path.join(root, 'public', 'school-data');
   const legends = readLegends(root);
@@ -962,8 +961,6 @@ const stadium = (c) => {
         const written = stories[`${w.state}|${s.a}`];
         if (written?.goal) s.goal = written.goal;
         if (written?.venue) s.venue = written.venue;
-        const lines = titlesFor(out, s);
-        s.t = lines[i % lines.length]; // neighbors in a district take the lines in turn
       });
       fs.writeFileSync(path.join(stateDir, `${folder}.json`), JSON.stringify(out) + '\n');
       files++;

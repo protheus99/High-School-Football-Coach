@@ -41,7 +41,7 @@
     gtag('config', GA_ID);
   }
   function send(name, spot) {
-    var params = { state: page.state, school: page.school, scenario: page.scenario, flow: flow, transport_type: 'beacon' };
+    var params = { state: page.state, school: page.school, scenario: page.scenario, flow: flow, wording: page.wording, transport_type: 'beacon' };
     if (spot) params.spot = spot;
     if (local) return console.debug('[analytics]', name, params);
     if (read(CONSENT) !== 'analytics') return;

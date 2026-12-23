@@ -79,7 +79,7 @@ screens' buttons. Tests: `src/sim/tests/analyticsEvents.test.ts` and `src/servic
 | `login` / `login_failed` | Back from a sign-in | `method` (the account's sign-in, or `multiple`) / `result` (failed, expired, unavailable) |
 | `logout` / `account_deleted` | Account | — |
 | `title_team_link` | A school in the title screen's team page line is tapped | `state`, `school` (the page's slug) |
-| `team_page_view` / `team_page_click` | A team page opens / its "Coach [team] now" button is tapped | `state`, `school` (the page's slug), `scenario`, `flow` |
+| `team_page_view` / `team_page_click` | A team page opens / its "Coach [team] now" button is tapped | `state`, `school` (the page's slug), `scenario`, `flow`, `wording` (the wording test's group, `docs/SEO-TEST.md`) |
 | `start_page_view` / `start_page_click` | The team's "what to expect" page opens / "Let's go" is tapped | the same |
 
 `items` is GA4's standard list (`item_id` = the pack, `item_name`, `price`, `quantity`), so the Monetization reports
