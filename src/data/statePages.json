@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-23",
+  "built": "2026-12-28",
   "schoolsOver": "13,400",
   "home": [
     {
@@ -54,25 +54,25 @@
       "t": ", then "
     },
     {
-      "t": "Colorado",
-      "href": "/colorado/",
-      "state": "Colorado"
+      "t": "Louisiana",
+      "href": "/louisiana/",
+      "state": "Louisiana"
     },
     {
       "t": ", "
     },
     {
-      "t": "Montana",
-      "href": "/montana/",
-      "state": "Montana"
+      "t": "New Jersey",
+      "href": "/new-jersey/",
+      "state": "New Jersey"
     },
     {
       "t": " and "
     },
     {
-      "t": "New Hampshire",
-      "href": "/new-hampshire/",
-      "state": "New Hampshire"
+      "t": "Wisconsin",
+      "href": "/wisconsin/",
+      "state": "Wisconsin"
     },
     {
       "t": ". "
